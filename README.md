@@ -17,18 +17,19 @@ TampermonkeyなどのUserscriptマネージャーをインストールした状�
 
 | スクリプト | インストール・用途 |
 |---|---|
-| **ZenzaWatch 本体** | [**インストール**](https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/ZenzaWatch-dev.user.js) — 動画をZenzaWatchで再生します。 |
+| **ZenzaWatch 本体** | [**インストール**](https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/ZenzaWatch-dev_BM.user.js) — 動画をZenzaWatchで再生します。管理画面では「ZenzaWatch DEV版 (BM ver.)」と表示されます。 |
 | MylistPocket | [インストール](https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/MylistPocket.user.js) — サムネイルから動画情報の確認やマイリスト追加ができます。 |
 | ZenzaBlogPartsButton | [インストール](https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/ZenzaBlogPartsButton.user.js) — ブログパーツや外部サイトの動画リンクから、そのページ上でZenzaWatchを開けます。本体も必要です。 |
 | ~~ZenzaAdvancedSettings~~ | 本体に統合済み。インストール不要。 |
 | ~~ZenzaHLS（HLSサポート）~~ | 本体に統合済み。インストール不要。 |
 
 > [!IMPORTANT]
-> 現在の改良内容は `ZenzaWatch-dev.user.js` に反映されています。
+> 2.7.505 から、本体の名前を「ZenzaWatch DEV版 (BM ver.)」（`ZenzaWatch-dev_BM.user.js`）に変えました。
+> 以前の「ZenzaWatch DEV版 fix playlist」（`ZenzaWatch-dev.user.js`）は、本家やkphrx版と名前・作者の識別が同じだったため、両方を入れると上書きになっていました。
 >
-> 古い `ZenzaWatch.user.js` と `ZenzaWatch-dev.user.js` を同時に有効にすると、
-> 二重に動作する可能性があります。
-> 現在は `ZenzaWatch-dev.user.js` を使用してください。
+> **以前の版を使っている方へ**：上の「インストール」から新しい版を入れ、そのあと「ZenzaWatch DEV版 fix playlist」を削除してください。設定はそのまま引き継がれます（X連携など、Tampermonkey側に保存していた一部の設定は再設定が必要です）。以前の版も当面は同じ内容で更新を続けます。
+>
+> 本家・kphrx版とは一緒にインストールできますが、**同時に有効にはできません**。使う方だけを有効にしてください。
 
 すべてのスクリプトは [dist](/dist) から確認できます。
 
@@ -39,7 +40,8 @@ TampermonkeyなどのUserscriptマネージャーをインストールした状�
 
 | 区分 | ファイル | 役割 |
 |---|---|---|
-| 本体 | `ZenzaWatch-dev.user.js` | HLS / domand再生、コメント、プレイリスト、検索、上級者設定 |
+| 本体 | `ZenzaWatch-dev_BM.user.js` | HLS / domand再生、コメント、プレイリスト、検索、上級者設定 |
+| 本体（旧名・移行期間のみ） | `ZenzaWatch-dev.user.js` | 中身は上と同じ。名前を変えた版への移行を案内します |
 | 任意追加 | `MylistPocket.user.js` | サムネイル上の動画情報、とりマイ、プレイリスト追加 |
 | 任意追加 | `ZenzaGamePad.user.js` | ゲームパッド操作 |
 | 任意追加 | `HeatSync.user.js` | コメントの少ない部分の自動早送り |

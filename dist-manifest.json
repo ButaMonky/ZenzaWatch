@@ -5,6 +5,7 @@
     "policy": "npm run build（node build.js --dev）でソースから生成する。ビルド後の構文検査（build.js）・再生成チェック（tools/check_regeneration.js）・DistSmokeTest の対象。通常の公開対象。",
     "files": [
       {"file": "dist/ZenzaWatch-dev.user.js", "source": "src/_template.js"},
+      {"file": "dist/ZenzaWatch-dev_BM.user.js", "source": "src/_template.js"},
       {"file": "dist/uQuery.user.js", "source": "src/_uquery.js"},
       {"file": "dist/MylistPocket.user.js", "source": "src/_pocket.js"},
       {"file": "dist/MaskedWatch.user.js", "source": "src/_shape.js"},

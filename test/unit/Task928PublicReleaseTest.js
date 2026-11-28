@@ -8,15 +8,17 @@ const manifest=JSON.parse(read('dist-manifest.json'));
 const prefix='https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/';
 const installers='https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/';
 const expected={
- 'ZenzaWatch-dev.user.js':'2.7.504-task1128',
+ 'ZenzaWatch-dev_BM.user.js':'2.7.505-task1129',
+ 'ZenzaWatch-dev.user.js':'2.7.505-task1129',
  'ZenzaHLS.user.js':'0.1.0-task997',
  'MylistPocket.user.js':'0.5.104-task1120',
  'ZenzaAdvancedSettings.user.js':'0.4.0-task993',
- 'ZenzaBlogPartsButton.user.js':'1.1.78-task1128'
+ 'ZenzaBlogPartsButton.user.js':'1.1.79-task1129'
 };
 describe('Public promotion: release channel and installer integrity',function(){
- it('preserves 10 active and 3 frozen distribution files',()=>{
-  assert.strictEqual(manifest.active.files.length,10);
+ it('preserves 11 active and 3 frozen distribution files',()=>{
+  // Task1129: ZenzaWatch-dev_BM.user.js is the renamed main file next to the legacy name.
+  assert.strictEqual(manifest.active.files.length,11);
   assert.strictEqual(manifest.legacyFrozen.files.length,3);
  });
  it('all active headers use public download and update URLs',()=>{
@@ -35,7 +37,7 @@ describe('Public promotion: release channel and installer integrity',function(){
  it('active installer links and runtime versions remain current',()=>{
   const readme=read('README.md');
   for(const [name,version] of Object.entries(expected)){
-   if(!['ZenzaAdvancedSettings.user.js','ZenzaHLS.user.js'].includes(name)) assert(readme.includes('('+installers+name+')'),name+': installer link missing');
+   if(!['ZenzaAdvancedSettings.user.js','ZenzaHLS.user.js','ZenzaWatch-dev.user.js'].includes(name)) assert(readme.includes('('+installers+name+')'),name+': installer link missing');
    assert(read('dist/'+name).includes(version),name+': version mismatch');
   }
  });

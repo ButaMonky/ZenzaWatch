@@ -29,12 +29,12 @@ describe('配布物の分類 dist-manifest.json（ZW-006）', function() {
     dist = loadDist();
   });
 
-  it('今の dist は active 10本・legacy-frozen 3本に分類され、未分類が無く、legacy の SHA-256 が一致する', function() {
+  it('今の dist は active 11本・legacy-frozen 3本に分類され、未分類が無く、legacy の SHA-256 が一致する', function() {
     assert.deepEqual(checkDistManifest(manifest, buildJs, dist), []);
-    assert.equal(manifest.active.files.length, 10);
+    assert.equal(manifest.active.files.length, 11);
     assert.deepEqual(manifest.legacyFrozen.files.map(e => e.file).sort(),
       ['dist/MylistFilter.user.js', 'dist/WatchDump.user.js', 'dist/ZenzaWatch.user.js']);
-    assert.equal(buildOutputs(buildJs).length, 10);
+    assert.equal(buildOutputs(buildJs).length, 11);
   });
 
   it('legacy-frozen の中身が1バイトでも変わったら失敗する（改行コードの CRLF 化だけは同じとみなす）', function() {

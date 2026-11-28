@@ -31,7 +31,7 @@ describe('Task239 package metadata points to the maintained public fork', () => 
     assert.ok(!readme.includes('ZenzaAdvancedSettings をインストール'), 'retired settings must not be recommended');
     const installPrefix = 'https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/';
     for (const script of [
-      'ZenzaWatch-dev.user.js',
+      'ZenzaWatch-dev_BM.user.js', // Task1129: renamed main file
       'MylistPocket.user.js',
       'ZenzaBlogPartsButton.user.js'
     ]) {

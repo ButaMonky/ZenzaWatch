@@ -347,6 +347,11 @@ function loadTemplateFile(srcDir, indexFile, outFile, params) {
       lines.push(`${RegExp.$1}var BUILD = '${BUILD_ID}';`);
       return;
     }
+    if (line.match(/^(\s*)\/\/\s*@distribution$/)) {
+      // Task1129: 旧名の配布物は 'legacy'。名前を変えた配布物は build() で 'BM' に書き換えて作る。
+      lines.push(`${RegExp.$1}const DISTRIBUTION = 'legacy';`);
+      return;
+    }
     if (line.match(/^(\s*)\/\/\s*@environment$/)) {
       lines.push(`${RegExp.$1}const ENV = '${params.dev ? 'DEV' : 'STABLE'}';\n`);
       return;
@@ -464,6 +469,27 @@ function checkHistoryGeneration() {
     }
   }
 }
+// Task1129: 旧名（@name「ZenzaWatch DEV版 fix playlist」・@namespace segabito）は本家・kphrx版と同じで、
+// 両方を入れると上書きになる。中身は同じで、名前・作者の識別・更新先だけを変えた配布物を作る。
+const RENAMED_DIST = 'dist/ZenzaWatch-dev_BM.user.js';
+function renamedDistribution(main) {
+  const swap = (text, pattern, replacement) => {
+    if (!pattern.test(text)) throw new Error(`${RENAMED_DIST}: 置き換え元が見つかりません（${pattern}）`);
+    return text.replace(pattern, replacement);
+  };
+  const end = main.content.indexOf('// ==/UserScript==');
+  if (end < 0) throw new Error(`${RENAMED_DIST}: UserScript ヘッダーが見つかりません`);
+  let header = main.content.slice(0, end), body = main.content.slice(end);
+  header = swap(header, /^\/\/ @name .*$/m, '// @name           ZenzaWatch DEV版 (BM ver.)');
+  header = swap(header, /^\/\/ @namespace .*$/m, '// @namespace      https://github.com/ButaMonky/');
+  header = swap(header, /^(\/\/ @downloadURL\s+\S*\/)dist\/ZenzaWatch-dev\.user\.js$/m, `$1${RENAMED_DIST}`);
+  header = swap(header, /^(\/\/ @updateURL\s+\S*\/)dist\/ZenzaWatch-dev\.user\.js$/m, `$1${RENAMED_DIST}`);
+  const marker = "const DISTRIBUTION = 'legacy';";
+  if (body.split(marker).length !== 2) throw new Error(`${RENAMED_DIST}: 配布物の種類の目印が1つではありません`);
+  body = body.replace(marker, "const DISTRIBUTION = 'BM';");
+  return {outFile: RENAMED_DIST, content: header + body};
+}
+
 function build(params) {
   var path = require('path');
   const outputs = [];
@@ -492,6 +518,7 @@ function build(params) {
       for(const key of Object.keys(require.cache))if(key.startsWith(path.resolve('packages/external-playback')+path.sep))delete require.cache[key];
       const external=require('./packages/external-playback/build.cjs')(main.content,blog.content);
       main.content=external.main;blog.content=external.blog;
+      outputs.push(renamedDistribution(main));
     } catch(error) { errors.push('External playback: '+error.message); }
     errors.push(...checkSyntax(outputs));
   }

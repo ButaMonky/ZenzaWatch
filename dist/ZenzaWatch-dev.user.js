@@ -54,7 +54,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.504-task1128
+// @version        2.7.505-task1129
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -62,7 +62,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // ==/UserScript==
-// build: 2026-11-28 13:57Z 0aea22a5
+// build: 2026-11-28 15:29Z a23fa8f4
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -14187,10 +14187,11 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.504-task1128';
+    var VER = '2.7.505-task1129';
     const ENV = 'DEV';
 
-    var BUILD = '2026-11-28 13:57Z 0aea22a5';
+    var BUILD = '2026-11-28 15:29Z a23fa8f4';
+    const DISTRIBUTION = 'legacy';
 
     console.log(
       `%c${PRODUCT}@${ENV} v${VER}%c  (ﾟ∀ﾟ) ｾﾞﾝｻﾞ!  %cNicorü? %c田%c \n\nbuild: ${BUILD}\nplatform: ${navigator.platform}\nua: ${navigator.userAgent}`,
@@ -14201,6 +14202,67 @@ const startup = (() => {
       `background-image: url(${NICORU});`,
       'line-height: 1.25; font-weight: bold; '
     );
+
+const DistributionNotice = (() => {
+	const INSTALL_URL = 'https://github.com/ButaMonky/ZenzaWatch#' + encodeURIComponent('かんたんインストール');
+	const DISMISSED = 'ZenzaWatchNotice_distribution.dismissed';
+	const read = storage => { try { return storage.getItem(DISMISSED); } catch (_) { return '1'; } };
+	const write = (storage, value) => { try { storage.setItem(DISMISSED, value); } catch (_) { /* 閉じるだけ */ } };
+	const shouldShow = (distribution, win = window) =>
+		distribution === 'legacy' && win === win.top && /(^|\.)nicovideo\.jp$/.test(win.location.hostname) &&
+		read(win.localStorage) !== '1' && read(win.sessionStorage) !== '1';
+	const render = (doc = document) => {
+		if (doc.getElementById('zenzaDistributionNotice')) return null;
+		const host = doc.createElement('div');
+		host.id = 'zenzaDistributionNotice';
+		const root = host.attachShadow({mode: 'open'});
+		root.innerHTML = `
+			<style>
+				:host { all: initial; }
+				.card { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; box-sizing: border-box;
+					width: min(380px, calc(100vw - 32px)); padding: 16px; border-radius: 12px; background: #15181d;
+					border: 1px solid #2f343d; color: #e8eaed; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+					font: 13px/1.7 system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+				h2 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+				p { margin: 0 0 12px; color: #c9cdd3; }
+				.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+				a, button { box-sizing: border-box; min-height: 36px; padding: 0 14px; border-radius: 8px; font: inherit;
+					font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+				a { background: #3ea6ff; color: #0b0c0f; border: 0; }
+				button { background: transparent; color: #c9cdd3; border: 1px solid #3a404a; font-weight: 500; }
+				a:focus-visible, button:focus-visible { outline: 2px solid #8cc8ff; outline-offset: 2px; }
+			</style>
+			<section class="card" role="dialog" aria-labelledby="t">
+				<h2 id="t">ZenzaWatch の名前が変わりました</h2>
+				<p>この版は「ZenzaWatch DEV版 (BM ver.)」に名前を変えて配布しています。新しい版は本家・kphrx版と上書きし合わずに入れられます。
+					新しい版を入れたら、この版（DEV版 fix playlist）は削除してください。設定はそのまま引き継がれます。</p>
+				<div class="actions">
+					<a href="${INSTALL_URL}" target="_blank" rel="noopener" data-act="install">新しい版を入れる</a>
+					<button type="button" data-act="later">あとで</button>
+					<button type="button" data-act="never">今後表示しない</button>
+				</div>
+			</section>`;
+		root.addEventListener('click', event => {
+			const act = event.target.closest?.('[data-act]')?.dataset.act;
+			if (!act) return;
+			write(act === 'never' ? doc.defaultView.localStorage : doc.defaultView.sessionStorage, '1');
+			host.remove();
+		});
+		(doc.body || doc.documentElement).append(host);
+		return host;
+	};
+	const DELAY = 3000;
+	const show = (distribution, win = window, delay = DELAY) => {
+		if (!shouldShow(distribution, win)) return;
+		win.setTimeout(() => {
+			const doc = win.document;
+			if (win.closed || !doc?.defaultView || !shouldShow(distribution, win)) return;
+			render(doc);
+		}, delay);
+	};
+	return {show, shouldShow, render, INSTALL_URL};
+})();
+    DistributionNotice.show(DISTRIBUTION);
 
 const StorageWriter = (() => {
 		const func = function (self) {
@@ -19527,6 +19589,8 @@ const uq = uQuery;
       // すぐ確認できるようにしておく（Task 039）
       build: BUILD,
       env: ENV,
+      // Task1129: 'BM'（ZenzaWatch-dev_BM.user.js）か 'legacy'（旧名の ZenzaWatch-dev.user.js）
+      distribution: DISTRIBUTION,
       debug: {WatchInfoCacheDb, StoryboardCacheDb},
       api: {},
       init: {},
@@ -95305,7 +95369,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.504-task1128",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.505-task1129",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

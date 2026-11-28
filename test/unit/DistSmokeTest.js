@@ -15,6 +15,7 @@ const {REPO_ROOT} = require('../helpers/buildSandbox');
 
 const DISTS = {
   'ZenzaWatch-dev.user.js': 'https://www.nicovideo.jp/watch/sm9',
+  'ZenzaWatch-dev_BM.user.js': 'https://www.nicovideo.jp/watch/sm9', // Task1129: renamed main file
   'uQuery.user.js': 'https://www.nicovideo.jp/',
   'MylistPocket.user.js': 'https://www.nicovideo.jp/ranking',
   'MaskedWatch.user.js': 'https://www.nicovideo.jp/watch/sm9',

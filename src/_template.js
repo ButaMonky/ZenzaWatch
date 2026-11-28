@@ -33,7 +33,7 @@
 // @exclude        *://ext.nicovideo.jp/thumb_channel/*
 // @grant          none
 // @author         segabito
-// @version        2.7.504-task1128
+// @version        2.7.505-task1129
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // ==/UserScript==
@@ -42,6 +42,7 @@ import {Emitter, Handler, EmitterInitFunc, PromiseHandler} from '../packages/lib
 import {Config, NaviConfig} from './Config';
 import {uQuery, uq} from '../packages/lib/src/uQuery';
 import {util} from './util';
+import {DistributionNotice} from './DistributionNotice';
 import {components} from '../packages/components/src/index';
 import * as bundledPlayerUi from '../packages/components/src/dll.js';
 import {PlayerState} from './State';
@@ -162,6 +163,7 @@ AntiPrototypeJs();
     //@version
     //@environment
     //@build
+    //@distribution
 
     console.log(
       `%c${PRODUCT}@${ENV} v${VER}%c  (ﾟ∀ﾟ) ｾﾞﾝｻﾞ!  %cNicorü? %c田%c \n\nbuild: ${BUILD}\nplatform: ${navigator.platform}\nua: ${navigator.userAgent}`,
@@ -173,6 +175,9 @@ AntiPrototypeJs();
       'line-height: 1.25; font-weight: bold; '
     );
 
+    //@require DistributionNotice
+    DistributionNotice.show(DISTRIBUTION);
+
 //@require Config
 await Config.promise('restore');
 //@require uQuery
@@ -183,6 +188,8 @@ await Config.promise('restore');
       // すぐ確認できるようにしておく（Task 039）
       build: BUILD,
       env: ENV,
+      // Task1129: 'BM'（ZenzaWatch-dev_BM.user.js）か 'legacy'（旧名の ZenzaWatch-dev.user.js）
+      distribution: DISTRIBUTION,
       debug: {WatchInfoCacheDb, StoryboardCacheDb},
       api: {},
       init: {},

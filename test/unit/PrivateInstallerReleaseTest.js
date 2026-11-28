@@ -6,7 +6,7 @@ const {REPO_ROOT} = require('../helpers/buildSandbox');
 const read = rel => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 const manifest = JSON.parse(read('dist-manifest.json'));
 const installNames = [
-  'ZenzaWatch-dev','MylistPocket',
+  'ZenzaWatch-dev_BM','MylistPocket',
   'ZenzaBlogPartsButton'
 ];
 const meta = name => {
@@ -52,11 +52,11 @@ describe('Task928 private backup with public-only update destinations', () => {
   });
   it('records the reviewed build versions of the five installers', () => {
     const wanted = {
-      'ZenzaWatch-dev':'2.7.504-task1128',
+      'ZenzaWatch-dev':'2.7.505-task1129',
       'ZenzaHLS':'0.1.0-task997',
       'MylistPocket':'0.5.104-task1120',
       'ZenzaAdvancedSettings':'0.4.0-task993',
-      'ZenzaBlogPartsButton':'1.1.78-task1128'
+      'ZenzaBlogPartsButton':'1.1.79-task1129'
     };
     for (const [name,version] of Object.entries(wanted)) {
       assert.strictEqual(meta(name).version, version, name);

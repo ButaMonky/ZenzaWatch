@@ -18,6 +18,10 @@ function buildOutputs(buildJsText) {
     const file = dev === 'true' && !/-dev\.user\.js$/.test(dist) ? dist.replace(/\.user\.js$/, '-dev.user.js') : dist;
     outputs.push({file, source: `src/${src}`});
   }
+  // Task1129: build() が本体から名前・作者の識別・更新先だけを変えて作る配布物
+  const renamed = buildJsText.match(/const RENAMED_DIST = '([^']+)';/);
+  const main = outputs.find(o => o.file === 'dist/ZenzaWatch-dev.user.js');
+  if (renamed && main) { outputs.push({file: renamed[1], source: main.source}); }
   return outputs;
 }
 

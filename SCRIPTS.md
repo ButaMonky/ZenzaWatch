@@ -4,7 +4,7 @@
 
 | 区分 | ファイル | 役割・版 |
 |---|---|---|
-| 本体 | `ZenzaWatch-dev.user.js` | HLS / domand再生、自動画質切り替え、コメント、プレイリスト、検索、画面フィルター、上級者設定。`2.7.394-task1020` |
+| 本体 | `ZenzaWatch-dev_BM.user.js`（旧名 `ZenzaWatch-dev.user.js` も移行期間は同じ内容） | HLS / domand再生、自動画質切り替え、コメント、プレイリスト、検索、画面フィルター、上級者設定。`2.7.394-task1020` |
 | 任意追加 | `MylistPocket.user.js` | サムネイル上の動画情報、とりマイ、Zenzaプレイリスト追加。`0.5.93-task1062` |
 | 任意追加 | `ZenzaGamePad.user.js` | ゲームパッド操作。`1.5.6-task966` |
 | 任意追加 | `HeatSync.user.js` | コメントの少ない部分の自動早送り。`0.0.25-task1061` |
@@ -22,7 +22,7 @@
 
 ## 通常の利用で必要なもの
 
-通常の動画再生に必要なのは **`ZenzaWatch-dev.user.js` の1本だけ**です。HLS / domand再生も本体が担当します。`MylistPocket.user.js` などの任意追加は必要な機能だけ選んでください。
+通常の動画再生に必要なのは **`ZenzaWatch-dev_BM.user.js` の1本だけ**です（旧名の `ZenzaWatch-dev.user.js` からの移行は README を参照）。HLS / domand再生も本体が担当します。`MylistPocket.user.js` などの任意追加は必要な機能だけ選んでください。
 
 旧「ZenzaWatch HLS Support」は、先に本体を2.7.373以降へ更新してから、Tampermonkeyなどの管理画面で削除してください。旧 `ZenzaAdvancedSettings` も本体更新後に削除できます。本体や保存データの削除・コピーは不要です。
 
@@ -33,7 +33,7 @@
 
 | dist | 主なビルド元 |
 |---|---|
-| `ZenzaWatch-dev.user.js` | `src/_template.js`（HLSを含む本体） |
+| `ZenzaWatch-dev_BM.user.js`・`ZenzaWatch-dev.user.js` | `src/_template.js`（HLSを含む本体。2つは名前・作者の識別・更新先だけが違う。`build.js` の `renamedDistribution`） |
 | `ZenzaAdvancedSettings.user.js` | `src/_settingsRetired.js`（削除案内のみ） |
 | `ZenzaHLS.user.js` | `src/_hls.js`（削除案内のみ） |
 | `MylistPocket.user.js` | `src/_pocket.js` |

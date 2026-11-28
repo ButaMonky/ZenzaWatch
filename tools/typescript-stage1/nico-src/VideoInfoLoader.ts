@@ -148,8 +148,10 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
   };
 
   // Task153: adapt watch v4 at the boundary; keep the existing player contract.
+  // Task1128: prefetch must not leave a watch-history entry. The official player asks the lazy API for
+  // owner/series data with noSideEffect:true for playlist entries it has not played yet.
   const normalizeWatchV4 = async (response: Loose | undefined, requestedWatchId: string, signal?: AbortSignal,
-    isCurrent: () => boolean = () => true): Promise<Loose | undefined> => {
+    isCurrent: () => boolean = () => true, noSideEffect = false): Promise<Loose | undefined> => {
     const data = response?.$watchV4?.data;
     if (!data || (response as Loose).errorCode) return response;
     if (data.errorCode) return data;
@@ -172,7 +174,8 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
               'Content-Type': 'application/json', 'X-Frontend-Id': '6',
               'X-Frontend-Version': '0', 'X-Request-With': 'https://www.nicovideo.jp'
             },
-            body: JSON.stringify({actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey})
+            body: JSON.stringify({actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey,
+              ...(noSideEffect ? {noSideEffect: true} : {})})
           }, isCurrent, body => record(body?.data) ? undefined : 'data');
         if (result?.meta?.status === 200) lazy = result.data || {};
       } catch (_) {
@@ -248,9 +251,15 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
     };
   };
 
+  const recordWatchSideEffect = (watchId: string): void => {
+    fetchWatchResponse(watchId, {}, () => false)
+      .then(page => normalizeWatchV4(page?.data?.response, watchId, undefined, () => false))
+      .catch(() => window.console.warn('watch history side effect unavailable'));
+  };
+
   const parseWatchApiData = async function (json: Loose | null | undefined, requestedWatchId: string, publishCsrf = true,
-    isCurrent: () => boolean = () => true, signal?: AbortSignal): Promise<Loose | null> {
-    const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent);
+    isCurrent: () => boolean = () => true, signal?: AbortSignal, noSideEffect = false): Promise<Loose | null> {
+    const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent, noSideEffect);
     if (!response) {
       return null;
     }
@@ -953,7 +962,7 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
       requireActive(options);
       const payload = await fetchWatchResponse(watchId, options, () => false);
       requireActive(options);
-      const data = await parseWatchApiData(payload, watchId, false, () => false, options.signal);
+      const data = await parseWatchApiData(payload, watchId, false, () => false, options.signal, true);
       requireActive(options);
       if (!data || data.reject || !data.isPlayable) {
         throw Object.assign(new Error('Video unavailable for prefetch'), {name: 'PrefetchUnavailable'});
@@ -981,6 +990,9 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
       requireActive(options || {});
       if (isCurrent()) {
         emitter.emitAsync('loadVideoInfo', data, 'WATCH_API', watchId);
+        // Task1128: the prefetch skipped the side effect (watch history). Now that this video is really played,
+        // repeat the ordinary page read and lazy request in the background, as load() would have done.
+        recordWatchSideEffect(watchId);
       }
       return data;
     },

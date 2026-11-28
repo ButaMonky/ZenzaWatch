@@ -54,7 +54,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.503-task1127
+// @version        2.7.504-task1128
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -62,7 +62,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // ==/UserScript==
-// build: 2026-11-21 19:10Z bfef1426
+// build: 2026-11-28 13:57Z 0aea22a5
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -14187,10 +14187,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.503-task1127';
+    var VER = '2.7.504-task1128';
     const ENV = 'DEV';
 
-    var BUILD = '2026-11-21 19:10Z bfef1426';
+    var BUILD = '2026-11-28 13:57Z 0aea22a5';
 
     console.log(
       `%c${PRODUCT}@${ENV} v${VER}%c  (ﾟ∀ﾟ) ｾﾞﾝｻﾞ!  %cNicorü? %c田%c \n\nbuild: ${BUILD}\nplatform: ${navigator.platform}\nua: ${navigator.userAgent}`,
@@ -25948,7 +25948,7 @@ const VideoInfoLoader = (function () {
 						throw error;
 				}
 		};
-		const normalizeWatchV4 = async (response, requestedWatchId, signal, isCurrent = () => true) => {
+		const normalizeWatchV4 = async (response, requestedWatchId, signal, isCurrent = () => true, noSideEffect = false) => {
 				const data = response?.$watchV4?.data;
 				if (!data || response.errorCode)
 						return response;
@@ -25968,7 +25968,8 @@ const VideoInfoLoader = (function () {
 												'Content-Type': 'application/json', 'X-Frontend-Id': '6',
 												'X-Frontend-Version': '0', 'X-Request-With': 'https://www.nicovideo.jp'
 										},
-										body: JSON.stringify({ actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey })
+										body: JSON.stringify({ actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey,
+												...(noSideEffect ? { noSideEffect: true } : {}) })
 								}, isCurrent, body => record(body?.data) ? undefined : 'data');
 								if (result?.meta?.status === 200)
 										lazy = result.data || {};
@@ -26048,8 +26049,13 @@ const VideoInfoLoader = (function () {
 								} }
 				};
 		};
-		const parseWatchApiData = async function (json, requestedWatchId, publishCsrf = true, isCurrent = () => true, signal) {
-				const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent);
+		const recordWatchSideEffect = (watchId) => {
+				fetchWatchResponse(watchId, {}, () => false)
+						.then(page => normalizeWatchV4(page?.data?.response, watchId, undefined, () => false))
+						.catch(() => window.console.warn('watch history side effect unavailable'));
+		};
+		const parseWatchApiData = async function (json, requestedWatchId, publishCsrf = true, isCurrent = () => true, signal, noSideEffect = false) {
+				const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent, noSideEffect);
 				if (!response) {
 						return null;
 				}
@@ -26581,7 +26587,7 @@ const VideoInfoLoader = (function () {
 						requireActive(options);
 						const payload = await fetchWatchResponse(watchId, options, () => false);
 						requireActive(options);
-						const data = await parseWatchApiData(payload, watchId, false, () => false, options.signal);
+						const data = await parseWatchApiData(payload, watchId, false, () => false, options.signal, true);
 						requireActive(options);
 						if (!data || data.reject || !data.isPlayable) {
 								throw Object.assign(new Error('Video unavailable for prefetch'), { name: 'PrefetchUnavailable' });
@@ -26605,6 +26611,7 @@ const VideoInfoLoader = (function () {
 						requireActive(options || {});
 						if (isCurrent()) {
 								emitter.emitAsync('loadVideoInfo', data, 'WATCH_API', watchId);
+								recordWatchSideEffect(watchId);
 						}
 						return data;
 				},
@@ -95298,7 +95305,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.503-task1127",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.504-task1128",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

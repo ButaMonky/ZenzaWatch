@@ -70,6 +70,7 @@ Xのコンソールに `ZENZA_EXT` の `scope: companion` と `overlay: 1` が�
 
 | 症状 | 最初に確かめること | 編集する元ファイル・試験 |
 |---|---|---|
+| 再生していない動画が視聴履歴に残る | 先読み（上級者設定のプレイリストの先読み）をオフにすると消えるか。消えるなら先読みの取得が原因 | `tools/typescript-stage1/nico-src/VideoInfoLoader.ts`（`prefetch` は lazy に `noSideEffect:true`、`adoptPrefetched` が再生時に記録）・`test/unit/WatchV4ResponseTest.js` |
 | ニコニコを開いた直後や再読み込みで白い時間が長い | 同じ検索ページと動画ページで、本体の有効・無効を切り替えてそれぞれ再読み込みする。Chrome の Performance で、HTML の応答開始（TTFB）、最初に内容が描画された時点（FCP）、Zenza の起動時刻を比べる。初めて開いたときと再読み込みは分け、順番を入れ替えて数回確認する。検索では、動画名と最初のサムネイルが見えた時刻も確認する。広告や読み込み中の枠が表示された時点で FCP が記録される場合がある | [描画待ちの条件と単体試験](../../packages/external-playback/ordinary-startup.test.cjs)（`npm run test:external`）・[ページへの読み込み](../../packages/external-playback/build-shells.cjs)・[プレイヤー起動](../../src/boot.js)・[二重読み込みの検査](../../test/browser/task1059-startup-boot.cjs) |
 | 検索結果にZenが出ない、押しても最初の動画が開かない | 検索結果が出た瞬間に一度だけマウスを置き、Zenを一度押す。ボタンが出るまで、クリック後にZenzaの動画要素へ最初の映像が出るまでをそれぞれ確認する。通常の検索リンクは従来の動作を保つ | [ボタンの受付](../../tools/typescript-stage1/nico-src/HoverMenu.ts)・[プレイヤーの準備](../../tools/typescript-stage1/nico-src/initializer.ts)・[動画情報の引き継ぎ試験](../../test/unit/Task1101FirstOpenPageReadTest.js)・[準備中クリックのChrome試験](../../test/browser/task1096-search-startup.cjs) |
 | 動画は動くが通常コメントが読めない | 日時指定の過去ログと「コメント増量」でも失敗するか。形式エラーなら欠けた項目名、権限・通信エラーならその分類を確認する | [コメント取得の共通仕様](../../packages/comment-history/src/core.mjs)・[通常取得の制御](../../tools/typescript-stage1/nico-src/ThreadLoader.ts)・[両経路の再現テスト](../../test/unit/NvThreadReadContractTest.js) |

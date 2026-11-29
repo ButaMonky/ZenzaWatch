@@ -5,6 +5,7 @@ export interface NicoChatFilterOptions {
     removeNgMatchedUser?: boolean;
     wordFilter?: string;
     userIdFilter?: string;
+    userIdWhitelist?: string;
     commandFilter?: string;
     wordRegFilter?: string;
     wordRegFilterFlags?: string;
@@ -105,6 +106,7 @@ declare class NicoChatFilter extends Emitter {
     _extraEasyThread: boolean;
     _wordFilterList: string[];
     _userIdFilterList: string[];
+    _userIdWhitelist: string[];
     _commandFilterList: string[];
     _wordReg: RegExp | null;
     _wordRegReg: RegExp | null;
@@ -199,12 +201,18 @@ declare class NicoChatFilter extends Emitter {
     addUserIdFilter(text: string): void;
     set userIdFilterList(list: string | string[]);
     get userIdFilterList(): string | string[];
+    addUserIdWhitelist(text: string): void;
+    removeUserIdWhitelist(text: string): void;
+    set userIdWhitelist(list: string | string[]);
+    get userIdWhitelist(): string | string[];
+    _isWhiteUser(nicoChat: NicoFilterEvaluatedChat): boolean;
     addCommandFilter(text: string): void;
     set commandFilterList(list: string | string[]);
     get commandFilterList(): string | string[];
     set sharedNgLevel(level: string);
     get sharedNgLevel(): string;
     getFilterFunc(): (chat: NicoFilterEvaluatedChat) => boolean;
+    _getNgFilterFunc(): (chat: NicoFilterEvaluatedChat) => boolean;
     applyFilter(nicoChatArray: NicoFilterEvaluatedChat[], prepared?: Map<NicoFilterSourceChat, NicoCompositeDisplayState> | false): NicoFilterEvaluatedChat[];
     isSafe(nicoChat: NicoFilterEvaluatedChat): boolean;
     _buildFilterReg(filterList: string[]): RegExp | null;

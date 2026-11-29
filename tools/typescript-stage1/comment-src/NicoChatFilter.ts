@@ -14,6 +14,7 @@ export interface NicoChatFilterOptions {
   removeNgMatchedUser?: boolean;
   wordFilter?: string;
   userIdFilter?: string;
+  userIdWhitelist?: string;
   commandFilter?: string;
   wordRegFilter?: string;
   wordRegFilterFlags?: string;
@@ -124,6 +125,7 @@ class NicoChatFilter extends Emitter {
   declare _extraEasyThread: boolean;
   declare _wordFilterList: string[];
   declare _userIdFilterList: string[];
+  declare _userIdWhitelist: string[];
   declare _commandFilterList: string[];
   declare _wordReg: RegExp | null;
   declare _wordRegReg: RegExp | null;
@@ -154,9 +156,11 @@ class NicoChatFilter extends Emitter {
 
     this._wordFilterList = [];
     this._userIdFilterList = [];
+    this._userIdWhitelist = [];
     this._commandFilterList = [];
     this.wordFilterList = params.wordFilter || '';
     this.userIdFilterList = params.userIdFilter || '';
+    this.userIdWhitelist = params.userIdWhitelist || '';
     this.commandFilterList = params.commandFilter || '';
 
     this._fork0 = typeof params.fork0 === 'boolean' ? params.fork0 : true;
@@ -580,6 +584,33 @@ class NicoChatFilter extends Emitter {
   get userIdFilterList() {
     return this._userIdFilterList;
   }
+  // Task1131: NGホワイトユーザー。登録したユーザーのコメントは、NGワード・NGユーザー・NG共有・複合NGに
+  // 関係なく表示する（スレッド・fork の表示切り替えには従う）。
+  addUserIdWhitelist(text: string) {
+    const id = String(text || '').trim();
+    if (!id || this._userIdWhitelist.includes(id)) { return; }
+    this._userIdWhitelist = [...this._userIdWhitelist, id];
+    this._onChange();
+  }
+  removeUserIdWhitelist(text: string) {
+    const id = String(text || '').trim();
+    if (!this._userIdWhitelist.includes(id)) { return; }
+    this._userIdWhitelist = this._userIdWhitelist.filter(v => v !== id);
+    this._onChange();
+  }
+  set userIdWhitelist(list: string | string[]) {
+    const items = typeof list === 'string' ? list.split('\n') : Array.isArray(list) ? list : [];
+    const next = [...new Set(items.map(v => String(v).trim()).filter(Boolean))];
+    if (next.join('\n') === this._userIdWhitelist.join('\n')) { return; }
+    this._userIdWhitelist = next;
+    this._onChange();
+  }
+  get userIdWhitelist() {
+    return this._userIdWhitelist;
+  }
+  _isWhiteUser(nicoChat: NicoFilterEvaluatedChat): boolean {
+    return this._userIdWhitelist.length > 0 && this._userIdWhitelist.includes(String(nicoChat.userId));
+  }
   addCommandFilter(text: string) {
     let before = this._commandFilterList.join('\n');
     this._commandFilterList.push(text);
@@ -620,6 +651,12 @@ class NicoChatFilter extends Emitter {
     return this._sharedNgLevel;
   }
   getFilterFunc(): (chat: NicoFilterEvaluatedChat)=>boolean {
+    const ng = this._getNgFilterFunc();
+    if (!this._enable || !this._userIdWhitelist.length) { return ng; }
+    const white = new Set(this._userIdWhitelist);
+    return nicoChat => white.has(String(nicoChat.userId)) || ng(nicoChat);
+  }
+  _getNgFilterFunc(): (chat: NicoFilterEvaluatedChat)=>boolean {
     if (!this._enable) {
       return () => true;
     }
@@ -733,11 +770,12 @@ class NicoChatFilter extends Emitter {
     const composite=prepared === undefined ? this._getCompositeProjection(nicoChatArray) : prepared;
     const filterFunc=composite?this._compositeLegacy!:this.getFilterFunc();
     let result=nicoChatArray.filter(chat=>composite instanceof Map?
-      composite.get(chat)?.visible===true:filterFunc(chat));
+      composite.get(chat)?.visible===true||this._isWhiteUser(chat):filterFunc(chat));
     const removedUserIds = new Set();
     if (before !== result.length && this._removeNgMatchedUser) {
       const accepted = new Set(result);
       for (const chat of nicoChatArray) {
+        if (this._isWhiteUser(chat)) { continue; }
         if (composite?composite.get(chat)?.legacyRejected:!accepted.has(chat)) { removedUserIds.add(chat.userId); }
       }
     }
@@ -774,6 +812,7 @@ class NicoChatFilter extends Emitter {
   }
   isSafe(nicoChat: NicoFilterEvaluatedChat): boolean {
     const composite=this._getCompositeProjection([nicoChat]);
+    if (this._enable && this._isWhiteUser(nicoChat)) { return true; }
     return composite instanceof Map?
       composite.get(nicoChat)?.visible===true:(this.getFilterFunc())(nicoChat);
   }

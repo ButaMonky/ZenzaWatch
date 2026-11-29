@@ -483,6 +483,12 @@ class VideoControlBar extends Emitter {
     _onSeekBarMouseMove(e) {
         if (!this.state.isDragging) {
             e.stopPropagation();
+            // Task1132: シークバーの上での移動も、操作バーを表示し続ける動きとして伝える（ホバーメニューには伝えない）。
+            const activityTarget = e.currentTarget;
+            const activityWindow = activityTarget?.ownerDocument?.defaultView;
+            if (activityTarget && activityWindow?.CustomEvent) {
+                activityTarget.dispatchEvent(new activityWindow.CustomEvent('zenza-controlbar-activity', { bubbles: true }));
+            }
         }
         const pinned = this._sceneSearchPinnedTime?.();
         let left;
@@ -1950,6 +1956,18 @@ startup.add('VideoControlBar:style', () => {
   body[data-fullscreen-control-bar-mode="always-hide"] .videoControlBar:focus-within {
     opacity: 1;
     background: var(--zt-surface-0, #000);
+  }
+
+  /* Task1132（利用者の提案）: 全画面の「自動」では、マウスを乗せたままでも、動かさなければ時間で隠す。
+     隠れている間は操作を受け付けず、マウスを動かすと下の動画が動きを受け取って再び表示する。
+     シークバーの上での移動は seek-bar 側が zenza-controlbar-activity で知らせる。 */
+  body.is-fullscreen:not([data-fullscreen-control-bar-mode="always-show"]):not([data-fullscreen-control-bar-mode="always-hide"]) .zenzaPlayerContainer:not(.showVideoControlBar):not(.is-controlBarActive):not(.volumeChanging) .videoControlBar:not(.is-dragging):not(.is-action-feedback-only) {
+    opacity: 0;
+    background: none;
+  }
+  body.is-fullscreen:not([data-fullscreen-control-bar-mode="always-show"]):not([data-fullscreen-control-bar-mode="always-hide"]) .zenzaPlayerContainer:not(.showVideoControlBar):not(.is-controlBarActive):not(.volumeChanging) .videoControlBar:not(.is-dragging):not(.is-action-feedback-only),
+  body.is-fullscreen:not([data-fullscreen-control-bar-mode="always-show"]):not([data-fullscreen-control-bar-mode="always-hide"]) .zenzaPlayerContainer:not(.showVideoControlBar):not(.is-controlBarActive):not(.volumeChanging) .videoControlBar:not(.is-dragging):not(.is-action-feedback-only) * {
+    pointer-events: none !important;
   }
 
   .fullscreenControlBarModeMenu {

@@ -258,11 +258,14 @@ const NotificationHistoryPanel = (() => {
     }
     const version = typeof entry.version === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,5}(?:-task\d{1,6})?$/.test(entry.version) ? entry.version : unknown;
     const reason = reasonText(d.reason);
+    // Task1130: 安全モード（すべて既定値）で起きたかどうかで、設定による動作かを切り分けられる。
+    const safeMode = (() => { try { return window.sessionStorage.getItem('ZenzaWatchSafeMode') === '1'; } catch (_) { return false; } })();
     const lines = ['ZenzaWatch 修復レポート', '発生時の版　' + version, '機能　' + feature,
       '段階　' + (phaseLabels.get(String(d.phase)) || (script ? 'スクリプト実行' : unknown)),
       '理由　' + (reason ? reason + '（' + d.reason + '）' : unknown)];
     if (typeof entry.build === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}Z [a-f0-9]{7,40}$/i.test(entry.build))
       lines.push('発生時のビルド　' + entry.build);
+    if (safeMode) lines.push('設定　安全モード（すべて初期設定）で報告を作成');
     if (registeredLabel || script) {
       const times: [string,unknown][] = [
         ['最初の失敗',entry.firstOccurredAt], ['最後の失敗',entry.lastOccurredAt], ['復旧確認',entry.recoveredAt]

@@ -220,6 +220,11 @@ class NicoVideoPlayerDialogView extends Emitter {
       (onControlBarActive as Loose)(e);
       this._scheduleControlBarIdle();
     }, 100));
+    // Task1132: シークバーは mousemove を止めるので、操作バーの表示だけを延ばす合図を別に受け取る。
+    container.addEventListener('zenza-controlbar-activity', _.throttle(() => {
+      (onControlBarActive as Loose)();
+      this._scheduleControlBarIdle();
+    }, 100));
 
     $dialog
       .on('dblclick', (e?: Loose) => {

@@ -924,6 +924,7 @@ CommentListView.__tpl__ = (`
       <span class="menuButton removeComment"     data-command="removeComment" title="コメントを削除">delete</span>
       <span class="menuButton clipBoard"         data-command="clipBoard" title="クリップボードにコピー">copy</span>
       <span class="menuButton addUserIdFilter"   data-command="addUserIdFilter" title="NGユーザー">NGuser</span>
+      <span class="menuButton addUserIdWhitelist" data-command="addUserIdWhitelist" title="ホワイトユーザー（NGに関係なく表示）">White</span>
       <span class="menuButton addWordFilter"     data-command="addWordFilter" title="NGワード">NGword</span>
     </div>
     <div id="listContainerInner"></div>
@@ -1726,7 +1727,7 @@ class CommentPanel extends Emitter {
             item = this._model.findByItemId(itemId);
         }
         const needsItem = ['select', 'clipBoard', 'removeComment',
-            'addUserIdFilter', 'addWordFilter', 'nicoru', 'nicoru-cancel', 'itemDetailRequest'].includes(command);
+            'addUserIdFilter', 'addUserIdWhitelist', 'addWordFilter', 'nicoru', 'nicoru-cancel', 'itemDetailRequest'].includes(command);
         // A menu event can outlive its row after a reload, filter, or video change.
         if (!item && (hasItemId || needsItem)) {
             return;
@@ -1756,6 +1757,10 @@ class CommentPanel extends Emitter {
                     // The dialog has already displayed the server error; keep this row
                     // and consume the expected rejection without an unhandled Promise.
                     .catch(() => { });
+                break;
+            case 'addUserIdWhitelist':
+                // Task1131: 行は消さない（表示はそのまま）
+                this.emit('command', command, item.userId);
                 break;
             case 'addUserIdFilter':
                 this._model.removeItem(item);

@@ -170,6 +170,16 @@ const NicoVideoPlayerDialogCommands = {
       case 'addUserIdFilter':
         this._registerCommentNg('addUserIdFilter', param, 'ユーザーNG');
         break;
+      case 'addUserIdWhitelist': {
+        // Task1131: NGに関係なく表示するユーザー
+        const filter = this._nicoVideoPlayer.filter;
+        if (typeof param !== 'string' || !param.trim()) { break; }
+        const exists = filter.userIdWhitelist.includes(param.trim());
+        filter.addUserIdWhitelist(param);
+        this.execCommand('notify', exists ? 'ホワイトユーザーに登録済みです。' :
+          'ホワイトユーザーに登録しました。このユーザーのコメントはNGに関係なく表示します。');
+        break;
+      }
       case 'addCommandFilter':
         this._registerCommentNg('addCommandFilter', param, 'NGコマンド');
         break;

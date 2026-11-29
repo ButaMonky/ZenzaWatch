@@ -12,7 +12,10 @@ function startOrdinaryRuntime(w, start) {
   }
   let immediate = true;
   try {
-    const setting = key => w.localStorage.getItem('ZenzaWatch_' + key);
+    // Task1130: in safe mode every setting is its default, so saved values must not decide the start either.
+    const safeMode = (() => { try { return w.sessionStorage.getItem('ZenzaWatchSafeMode') === '1' ||
+      new URLSearchParams(w.location.search).get('zenzaSafeMode') === '1'; } catch (_) { return false; } })();
+    const setting = key => safeMode ? null : w.localStorage.getItem('ZenzaWatch_' + key);
     // Match Config's mobile default for link interception. Invalid or inaccessible storage starts immediately.
     const links = setting('overrideWatchLink');
     // Task1108: the takeover of the official player only matters on watch/shorts pages. Elsewhere it can wait for

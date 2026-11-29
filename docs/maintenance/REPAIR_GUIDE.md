@@ -70,6 +70,10 @@ Xのコンソールに `ZENZA_EXT` の `scope: companion` と `overlay: 1` が�
 
 | 症状 | 最初に確かめること | 編集する元ファイル・試験 |
 |---|---|---|
+| 不具合か設定による動作か分からない | 上級者設定の「安全モードで開き直す」（または URL に `?zenzaSafeMode=1`）で同じ操作をする。安全モードで起きなければ設定が原因 | `tools/typescript-stage1/advanced-src/Config.ts`（`safeMode`）・`src/SafeModeNotice.js`・`test/browser/task1130-safe-mode.cjs` |
+| ホワイトユーザーのコメントがNGで消える | NGフィルターがオンか。上級者設定の「NGホワイトユーザーID一覧」にIDが1行1つで入っているか | `tools/typescript-stage1/comment-src/NicoChatFilter.ts` と同じ内容の `packages/zenza/src/commentLayer/NicoChatFilter.js`（`_isWhiteUser`）・`test/unit/Task1131NgWhitelistTest.js` |
+| 全画面でシークバーが隠れない／隠れたまま出ない | 全画面の操作バーの表示が「自動」か。マウスを動かしたときに表示されるか | `tools/typescript-stage1/nico-src/VideoControlBar.ts`（Task1132 の CSS、`zenza-controlbar-activity`）・`NicoVideoPlayerDialogView.ts`・`test/browser/task1132-fullscreen-seekbar-idle.cjs` |
+| ページの一部だけ、クリックでZenzaWatchが開かず動画ページへ移る | Zen ボタンを出す設定では開けるか。開けるなら、ページ側の部品が自分で移動している可能性 | `packages/zenza/src/menu/WatchClickNavigation.ts`（`SELF_NAVIGATING` に部品のクラスを足す）・`test/browser/watch-click-navigation.test.cjs` |
 | 再生していない動画が視聴履歴に残る | 先読み（上級者設定のプレイリストの先読み）をオフにすると消えるか。消えるなら先読みの取得が原因 | `tools/typescript-stage1/nico-src/VideoInfoLoader.ts`（`prefetch` は lazy に `noSideEffect:true`、`adoptPrefetched` が再生時に記録）・`test/unit/WatchV4ResponseTest.js` |
 | ニコニコを開いた直後や再読み込みで白い時間が長い | 同じ検索ページと動画ページで、本体の有効・無効を切り替えてそれぞれ再読み込みする。Chrome の Performance で、HTML の応答開始（TTFB）、最初に内容が描画された時点（FCP）、Zenza の起動時刻を比べる。初めて開いたときと再読み込みは分け、順番を入れ替えて数回確認する。検索では、動画名と最初のサムネイルが見えた時刻も確認する。広告や読み込み中の枠が表示された時点で FCP が記録される場合がある | [描画待ちの条件と単体試験](../../packages/external-playback/ordinary-startup.test.cjs)（`npm run test:external`）・[ページへの読み込み](../../packages/external-playback/build-shells.cjs)・[プレイヤー起動](../../src/boot.js)・[二重読み込みの検査](../../test/browser/task1059-startup-boot.cjs) |
 | 検索結果にZenが出ない、押しても最初の動画が開かない | 検索結果が出た瞬間に一度だけマウスを置き、Zenを一度押す。ボタンが出るまで、クリック後にZenzaの動画要素へ最初の映像が出るまでをそれぞれ確認する。通常の検索リンクは従来の動作を保つ | [ボタンの受付](../../tools/typescript-stage1/nico-src/HoverMenu.ts)・[プレイヤーの準備](../../tools/typescript-stage1/nico-src/initializer.ts)・[動画情報の引き継ぎ試験](../../test/unit/Task1101FirstOpenPageReadTest.js)・[準備中クリックのChrome試験](../../test/browser/task1096-search-startup.cjs) |

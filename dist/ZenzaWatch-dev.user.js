@@ -54,7 +54,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.505-task1129
+// @version        2.7.506-task1133
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -62,7 +62,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // ==/UserScript==
-// build: 2026-11-28 15:29Z a23fa8f4
+// build: 2026-11-29 14:57Z 45d725e0
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2089,7 +2089,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","commandFilter","removeNgMatchedUser","ngComposite.rules","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -3755,6 +3755,8 @@ class ModernAdvancedSettingsModel {
 								['wordRegFilterFlags', '正規表現の適用オプション', { type: 'regex-flags',
 												description: 'i は大文字・小文字を区別しない設定です。通常は初期値の i をおすすめします。m は ^ と $ を改行ごとの先頭・末尾に、s は「.」に改行も含め、u はUnicodeの文字単位を扱います。' }],
 								['userIdFilter', 'NGユーザーID一覧', { type: 'textarea' }],
+								['userIdWhitelist', 'NGホワイトユーザーID一覧', { type: 'textarea',
+												description: '1行に1つ記入したユーザーのコメントは、NGワード・NGユーザー・NG共有・複合NGに関係なく表示します。字幕や解説のコメントをしてくれる人の登録に使えます。コメント一覧の「White」からも登録できます。' }],
 								['commandFilter', 'NGコマンド一覧', { type: 'textarea',
 												description: 'コマンドとはコメントの色・大きさ・表示位置などの指定です。1行に1つ記入すると、その文字列を含むコマンドのコメントがNGになります。現在はNGワードなどとの「いずれかに一致」で判定します（AND条件ではありません）。' }],
 								['removeNgMatchedUser', 'NGに一致する投稿者のコメントを全除外'],
@@ -4018,7 +4020,7 @@ class ModernAdvancedSettingsModel {
 						return 'commentHistory.enabled';
 				}
 				if (key.startsWith('filter.') || ['wordFilter', 'wordRegFilter',
-						'wordRegFilterFlags', 'userIdFilter', 'commandFilter', 'sharedNgLevel',
+						'wordRegFilterFlags', 'userIdFilter', 'userIdWhitelist', 'commandFilter', 'sharedNgLevel',
 						'removeNgMatchedUser', 'ngComposite.rules'].includes(key)) {
 						return 'enableFilter';
 				}
@@ -5042,6 +5044,7 @@ class ModernAdvancedSettingsUI {
 						'</div>',
 						'<div class="zw-modern-footer">',
 						'<span class="zw-modern-dirty" data-zw-dirty>保存済み</span>',
+						'<button class="zw-modern-plainbtn" type="button" data-zw-safe-mode title="保存した設定は消さずに、このタブの間だけすべて初期設定で動かします。不具合が設定によるものかを切り分けられます。">安全モードで開き直す</button>',
 						'<button class="zw-modern-plainbtn" type="button" data-zw-cancel>キャンセル</button>',
 						'<button class="zw-modern-primary" type="button" data-zw-save>変更を保存</button>',
 						'</div>'
@@ -7056,7 +7059,19 @@ class ModernAdvancedSettingsUI {
 				this._renderCards();
 				this._refreshFooter();
 		}
+		_safeModeActive() {
+				try {
+						return this.win.sessionStorage.getItem('ZenzaWatchSafeMode') === '1';
+				}
+				catch (_) {
+						return false;
+				}
+		}
 		_refreshFooter() {
+				const safe = this.root.querySelector('[data-zw-safe-mode]');
+				if (safe) {
+						safe.textContent = this._safeModeActive() ? '安全モードを解除して開き直す' : '安全モードで開き直す';
+				}
 				const changed = this.model.changes().length;
 				const pendingSeek = this._visibleSeekSlots.size;
 				this.root.querySelector('[data-zw-dirty]').textContent = changed ?
@@ -7720,6 +7735,26 @@ class ModernAdvancedSettingsUI {
 						}
 						this._renderCards();
 						this._refreshFooter();
+						return;
+				}
+				if (button.hasAttribute('data-zw-safe-mode')) {
+						const active = this._safeModeActive();
+						if (!active && !this.confirm('安全モードで開き直します。このタブの間だけ、保存した設定を使わずにすべて初期設定で動きます。' +
+								'保存した設定は消えません。安全モード中に変えた設定は保存されません。')) {
+								return;
+						}
+						try {
+								if (active) {
+										this.win.sessionStorage.removeItem('ZenzaWatchSafeMode');
+								}
+								else {
+										this.win.sessionStorage.setItem('ZenzaWatchSafeMode', '1');
+								}
+						}
+						catch (_) {
+								return;
+						}
+						this.win.location.reload();
 						return;
 				}
 				if (button.hasAttribute('data-zw-reset-category')) {
@@ -14187,10 +14222,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.505-task1129';
+    var VER = '2.7.506-task1133';
     const ENV = 'DEV';
 
-    var BUILD = '2026-11-28 15:29Z a23fa8f4';
+    var BUILD = '2026-11-29 14:57Z 45d725e0';
     const DISTRIBUTION = 'legacy';
 
     console.log(
@@ -18343,6 +18378,7 @@ const Config = (() => {
 				wordRegFilter: '',
 				wordRegFilterFlags: 'i',
 				userIdFilter: '',
+				userIdWhitelist: '', // Task1131: NGホワイトユーザー（NGに関係なく表示するユーザーID、1行に1つ）
 				commandFilter: '',
 				removeNgMatchedUser: false, // NGにマッチしたユーザーのコメント全部消す
 				'ngComposite.rules': [], // 上級者向け複合NG・置換（初期状態は既存挙動のまま）
@@ -18578,6 +18614,29 @@ const Config = (() => {
 				DEFAULT_CONFIG['PARAM_CUSTOM_SEEK_' + i] = 0;
 		}
 		Object.assign(DEFAULT_CONFIG, ZenzaCommentHistorySettings.HISTORY_PREFERENCE_DEFAULTS);
+		const SAFE_MODE_KEY = 'ZenzaWatchSafeMode';
+		const safeMode = (() => {
+				try {
+						const requested = new URLSearchParams(location.search).get('zenzaSafeMode');
+						if (requested === '1') {
+								sessionStorage.setItem(SAFE_MODE_KEY, '1');
+						}
+						if (requested === '0') {
+								sessionStorage.removeItem(SAFE_MODE_KEY);
+						}
+						return sessionStorage.getItem(SAFE_MODE_KEY) === '1';
+				}
+				catch (_) {
+						return false;
+				}
+		})();
+		const memoryStorage = () => {
+				const data = {};
+				Object.defineProperty(data, 'removeItem', { value: (key) => { delete data[key]; } });
+				Object.defineProperty(data, 'getItem', { value: (key) => Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null });
+				Object.defineProperty(data, 'setItem', { value: (key, value) => { data[key] = String(value); } });
+				return data;
+		};
 		const config = DataStorage.create(DEFAULT_CONFIG, {
 				normalizeImport: (key, value) => {
 						if (['videoSearch.f_range', 'videoSearch.l_range'].includes(key) &&
@@ -18750,8 +18809,12 @@ const Config = (() => {
 				prefix: PRODUCT,
 				ignoreExportKeys: ['message', 'lastPlayerId', 'lastWatchId', 'debug'],
 				readonly: !location || location.host !== 'www.nicovideo.jp',
-				storage: localStorage
+				storage: safeMode ? memoryStorage() : localStorage
 		});
+		config.safeMode = safeMode;
+		if (safeMode) {
+				config.refresh = async function (key) { return this.getValue(key); };
+		}
 		config.hasStoredValue = function (key) {
 				try {
 						const text = this.storage[this.getStorageKey(key)];
@@ -18868,6 +18931,53 @@ Config.exportToFile = () => {
 };
 const NaviConfig = Config;
 await Config.promise('restore');
+const SafeModeNotice = (() => {
+	const KEY = 'ZenzaWatchSafeMode';
+	const disable = (win = window) => {
+		try { win.sessionStorage.removeItem(KEY); } catch (_) { /* 読めない時は何もしない */ }
+		const url = new URL(win.location.href);
+		if (url.searchParams.has('zenzaSafeMode')) {
+			url.searchParams.delete('zenzaSafeMode');
+			win.location.replace(url.toString());
+		} else {
+			win.location.reload();
+		}
+	};
+	const render = (doc = document) => {
+		if (doc.getElementById('zenzaSafeModeNotice')) return null;
+		const host = doc.createElement('div');
+		host.id = 'zenzaSafeModeNotice';
+		const root = host.attachShadow({mode: 'open'});
+		root.innerHTML = `
+			<style>
+				:host { all: initial; }
+				.bar { position: fixed; left: 50%; top: 8px; transform: translateX(-50%); z-index: 2147483000;
+					display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; box-sizing: border-box;
+					max-width: calc(100vw - 16px); padding: 8px 10px 8px 14px; border-radius: 10px;
+					background: #3a2a00; border: 1px solid #ffb02e; color: #ffe8b8;
+					font: 13px/1.5 system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+				b { color: #fff; }
+				button { min-height: 32px; padding: 0 12px; border-radius: 6px; border: 0; background: #ffb02e; color: #241a00;
+					font: inherit; font-weight: 700; cursor: pointer; }
+				button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+			</style>
+			<div class="bar" role="status">
+				<span><b>ZenzaWatch 安全モード</b>：すべての設定を初期設定で動かしています。保存した設定はそのままで、この間の変更は保存されません。</span>
+				<button type="button">解除して開き直す</button>
+			</div>`;
+		root.querySelector('button').addEventListener('click', () => disable(doc.defaultView));
+		(doc.body || doc.documentElement).append(host);
+		return host;
+	};
+	const show = (active, win = window) => {
+		if (!active || win !== win.top) return;
+		const doc = win.document;
+		if (doc.body) render(doc);
+		else doc.addEventListener('DOMContentLoaded', () => { if (doc.defaultView) render(doc); }, {once: true});
+	};
+	return {show, render, disable, KEY};
+})();
+    SafeModeNotice.show(Config.safeMode === true);
 const uQuery = (() => {
 		const endMap = new WeakMap();
 		const elementsEventMap = new WeakMap();
@@ -40793,6 +40903,7 @@ class NicoVideoPlayer extends Emitter {
 								wordRegFilter: conf.props.wordRegFilter,
 								wordRegFilterFlags: conf.props.wordRegFilterFlags,
 								userIdFilter: conf.props.userIdFilter,
+								userIdWhitelist: conf.props.userIdWhitelist,
 								commandFilter: conf.props.commandFilter,
 								compositeRules: conf.props['ngComposite.rules'],
 								removeNgMatchedUser: conf.props.removeNgMatchedUser,
@@ -45603,6 +45714,11 @@ class VideoControlBar extends Emitter {
 		_onSeekBarMouseMove(e) {
 				if (!this.state.isDragging) {
 						e.stopPropagation();
+						const activityTarget = e.currentTarget;
+						const activityWindow = activityTarget?.ownerDocument?.defaultView;
+						if (activityTarget && activityWindow?.CustomEvent) {
+								activityTarget.dispatchEvent(new activityWindow.CustomEvent('zenza-controlbar-activity', { bubbles: true }));
+						}
 				}
 				const pinned = this._sceneSearchPinnedTime?.();
 				let left;
@@ -46963,6 +47079,17 @@ startup.add('VideoControlBar:style', () => {
 	body[data-fullscreen-control-bar-mode="always-hide"] .videoControlBar:focus-within {
 		opacity: 1;
 		background: var(--zt-surface-0, #000);
+	}
+	/* Task1132（利用者の提案）: 全画面の「自動」では、マウスを乗せたままでも、動かさなければ時間で隠す。
+		隠れている間は操作を受け付けず、マウスを動かすと下の動画が動きを受け取って再び表示する。
+		シークバーの上での移動は seek-bar 側が zenza-controlbar-activity で知らせる。 */
+	body.is-fullscreen:not([data-fullscreen-control-bar-mode="always-show"]):not([data-fullscreen-control-bar-mode="always-hide"]) .zenzaPlayerContainer:not(.showVideoControlBar):not(.is-controlBarActive):not(.volumeChanging) .videoControlBar:not(.is-dragging):not(.is-action-feedback-only) {
+		opacity: 0;
+		background: none;
+	}
+	body.is-fullscreen:not([data-fullscreen-control-bar-mode="always-show"]):not([data-fullscreen-control-bar-mode="always-hide"]) .zenzaPlayerContainer:not(.showVideoControlBar):not(.is-controlBarActive):not(.volumeChanging) .videoControlBar:not(.is-dragging):not(.is-action-feedback-only),
+	body.is-fullscreen:not([data-fullscreen-control-bar-mode="always-show"]):not([data-fullscreen-control-bar-mode="always-hide"]) .zenzaPlayerContainer:not(.showVideoControlBar):not(.is-controlBarActive):not(.volumeChanging) .videoControlBar:not(.is-dragging):not(.is-action-feedback-only) * {
+		pointer-events: none !important;
 	}
 	.fullscreenControlBarModeMenu {
 		display: inline-block;
@@ -50463,9 +50590,11 @@ class NicoChatFilter extends Emitter {
 		this._removeNgMatchedUser = params.removeNgMatchedUser || false;
 		this._wordFilterList = [];
 		this._userIdFilterList = [];
+		this._userIdWhitelist = [];
 		this._commandFilterList = [];
 		this.wordFilterList = params.wordFilter || '';
 		this.userIdFilterList = params.userIdFilter || '';
+		this.userIdWhitelist = params.userIdWhitelist || '';
 		this.commandFilterList = params.commandFilter || '';
 		this._fork0 = typeof params.fork0 === 'boolean' ? params.fork0 : true;
 		this._fork1 = typeof params.fork1 === 'boolean' ? params.fork1 : true;
@@ -50870,6 +50999,31 @@ class NicoChatFilter extends Emitter {
 	get userIdFilterList() {
 		return this._userIdFilterList;
 	}
+	addUserIdWhitelist(text) {
+		const id = String(text || '').trim();
+		if (!id || this._userIdWhitelist.includes(id)) { return; }
+		this._userIdWhitelist = [...this._userIdWhitelist, id];
+		this._onChange();
+	}
+	removeUserIdWhitelist(text) {
+		const id = String(text || '').trim();
+		if (!this._userIdWhitelist.includes(id)) { return; }
+		this._userIdWhitelist = this._userIdWhitelist.filter(v => v !== id);
+		this._onChange();
+	}
+	set userIdWhitelist(list) {
+		const items = typeof list === 'string' ? list.split('\n') : Array.isArray(list) ? list : [];
+		const next = [...new Set(items.map(v => String(v).trim()).filter(Boolean))];
+		if (next.join('\n') === this._userIdWhitelist.join('\n')) { return; }
+		this._userIdWhitelist = next;
+		this._onChange();
+	}
+	get userIdWhitelist() {
+		return this._userIdWhitelist;
+	}
+	_isWhiteUser(nicoChat) {
+		return this._userIdWhitelist.length > 0 && this._userIdWhitelist.includes(String(nicoChat.userId));
+	}
 	addCommandFilter(text) {
 		let before = this._commandFilterList.join('\n');
 		this._commandFilterList.push(text);
@@ -50907,6 +51061,12 @@ class NicoChatFilter extends Emitter {
 		return this._sharedNgLevel;
 	}
 	getFilterFunc() {
+		const ng = this._getNgFilterFunc();
+		if (!this._enable || !this._userIdWhitelist.length) { return ng; }
+		const white = new Set(this._userIdWhitelist);
+		return nicoChat => white.has(String(nicoChat.userId)) || ng(nicoChat);
+	}
+	_getNgFilterFunc() {
 		if (!this._enable) {
 			return () => true;
 		}
@@ -51010,11 +51170,12 @@ class NicoChatFilter extends Emitter {
 		const composite=prepared === undefined ? this._getCompositeProjection(nicoChatArray) : prepared;
 		const filterFunc=composite?this._compositeLegacy:this.getFilterFunc();
 		let result=nicoChatArray.filter(chat=>composite instanceof Map?
-			composite.get(chat)?.visible===true:filterFunc(chat));
+			composite.get(chat)?.visible===true||this._isWhiteUser(chat):filterFunc(chat));
 		const removedUserIds = new Set();
 		if (before !== result.length && this._removeNgMatchedUser) {
 			const accepted = new Set(result);
 			for (const chat of nicoChatArray) {
+				if (this._isWhiteUser(chat)) { continue; }
 				if (composite?composite.get(chat)?.legacyRejected:!accepted.has(chat)) { removedUserIds.add(chat.userId); }
 			}
 		}
@@ -51051,6 +51212,7 @@ class NicoChatFilter extends Emitter {
 	}
 	isSafe(nicoChat) {
 		const composite=this._getCompositeProjection([nicoChat]);
+		if (this._enable && this._isWhiteUser(nicoChat)) { return true; }
 		return composite instanceof Map?
 			composite.get(nicoChat)?.visible===true:(this.getFilterFunc())(nicoChat);
 	}
@@ -55022,6 +55184,7 @@ CommentListView.__tpl__ = (`
 			<span class="menuButton removeComment"     data-command="removeComment" title="コメントを削除">delete</span>
 			<span class="menuButton clipBoard"         data-command="clipBoard" title="クリップボードにコピー">copy</span>
 			<span class="menuButton addUserIdFilter"   data-command="addUserIdFilter" title="NGユーザー">NGuser</span>
+			<span class="menuButton addUserIdWhitelist" data-command="addUserIdWhitelist" title="ホワイトユーザー（NGに関係なく表示）">White</span>
 			<span class="menuButton addWordFilter"     data-command="addWordFilter" title="NGワード">NGword</span>
 		</div>
 		<div id="listContainerInner"></div>
@@ -55779,7 +55942,7 @@ class CommentPanel extends Emitter {
 						item = this._model.findByItemId(itemId);
 				}
 				const needsItem = ['select', 'clipBoard', 'removeComment',
-						'addUserIdFilter', 'addWordFilter', 'nicoru', 'nicoru-cancel', 'itemDetailRequest'].includes(command);
+						'addUserIdFilter', 'addUserIdWhitelist', 'addWordFilter', 'nicoru', 'nicoru-cancel', 'itemDetailRequest'].includes(command);
 				if (!item && (hasItemId || needsItem)) {
 						return;
 				}
@@ -55805,6 +55968,9 @@ class CommentPanel extends Emitter {
 								(new Promise((resolve, reject) => this.emit('deleteChat', { resolve, reject }, item.nicoChat)))
 										.then(() => this._model.removeItem(item))
 										.catch(() => { });
+								break;
+						case 'addUserIdWhitelist':
+								this.emit('command', command, item.userId);
 								break;
 						case 'addUserIdFilter':
 								this._model.removeItem(item);
@@ -67601,11 +67767,19 @@ const NotificationHistoryPanel = (() => {
 				}
 				const version = typeof entry.version === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,5}(?:-task\d{1,6})?$/.test(entry.version) ? entry.version : unknown;
 				const reason = reasonText(d.reason);
+				const safeMode = (() => { try {
+						return window.sessionStorage.getItem('ZenzaWatchSafeMode') === '1';
+				}
+				catch (_) {
+						return false;
+				} })();
 				const lines = ['ZenzaWatch 修復レポート', '発生時の版　' + version, '機能　' + feature,
 						'段階　' + (phaseLabels.get(String(d.phase)) || (script ? 'スクリプト実行' : unknown)),
 						'理由　' + (reason ? reason + '（' + d.reason + '）' : unknown)];
 				if (typeof entry.build === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}Z [a-f0-9]{7,40}$/i.test(entry.build))
 						lines.push('発生時のビルド　' + entry.build);
+				if (safeMode)
+						lines.push('設定　安全モード（すべて初期設定）で報告を作成');
 				if (registeredLabel || script) {
 						const times = [
 								['最初の失敗', entry.firstOccurredAt], ['最後の失敗', entry.lastOccurredAt], ['復旧確認', entry.recoveredAt]
@@ -70136,6 +70310,10 @@ class NicoVideoPlayerDialogView extends Emitter {
 						onMouseMove(e);
 						onMouseMoveEnd(e);
 						onControlBarActive(e);
+						this._scheduleControlBarIdle();
+				}, 100));
+				container.addEventListener('zenza-controlbar-activity', _.throttle(() => {
+						onControlBarActive();
 						this._scheduleControlBarIdle();
 				}, 100));
 				$dialog
@@ -72913,6 +73091,7 @@ const NicoVideoPlayerDialogComments = {
 				config.props.enableFilter = filter.isEnable;
 				config.props.wordFilter = filter.wordFilterList;
 				config.props.userIdFilter = filter.userIdFilterList;
+				config.props.userIdWhitelist = (filter.userIdWhitelist || []).join('\n');
 				config.props.commandFilter = filter.commandFilterList;
 				this.emit('commentFilterChange', filter);
 		},
@@ -73883,6 +74062,17 @@ const NicoVideoPlayerDialogCommands = {
 								case 'addUserIdFilter':
 										this._registerCommentNg('addUserIdFilter', param, 'ユーザーNG');
 										break;
+								case 'addUserIdWhitelist': {
+										const filter = this._nicoVideoPlayer.filter;
+										if (typeof param !== 'string' || !param.trim()) {
+												break;
+										}
+										const exists = filter.userIdWhitelist.includes(param.trim());
+										filter.addUserIdWhitelist(param);
+										this.execCommand('notify', exists ? 'ホワイトユーザーに登録済みです。' :
+												'ホワイトユーザーに登録しました。このユーザーのコメントはNGに関係なく表示します。');
+										break;
+								}
 								case 'addCommandFilter':
 										this._registerCommentNg('addCommandFilter', param, 'NGコマンド');
 										break;
@@ -74496,6 +74686,9 @@ class NicoVideoPlayerDialog extends Emitter {
 								break;
 						case 'userIdFilter':
 								filter.userIdFilterList = value;
+								break;
+						case 'userIdWhitelist':
+								filter.userIdWhitelist = value;
 								break;
 						case 'commandFilter':
 								filter.commandFilterList = value;
@@ -88490,10 +88683,15 @@ class WatchClickNavigation {
 	static install(w                            )       {
 		if (!this.bridges.has(w)) this.bridges.set(w, new OfficialHeaderClickBridge(w));
 	}
+	static SELF_NAVIGATING = '[class~="TimelineItem-contentBody"]';
 	static begin(w                            , event            , _watchId        , launch            )       {
 		this.install(w);
 		event.preventDefault();
-		this.bridges.get(w) .claim(event);
+		const claim = this.bridges.get(w) .claim(event);
+		if (claim.mode === 'ordinary' && event.composedPath().some(node =>
+			typeof (node           )?.matches === 'function' && (node           ).matches(this.SELF_NAVIGATING))) {
+			event.stopPropagation();
+		}
 		w.setTimeout(launch, 0);
 	}
 }
@@ -95369,7 +95567,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.505-task1129",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.506-task1133",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}
@@ -95383,7 +95581,10 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
   }
   let immediate = true;
   try {
-    const setting = key => w.localStorage.getItem('ZenzaWatch_' + key);
+    // Task1130: in safe mode every setting is its default, so saved values must not decide the start either.
+    const safeMode = (() => { try { return w.sessionStorage.getItem('ZenzaWatchSafeMode') === '1' ||
+      new URLSearchParams(w.location.search).get('zenzaSafeMode') === '1'; } catch (_) { return false; } })();
+    const setting = key => safeMode ? null : w.localStorage.getItem('ZenzaWatch_' + key);
     // Match Config's mobile default for link interception. Invalid or inaccessible storage starts immediately.
     const links = setting('overrideWatchLink');
     // Task1108: the takeover of the official player only matters on watch/shorts pages. Elsewhere it can wait for

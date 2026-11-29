@@ -18,7 +18,7 @@ import {UiVisibilityRegistry} from './UiVisibilityRegistry';
 import {SceneSearchPreferences} from '../packages/zenza/src/sceneSearch/SceneSearchPreferences';
 import {NgCompositeRules} from './NgCompositeRules';
 
-const location = {host: 'www.nicovideo.jp'};
+const location = {host: 'www.nicovideo.jp', search: ''};
 const navigator = {} as Navigator;
 const window = {console: console} as unknown as Window;
 // let console = window.console;
@@ -168,6 +168,7 @@ const Config = (() => {
     wordRegFilter: '',
     wordRegFilterFlags: 'i',
     userIdFilter: '',
+    userIdWhitelist: '', // Task1131: NGホワイトユーザー（NGに関係なく表示するユーザーID、1行に1つ）
     commandFilter: '',
     removeNgMatchedUser: false, // NGにマッチしたユーザーのコメント全部消す
     'ngComposite.rules': [], // 上級者向け複合NG・置換（初期状態は既存挙動のまま）
@@ -551,6 +552,27 @@ const Config = (() => {
 
   Object.assign(DEFAULT_CONFIG, ZenzaCommentHistorySettings.HISTORY_PREFERENCE_DEFAULTS);
 
+  // Task1130: 安全モード。このタブの間だけ、保存した設定を読まずにすべて既定値で動かす（不具合か設定かの切り分け用）。
+  // 保存済みの設定は消さず、変更もこのタブの中だけで保存しない。URL の ?zenzaSafeMode=1 / 0、上級者設定の
+  // 「安全モードで開き直す」、安全モード中の案内の「解除」で切り替える（キーは SafeModeNotice.js と共通）。
+  const SAFE_MODE_KEY = 'ZenzaWatchSafeMode';
+  const safeMode = (() => {
+    try {
+      const requested = new URLSearchParams(location.search).get('zenzaSafeMode');
+      if (requested === '1') { sessionStorage.setItem(SAFE_MODE_KEY, '1'); }
+      if (requested === '0') { sessionStorage.removeItem(SAFE_MODE_KEY); }
+      return sessionStorage.getItem(SAFE_MODE_KEY) === '1';
+    } catch (_) { return false; }
+  })();
+  const memoryStorage = (): Record<string, unknown> => {
+    const data: Record<string, string> = {};
+    Object.defineProperty(data, 'removeItem', {value: (key: string) => { delete data[key]; }});
+    Object.defineProperty(data, 'getItem', {value: (key: string) =>
+      Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null});
+    Object.defineProperty(data, 'setItem', {value: (key: string, value: string) => { data[key] = String(value); }});
+    return data;
+  };
+
   const config = DataStorage.create(
     DEFAULT_CONFIG,
     {
@@ -680,9 +702,14 @@ const Config = (() => {
       prefix: PRODUCT,
       ignoreExportKeys: ['message', 'lastPlayerId', 'lastWatchId', 'debug'],
       readonly: !location || location.host !== 'www.nicovideo.jp',
-      storage: localStorage
+      storage: safeMode ? memoryStorage() as unknown as Storage : localStorage
     }
   );
+  config.safeMode = safeMode;
+  if (safeMode) {
+    // 他のタブで保存された設定も取り込まない。
+    config.refresh = async function(key: string) { return this.getValue(key); };
+  }
   config.hasStoredValue = function(key: string) {
     try {
       const text = this.storage[this.getStorageKey(key)];

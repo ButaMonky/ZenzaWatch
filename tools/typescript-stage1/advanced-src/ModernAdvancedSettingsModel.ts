@@ -681,6 +681,8 @@ class ModernAdvancedSettingsModel {
         ['wordRegFilterFlags','正規表現の適用オプション',{type:'regex-flags',
           description:'i は大文字・小文字を区別しない設定です。通常は初期値の i をおすすめします。m は ^ と $ を改行ごとの先頭・末尾に、s は「.」に改行も含め、u はUnicodeの文字単位を扱います。'}],
         ['userIdFilter','NGユーザーID一覧',{type:'textarea'}],
+        ['userIdWhitelist','NGホワイトユーザーID一覧',{type:'textarea',
+          description:'1行に1つ記入したユーザーのコメントは、NGワード・NGユーザー・NG共有・複合NGに関係なく表示します。字幕や解説のコメントをしてくれる人の登録に使えます。コメント一覧の「White」からも登録できます。'}],
         ['commandFilter','NGコマンド一覧',{type:'textarea',
           description:'コマンドとはコメントの色・大きさ・表示位置などの指定です。1行に1つ記入すると、その文字列を含むコマンドのコメントがNGになります。現在はNGワードなどとの「いずれかに一致」で判定します（AND条件ではありません）。'}],
         ['removeNgMatchedUser','NGに一致する投稿者のコメントを全除外'],
@@ -927,7 +929,7 @@ class ModernAdvancedSettingsModel {
       return 'commentHistory.enabled';
     }
     if(key.startsWith('filter.') || ['wordFilter','wordRegFilter',
-      'wordRegFilterFlags','userIdFilter','commandFilter','sharedNgLevel',
+      'wordRegFilterFlags','userIdFilter','userIdWhitelist','commandFilter','sharedNgLevel',
       'removeNgMatchedUser','ngComposite.rules'].includes(key)) { return 'enableFilter'; }
     const direct: Record<string,string>={
       'supporterCredit.enable':'uaa.enable',

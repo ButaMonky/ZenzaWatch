@@ -64,6 +64,7 @@ const NicoVideoPlayerDialogComments = {
     config.props.enableFilter = filter.isEnable;
     config.props.wordFilter = filter.wordFilterList;
     config.props.userIdFilter = filter.userIdFilterList;
+    config.props.userIdWhitelist = (filter.userIdWhitelist || []).join('\n');
     config.props.commandFilter = filter.commandFilterList;
     this.emit('commentFilterChange', filter);
   },

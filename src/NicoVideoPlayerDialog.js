@@ -380,6 +380,9 @@ class NicoVideoPlayerDialog extends Emitter {
             case 'userIdFilter':
                 filter.userIdFilterList = value;
                 break;
+            case 'userIdWhitelist':
+                filter.userIdWhitelist = value;
+                break;
             case 'commandFilter':
                 filter.commandFilterList = value;
                 break;

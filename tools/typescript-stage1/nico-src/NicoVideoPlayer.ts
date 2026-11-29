@@ -99,6 +99,7 @@ class NicoVideoPlayer extends Emitter {
         wordRegFilter: conf.props.wordRegFilter,
         wordRegFilterFlags: conf.props.wordRegFilterFlags,
         userIdFilter: conf.props.userIdFilter,
+        userIdWhitelist: conf.props.userIdWhitelist,
         commandFilter: conf.props.commandFilter,
         compositeRules: conf.props['ngComposite.rules'],
         removeNgMatchedUser: conf.props.removeNgMatchedUser,

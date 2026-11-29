@@ -498,6 +498,8 @@ class ModernAdvancedSettingsUI {
             '</div>',
             '<div class="zw-modern-footer">',
             '<span class="zw-modern-dirty" data-zw-dirty>保存済み</span>',
+            // Task1130: 安全モード（このタブの間だけ、すべての設定を既定値で動かす）
+            '<button class="zw-modern-plainbtn" type="button" data-zw-safe-mode title="保存した設定は消さずに、このタブの間だけすべて初期設定で動かします。不具合が設定によるものかを切り分けられます。">安全モードで開き直す</button>',
             '<button class="zw-modern-plainbtn" type="button" data-zw-cancel>キャンセル</button>',
             '<button class="zw-modern-primary" type="button" data-zw-save>変更を保存</button>',
             '</div>'
@@ -2533,7 +2535,19 @@ class ModernAdvancedSettingsUI {
         this._renderCards();
         this._refreshFooter();
     }
+    _safeModeActive() {
+        try {
+            return this.win.sessionStorage.getItem('ZenzaWatchSafeMode') === '1';
+        }
+        catch (_) {
+            return false;
+        }
+    }
     _refreshFooter() {
+        const safe = this.root.querySelector('[data-zw-safe-mode]');
+        if (safe) {
+            safe.textContent = this._safeModeActive() ? '安全モードを解除して開き直す' : '安全モードで開き直す';
+        }
         const changed = this.model.changes().length;
         const pendingSeek = this._visibleSeekSlots.size;
         this.root.querySelector('[data-zw-dirty]').textContent = changed ?
@@ -3197,6 +3211,26 @@ class ModernAdvancedSettingsUI {
             }
             this._renderCards();
             this._refreshFooter();
+            return;
+        }
+        if (button.hasAttribute('data-zw-safe-mode')) {
+            const active = this._safeModeActive();
+            if (!active && !this.confirm('安全モードで開き直します。このタブの間だけ、保存した設定を使わずにすべて初期設定で動きます。' +
+                '保存した設定は消えません。安全モード中に変えた設定は保存されません。')) {
+                return;
+            }
+            try {
+                if (active) {
+                    this.win.sessionStorage.removeItem('ZenzaWatchSafeMode');
+                }
+                else {
+                    this.win.sessionStorage.setItem('ZenzaWatchSafeMode', '1');
+                }
+            }
+            catch (_) {
+                return;
+            }
+            this.win.location.reload();
             return;
         }
         if (button.hasAttribute('data-zw-reset-category')) {

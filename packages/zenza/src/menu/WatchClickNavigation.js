@@ -67,10 +67,17 @@ class WatchClickNavigation {
   static install(w                            )       {
     if (!this.bridges.has(w)) this.bridges.set(w, new OfficialHeaderClickBridge(w));
   }
+  // Task1133: ページ側の部品のうち、取り消し（preventDefault）を見ずにログを送ってから location.href で
+  // 自分で移動するもの。ここだけはクリックをページへ渡さない（マイページ・ユーザーページの「新着」タブ）。
+  static SELF_NAVIGATING = '[class~="TimelineItem-contentBody"]';
   static begin(w                            , event            , _watchId        , launch            )       {
     this.install(w);
     event.preventDefault();
-    this.bridges.get(w) .claim(event);
+    const claim = this.bridges.get(w) .claim(event);
+    if (claim.mode === 'ordinary' && event.composedPath().some(node =>
+      typeof (node           )?.matches === 'function' && (node           ).matches(this.SELF_NAVIGATING))) {
+      event.stopPropagation();
+    }
     w.setTimeout(launch, 0);
   }
 }

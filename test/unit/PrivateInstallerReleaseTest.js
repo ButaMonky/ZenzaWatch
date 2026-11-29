@@ -52,11 +52,11 @@ describe('Task928 private backup with public-only update destinations', () => {
   });
   it('records the reviewed build versions of the five installers', () => {
     const wanted = {
-      'ZenzaWatch-dev':'2.7.505-task1129',
+      'ZenzaWatch-dev':'2.7.506-task1133',
       'ZenzaHLS':'0.1.0-task997',
       'MylistPocket':'0.5.104-task1120',
       'ZenzaAdvancedSettings':'0.4.0-task993',
-      'ZenzaBlogPartsButton':'1.1.79-task1129'
+      'ZenzaBlogPartsButton':'1.1.80-task1133'
     };
     for (const [name,version] of Object.entries(wanted)) {
       assert.strictEqual(meta(name).version, version, name);

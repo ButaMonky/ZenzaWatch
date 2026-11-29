@@ -37,6 +37,8 @@ const stubs={
       exportConfig?: () => unknown;
       importConfig?: (value: unknown) => unknown;
       exportToFile?: () => void;
+      safeMode?: boolean;
+      refresh?: (key:string) => Promise<unknown>;
     }
     export declare const DataStorage: {
       create(defaults: Record<string,unknown>, options: {

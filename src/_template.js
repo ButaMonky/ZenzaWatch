@@ -33,7 +33,7 @@
 // @exclude        *://ext.nicovideo.jp/thumb_channel/*
 // @grant          none
 // @author         segabito
-// @version        2.7.505-task1129
+// @version        2.7.506-task1133
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // ==/UserScript==
@@ -43,6 +43,7 @@ import {Config, NaviConfig} from './Config';
 import {uQuery, uq} from '../packages/lib/src/uQuery';
 import {util} from './util';
 import {DistributionNotice} from './DistributionNotice';
+import {SafeModeNotice} from './SafeModeNotice';
 import {components} from '../packages/components/src/index';
 import * as bundledPlayerUi from '../packages/components/src/dll.js';
 import {PlayerState} from './State';
@@ -180,6 +181,8 @@ AntiPrototypeJs();
 
 //@require Config
 await Config.promise('restore');
+    //@require SafeModeNotice
+    SafeModeNotice.show(Config.safeMode === true);
 //@require uQuery
 
     Object.assign(ZenzaWatch, {

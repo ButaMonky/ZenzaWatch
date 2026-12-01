@@ -107,7 +107,7 @@ const NicoVideoPlayerDialogCommands = {
           break;
         }
         // 連続再生中の open() は「プレイリストに入れるだけ」になるので、今すぐ開く指定にする
-          this.open(target.id, {openNow: true});
+        this.open(target.id, {openNow: true});
         break;
       }
       case 'shufflePlaylist':

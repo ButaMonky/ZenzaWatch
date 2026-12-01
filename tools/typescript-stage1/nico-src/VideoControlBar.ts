@@ -1700,34 +1700,82 @@ util.addStyle(`
   .zenzaPlayerContainer:not(.is-playlistNextAvailable) .nextVideo.playControl {
     cursor: default;
   }
-  /* Task1140: 前後ボタンに乗せた時の動画（サムネイルとタイトル） */
-  .videoControlBar .tooltip.is-videoPreview {
-    /* 表示・非表示は今までの .tooltip の決まりのまま（display は変えない） */
+  /* Task1148: 前後ボタンに乗せた時の動画（A案: ボタンの真上に縦長のふきだし）。
+     見出しはボタンの説明（ショートカットキー付き）をそのまま使い、説明の文字は隠す。
+     左右は画面からはみ出さないよう JS で --pop-shift を入れる。 */
+  .videoControlBar .controlButton > .videoPreviewPop {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 12px);
     width: 176px;
+    box-sizing: border-box;
+    padding: 6px;
+    transform: translateX(calc(-50% + var(--pop-shift, 0px)));
+    background: var(--zt-overlay-dark, rgba(17, 17, 17, 0.96));
+    border: 1px solid var(--zt-border, #666);
+    border-radius: 6px;
+    color: var(--zt-text-0, #eee);
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: left;
     white-space: normal;
-    text-align: center;
-    line-height: 1.3;
+    text-shadow: none;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+    z-index: 10;
   }
-  .videoControlBar .tooltip .tooltipVideoThumb {
+  .videoControlBar .controlButton:hover > .videoPreviewPop {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.15s ease 0.2s, visibility 0s linear 0.2s;
+  }
+  .videoControlBar .controlButton.has-videoPreview:hover > .tooltip {
+    display: none !important;
+  }
+  .videoControlBar .videoPreviewPop-thumb {
     display: block;
-    margin: 0 auto 2px;
-    width: 160px;
+    width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     border-radius: 3px;
+    background: var(--zt-surface-2, #333);
   }
-  .videoControlBar .tooltip .tooltipVideoLabel {
+  .videoControlBar .videoPreviewPop-thumb[hidden] {
+    display: none;
+  }
+  .videoControlBar .videoPreviewPop-thumb[hidden] + .videoPreviewPop-label {
+    margin-top: 0;
+  }
+  .videoControlBar .videoPreviewPop-label {
     display: block;
+    margin-top: 4px;
+    color: var(--zt-text-2, #aaa);
     font-size: 11px;
-    opacity: 0.8;
   }
-  .videoControlBar .tooltip .tooltipVideoTitle {
-    font-weight: bold;
+  .videoControlBar .videoPreviewPop-title {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
     overflow-wrap: anywhere;
+    font-weight: bold;
+  }
+  .videoControlBar .videoPreviewPop.is-empty .videoPreviewPop-title {
+    font-weight: normal;
+    color: var(--zt-text-2, #bbb);
+  }
+  .videoControlBar .videoPreviewPop-arrow {
+    position: absolute;
+    left: calc(50% - var(--pop-shift, 0px) - 5px);
+    bottom: -6px;
+    width: 10px;
+    height: 10px;
+    background: var(--zt-overlay-dark, rgba(17, 17, 17, 0.96));
+    border-right: 1px solid var(--zt-border, #666);
+    border-bottom: 1px solid var(--zt-border, #666);
+    transform: rotate(45deg);
   }
 
   .prevVideo,
@@ -1735,15 +1783,21 @@ util.addStyle(`
     font-size: 23px;
   }
 
-  /* Task1134: シリーズの前後の動画がある時だけ出す（プレイリストの有無とは関係しない） */
+  /* Task1134/1148: シリーズの前後の動画ボタン（プレイリストの有無とは関係しない）。
+     前後の動画が無い時は消さずにグレーにする（プレイリストの前後ボタンと同じ）。 */
   .seriesPrevVideo.playControl,
   .seriesNextVideo.playControl {
-    display: none;
+    display: inline-block;
     font-size: 17px;
   }
-  .is-seriesPrevAvailable .seriesPrevVideo.playControl,
-  .is-seriesNextAvailable .seriesNextVideo.playControl {
-    display: inline-block;
+  .zenzaPlayerContainer:not(.is-seriesPrevAvailable) .seriesPrevVideo.playControl .controlButtonInner,
+  .zenzaPlayerContainer:not(.is-seriesNextAvailable) .seriesNextVideo.playControl .controlButtonInner {
+    opacity: 0.3;
+    filter: grayscale(1);
+  }
+  .zenzaPlayerContainer:not(.is-seriesPrevAvailable) .seriesPrevVideo.playControl,
+  .zenzaPlayerContainer:not(.is-seriesNextAvailable) .seriesNextVideo.playControl {
+    cursor: default;
   }
   .prevVideo .controlButtonInner {
     transform: scaleX(-1);

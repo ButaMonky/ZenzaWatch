@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.510-task1147
+// @version        2.7.511-task1148
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-01 12:39Z e0245ef1
+// build: 2026-12-01 13:21Z c875c58c
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -14246,10 +14246,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.510-task1147';
+    var VER = '2.7.511-task1148';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-01 12:39Z e0245ef1';
+    var BUILD = '2026-12-01 13:21Z c875c58c';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -46888,48 +46888,102 @@ startup.add('VideoControlBar:style', () => {
 	.zenzaPlayerContainer:not(.is-playlistNextAvailable) .nextVideo.playControl {
 		cursor: default;
 	}
-	/* Task1140: 前後ボタンに乗せた時の動画（サムネイルとタイトル） */
-	.videoControlBar .tooltip.is-videoPreview {
-		/* 表示・非表示は今までの .tooltip の決まりのまま（display は変えない） */
+	/* Task1148: 前後ボタンに乗せた時の動画（A案: ボタンの真上に縦長のふきだし）。
+		見出しはボタンの説明（ショートカットキー付き）をそのまま使い、説明の文字は隠す。
+		左右は画面からはみ出さないよう JS で --pop-shift を入れる。 */
+	.videoControlBar .controlButton > .videoPreviewPop {
+		position: absolute;
+		left: 50%;
+		bottom: calc(100% + 12px);
 		width: 176px;
+		box-sizing: border-box;
+		padding: 6px;
+		transform: translateX(calc(-50% + var(--pop-shift, 0px)));
+		background: var(--zt-overlay-dark, rgba(17, 17, 17, 0.96));
+		border: 1px solid var(--zt-border, #666);
+		border-radius: 6px;
+		color: var(--zt-text-0, #eee);
+		font-size: 11px;
+		line-height: 1.35;
+		text-align: left;
 		white-space: normal;
-		text-align: center;
-		line-height: 1.3;
+		text-shadow: none;
+		pointer-events: none;
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+		z-index: 10;
 	}
-	.videoControlBar .tooltip .tooltipVideoThumb {
+	.videoControlBar .controlButton:hover > .videoPreviewPop {
+		opacity: 1;
+		visibility: visible;
+		transition: opacity 0.15s ease 0.2s, visibility 0s linear 0.2s;
+	}
+	.videoControlBar .controlButton.has-videoPreview:hover > .tooltip {
+		display: none !important;
+	}
+	.videoControlBar .videoPreviewPop-thumb {
 		display: block;
-		margin: 0 auto 2px;
-		width: 160px;
+		width: 100%;
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
 		border-radius: 3px;
+		background: var(--zt-surface-2, #333);
 	}
-	.videoControlBar .tooltip .tooltipVideoLabel {
+	.videoControlBar .videoPreviewPop-thumb[hidden] {
+		display: none;
+	}
+	.videoControlBar .videoPreviewPop-thumb[hidden] + .videoPreviewPop-label {
+		margin-top: 0;
+	}
+	.videoControlBar .videoPreviewPop-label {
 		display: block;
+		margin-top: 4px;
+		color: var(--zt-text-2, #aaa);
 		font-size: 11px;
-		opacity: 0.8;
 	}
-	.videoControlBar .tooltip .tooltipVideoTitle {
-		font-weight: bold;
+	.videoControlBar .videoPreviewPop-title {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		overflow: hidden;
 		overflow-wrap: anywhere;
+		font-weight: bold;
+	}
+	.videoControlBar .videoPreviewPop.is-empty .videoPreviewPop-title {
+		font-weight: normal;
+		color: var(--zt-text-2, #bbb);
+	}
+	.videoControlBar .videoPreviewPop-arrow {
+		position: absolute;
+		left: calc(50% - var(--pop-shift, 0px) - 5px);
+		bottom: -6px;
+		width: 10px;
+		height: 10px;
+		background: var(--zt-overlay-dark, rgba(17, 17, 17, 0.96));
+		border-right: 1px solid var(--zt-border, #666);
+		border-bottom: 1px solid var(--zt-border, #666);
+		transform: rotate(45deg);
 	}
 	.prevVideo,
 	.nextVideo {
 		font-size: 23px;
 	}
-	/* Task1134: シリーズの前後の動画がある時だけ出す（プレイリストの有無とは関係しない） */
+	/* Task1134/1148: シリーズの前後の動画ボタン（プレイリストの有無とは関係しない）。
+		前後の動画が無い時は消さずにグレーにする（プレイリストの前後ボタンと同じ）。 */
 	.seriesPrevVideo.playControl,
 	.seriesNextVideo.playControl {
-		display: none;
+		display: inline-block;
 		font-size: 17px;
 	}
-	.is-seriesPrevAvailable .seriesPrevVideo.playControl,
-	.is-seriesNextAvailable .seriesNextVideo.playControl {
-		display: inline-block;
+	.zenzaPlayerContainer:not(.is-seriesPrevAvailable) .seriesPrevVideo.playControl .controlButtonInner,
+	.zenzaPlayerContainer:not(.is-seriesNextAvailable) .seriesNextVideo.playControl .controlButtonInner {
+		opacity: 0.3;
+		filter: grayscale(1);
+	}
+	.zenzaPlayerContainer:not(.is-seriesPrevAvailable) .seriesPrevVideo.playControl,
+	.zenzaPlayerContainer:not(.is-seriesNextAvailable) .seriesNextVideo.playControl {
+		cursor: default;
 	}
 	.prevVideo .controlButtonInner {
 		transform: scaleX(-1);
@@ -74349,6 +74403,30 @@ const NicoVideoPlayerDialogNicoadEnd = {
 				}
 				return view;
 		},
+		_placeVideoPreviewPop(button) {
+				const pop = button.querySelector(':scope > .videoPreviewPop');
+				if (!pop) {
+						return;
+				}
+				const tip = button.querySelector(':scope > .tooltip, .tooltip');
+				const label = (tip?.textContent || '').trim();
+				const labelEl = pop.querySelector('.videoPreviewPop-label');
+				if (labelEl.textContent !== label) {
+						labelEl.textContent = label;
+				}
+				pop.style.setProperty('--pop-shift', '0px');
+				const rect = pop.getBoundingClientRect();
+				const view = button.ownerDocument.documentElement.clientWidth || window.innerWidth;
+				const margin = 8;
+				let shift = 0;
+				if (rect.left < margin) {
+						shift = margin - rect.left;
+				}
+				else if (rect.right > view - margin) {
+						shift = view - margin - rect.right;
+				}
+				pop.style.setProperty('--pop-shift', `${Math.round(shift)}px`);
+		},
 		_hideNextVideoNotice() {
 				const view = this._nextNotice;
 				this._nextNotice = null;
@@ -74386,36 +74464,43 @@ const NicoVideoPlayerDialogNicoadEnd = {
 						return;
 				}
 				this._neighbourKey = key;
-				const fill = (selector, base, item, empty) => {
-						const tip = root.querySelector(`${selector} .tooltip`);
-						if (!tip) {
+				const fill = (selector, item, empty) => {
+						const button = root.querySelector(`.controlButton${selector}`);
+						if (!button) {
 								return;
 						}
-						tip.replaceChildren();
-						tip.classList.toggle('is-videoPreview', !!item);
-						if (!item) {
-								tip.textContent = empty;
-								return;
+						let pop = button.querySelector(':scope > .videoPreviewPop');
+						if (!pop) {
+								pop = document.createElement('div');
+								pop.className = 'videoPreviewPop';
+								pop.setAttribute('aria-hidden', 'true');
+								pop.innerHTML = '<img class="videoPreviewPop-thumb" alt=""><span class="videoPreviewPop-label"></span>' +
+										'<span class="videoPreviewPop-title"></span><i class="videoPreviewPop-arrow"></i>';
+								button.append(pop);
 						}
-						if (item.thumbnail) {
-								const img = document.createElement('img');
-								img.className = 'tooltipVideoThumb';
-								img.src = item.thumbnail;
-								img.alt = '';
-								tip.append(img);
+						if (button.dataset.videoPreviewBound !== '1') {
+								button.dataset.videoPreviewBound = '1';
+								button.addEventListener('mouseenter', () => this._placeVideoPreviewPop(button));
 						}
-						const label = document.createElement('span');
-						label.className = 'tooltipVideoLabel';
-						label.textContent = base;
-						const title = document.createElement('span');
-						title.className = 'tooltipVideoTitle';
-						title.textContent = item.title;
-						tip.append(label, title);
+						const thumb = pop.querySelector('.videoPreviewPop-thumb');
+						if (item?.thumbnail) {
+								if (thumb.getAttribute('src') !== item.thumbnail) {
+										thumb.src = item.thumbnail;
+								}
+								thumb.hidden = false;
+						}
+						else {
+								thumb.removeAttribute('src');
+								thumb.hidden = true;
+						}
+						pop.classList.toggle('is-empty', !item);
+						pop.querySelector('.videoPreviewPop-title').textContent = item ? item.title : empty;
+						button.classList.add('has-videoPreview');
 				};
-				fill('.prevVideo', '前の動画', prev, 'プレイリストに前の動画はありません');
-				fill('.nextVideo', '次の動画', next, 'プレイリストに次の動画はありません');
-				fill('.seriesPrevVideo', 'シリーズの前の動画', seriesPrev && { title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev) }, 'シリーズの前の動画');
-				fill('.seriesNextVideo', 'シリーズの次の動画', seriesNext && { title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext) }, 'シリーズの次の動画');
+				fill('.prevVideo', prev, 'プレイリストに前の動画はありません');
+				fill('.nextVideo', next, 'プレイリストに次の動画はありません');
+				fill('.seriesPrevVideo', seriesPrev && { title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev) }, 'シリーズの前の動画はありません');
+				fill('.seriesNextVideo', seriesNext && { title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext) }, 'シリーズの次の動画はありません');
 		},
 };
 const NicoVideoPlayerDialogCommands = {
@@ -96458,7 +96543,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.510-task1147",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.511-task1148",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

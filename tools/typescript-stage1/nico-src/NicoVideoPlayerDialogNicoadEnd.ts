@@ -205,6 +205,26 @@ const NicoVideoPlayerDialogNicoadEnd = {
     }
     return view;
   },
+  /**
+   * Task1148: 乗せた時、見出しをボタンの説明（ショートカットキー付き）にそろえ、
+   * ふきだしが画面の左右からはみ出さないようにずらす。
+   */
+  _placeVideoPreviewPop(this: Dialog, button: HTMLElement) {
+    const pop = button.querySelector(':scope > .videoPreviewPop') as HTMLElement | null;
+    if (!pop) { return; }
+    const tip = button.querySelector(':scope > .tooltip, .tooltip') as HTMLElement | null;
+    const label = (tip?.textContent || '').trim();
+    const labelEl = pop.querySelector('.videoPreviewPop-label') as HTMLElement;
+    if (labelEl.textContent !== label) { labelEl.textContent = label; }
+    pop.style.setProperty('--pop-shift', '0px');
+    const rect = pop.getBoundingClientRect();
+    const view = button.ownerDocument.documentElement.clientWidth || window.innerWidth;
+    const margin = 8;
+    let shift = 0;
+    if (rect.left < margin) { shift = margin - rect.left; }
+    else if (rect.right > view - margin) { shift = view - margin - rect.right; }
+    pop.style.setProperty('--pop-shift', `${Math.round(shift)}px`);
+  },
   _hideNextVideoNotice(this: Dialog) {
     const view = this._nextNotice;
     this._nextNotice = null;
@@ -237,31 +257,40 @@ const NicoVideoPlayerDialogNicoadEnd = {
       document.querySelector('.zenzaVideoPlayerDialog .videoControlBar') : null;
     if (!root) { return; }
     this._neighbourKey = key;
-    const fill = (selector: string, base: string, item: {title: string; thumbnail: string} | null, empty: string) => {
-      const tip = root.querySelector(`${selector} .tooltip`) as HTMLElement | null;
-      if (!tip) { return; }
-      tip.replaceChildren();
-      tip.classList.toggle('is-videoPreview', !!item);
-      if (!item) { tip.textContent = empty; return; }
-      if (item.thumbnail) {
-        const img = document.createElement('img');
-        img.className = 'tooltipVideoThumb';
-        img.src = item.thumbnail;
-        img.alt = '';
-        tip.append(img);
+    // Task1148: ボタンの説明（.tooltip）は上級者設定のショートカットキーの表示に任せ、動画は別の
+    // ふきだし（.videoPreviewPop）に出す。以前は説明の文字を動画で上書きしてキーの表示が消えていた。
+    const fill = (selector: string, item: {title: string; thumbnail: string} | null, empty: string) => {
+      const button = root.querySelector(`.controlButton${selector}`) as HTMLElement | null;
+      if (!button) { return; }
+      let pop = button.querySelector(':scope > .videoPreviewPop') as HTMLElement | null;
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.className = 'videoPreviewPop';
+        pop.setAttribute('aria-hidden', 'true');
+        pop.innerHTML = '<img class="videoPreviewPop-thumb" alt=""><span class="videoPreviewPop-label"></span>' +
+          '<span class="videoPreviewPop-title"></span><i class="videoPreviewPop-arrow"></i>';
+        button.append(pop);
       }
-      const label = document.createElement('span');
-      label.className = 'tooltipVideoLabel';
-      label.textContent = base;
-      const title = document.createElement('span');
-      title.className = 'tooltipVideoTitle';
-      title.textContent = item.title;
-      tip.append(label, title);
+      if (button.dataset.videoPreviewBound !== '1') {
+        button.dataset.videoPreviewBound = '1';
+        button.addEventListener('mouseenter', () => this._placeVideoPreviewPop(button));
+      }
+      const thumb = pop.querySelector('.videoPreviewPop-thumb') as HTMLImageElement;
+      if (item?.thumbnail) {
+        if (thumb.getAttribute('src') !== item.thumbnail) { thumb.src = item.thumbnail; }
+        thumb.hidden = false;
+      } else {
+        thumb.removeAttribute('src');
+        thumb.hidden = true;
+      }
+      pop.classList.toggle('is-empty', !item);
+      (pop.querySelector('.videoPreviewPop-title') as HTMLElement).textContent = item ? item.title : empty;
+      button.classList.add('has-videoPreview');
     };
-    fill('.prevVideo', '前の動画', prev, 'プレイリストに前の動画はありません');
-    fill('.nextVideo', '次の動画', next, 'プレイリストに次の動画はありません');
-    fill('.seriesPrevVideo', 'シリーズの前の動画', seriesPrev && {title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev)}, 'シリーズの前の動画');
-    fill('.seriesNextVideo', 'シリーズの次の動画', seriesNext && {title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext)}, 'シリーズの次の動画');
+    fill('.prevVideo', prev, 'プレイリストに前の動画はありません');
+    fill('.nextVideo', next, 'プレイリストに次の動画はありません');
+    fill('.seriesPrevVideo', seriesPrev && {title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev)}, 'シリーズの前の動画はありません');
+    fill('.seriesNextVideo', seriesNext && {title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext)}, 'シリーズの次の動画はありません');
   },
 };
 

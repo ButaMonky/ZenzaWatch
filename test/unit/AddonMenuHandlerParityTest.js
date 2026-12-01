@@ -58,7 +58,7 @@ describe('Task234 addon-menu handler parity', function() {
   });
 
   it('keeps generated dev dist addon-menu handler parity with source', async function() {
-    const s = subject('dist/ZenzaWatch-dev.user.js');
+    const s = subject('dist/ZenzaWatch-dev_BM.user.js');
     await s.bar._onFirstVideoInitialized();
     await Promise.resolve();
     for (const name of ['videoControBar.addonMenuReady', 'seekBar.addonMenuReady']) {

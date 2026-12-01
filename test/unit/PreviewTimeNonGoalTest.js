@@ -48,7 +48,7 @@ function fixture(path, singleton = false) {
 }
 
 for(const source of ['packages/zenza/src/menu/HoverMenu.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task378 AUD-08 preview seek transfer is a permanent non-goal '+source,()=>{
     it('keeps preview media ownership guard but never imports its time',async()=>{
       const f=fixture(source);

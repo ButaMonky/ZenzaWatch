@@ -4,9 +4,9 @@ const {createContext,beginSection,loadClass,run}=require('../helpers/extractSour
 
 const paths=[
   ['source','packages/lib/src/infra/DataStorage.js'],
-  ['Zenza dist','dist/ZenzaWatch-dev.user.js'],
+  ['Zenza dist','dist/ZenzaWatch-dev_BM.user.js'],
   ['Pocket dist','dist/MylistPocket.user.js'],
-  ['Advanced Settings dist','dist/ZenzaWatch-dev.user.js']
+  ['Advanced Settings dist','dist/ZenzaWatch-dev_BM.user.js']
 ];
 const deferredTick=()=>new Promise(resolve=>setTimeout(resolve,12));
 function subject(path,store,defaults={volume:0.3,mute:false},options={}){

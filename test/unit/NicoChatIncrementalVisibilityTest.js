@@ -13,7 +13,7 @@ function subject(file, options={}) {
   if (file === 'src') {
     run(beginSection('packages/zenza/src/commentLayer/NicoChatGroup.js'), c);
   } else {
-    loadClass('dist/ZenzaWatch-dev.user.js', 'NicoChatGroup', c);
+    loadClass('dist/ZenzaWatch-dev_BM.user.js', 'NicoChatGroup', c);
     run('globalThis.NicoChatGroup = globalThis.__subject;', c);
   }
   run(`globalThis.make = opts => {

@@ -31,7 +31,7 @@ function subject(file, debug) {
 
 describe('Task388 AUD-05 real NG predicate and per-match diagnostic parity', () => {
   for (const file of ['packages/zenza/src/commentLayer/NicoChatFilter.js',
-    'dist/ZenzaWatch-dev.user.js']) {
+    'dist/ZenzaWatch-dev_BM.user.js']) {
     it(file + ' reports a matching single comment in debug without aggregate logs', () => {
       const h = subject(file, true);
       assert.strictEqual(h.filter.applyFilter([h.chat({text: 'blocked'})]).length, 0);

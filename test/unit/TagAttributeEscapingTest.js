@@ -62,7 +62,7 @@ describe('Task252 TagListView attribute escaping', () => {
   });
 
   it('keeps generated dev dist tag-attribute escaping in parity with source', () => {
-    const view = makeView('dist/ZenzaWatch-dev.user.js');
+    const view = makeView('dist/ZenzaWatch-dev_BM.user.js');
     const name = 'tag" data-injected="yes<&\'';
     const html = view._createTag({
       name,
@@ -84,7 +84,7 @@ describe('Task252 TagListView attribute escaping', () => {
   });
 
   it('resolves literal tag identifiers in removeTag without parsing them as CSS syntax (source and dist)', () => {
-    for (const rel of ['src/TagListView.js', 'dist/ZenzaWatch-dev.user.js']) {
+    for (const rel of ['src/TagListView.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
       const view = makeView(rel);
       const normal = '通常タグ';
       const special = 'quote" and] [backslash\\ 日本語';

@@ -3,7 +3,7 @@ const assert=require('assert');
 const {loadClass,createContext}=require('../helpers/extractSource');
 const targets=[
   ['source','packages/zenza/src/commentLayer/NicoCommentViewModel.js'],
-  ['generated Dev','dist/ZenzaWatch-dev.user.js']
+  ['generated Dev','dist/ZenzaWatch-dev_BM.user.js']
 ];
 function makeHarness(file){
   const warnings=[];

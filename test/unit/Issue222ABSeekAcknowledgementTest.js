@@ -120,7 +120,7 @@ describe('Issue #222 AB end deduplication and seek acknowledgement',()=>{
  });
 });
 
-for(const artifact of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev.user.js']){
+for(const artifact of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev_BM.user.js']){
  for(const state of [0,2,3,5,-1])it('YouTube state '+state+' does not consume AB retries via comment clock: '+artifact,async()=>{
   const h=await fixture();try{
    let providerState=state;const timeupdates=[];

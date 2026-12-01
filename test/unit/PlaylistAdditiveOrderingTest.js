@@ -60,7 +60,7 @@ function fixture(path) {
   return {h,p,jobs,updates,ids,load,search,complete,changeModel,tick};
 }
 for (const path of ['packages/zenza/src/Playlist/PlayList.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task386 AUD-41 queued additive playlist commits '+path, function() {
     this.timeout(12000);
     it('keeps A then B append order despite B network resolving first', async () => {

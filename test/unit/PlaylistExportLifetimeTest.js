@@ -74,7 +74,7 @@ describe('Playlist export Blob URL lifetime (Task 232)', function() {
     const events = [];
     const timers = [];
 
-    run(`globalThis.DistPlayList = (${extract('dist/ZenzaWatch-dev.user.js', 'PlayList')});`, c);
+    run(`globalThis.DistPlayList = (${extract('dist/ZenzaWatch-dev_BM.user.js', 'PlayList')});`, c);
     c.prompt = () => 'playlist-backup';
     c.Blob = class {
       constructor(parts, options) {

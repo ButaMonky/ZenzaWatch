@@ -115,8 +115,8 @@ function problemsIn(file) {
 describe('Task1062 配布物の CSS が正しいか（構文・プロパティ名・値）', function() {
   this.timeout(60000);
   it('検査の対象がある（active な配布物の CSS を読めている）', () => {
-    assert(ACTIVE.includes('dist/ZenzaWatch-dev.user.js'), JSON.stringify(ACTIVE));
-    const count = cssTemplates(fs.readFileSync(path.join(ROOT, 'dist/ZenzaWatch-dev.user.js'), 'utf8')).length;
+    assert(ACTIVE.includes('dist/ZenzaWatch-dev_BM.user.js'), JSON.stringify(ACTIVE));
+    const count = cssTemplates(fs.readFileSync(path.join(ROOT, 'dist/ZenzaWatch-dev_BM.user.js'), 'utf8')).length;
     assert(count > 50, `CSS のまとまりが ${count} 個しか見つからない`);
   });
   for (const file of ACTIVE) {

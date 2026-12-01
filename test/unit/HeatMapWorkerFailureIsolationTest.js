@@ -161,7 +161,7 @@ describe('Task263 HeatMap worker failure isolation', () => {
     const h = setup(async msg => {
       if (msg.command === 'init') { throw new Error('dist-init-fail'); }
       return {status: 'ok'};
-    }, 'dist/ZenzaWatch-dev.user.js');
+    }, 'dist/ZenzaWatch-dev_BM.user.js');
 
     const hm = await h.context.API.HeatMapWorker.init({container: h.container});
 
@@ -173,7 +173,7 @@ describe('Task263 HeatMap worker failure isolation', () => {
 });
 
 describe('Audit #235: initial HeatMap worker failures recover before transfer',()=>{
-  for(const file of ['packages/zenza/src/heatMap/HeatMapWorker.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['packages/zenza/src/heatMap/HeatMapWorker.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' preserves the original canvas when worker creation throws',async()=>{
       const h=setup(async()=>({status:'ok'}),file);
       h.context.workerUtil.createCrossMessageWorker=()=>{throw new Error('synthetic CSP restriction');};

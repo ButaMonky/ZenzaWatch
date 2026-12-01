@@ -52,7 +52,7 @@ function harness(file) {
 }
 
 describe('Issue #230 inactive player media event ownership', () => {
-  for (const file of ['src/NicoVideoPlayer.js', 'dist/ZenzaWatch-dev.user.js']) {
+  for (const file of ['src/NicoVideoPlayer.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
     it(file + ': inactive YouTube cannot end the current HTML video', () => {
       const h = harness(file);
       h.yt.fire('ended');

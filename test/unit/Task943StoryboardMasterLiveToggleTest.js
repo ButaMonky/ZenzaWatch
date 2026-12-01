@@ -239,14 +239,14 @@ describe('Task943 storyboard master toggle live behavior',function(){
    const actions=read('packages/zenza/src/ShortcutActions.js');
    assert(actions.includes("command: 'toggle-enableStoryboard'"));
    assert(actions.includes("command: 'toggle-enableStoryboardBar'"));
-   const distributed=read('dist/ZenzaWatch-dev.user.js');
+   const distributed=read('dist/ZenzaWatch-dev_BM.user.js');
    assert(distributed.includes("onkey?.('enableStoryboard'"),
      'private userscript has not bundled the live master listener');
    assert(distributed.includes('_onStoryboardMasterChange'),
      'private userscript has not bundled the master synchronizer');
    assert(distributed.includes('_currentVideoInfo'),
      'private userscript cannot restore current video on reenabling');
-   assert(distributed.includes('https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js'),
+   assert(distributed.includes('https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js'),
      'private backup builds must point their updates at the public distribution');
    assert(!distributed.includes('ZenzaWatch-Back-up/raw/develop'),
      'the private repository must never be used as the automatic update source');

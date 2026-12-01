@@ -4,7 +4,7 @@
 
 | 区分 | ファイル | 役割・版 |
 |---|---|---|
-| 本体 | `ZenzaWatch-dev_BM.user.js`（旧名 `ZenzaWatch-dev.user.js` も移行期間は同じ内容） | HLS / domand再生、自動画質切り替え、コメント、プレイリスト、検索、画面フィルター、上級者設定。`2.7.394-task1020` |
+| 本体 | `ZenzaWatch-dev_BM.user.js`（旧名 `ZenzaWatch-dev.user.js` は `2.7.508-task1137` で更新を終了） | HLS / domand再生、自動画質切り替え、コメント、プレイリスト、検索、画面フィルター、上級者設定。`2.7.394-task1020` |
 | 任意追加 | `MylistPocket.user.js` | サムネイル上の動画情報、とりマイ、Zenzaプレイリスト追加。`0.5.93-task1062` |
 | 任意追加 | `ZenzaGamePad.user.js` | ゲームパッド操作。`1.5.6-task966` |
 | 任意追加 | `HeatSync.user.js` | コメントの少ない部分の自動早送り。`0.0.25-task1061` |
@@ -27,13 +27,14 @@
 旧「ZenzaWatch HLS Support」は、先に本体を2.7.373以降へ更新してから、Tampermonkeyなどの管理画面で削除してください。旧 `ZenzaAdvancedSettings` も本体更新後に削除できます。本体や保存データの削除・コピーは不要です。
 
 > [!IMPORTANT]
-> `ZenzaWatch.user.js` と `ZenzaWatch-dev.user.js` を同時に有効にすると、二重に動作する可能性があります。現在は `ZenzaWatch-dev.user.js` を使用してください。
+> `ZenzaWatch.user.js`・`ZenzaWatch-dev.user.js`・`ZenzaWatch-dev_BM.user.js` のうち2つ以上を同時に有効にすると、二重に動作する可能性があります。現在は `ZenzaWatch-dev_BM.user.js` を使用してください。
 
 ## ソースコード
 
 | dist | 主なビルド元 |
 |---|---|
-| `ZenzaWatch-dev_BM.user.js`・`ZenzaWatch-dev.user.js` | `src/_template.js`（HLSを含む本体。2つは名前・作者の識別・更新先だけが違う。`build.js` の `renamedDistribution`） |
+| `ZenzaWatch-dev_BM.user.js` | `src/_template.js`（HLSを含む本体。`build.js` の `renamedDistribution` で名前・作者の識別・更新先を変えて作る） |
+| `ZenzaWatch-dev.user.js`（凍結旧版） | `2.7.508-task1137` で更新を終了（Task1138）。`build.js` は組み立てるがファイルへは書かない。`dist-manifest.json` の legacyFrozen で内容を固定。開くと BM版への移行を案内する |
 | `ZenzaAdvancedSettings.user.js` | `src/_settingsRetired.js`（削除案内のみ） |
 | `ZenzaHLS.user.js` | `src/_hls.js`（削除案内のみ） |
 | `MylistPocket.user.js` | `src/_pocket.js` |

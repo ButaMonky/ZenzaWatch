@@ -122,6 +122,11 @@ test('legacy build directives are preserved in each runtime',()=>{
       continue;
     }
 
+    if (spec.name === 'VideoInfoPanel') {
+      // Task1137: 説明欄のユーザー・シリーズのカードは NVApi で読み取る
+      expected.splice(expected.indexOf("import {UaaLoader} from '../packages/lib/src/nico/loader';") + 1, 0,
+        "import {NVApi} from '../packages/lib/src/nico/NVApi';");
+    }
     if (spec.name === 'Storyboard') {
       expected.splice(expected.indexOf("import {StoryboardInfoLoader} from '../../../lib/src/nico/StoryboardInfoLoader';") + 1, 0,
         "import {StoryboardCacheDb} from '../../../lib/src/nico/StoryboardCacheDb';");

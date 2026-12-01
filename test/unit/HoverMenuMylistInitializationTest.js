@@ -76,7 +76,7 @@ describe('Task237 HoverMenu mylist initialization failure isolation', () => {
 
   it('keeps generated dev dist optional-mylist failure isolation in parity with source', async () => {
     const {subject, listeners} = makeSubject({
-      rel: 'dist/ZenzaWatch-dev.user.js',
+      rel: 'dist/ZenzaWatch-dev_BM.user.js',
       load: async () => { throw new Error('dist mylist failure'); }
     });
     await assert.doesNotReject(() => subject._initializeDom());

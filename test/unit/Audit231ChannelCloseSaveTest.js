@@ -3,7 +3,7 @@ const assert = require('assert');
 const {createContext, loadClass} = require('../helpers/extractSource');
 
 describe('Issue #231 close final save uses server context watch ID', () => {
-  for (const file of ['src/NicoVideoPlayerDialog.js', 'dist/ZenzaWatch-dev.user.js']) {
+  for (const file of ['src/NicoVideoPlayerDialog.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
     for (const [watchId, contextId] of [
       ['so123', '98765'], ['sm7', 'sm7'], ['sm8', null], ['so999', null]
     ]) {

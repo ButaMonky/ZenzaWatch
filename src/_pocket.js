@@ -3,8 +3,7 @@
 // @namespace   https://github.com/segabito/
 // @description 動画をあとで見る ＋ 簡易NG機能。 ZenzaWatchとの連携も可能。
 // @match       *://www.nicovideo.jp/*
-// @match       *://ext.nicovideo.jp/
-// @match       *://ext.nicovideo.jp/#*
+// @match       *://ext.nicovideo.jp/robots.txt*
 // @match       *://ch.nicovideo.jp/*
 // @match       *://com.nicovideo.jp/*
 // @match       *://commons.nicovideo.jp/*
@@ -26,7 +25,7 @@
 // @exclude     *://dic.nicovideo.jp/p/*
 // @exclude     *://ext.nicovideo.jp/thumb/*
 // @exclude     *://ext.nicovideo.jp/thumb_channel/*
-// @version     0.5.104-task1120
+// @version     0.5.105-task1147
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
@@ -2409,8 +2408,57 @@ Object.assign(util, textUtil);
 
 //@require OwnerSupplement
     const ThumbInfoLoader = (() => {
+      // Task1147: ext.nicovideo.jp のトップは www へ転送されるようになったので、窓は /robots.txt に置く
+      const GATE_URL = 'https://ext.nicovideo.jp/robots.txt';
       const BASE_URL = 'https://ext.nicovideo.jp/';
       const MESSAGE_ORIGIN = 'https://ext.nicovideo.jp/';
+      const GATE_WAIT_MS = 8000;
+      // Task1147: 窓がつながらない時の代わり（本体の ThumbInfoLoader と同じ。nvapi の動画情報を getthumbinfo の形にする）
+      const loadThumbInfoByNvapi = async watchId => {
+        if (!/(^|\.)nicovideo\.jp$/.test(location.hostname)) {
+          return {status: 'fail', code: 'FALLBACK_UNAVAILABLE', message: 'nvapi fallback is only available on nicovideo.jp'};
+        }
+        const res = await fetch(`https://nvapi.nicovideo.jp/v1/videos?watchIds=${encodeURIComponent(watchId)}`, {
+          credentials: 'include', headers: {'X-Frontend-Id': '6', 'X-Frontend-Version': '0'}
+        });
+        const json = await res.json().catch(() => null);
+        const v = json && json.data && json.data.items && json.data.items[0] && json.data.items[0].video;
+        if (!res.ok || !v || typeof v.id !== 'string') {
+          return {status: 'fail', code: res.status === 404 ? 'NOT_FOUND' : 'FALLBACK_FAILED', message: `nvapi videos ${res.status}`};
+        }
+        const pad = n => String(n).padStart(2, '0');
+        const date = new Date(v.registeredAt);
+        const postedAt = Number.isNaN(date.getTime()) ? '' :
+          `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        const owner = v.owner || {};
+        const isChannel = v.id.startsWith('so') || owner.ownerType === 'channel' || !!v.isChannelVideo;
+        const ownerId = String(owner.id == null ? '' : owner.id).replace(/^ch/, '');
+        const blank = 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg';
+        const thumbnail = (v.thumbnail && (v.thumbnail.url || v.thumbnail.middleUrl)) || '';
+        const count = v.count || {};
+        const result = {
+          status: 'ok', _format: 'thumbInfo', _source: 'nvapi',
+          v: isChannel ? v.id : watchId, id: v.id, videoId: v.id, watchId: isChannel ? v.id : watchId,
+          originalVideoId: (!isChannel && watchId !== v.id) ? v.id : '', isChannel,
+          title: typeof v.title === 'string' ? v.title : null,
+          description: typeof v.shortDescription === 'string' ? v.shortDescription : '',
+          thumbnail: String(thumbnail), movieType: null,
+          lastResBody: typeof v.latestCommentSummary === 'string' ? v.latestCommentSummary : '',
+          duration: Number(v.duration) || 0, postedAt,
+          mylistCount: Number(count.mylist) || 0, viewCount: Number(count.view) || 0, commentCount: Number(count.comment) || 0,
+          tagList: []
+        };
+        if (ownerId) {
+          result.owner = isChannel ? {
+            type: 'channel', id: ownerId, linkId: `ch${ownerId}`, name: owner.name || '(非公開チャンネル)',
+            url: `https://ch.nicovideo.jp/ch${ownerId}`, icon: owner.iconUrl || blank
+          } : {
+            type: 'user', id: ownerId, linkId: `user/${ownerId}`, name: owner.name || '(非公開ユーザー)',
+            url: `https://www.nicovideo.jp/user/${ownerId}`, icon: owner.iconUrl || blank
+          };
+        }
+        return result;
+      };
       const CACHE_EXPIRE_TIME = 60 * 60 * 1000;
       //const CACHE_EXPIRE_TIME = 60 * 1000;
       let gate = null;
@@ -2423,7 +2471,7 @@ Object.assign(util, textUtil);
           this._emitter = new Emitter();
 
           gate = new CrossDomainGate({
-            baseUrl: BASE_URL,
+            baseUrl: GATE_URL,
             origin: MESSAGE_ORIGIN,
             type: 'thumbInfo',
             messager: WindowMessageEmitter
@@ -2453,9 +2501,16 @@ Object.assign(util, textUtil);
             return OwnerSupplement.supplementThumbInfo(cache);
           }
 
+          const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ?
+            AbortSignal.timeout(GATE_WAIT_MS) : undefined;
           const thumbInfo =
-            await gate.fetch(`${BASE_URL}api/getthumbinfo/${watchId}`, options)
-              .catch(e => { return {status: 'fail', message: e.message || `gate.fetch('${watchId}') failed` }; });
+            await gate.fetch(`${BASE_URL}api/getthumbinfo/${watchId}`, signal ? {...options, signal} : options)
+              .catch(async e => {
+                // Task1147: 窓がつながらない・時間切れの時は nvapi から取る
+                const fallback = await loadThumbInfoByNvapi(watchId).catch(() => null);
+                if (fallback && fallback.status === 'ok') { return fallback; }
+                return {status: 'fail', message: e.message || `gate.fetch('${watchId}') failed` };
+              });
           thumbInfo.fromCache = !!cache;
           if (thumbInfo.status !== 'ok') {
             failedResult[`${watchId}`] = thumbInfo;
@@ -4215,7 +4270,7 @@ const emitter = util.emitter;
     };
 
     const init = async () => {
-      window.console.log('%cMylistPocket 0.5.104-task1120', 'background: #ccf;');
+      window.console.log('%cMylistPocket 0.5.105-task1147', 'background: #ccf;');
       await config.promise('restore');
       window.addEventListener('click', openPocketLinkInNewTab, true);
       initDom();

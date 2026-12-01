@@ -4,7 +4,7 @@ const {JSDOM}=require('jsdom');
 const {beginSection,extract,createContext,run}=require('../helpers/extractSource');
 const targets=[
   ['source','packages/zenza/src/commentLayer/OffscreenLayer.js'],
-  ['generated Dev','dist/ZenzaWatch-dev.user.js']
+  ['generated Dev','dist/ZenzaWatch-dev_BM.user.js']
 ];
 function harness(rel){
   const dom=new JSDOM('<!doctype html><html><body></body></html>',{

@@ -15,7 +15,7 @@ function helper(file){
   return c.Subject;
 }
 describe('Audit #239: new same-text comment draft is never cleared by old POST',()=>{
-  for(const file of ['packages/lib/src/nico/CommentSubmitLifetime.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['packages/lib/src/nico/CommentSubmitLifetime.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' retains same-text retyped comment or command draft',async()=>{
       const text=field('repeat'),command=field('184'),pending=[];
       const p={_$commentInput:text,_$commandInput:command,_$view:{addClass(){},removeClass(){}},

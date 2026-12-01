@@ -52,19 +52,19 @@ describe('Task928 private backup with public-only update destinations', () => {
   });
   it('records the reviewed build versions of the five installers', () => {
     const wanted = {
-      'ZenzaWatch-dev':'2.7.506-task1133',
+      'ZenzaWatch-dev':'2.7.508-task1137', // Task1138: frozen legacy name
       'ZenzaHLS':'0.1.0-task997',
-      'MylistPocket':'0.5.104-task1120',
+      'MylistPocket':'0.5.105-task1147',
       'ZenzaAdvancedSettings':'0.4.0-task993',
-      'ZenzaBlogPartsButton':'1.1.80-task1133'
+      'ZenzaBlogPartsButton':'1.1.84-task1147'
     };
     for (const [name,version] of Object.entries(wanted)) {
       assert.strictEqual(meta(name).version, version, name);
     }
   });
   it('preserves the Task927 features in both rebuilt distribution files', () => {
-    const watch = read('dist/ZenzaWatch-dev.user.js');
-    const settings = read('dist/ZenzaWatch-dev.user.js');
+    const watch = read('dist/ZenzaWatch-dev_BM.user.js');
+    const settings = read('dist/ZenzaWatch-dev_BM.user.js');
     assert(watch.includes('popup.backgroundTransparency'));
     assert(watch.includes('popup.notifyColor'));
     assert(watch.includes('popup.alertColor'));

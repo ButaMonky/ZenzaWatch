@@ -20,7 +20,7 @@ function makePlaylist(path) {
   return {p,ids};
 }
 
-for (const path of ['packages/zenza/src/Playlist/PlayList.js','dist/ZenzaWatch-dev.user.js']) {
+for (const path of ['packages/zenza/src/Playlist/PlayList.js','dist/ZenzaWatch-dev_BM.user.js']) {
   describe('AUD #250 empty search result ' + path, () => {
     it('reports true API-success zero results without a false network error', async () => {
       const {p,ids} = makePlaylist(path);

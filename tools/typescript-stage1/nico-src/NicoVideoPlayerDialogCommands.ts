@@ -96,6 +96,20 @@ const NicoVideoPlayerDialogCommands = {
       case 'playPreviousVideo':
         this.playPreviousVideo();
         break;
+      case 'playSeriesNext':
+      case 'playSeriesPrevious': {
+        // Task1134: プレイリストや別タブに左右されず、今の動画のシリーズの前後へ移る（全画面のまま）。
+        const next = command === 'playSeriesNext';
+        const info = this._videoInfo as {nextVideo?: {id?: unknown} | null; prevVideo?: {id?: unknown} | null} | null;
+        const target = next ? info?.nextVideo : info?.prevVideo;
+        if (typeof target?.id !== 'string' || !target.id) {
+          this.execCommand('notify', next ? 'シリーズの次の動画はありません。' : 'シリーズの前の動画はありません。');
+          break;
+        }
+        // 連続再生中の open() は「プレイリストに入れるだけ」になるので、今すぐ開く指定にする
+          this.open(target.id, {openNow: true});
+        break;
+      }
       case 'shufflePlaylist':
           this._playlist.shuffle();
         break;
@@ -257,7 +271,8 @@ const NicoVideoPlayerDialogCommands = {
         this._ensureCommentHistory()?.panel.toggle();
         break;
       case 'nextVideo':
-        this._nextVideo = param;
+        // Task1135: ＠ジャンプのジャンプ先は、見つけた時点でプレイリストへ入れる
+        this._onNicosJumpVideo(param);
         break;
       case 'nicosSeek':
         this._onNicosSeek(param);

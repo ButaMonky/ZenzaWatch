@@ -61,12 +61,12 @@ describe('Task934 fullscreen controls must not obstruct scene preview',()=>{
    }finally{h.close();}
  });
  it('the private installable userscript includes the fix, not just its test fixture',()=>{
-   const bundle=read('dist/ZenzaWatch-dev.user.js');
+   const bundle=read('dist/ZenzaWatch-dev_BM.user.js');
    assert(bundle.includes('class SceneSearchPlacement'));
    // Task954 expanded the Task934 fullscreen-only helper into generic obstacle
    // avoidance in every context. Assert bundled behavior, not a deleted
    // private helper name from the earlier implementation.
-   const bundlePlacement=loadClass('dist/ZenzaWatch-dev.user.js',
+   const bundlePlacement=loadClass('dist/ZenzaWatch-dev_BM.user.js',
      'SceneSearchPlacement',createContext());
    const rightRow=rect(1450,935,470,95);
    const actual=bundlePlacement.compute(scene({obstacles:[rightRow]}));

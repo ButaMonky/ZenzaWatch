@@ -17,7 +17,7 @@ function fixture(file, item, fallback = null) {
 }
 for (const [label, file] of [
   ['source', 'packages/zenza/src/Playlist/VideoList.js'],
-  ['generated', 'dist/ZenzaWatch-dev.user.js']
+  ['generated', 'dist/ZenzaWatch-dev_BM.user.js']
 ]) {
   describe('Task418 missing video-row guard (' + label + ')', () => {
     for (const [method, command] of [

@@ -47,7 +47,7 @@ function fixture(path) {
   };
   return {subject, message, command, styles, toggles, posts, flush};
 }
-for (const path of ['src/CommentInputPanel.js', 'dist/ZenzaWatch-dev.user.js']) {
+for (const path of ['src/CommentInputPanel.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task371 AUD-01 comment submit lifetime (' + path + ')', () => {
     it('keeps unsent text and command through a failed post', async () => {
       const h = fixture(path);

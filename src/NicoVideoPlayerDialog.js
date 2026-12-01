@@ -309,6 +309,8 @@ class NicoVideoPlayerDialog extends Emitter {
         nicoVideoPlayer.on('stalled', this._onVideoStalled.bind(this));
         nicoVideoPlayer.on('waiting', this._onVideoStalled.bind(this));
         nicoVideoPlayer.on('timeupdate', this._onVideoTimeUpdate.bind(this));
+        // Task1140: 提供画面の間は動画の timeupdate が来ないので、プレイヤーの時計で案内の残り秒数を進める
+        nicoVideoPlayer.on('creditTick', () => this._updateNextVideoNotice?.());
         nicoVideoPlayer.on('progress', this._onVideoProgress.bind(this));
         nicoVideoPlayer.on('aspectRatioFix', this._onVideoAspectRatioFix.bind(this));
         nicoVideoPlayer.on('commentParsed', this._onCommentParsed.bind(this));
@@ -560,6 +562,10 @@ class NicoVideoPlayerDialog extends Emitter {
         }
     }
     _onNicosSeek(time) {
+        // Task1142: 上級者設定「@ジャンプの同じ動画の中の時間移動」がオフなら移らない
+        if (this._playerConfig.props.enableNicosJumpSeek === false) {
+            return;
+        }
         const ct = this.currentTime;
         console.info('nicosSeek!', time);
         if (this.isPlaylistEnable) {
@@ -584,6 +590,8 @@ class NicoVideoPlayerDialog extends Emitter {
             return;
         }
         this._hideNicoadEndScreen();
+        // Task1140: 前の動画の「次の動画の案内」は消す（新しい動画の再生が始まると見直す）
+        this._hideNextVideoNotice?.();
         // 連打対策
         if (Date.now() - this._lastOpenAt < 1500 && this._watchId === watchId) {
             return;
@@ -1157,7 +1165,11 @@ class NicoVideoPlayerDialog extends Emitter {
         }
         // チャンネル動画は、1本の動画がwatchId表記とvideoId表記で2本登録されてしまう。
         // そこでwatchId表記のほうを除去する
-        this._playlist && this._playlist.insertCurrentVideo(this._videoInfo);
+        // Task1139: 「再生した動画をプレイリストに入れる」がオフなら、プレイリストにある動画の時だけ再生中の印を付ける
+        if (this._playlist && (this._playerConfig.props['playlist.addWatchedVideo'] !== false ||
+            [this._videoInfo.watchId, this._videoInfo.contextWatchId].some((id) => id && this._playlist.findByWatchId(String(id))))) {
+            this._playlist.insertCurrentVideo(this._videoInfo);
+        }
         if (this._playlist && this._videoInfo.watchId !== this._videoInfo.videoId &&
             this._videoInfo.videoId.startsWith('so')) {
             this._playlist.removeItemByWatchId(this._videoInfo.watchId);
@@ -1169,17 +1181,31 @@ class NicoVideoPlayerDialog extends Emitter {
         if (this._videoWatchOptions.eventType === 'playlist' && this.isOpen) {
             this.play();
         }
-        if (this._nextVideo) {
-            const nextVideo = this._nextVideo;
-            this._nextVideo = null;
-            if (this._playlist && this._playerConfig.props.enableNicosJumpVideo) {
-                const nv = this._playlist.findByWatchId(nextVideo);
-                if (nv && nv.isPlayed()) {
-                    return;
-                } // 既にリストにあって再生済みなら追加しない(無限ループ対策)
-                this.execCommand('notify', '@ジャンプ: ' + nextVideo);
-                this.execCommand('playlistInsert', nextVideo);
-            }
+    }
+    /**
+     * Task1135: 投稿者コメントの「＠ジャンプ sm…」を見つけたら、その時点でプレイリストへ入れる。
+     * 以前は「再生できる状態になった瞬間」にだけ入れていたので、コメントの読み込みが映像より遅いと
+     * 間に合わず、次に開いた別の動画のときに前の動画のジャンプ先が入っていた。
+     * - 連続再生中: プレイリストの末尾に追加する（今の並びの途中に割り込まない）
+     * - 連続再生していない時: 従来通り、今の動画の次に入れる
+     * - すでにプレイリストにある動画・今の動画そのものは入れない（同じ動画をくり返し入れる無限ループ対策）
+     */
+    _onNicosJumpVideo(watchId) {
+        const target = String(watchId || '');
+        if (!target || !this._playlist || !this._playerConfig.props.enableNicosJumpVideo) {
+            return;
+        }
+        const current = [this._watchId, this._videoInfo?.watchId, this._videoInfo?.videoId].filter(Boolean).map(String);
+        if (current.includes(target) || this._playlist.findByWatchId(target)) {
+            return;
+        }
+        if (this.isPlaylistEnable) {
+            this.execCommand('notify', `@ジャンプ: ${target}`);
+            this.execCommand('playlistAppend', target);
+        }
+        else {
+            this.execCommand('notify', `@ジャンプ: ${target}`);
+            this.execCommand('playlistInsert', target);
         }
     }
     _onVideoPlay() {
@@ -1232,6 +1258,8 @@ class NicoVideoPlayerDialog extends Emitter {
         this._state.isStalled = false;
         this._view?.manualBookmarkDock?.tick(this.currentTime, !this.isPlaying, !!this._state.isSeeking);
         this._updateNextPrefetch();
+        // Task1140: 次の動画の案内と前後ボタン
+        this._updateNextVideoNotice?.();
     }
     _onVideoProgress(range, currentTime) {
         this.emit('progress', range, currentTime);
@@ -1402,6 +1430,33 @@ class NicoVideoPlayerDialog extends Emitter {
       .zenzaNicoadEnd-by { color:#f0b400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .zenzaNicoadEnd-pt { color:#f0b400; }
       .zenzaNicoadEnd-pt::before { content:"📣 "; }
+      /* Task1145: 動画の上・コメントより上（.commentLayerFrame は z-index:101）。位置と大きさは動画に合わせて JS で入れる */
+      .zenzaVideoOverlay { position:absolute; z-index:102; pointer-events:none; overflow:hidden; container-type:size; }
+      .zenzaVideoOverlay:empty { display:none; }
+      .zenzaVideoOverlay > * { pointer-events:auto; }
+      /* Task1140: 次の動画の案内（右下・下に減っていく帯） */
+      .zenzaNextNotice { position:absolute; right:12px; bottom:12px; width:min(300px, 46cqw); box-sizing:border-box;
+        background:rgba(20,20,20,.88); border:1px solid #555; border-radius:6px; color:#eee; overflow:hidden;
+        font-family:YuGothic,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif; font-size:12px; line-height:1.35; cursor:pointer;
+        animation:zenzaNextNoticeIn .25s ease-out; }
+      .zenzaNextNotice:hover { border-color:#aaa; background:rgba(30,30,30,.94); }
+      .zenzaNextNotice:focus-visible { outline:2px solid #fcd842; outline-offset:2px; }
+      /* 提供画面の「スキップ」（右下）と重ならない高さ */
+      .zenzaNextNotice.is-credit { bottom:calc(3% + max(12px, 2.4cqh) * 2.6 + 12px); }
+      body.is-fullscreen .zenzaNextNotice:not(.is-credit) { bottom:24px; }
+      .zenzaNextNotice-body { display:flex; gap:8px; padding:8px 26px 10px 8px; }
+      .zenzaNextNotice-thumb { flex:none; width:96px; aspect-ratio:16/9; border-radius:4px; background:#333 center/cover no-repeat; }
+      .zenzaNextNotice-text { min-width:0; }
+      .zenzaNextNotice-label { color:#aaa; font-size:11px; }
+      .zenzaNextNotice-title { font-weight:bold; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+        overflow:hidden; overflow-wrap:anywhere; }
+      .zenzaNextNotice-bar { height:3px; background:#444; }
+      .zenzaNextNotice-barFill { height:100%; width:100%; background:#fff; transition:width .25s linear; }
+      .zenzaNextNotice-close { position:absolute; top:4px; right:4px; width:20px; height:20px; padding:0; border:0;
+        background:none; color:#bbb; font-size:13px; line-height:20px; cursor:pointer; border-radius:3px; }
+      .zenzaNextNotice-close:hover { color:#fff; background:rgba(255,255,255,.15); }
+      @keyframes zenzaNextNoticeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+      @media (prefers-reduced-motion: reduce) { .zenzaNextNotice { animation:none; } .zenzaNextNotice-barFill { transition:none; } }
     `;
         (document.head || document.documentElement).append(style);
     }
@@ -1482,6 +1537,8 @@ class NicoVideoPlayerDialog extends Emitter {
         }
         this._playlist.on('command', this._onCommand.bind(this));
         this._playlist.on('update', _.debounce(this._onPlaylistStatusUpdate.bind(this), 100));
+        // Task1140: プレイリストが変わったら前後ボタン（グレー・乗せた時の動画）を見直す
+        this._playlist.on('update', _.debounce(() => this._updatePlaylistNeighbourButtons?.(), 150));
         // Task 090（ZW-017）: 保存しておいたプレイリストが壊れていても、プレイリストの準備（と動画を開くこと）は止めない
         try {
             if (PlayListSession.isExist()) {
@@ -1490,6 +1547,17 @@ class NicoVideoPlayerDialog extends Emitter {
         }
         catch (err) {
             window.console.warn('playlist restore fail', err);
+        }
+        // Task1141: 別タブとの共有。開いた時に設定がオンなら、共有中のプレイリストで上書きする。
+        // このタブで設定を変えた時はすぐに始める／やめる（ほかの開いているタブは再読み込みするまでそのまま）。
+        try {
+            this._playlist.setShareMode(this._playerConfig.props['playlist.shareAcrossTabs'], { adoptShared: true });
+            if (typeof this._playerConfig.onkey === 'function') {
+                this._playerConfig.onkey('playlist.shareAcrossTabs', (value) => this._playlist?.setShareMode(value));
+            }
+        }
+        catch (err) {
+            window.console.warn('playlist share fail', err);
         }
         this.emitResolve('playlist-ready');
     }

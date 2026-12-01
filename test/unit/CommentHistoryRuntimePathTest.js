@@ -70,7 +70,7 @@ describe('Task201 existing menu behavior',function(){
 // Issue214: mouse-down focuses the native bookmark button before mouse-up.
 // A synthetic click alone cannot expose CSS removing it from hit testing.
 for(const files of [['src/VideoControlBar.js','src/NicoVideoPlayerDialog.js'],
- ['dist/ZenzaWatch-dev.user.js']])describe('Issue214 bookmark pointer ownership: '+files[0],function(){
+ ['dist/ZenzaWatch-dev_BM.user.js']])describe('Issue214 bookmark pointer ownership: '+files[0],function(){
  this.timeout(20000);
  it('keeps the bookmark button and icon hit-testable after pointer focus',function(){
   const r=runtime();try{

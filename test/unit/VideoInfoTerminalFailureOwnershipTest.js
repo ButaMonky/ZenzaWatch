@@ -52,7 +52,7 @@ function panelHarness(file){
 describe('Task353 AUD-58 terminal video-info failure finalization',()=>{
   for(const [label,file] of [
     ['source','src/NicoVideoPlayerDialog.js'],
-    ['dist','dist/ZenzaWatch-dev.user.js']
+    ['dist','dist/ZenzaWatch-dev_BM.user.js']
   ]){
     it(label+' ends loading on terminal failure without metadata',()=>{
       const h=harness(file);
@@ -108,7 +108,7 @@ describe('Task353 AUD-58 terminal video-info failure finalization',()=>{
 describe('Task353 AUD-58 VideoInfoPanel failed loading visual ownership',()=>{
   for(const [label,file] of [
     ['source','src/VideoInfoPanel.js'],
-    ['dist','dist/ZenzaWatch-dev.user.js']
+    ['dist','dist/ZenzaWatch-dev_BM.user.js']
   ]){
     it(label+' stops the loading spinner without exposing stale details',()=>{
       const h=panelHarness(file);

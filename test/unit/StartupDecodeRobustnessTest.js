@@ -3,7 +3,7 @@ const assert = require('assert');
 const {extract, createContext, run} = require('../helpers/extractSource');
 const targets = [
   ['source', 'packages/lib/src/text/textUtil.js', 'packages/lib/src/nico/nicoUtil.js'],
-  ['dist', 'dist/ZenzaWatch-dev.user.js', 'dist/ZenzaWatch-dev.user.js']
+  ['dist', 'dist/ZenzaWatch-dev_BM.user.js', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 for (const [label, textFile, nicoFile] of targets) {
   const query = value => {

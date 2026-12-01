@@ -50,7 +50,7 @@ function fixture(path) {
   return {h, p, requests, updates, load, search, complete, ids, snapshot};
 }
 for (const path of ['packages/zenza/src/Playlist/PlayList.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task384 AUD-41 latest replace-only playlist owner: ' + path, function() {
     this.timeout(20000);
     it('ignores old mylist load when the newer mylist resolves first', async () => {

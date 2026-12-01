@@ -15,7 +15,7 @@ describe('Task1041 uploader playlist with shorts',()=>{for(const fail of [false,
  const h=createPlaylistContext();const c=h.c;c.URL=URL;c.URLSearchParams=URLSearchParams;c.sessionStorage={};
  c.CacheStorage=class{getItem(){return null}setItem(){}};c.setTimeout=fn=>{fn();return 1;};const calls=[];
  c.netUtil=FETCH(calls);
- run('const PlaylistApiLoader='+extract('dist/ZenzaWatch-dev.user.js','PlaylistApiLoader','var')+';this.api=PlaylistApiLoader;',c);
+ run('const PlaylistApiLoader='+extract('dist/ZenzaWatch-dev_BM.user.js','PlaylistApiLoader','var')+';this.api=PlaylistApiLoader;',c);
  const p=h.createPlaylist();p._playlistApiLoader=c.api;
  const r=await p.load({type:'user-uploaded',id:1});assert.strictEqual(r.status,'ok');assert(calls.some(u=>u.includes('/v3/users/1/videos?selectContentType=short')));
  assert.deepStrictEqual(Array.from(p.model.items,i=>String(i.watchId)),fail?['ss2','ss5']:['sm1','ss2','sm4','ss5']);if(fail)assert(r.message.includes('ショート動画だけ'));
@@ -26,7 +26,7 @@ describe('Task1041 uploader playlist with shorts',()=>{for(const fail of [false,
   const h=createPlaylistContext();const c=h.c;c.URL=URL;c.URLSearchParams=URLSearchParams;c.sessionStorage={};
   c.CacheStorage=class{getItem(){return null}setItem(){}};c.setTimeout=fn=>{fn();return 1;};const calls=[];
   c.netUtil=FETCH(calls);
-  run('const PlaylistApiLoader='+extract('dist/ZenzaWatch-dev.user.js','PlaylistApiLoader','var')+';this.api=PlaylistApiLoader;',c);
+  run('const PlaylistApiLoader='+extract('dist/ZenzaWatch-dev_BM.user.js','PlaylistApiLoader','var')+';this.api=PlaylistApiLoader;',c);
   const p=h.createPlaylist();p._playlistApiLoader=c.api;
   const r=await p.load({type:'user-uploaded',id:1,contentType:kind});
   assert.deepStrictEqual(Array.from(p.model.items,i=>String(i.watchId)),ids);

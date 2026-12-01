@@ -3,7 +3,7 @@ const assert = require('assert');
 const {extract, createContext, loadClass, run} = require('../helpers/extractSource');
 const files = [
   ['source', 'packages/zenza/src/storyboard/StoryboardWorker.js'],
-  ['dev-dist', 'dist/ZenzaWatch-dev.user.js']
+  ['dev-dist', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 const data = (...urls) => ({
   status: 'ok', format: 'dmc', duration: 120,
@@ -22,7 +22,7 @@ function fixture(path) {
       return image;
     }
   });
-  const model = path === 'dist/ZenzaWatch-dev.user.js' ?
+  const model = path === 'dist/ZenzaWatch-dev_BM.user.js' ?
     path : 'packages/zenza/src/storyboard/StoryboardInfoModel.js';
   context.StoryboardInfoModel = loadClass(model, 'StoryboardInfoModel', context);
   const code = 'var ImageCacheMap = ' +

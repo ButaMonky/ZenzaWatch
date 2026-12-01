@@ -32,7 +32,7 @@ function fixture(source) {
   };
   return {player,changes,loads,tick};
 }
-for(const source of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev.user.js']) {
+for(const source of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task381 AUD-36 VideoPlayer source-generation ownership ('+source+')',()=>{
     it('does not switch back to stale YouTube after a newer normal source',async()=>{
       const h=fixture(source);

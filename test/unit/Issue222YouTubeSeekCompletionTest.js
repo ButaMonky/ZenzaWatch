@@ -51,7 +51,7 @@ function harness(file){
     providerTime:n=>providerTime=n,failSeek:v=>seekThrows=v};
 }
 for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js',
-                   'dist/ZenzaWatch-dev.user.js']){
+                   'dist/ZenzaWatch-dev_BM.user.js']){
   describe('#222 IFrame seeking/seeked contract '+file,()=>{
     it('does not signal completion before the 500ms debounce fires',()=>{
       const h=harness(file);h.w.currentTime=66;

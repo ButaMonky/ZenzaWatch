@@ -80,13 +80,13 @@ describe('Task235 legacy MyPage shuffle bootstrap', () => {
   });
 
   it('keeps generated dev dist legacy MyPage null-guard in parity with source', async () => {
-    const {subject, observed} = makeSubject({rel: 'dist/ZenzaWatch-dev.user.js'});
+    const {subject, observed} = makeSubject({rel: 'dist/ZenzaWatch-dev_BM.user.js'});
     await assert.doesNotReject(() => subject());
     assert.strictEqual(observed.length, 0);
   });
 
   it('keeps generated dev dist optional bootstrap failure isolation', () => {
-    const dist = fs.readFileSync(path.join(__dirname, '../../dist/ZenzaWatch-dev.user.js'), 'utf8');
+    const dist = fs.readFileSync(path.join(__dirname, '../../dist/ZenzaWatch-dev_BM.user.js'), 'utf8');
     assert(dist.includes("replaceRedirectLinks().catch(() => console.warn('Legacy redirect-link enhancement unavailable'));"));
   });
 });

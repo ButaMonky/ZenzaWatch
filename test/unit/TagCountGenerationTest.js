@@ -133,7 +133,7 @@ describe('Task253 tag-count request generation', () => {
   });
 
   it('keeps generated dev dist stale-success ownership in parity with source', async () => {
-    const {view, requests} = setup('dist/ZenzaWatch-dev.user.js');
+    const {view, requests} = setup('dist/ZenzaWatch-dev_BM.user.js');
     const countElm = makeCountElm();
     const li = {querySelector() { return countElm; }};
 

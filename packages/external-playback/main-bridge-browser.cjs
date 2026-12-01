@@ -38,7 +38,7 @@ async function evaluate(expression,contextId){const r=await send('Runtime.evalua
  console.log('PASS isolated-world launch, opposite startup order, parent rejection and close lifecycle');
  const parentWorld=(await send('Page.createIsolatedWorld',{frameId:tree.frame.id,worldName:'normal-main-userscript'})).executionContextId;
  const lodash=fs.readFileSync(require.resolve('lodash/lodash.min.js'),'utf8');
- const bundle=fs.readFileSync(path.join(__dirname,'../../dist/ZenzaWatch-dev.user.js'),'utf8')
+ const bundle=fs.readFileSync(path.join(__dirname,'../../dist/ZenzaWatch-dev_BM.user.js'),'utf8')
    .replace('return boot(monkey, PRODUCT, START_PAGE_QUERY, !externalTrial);',"document.body.dataset.boot=PRODUCT;document.body.dataset.gm=typeof GM_xmlhttpRequest;");
  const code='(()=>{const GM_getValue=()=>undefined,GM_setValue=()=>{},GM_deleteValue=()=>{},GM_addValueChangeListener=()=>1,GM_removeValueChangeListener=()=>{},GM_xmlhttpRequest=()=>{throw Error("unexpected transport")},GM_getResourceText=()=>'+JSON.stringify(lodash)+',GM_addElement=(parent,tag,attrs)=>{const element=document.createElement(tag);Object.assign(element,attrs);parent.append(element);return element;};'+bundle+'})();';
  await evaluate(code,parentWorld);

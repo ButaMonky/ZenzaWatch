@@ -189,6 +189,16 @@ const Config = (() => {
         playlistLoop: false,
         // Task974: rolling single-video accumulation, not a bulk-import truncation cap.
         'playlist.maxItems': 3000,
+        // Task1139: 再生した動画をプレイリストへ入れる（今まで通り）。オフにすると見ただけでは入らない
+        'playlist.addWatchedVideo': true,
+        // Task1139: 連続再生中でも、マイリスト・シリーズ・投稿動画・検索などを読み込んだら置き換える（オフなら今まで通り追加）
+        'playlist.replaceOnLoad': false,
+        // Task1140: 前後の動画ボタンを連続再生中だけ出す（オフなら常に出す）
+        'playlist.prevNextOnlyWhilePlaylist': false,
+        // Task1140: 連続再生中、次の動画の案内を動画の右下に出す秒数（0 なら出さない）
+        'playlist.nextNotice.seconds': 10,
+        // Task1141: 同じブラウザで開いた ZenzaWatch どうしでプレイリストを共有する（オンのタブどうしだけ）
+        'playlist.shareAcrossTabs': false,
         // Task1028: On by default. Users who turned it off keep their stored choice;
         // the runtime still refuses to prefetch while the data saver is on.
         'playlist.prefetchAhead.enabled': true,
@@ -277,7 +287,8 @@ const Config = (() => {
         // どこからも参照されていないことを確認したため削除した（実際にHLS切り替えの
         // 判定に使われているのは'video.hls.enableOnlyRequired'のみ）。
         'video.hls.enableOnlyRequired': true, // hlsが必須の動画だけ有効化する
-        enableNicosJumpVideo: true, // @ジャンプを有効にするかどうか
+        enableNicosJumpVideo: true, // @ジャンプのジャンプ先の動画をプレイリストに入れるかどうか（Task1142 で意味をはっきりさせた）
+        enableNicosJumpSeek: true, // Task1142: @ジャンプの同じ動画の中の時間移動（目印へのジャンプも含む）をするかどうか
         'videoSearch.ownerOnly': false, // Task 073: 検索欄を開くたびにOFFへ戻す（VideoSearchForm）
         'videoSearch.mode': 'tag',
         'videoSearch.order': 'desc',
@@ -365,6 +376,8 @@ const Config = (() => {
         // （本家検索APIの上限。スナップショット検索に切り替わった時は1600件まで）。
         // Task 193: 初めて導入した時の値を1000件にする（設定画面の表記は変えない。変更済みの値はそのまま）。
         'search.limit': 1000,
+        // Task1143: 検索欄に入れた動画IDのカードを一度に出す最大数（1〜20）
+        'videoSearch.maxVideoIdCards': 5,
         //タッチパネルがある場合は null ない場合は undefined になるらしい
         //うちのデスクトップは無いのに null だが…
         'touch.enable': window.ontouchstart !== undefined,
@@ -682,6 +695,12 @@ const Config = (() => {
             }
             if (key === 'search.limit') {
                 return Number.isInteger(value) && value >= 1 && value <= 5000;
+            }
+            if (key === 'videoSearch.maxVideoIdCards') {
+                return Number.isInteger(value) && value >= 1 && value <= 20;
+            }
+            if (key === 'playlist.nextNotice.seconds') {
+                return Number.isInteger(value) && value >= 0 && value <= 60;
             }
             if (['volume', 'speakLarkVolume', 'commentLayerOpacity',
                 'commentLayer.easyCommentOpacity', 'commentLayer.aiCommentOpacity'].includes(key)) {

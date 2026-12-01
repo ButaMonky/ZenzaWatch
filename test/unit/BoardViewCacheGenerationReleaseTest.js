@@ -2,7 +2,7 @@
 const assert = require('assert');
 const {extract, createContext, loadClass, run} = require('../helpers/extractSource');
 const sources = ['packages/zenza/src/storyboard/StoryboardWorker.js',
-  'dist/ZenzaWatch-dev.user.js'];
+  'dist/ZenzaWatch-dev_BM.user.js'];
 const deferred = () => {
   let resolve;
   const promise = new Promise(done => {resolve = done;});

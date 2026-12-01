@@ -6,7 +6,7 @@ const {read, createContext, run} = require('../helpers/extractSource');
 
 const variants = [
   ['source', 'packages/zenza/src/storyboard/StoryboardWorker.js'],
-  ['generated Dev', 'dist/ZenzaWatch-dev.user.js']
+  ['generated Dev', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => {

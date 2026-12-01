@@ -47,7 +47,7 @@ describe('Issue #29 comment timestamp normalization', () => {
 
 describe('Issue #29 compiled ZenzaWatch-dev parity', () => {
   it('does not divide by zero in the generated userscript', async () => {
-    const m = model('dist/ZenzaWatch-dev.user.js');
+    const m = model('dist/ZenzaWatch-dev_BM.user.js');
     await m.setChats([{date: 1700000000, text: 'only comment'}]);
     assert.strictEqual(m.nakaGroup.nonFilteredMembers[0].time3dp, 0);
   });

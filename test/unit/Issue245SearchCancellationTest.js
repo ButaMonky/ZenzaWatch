@@ -85,7 +85,7 @@ describe('#245 stale search page scheduling',()=>{
     assert.equal(h.calls.length,1);
   });
 });
-for(const file of ['packages/zenza/src/Playlist/PlayList.js','dist/ZenzaWatch-dev.user.js']){
+for(const file of ['packages/zenza/src/Playlist/PlayList.js','dist/ZenzaWatch-dev_BM.user.js']){
   describe('#245 PlayList owner bridge '+file,()=>{
     it('forwards owner callback and absorbs stale rejection',async()=>{
       const ctx=createContext({VideoList:class{},window:{console:{time(){},timeEnd(){}}}});

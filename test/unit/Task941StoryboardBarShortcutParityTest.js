@@ -83,8 +83,8 @@ describe('Task941 storyboard bar key/settings/button synchronization',function()
   assert.deepStrictEqual(history,[['new',false],['enable'],['disable']]);
  });
  it('the two private installers actually ship the shared repair',()=>{
-  const player=read('dist/ZenzaWatch-dev.user.js');
-  const settings=read('dist/ZenzaWatch-dev.user.js');
+  const player=read('dist/ZenzaWatch-dev_BM.user.js');
+  const settings=read('dist/ZenzaWatch-dev_BM.user.js');
   assert(player.includes('_onStoryboardBarVisibilityChange'),
     'Storyboard callback not bundled in the player');
   assert(player.includes("onkey?.('enableStoryboardBar'"),

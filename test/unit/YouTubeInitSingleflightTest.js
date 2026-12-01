@@ -33,7 +33,7 @@ function harness(path) {
   return {window,document,scripts,players,emits,make,setApi,tick,prior};
 }
 for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task373 YouTube IFrame initialization ownership '+file,()=>{
     it('shares one API load among 12 wrappers and retains prior ready hook',async()=>{
       const h=harness(file);

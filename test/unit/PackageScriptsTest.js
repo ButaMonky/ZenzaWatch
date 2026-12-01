@@ -11,7 +11,7 @@ import {spawnSync} from 'child_process';
 const {REPO_ROOT, createBuildSandbox, readDist, removeDir} = require('../helpers/buildSandbox');
 
 const EXPECTED_OUTPUTS = [
-  'ZenzaWatch-dev.user.js', 'uQuery.user.js', 'MylistPocket.user.js', 'MaskedWatch.user.js',
+  'ZenzaWatch-dev_BM.user.js', 'uQuery.user.js', 'MylistPocket.user.js', 'MaskedWatch.user.js',
   'ZenzaAdvancedSettings.user.js', 'ZenzaHLS.user.js', 'ZenzaGamePad.user.js',
   'ZenzaBlogPartsButton.user.js', 'CapTube.user.js', 'HeatSync.user.js'
 ];

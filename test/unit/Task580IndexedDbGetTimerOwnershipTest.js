@@ -7,7 +7,7 @@ const {extract,createContext,run,eventTarget,ticks} = require('../helpers/idbRec
 
 const VARIANTS = [
   ['source', 'packages/lib/src/infra/IndexedDbStorage.js'],
-  ['dev-dist', 'dist/ZenzaWatch-dev.user.js'],
+  ['dev-dist', 'dist/ZenzaWatch-dev_BM.user.js'],
   ['MylistPocket-dist', 'dist/MylistPocket.user.js']
 ];
 const SECRET_KEY = 'SYNTHETIC_PRIVATE_STORED_KEY_DO_NOT_LOG';

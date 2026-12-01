@@ -39,7 +39,7 @@ const methods = [
   ['series', d => d._onPlaylistSetSeriesVideo('123')]
 ];
 for (const path of ['src/NicoVideoPlayerDialog.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task384 playlist superseded load does not trigger dialog success UI: ' + path, () => {
     for (const [name, start] of methods) {
       it('skips stale success handling for ' + name, async () => {

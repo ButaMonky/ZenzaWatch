@@ -14,7 +14,7 @@ function setup(kind,options={},links=[]){
     Clipboard:{copyText:text=>copied.push(text)},PopupMessage:{notify(){},alert(){}},
     CommentPictureInPicture:{stop(){}},
     PipPageThumbnail:{initialize(){},stop(){}}});
-  const file=source=>kind==='source'?source:'dist/ZenzaWatch-dev.user.js';
+  const file=source=>kind==='source'?source:'dist/ZenzaWatch-dev_BM.user.js';
   ctx.RelatedMenuOrder=loadClass(file('src/RelatedMenuOrder.js'),'RelatedMenuOrder',ctx);
   ctx.RelatedMenuActions=loadClass(file('packages/zenza/src/menu/RelatedMenuActions.js'),'RelatedMenuActions',ctx);
   run('globalThis.OfficialPlayerRoute='+extract(file('packages/zenza/src/menu/OfficialPlayerRoute.js'),

@@ -15,7 +15,7 @@ const good = () => ({
 const variants = [
   ['source', 'packages/zenza/src/storyboard/StoryboardInfoModel.js',
     'packages/zenza/src/storyboard/Storyboard.js'],
-  ['dev-dist', 'dist/ZenzaWatch-dev.user.js', 'dist/ZenzaWatch-dev.user.js']
+  ['dev-dist', 'dist/ZenzaWatch-dev_BM.user.js', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 
 function harness(modelFile, boardFile, data = good()) {

@@ -2,7 +2,7 @@
 const assert=require('assert');
 const {createContext,loadClass}=require('../helpers/extractSource');
 describe('Audits #236/#246 media URL privacy and autoplay ownership',()=>{
-  for(const file of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' emits canPlay without an invalid second autoplay call',()=>{
       const Player=loadClass(file,'NicoVideoPlayer',createContext({Emitter:class{}}));
       const player=Object.create(Player.prototype),events=[];

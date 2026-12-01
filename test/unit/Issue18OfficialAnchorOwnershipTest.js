@@ -8,7 +8,7 @@ const {createContext, run, beginSection, loadClass} =
 
 const artifacts = [
   'packages/zenza/src/menu/HoverMenu.js',
-  'dist/ZenzaWatch-dev.user.js'
+  'dist/ZenzaWatch-dev_BM.user.js'
 ];
 
 function fixture(artifact, html, url = 'https://www.nicovideo.jp/ranking') {

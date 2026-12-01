@@ -84,7 +84,7 @@ describe('AUD-55 ownerless thumb-info video cards', () => {
   });
 
   it('keeps generated dev dist ownerless rendering in parity with source', () => {
-    const {subject, events} = makeSubject('dist/ZenzaWatch-dev.user.js');
+    const {subject, events} = makeSubject('dist/ZenzaWatch-dev_BM.user.js');
 
     assert.doesNotThrow(() => subject._applyThumbInfo(ownerlessThumbInfo()));
 

@@ -12,8 +12,8 @@ const files=[
   ['source','packages/zenza/src/storyboard/StoryboardInfoModel.js',
     'packages/zenza/src/storyboard/SeekBarThumbnail.js',
     'packages/zenza/src/storyboard/StoryboardWorker.js'],
-  ['dist','dist/ZenzaWatch-dev.user.js',
-    'dist/ZenzaWatch-dev.user.js','dist/ZenzaWatch-dev.user.js']
+  ['dist','dist/ZenzaWatch-dev_BM.user.js',
+    'dist/ZenzaWatch-dev_BM.user.js','dist/ZenzaWatch-dev_BM.user.js']
 ];
 function environment([,modelFile,seekFile,workerFile]) {
   const context=createContext({Emitter:class {emit(){}},console:{log(){},warn(){}}});

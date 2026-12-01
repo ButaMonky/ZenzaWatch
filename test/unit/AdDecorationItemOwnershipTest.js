@@ -105,7 +105,7 @@ describe('Task258 ad decoration item ownership', () => {
   it('keeps generated dev dist current-item ownership in parity with source', async function() {
     // Parsing a full bundled userscript is substantially slower than isolated source.
     this.timeout(10000);
-    const VideoList = loadVideoList('dist/ZenzaWatch-dev.user.js');
+    const VideoList = loadVideoList('dist/ZenzaWatch-dev_BM.user.js');
     const oldItem = {watchId: 'sm4', adDecoration: null};
     const newItem = {watchId: 'sm4', adDecoration: null};
     const {list, request, setCurrent} = makeHarness(VideoList, oldItem);

@@ -151,7 +151,7 @@ describe('Task worktree isolation（Task 094）', function() {
   it('sandbox build は変更指定したdistがHEADと同じならmissingとして拒否する', function() {
     withCleanHeadWorktree(clean => {
       const builder = path.join(clean, 'tools', 'build_task_sandbox.js');
-      const r = spawnSync(process.execPath, [builder, '--dry-run', '--copy', 'ZenzaWatch-dev.user.js'], {
+      const r = spawnSync(process.execPath, [builder, '--dry-run', '--copy', 'ZenzaWatch-dev_BM.user.js'], {
         cwd: clean, encoding: 'utf-8', timeout: 120000
       });
       assert.equal(r.status, 2, `${r.stdout}\n${r.stderr}`);

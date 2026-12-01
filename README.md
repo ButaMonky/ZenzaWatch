@@ -41,7 +41,7 @@ TampermonkeyなどのUserscriptマネージャーをインストールした状�
 | 区分 | ファイル | 役割 |
 |---|---|---|
 | 本体 | `ZenzaWatch-dev_BM.user.js` | HLS / domand再生、コメント、プレイリスト、検索、上級者設定 |
-| 本体（旧名・移行期間のみ） | `ZenzaWatch-dev.user.js` | 中身は上と同じ。名前を変えた版への移行を案内します |
+| 本体（旧名・凍結旧版） | `ZenzaWatch-dev.user.js` | `2.7.508-task1137` で更新を終了しました。開くと名前を変えた版への移行を案内します |
 | 任意追加 | `MylistPocket.user.js` | サムネイル上の動画情報、とりマイ、プレイリスト追加 |
 | 任意追加 | `ZenzaGamePad.user.js` | ゲームパッド操作 |
 | 任意追加 | `HeatSync.user.js` | コメントの少ない部分の自動早送り |

@@ -8,7 +8,7 @@ const deps={
 };
 const load=file=>loadClass(file,'NicoChatCss3View',createContext(deps));
 const source=load('packages/zenza/src/commentLayer/NicoChatCss3View.js');
-const bundle=load('dist/ZenzaWatch-dev.user.js');
+const bundle=load('dist/ZenzaWatch-dev_BM.user.js');
 const base={
   id:'fixture',meta:'{}',htmlText:'text',commentVer:'html5',
   size:'medium',color:'#ffffff',fork:0,duration:4,speed:150,

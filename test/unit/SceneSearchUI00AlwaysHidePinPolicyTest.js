@@ -25,10 +25,10 @@ describe('UI00 original native preview: pinned fullscreen always-hide owner',()=
   assert(!first.includes('.zenzaScreenMode_small'),'fullscreen pin must not force small controls');
  });
  it('ships the same scoped original-Canvas pin owner in generated dev bundle',()=>{
-  const bundle=fs.readFileSync('dist/ZenzaWatch-dev.user.js','utf8');
+  const bundle=fs.readFileSync('dist/ZenzaWatch-dev_BM.user.js','utf8');
   const css=Layout.CSS;
   assert(bundle.includes('class SceneSearchLayout00'));
-  const BundledLayout=loadClass('dist/ZenzaWatch-dev.user.js',
+  const BundledLayout=loadClass('dist/ZenzaWatch-dev_BM.user.js',
    'SceneSearchLayout00',createContext());
   const normalize=source=>source.split(/\r?\n/).map(line=>line.trim()).join('\n');
   assert.strictEqual(normalize(BundledLayout.CSS),normalize(css),

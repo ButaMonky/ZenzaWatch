@@ -47,7 +47,7 @@ function noLateEvents(h) {
   assert.strictEqual(h.cache[0][0],'smA');
 }
 describe('Task323 AUD-47 canPlay playlist-ready generation ownership',()=>{
-  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' drops A continuation after switching to B',async()=>{
       const h=fixture(file),pending=h.dialog._onVideoCanPlay();
       h.swap();h.release();await pending;
@@ -72,17 +72,15 @@ describe('Task323 AUD-47 canPlay playlist-ready generation ownership',()=>{
       h.state.isLoading=false;h.dialog._nextVideo='smBNext';
       h.release();await pending;assert.deepStrictEqual(h.events,[]);
     });
-    it(file+' retains normal canPlay, autoplay and jump on same generation',async()=>{
+    // Task1135: ＠ジャンプはコメントで見つけた時点で処理する（canPlay では扱わない）
+    it(file+' retains normal canPlay and autoplay on same generation',async()=>{
       const h=fixture(file),pending=h.dialog._onVideoCanPlay();
       h.release();await pending;
       assert.deepStrictEqual(h.events.map(e=>e[0]),[
-        'insert','stateReady','emitAsync','emitResolve','play','command','command']);
-      assert.strictEqual(h.dialog._nextVideo,null);
+        'insert','stateReady','emitAsync','emitResolve','play']);
       assert.strictEqual(h.events[0][1],'smA');
       assert.strictEqual(h.events[2][2],'smA');
       assert.strictEqual(h.events[3][2],'smA');
-      assert.deepStrictEqual(h.events.slice(-2),[
-        ['command','notify','@ジャンプ: smANext'],['command','playlistInsert','smANext']]);
     });
     it(file+' skips work when already not loading',async()=>{
       const h=fixture(file);h.state.isLoading=false;

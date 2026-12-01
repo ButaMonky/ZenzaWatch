@@ -8,18 +8,19 @@ const manifest=JSON.parse(read('dist-manifest.json'));
 const prefix='https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/';
 const installers='https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/';
 const expected={
- 'ZenzaWatch-dev_BM.user.js':'2.7.506-task1133',
- 'ZenzaWatch-dev.user.js':'2.7.506-task1133',
+ 'ZenzaWatch-dev_BM.user.js':'2.7.510-task1147',
+ 'ZenzaWatch-dev.user.js':'2.7.508-task1137', // Task1138: frozen
  'ZenzaHLS.user.js':'0.1.0-task997',
- 'MylistPocket.user.js':'0.5.104-task1120',
+ 'MylistPocket.user.js':'0.5.105-task1147',
  'ZenzaAdvancedSettings.user.js':'0.4.0-task993',
- 'ZenzaBlogPartsButton.user.js':'1.1.80-task1133'
+ 'ZenzaBlogPartsButton.user.js':'1.1.84-task1147'
 };
 describe('Public promotion: release channel and installer integrity',function(){
- it('preserves 11 active and 3 frozen distribution files',()=>{
+ it('preserves 10 active and 4 frozen distribution files',()=>{
   // Task1129: ZenzaWatch-dev_BM.user.js is the renamed main file next to the legacy name.
-  assert.strictEqual(manifest.active.files.length,11);
-  assert.strictEqual(manifest.legacyFrozen.files.length,3);
+  // Task1138: the legacy name (ZenzaWatch-dev.user.js) is frozen at 2.7.508-task1137.
+  assert.strictEqual(manifest.active.files.length,10);
+  assert.strictEqual(manifest.legacyFrozen.files.length,4);
  });
  it('all active headers use public download and update URLs',()=>{
   for(const entry of manifest.active.files){
@@ -42,7 +43,7 @@ describe('Public promotion: release channel and installer integrity',function(){
   }
  });
  it('retains alert and notification settings in both runtime bundles',()=>{
-  const watch=read('dist/ZenzaWatch-dev.user.js');
+  const watch=read('dist/ZenzaWatch-dev_BM.user.js');
   const settings=watch;
   assert(read('dist/ZenzaAdvancedSettings.user.js').includes('削除してください'));
   assert(!read('dist/ZenzaAdvancedSettings.user.js').includes('createAdvancedSettingsPanel'));

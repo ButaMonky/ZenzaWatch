@@ -4,8 +4,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 25608,
-    "hash": "35a0aec1"
+    "len": 27738,
+    "hash": "9cea487f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -88,8 +88,8 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 18074,
-    "hash": "4644913c"
+    "len": 20997,
+    "hash": "00b53eb4"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
@@ -363,8 +363,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 25608,
-    "hash": "35a0aec1"
+    "len": 27738,
+    "hash": "9cea487f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -447,8 +447,8 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 18074,
-    "hash": "4644913c"
+    "len": 20997,
+    "hash": "00b53eb4"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
@@ -813,9 +813,11 @@
   "span.controlButtonInner|17|771|20|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "button.controlButton.notificationHistorySwitch|46|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|53|771|18|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
-  "div.center.controlItemContainer|454|770|372|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, -186, 0)",
-  "div.scalingUI|454|770|372|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
-  "div.seekBarContainer-mainControl|454|770|372|32|flex|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.center.controlItemContainer|422|770|436|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, -218, 0)",
+  "div.scalingUI|422|770|436|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.seekBarContainer-mainControl|422|770|436|32|flex|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.controlButton.playControl.prevVideo|422|770|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButtonInner|428|770|19|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.3|visible|0px|0px|none|matrix(-1, 0, 0, 1, 0, 0)",
   "div.controlButton.playControl.toggleStoryboard|454|770|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.4|hidden|0px|0px|none|none",
   "div.controlButtonInner|456|772|28|28|block|absolute|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|hidden|1px|75% 16%|none|matrix(0.707107, 0.707107, -0.707107, 0.707107, -10, -10)",
   "div.controlButton.loopSwitch.playControl|486|770|32|32|block|relative|auto|rgb(136, 136, 136)|rgba(0, 0, 0, 0)|20px|400|0.4|visible|0px|0px|none|none",
@@ -849,6 +851,8 @@
   "div.controlButton.muteSwitch|730|770|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "div.menuButtonInner.mute-off|730|770|32|30|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.volumeControl|762|780|64|12|block|relative|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.controlButton.nextVideo.playControl|826|770|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButtonInner|832|770|19|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.3|visible|0px|0px|none|none",
   "div.controlItemContainer.right|1065|770|215|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.scalingUI|1065|770|215|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
   "button.commentHistorySwitch.controlButton|1065|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
@@ -890,8 +894,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 25608,
-    "hash": "35a0aec1"
+    "len": 27738,
+    "hash": "9cea487f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -974,8 +978,8 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 18074,
-    "hash": "4644913c"
+    "len": 20997,
+    "hash": "00b53eb4"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
@@ -1249,8 +1253,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 25608,
-    "hash": "35a0aec1"
+    "len": 27738,
+    "hash": "9cea487f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1333,8 +1337,8 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 18074,
-    "hash": "4644913c"
+    "len": 20997,
+    "hash": "00b53eb4"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
@@ -1699,9 +1703,11 @@
   "span.controlButtonInner|17|531|20|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "button.controlButton.notificationHistorySwitch|46|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|53|531|18|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
-  "div.center.controlItemContainer|264|530|372|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, -186, 0)",
-  "div.scalingUI|264|530|372|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
-  "div.seekBarContainer-mainControl|264|530|372|32|flex|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.center.controlItemContainer|232|530|436|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, -218, 0)",
+  "div.scalingUI|232|530|436|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.seekBarContainer-mainControl|232|530|436|32|flex|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.controlButton.playControl.prevVideo|232|530|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButtonInner|238|530|19|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.3|visible|0px|0px|none|matrix(-1, 0, 0, 1, 0, 0)",
   "div.controlButton.playControl.toggleStoryboard|264|530|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.4|hidden|0px|0px|none|none",
   "div.controlButtonInner|266|532|28|28|block|absolute|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|hidden|1px|75% 16%|none|matrix(0.707107, 0.707107, -0.707107, 0.707107, -10, -10)",
   "div.controlButton.loopSwitch.playControl|296|530|32|32|block|relative|auto|rgb(136, 136, 136)|rgba(0, 0, 0, 0)|20px|400|0.4|visible|0px|0px|none|none",
@@ -1735,6 +1741,8 @@
   "div.controlButton.muteSwitch|540|530|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "div.menuButtonInner.mute-off|540|530|32|30|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.volumeControl|572|540|64|12|block|relative|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.controlButton.nextVideo.playControl|636|530|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButtonInner|642|530|19|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.3|visible|0px|0px|none|none",
   "div.controlItemContainer.right|685|530|215|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.scalingUI|685|530|215|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
   "button.commentHistorySwitch.controlButton|685|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",

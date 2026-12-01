@@ -29,7 +29,7 @@ function youtube(file){
     timers.delete(item[0]);item[1].fn();};
   return {W,window,document,scripts,timers,cleared,emitted,prior,make,fire};
 }
-for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js','dist/ZenzaWatch-dev.user.js']){
+for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js','dist/ZenzaWatch-dev_BM.user.js']){
   describe('#233 YouTube IFrame recovery '+file,()=>{
     it('times out stalled API, restores previous callback, and allows retry',async()=>{
       const h=youtube(file),a=h.make(),b=h.make();
@@ -77,7 +77,7 @@ for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js','dist/Zenz
     });
   });
 }
-for(const file of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev.user.js']){
+for(const file of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev_BM.user.js']){
   describe('#233 VideoPlayer current-only error handling '+file,()=>{
     function fixture(){
       const ctx=createContext({location:{host:'www.nicovideo.jp'},Emitter:class{},

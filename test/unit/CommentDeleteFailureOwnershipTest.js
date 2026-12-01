@@ -4,7 +4,7 @@ const {createContext,loadClass}=require('../helpers/extractSource');
 
 const variants=[
   ['source','src/NicoVideoPlayerDialog.js','src/CommentPanel.js'],
-  ['dev dist','dist/ZenzaWatch-dev.user.js','dist/ZenzaWatch-dev.user.js']
+  ['dev dist','dist/ZenzaWatch-dev_BM.user.js','dist/ZenzaWatch-dev_BM.user.js']
 ];
 const settle=async()=>{for(let n=0;n<8;n++)await Promise.resolve();await new Promise(r=>setImmediate(r));};
 function deferred(){

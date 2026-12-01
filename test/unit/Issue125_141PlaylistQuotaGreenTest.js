@@ -39,7 +39,7 @@ function fixture(file,{maxBytes=Infinity}={}) {
 
 for(const [label,file] of [
   ['source','packages/zenza/src/Playlist/PlayListSession.js'],
-  ['generated Dev','dist/ZenzaWatch-dev.user.js']
+  ['generated Dev','dist/ZenzaWatch-dev_BM.user.js']
 ]) {
   describe('#125/#141 playlist storage repaired GREEN ('+label+')',()=>{
     it('preserves the old backup byte-for-byte after ALL quota writes fail',()=>{

@@ -103,7 +103,7 @@ describe('Task628 live source contract with NicoCommentViewModel',()=>{
 
 describe('Task628 generated development userscript parity',()=>{
   it('bundles the same grouped response and slot reuse behavior',()=>{
-    const bundle=fs.readFileSync(path.join(REPO_ROOT,'dist/ZenzaWatch-dev.user.js'),'utf8');
+    const bundle=fs.readFileSync(path.join(REPO_ROOT,'dist/ZenzaWatch-dev_BM.user.js'),'utf8');
     const begin=bundle.indexOf('const SlotLayoutWorker = (() => {');
     assert(begin>=0,'missing worker in dev bundle');
     const end=bundle.indexOf('})();',begin);

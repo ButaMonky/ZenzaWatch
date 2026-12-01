@@ -40,7 +40,7 @@ for(const group of groups){
  }
 }
 const template=read('src/_template.js');
-const dist=read('dist/ZenzaWatch-dev.user.js');
+const dist=read('dist/ZenzaWatch-dev_BM.user.js');
 const sources=[
  ["selectAutoResume","../packages/zenza/src/resume/AutoResumePolicy"],
  ["AutoResumeClearCoordinator","../packages/zenza/src/resume/AutoResumeClearCoordinator"],

@@ -3,7 +3,7 @@ const assert=require('assert');
 const {createContext,loadClass}=require('../helpers/extractSource');
 
 describe('Audit #232: late pause/ended after terminal video-info failure',()=>{
-  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' ignores null-metadata saves and finalization',()=>{
       const Dialog=loadClass(file,'NicoVideoPlayerDialog',createContext({Emitter:class{}}));
       const player=Object.create(Dialog.prototype),events=[],writes=[];

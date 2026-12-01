@@ -26,7 +26,7 @@ function inspect(file,url){
   return {style:panel.values[at],dataSrc:panel.values[at+2]};
 }
 describe('Audit #249: imported thumbnail_url cannot inject CSS declarations',()=>{
-  for(const path of ['packages/zenza/src/Playlist/VideoListItemView.js','dist/ZenzaWatch-dev.user.js']){
+  for(const path of ['packages/zenza/src/Playlist/VideoListItemView.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(path+' accepts ordinary HTTPS and HTTP thumbnail URLs',()=>{
       const url='https://nicovideo.cdn.nimg.jp/thumbnails/123/123.7?x=1&y=2';
       const value=inspect(path,url);

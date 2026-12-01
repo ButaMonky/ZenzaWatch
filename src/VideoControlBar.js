@@ -1033,6 +1033,18 @@ startup.add('VideoControlBar:style', () => {
   .videoControlBar .controlButton:focus-within .tooltip {
     display: none;
   }
+  /* Task1146: 画質・画面サイズなど操作バーの小さなメニューは、閉じる時もふわっと消す
+     （以前は開く時だけ動き、閉じる時はすぐ消えていた）。見えなくなるまでの間も押せないようにする。 */
+  .videoControlBar .controlButton .zenzaSubMenu:not(.show) {
+    transition: opacity 0.18s ease-in, visibility 0s linear 0.18s;
+  }
+  .videoControlBar .controlButton:focus-within .zenzaSubMenu,
+  .videoControlBar .controlButton .zenzaSubMenu:hover {
+    transition: opacity 0.3s ease, visibility 0s linear 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .videoControlBar .controlButton .zenzaSubMenu:not(.show) { transition: none; }
+  }
 
   .settingPanelSwitch {
     width: 32px;
@@ -1586,18 +1598,69 @@ startup.add('VideoControlBar:style', () => {
     pointer-events: none;
   }
 
+  /* Task1140: 前後の動画ボタンは連続再生でなくても出す（上級者設定「連続再生中だけ出す」でオンの時だけ隠す）。
+     プレイリストに前後の動画が無い時はグレーにして、押せないことが分かるようにする。 */
   .prevVideo.playControl,
   .nextVideo.playControl {
+    display: inline-block;
+  }
+  .is-prevNextOnlyWhilePlaylist:not(.is-playlistEnable) .prevVideo.playControl,
+  .is-prevNextOnlyWhilePlaylist:not(.is-playlistEnable) .nextVideo.playControl {
     display: none;
   }
-  .is-playlistEnable .prevVideo.playControl,
-  .is-playlistEnable .nextVideo.playControl {
-    display: inline-block;
+  .zenzaPlayerContainer:not(.is-playlistPrevAvailable) .prevVideo.playControl .controlButtonInner,
+  .zenzaPlayerContainer:not(.is-playlistNextAvailable) .nextVideo.playControl .controlButtonInner {
+    opacity: 0.3;
+    filter: grayscale(1);
+  }
+  .zenzaPlayerContainer:not(.is-playlistPrevAvailable) .prevVideo.playControl,
+  .zenzaPlayerContainer:not(.is-playlistNextAvailable) .nextVideo.playControl {
+    cursor: default;
+  }
+  /* Task1140: 前後ボタンに乗せた時の動画（サムネイルとタイトル） */
+  .videoControlBar .tooltip.is-videoPreview {
+    /* 表示・非表示は今までの .tooltip の決まりのまま（display は変えない） */
+    width: 176px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .videoControlBar .tooltip .tooltipVideoThumb {
+    display: block;
+    margin: 0 auto 2px;
+    width: 160px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .videoControlBar .tooltip .tooltipVideoLabel {
+    display: block;
+    font-size: 11px;
+    opacity: 0.8;
+  }
+  .videoControlBar .tooltip .tooltipVideoTitle {
+    font-weight: bold;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
   }
 
   .prevVideo,
   .nextVideo {
     font-size: 23px;
+  }
+
+  /* Task1134: シリーズの前後の動画がある時だけ出す（プレイリストの有無とは関係しない） */
+  .seriesPrevVideo.playControl,
+  .seriesNextVideo.playControl {
+    display: none;
+    font-size: 17px;
+  }
+  .is-seriesPrevAvailable .seriesPrevVideo.playControl,
+  .is-seriesNextAvailable .seriesNextVideo.playControl {
+    display: inline-block;
   }
   .prevVideo .controlButtonInner {
     transform: scaleX(-1);
@@ -2102,6 +2165,16 @@ VideoControlBar.__tpl__ = (`
             <div class="prevVideo controlButton playControl" data-command="playPreviousVideo" data-param="0">
               <div class="controlButtonInner">&#x27A0;</div>
               <div class="tooltip">前の動画</div>
+            </div>
+
+            <!-- Task1134: プレイリストに関係なく、シリーズの前後の動画を開く -->
+            <div class="seriesPrevVideo controlButton playControl" data-command="playSeriesPrevious">
+              <div class="controlButtonInner">&#x23EE;</div>
+              <div class="tooltip">シリーズの前の動画</div>
+            </div>
+            <div class="seriesNextVideo controlButton playControl" data-command="playSeriesNext">
+              <div class="controlButtonInner">&#x23ED;</div>
+              <div class="tooltip">シリーズの次の動画</div>
             </div>
 
             <div class="toggleStoryboard controlButton playControl" data-command="toggleStoryboard">

@@ -181,16 +181,7 @@ const {SettingPanelElement} = (() => {
           </label>
         </div>
 
-        <div class="control">
-          <label>
-            <input type="checkbox" class="checkbox"
-              data-setting-name="enableNicosJumpVideo"
-              .checked=${conf.enableNicosJumpVideo}
-              data-command="toggle-enableNicosJumpVideo">
-              ＠ジャンプで指定された動画をプレイリストに入れる
-          </label>
-        </div>
-
+        <!-- Task1142: ＠ジャンプの設定は上級者設定の「プレイリスト」へ移した -->
         <div class="control">
           <label>
             <input type="checkbox" class="checkbox" data-setting-name="touch.enable"

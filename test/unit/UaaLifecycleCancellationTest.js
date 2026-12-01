@@ -204,7 +204,7 @@ describe('Task261 UAA stale work cancellation', () => {
       loader: {load: () => Promise.resolve({data: {sponsors: []}})},
       capture: () => Promise.resolve({width: 1, height: 1}),
       timers,
-      rel: 'dist/ZenzaWatch-dev.user.js'
+      rel: 'dist/ZenzaWatch-dev_BM.user.js'
     });
     const view = makeView(UaaView);
     view.load = videoInfo => loads.push(videoInfo.videoId);
@@ -227,7 +227,7 @@ describe('Task261 UAA stale work cancellation', () => {
         }
       }
     });
-    const loaderInit = extract('dist/ZenzaWatch-dev.user.js', 'UaaLoader', 'var');
+    const loaderInit = extract('dist/ZenzaWatch-dev_BM.user.js', 'UaaLoader', 'var');
     const UaaLoader = run(`globalThis.Subject = (${loaderInit}); Subject;`, context);
     const controller = new AbortController();
 

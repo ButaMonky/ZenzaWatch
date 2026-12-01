@@ -212,7 +212,7 @@ describe('Nicochart editable related-menu default',()=>{
 describe('External preference registry for nested custom-link defaults',()=>{
  it('registers the setting without treating its link fields as preference keys',()=>{
   const fs=require('fs'),path=require('path');
-  for(const file of ['ZenzaWatch-dev.user.js','ZenzaBlogPartsButton.user.js']){
+  for(const file of ['ZenzaWatch-dev_BM.user.js','ZenzaBlogPartsButton.user.js']){
    const source=fs.readFileSync(path.join(__dirname,'../../dist',file),'utf8');
    const match=source.match(/createDisplaySettings\(window,gm,(\[[^\n]+\])\);/);
    assert(match,file);

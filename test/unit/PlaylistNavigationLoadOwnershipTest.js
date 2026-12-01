@@ -43,7 +43,7 @@ function fixture(path) {
   return {h,p,requests,updates,ids,complete,load,search};
 }
 for(const path of ['packages/zenza/src/Playlist/PlayList.js',
-  'dist/ZenzaWatch-dev.user.js']){
+  'dist/ZenzaWatch-dev_BM.user.js']){
   describe('Task385 navigation ownership before playlist commit '+path,()=>{
     for(const [mode,start] of [['mylist','load'],['search','search']]){
       it('discards A success after owner invalidation: '+mode,async()=>{

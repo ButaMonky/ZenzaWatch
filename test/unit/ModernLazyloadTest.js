@@ -11,7 +11,7 @@ const source = fs.readFileSync(
 );
 
 function loadSubjectSource(rel = 'packages/lib/src/nico/modernLazyload.js') {
-  if (rel !== 'dist/ZenzaWatch-dev.user.js') {
+  if (rel !== 'dist/ZenzaWatch-dev_BM.user.js') {
     return source;
   }
   const text = fs.readFileSync(path.join(__dirname, '../../' + rel), 'utf8');
@@ -136,7 +136,7 @@ describe('Task240 modern lazyload decode handling', () => {
   });
 
   it('keeps generated dev dist decode invocation in parity with source', async () => {
-    const {LazyImage, HTMLElement} = setup({rel: 'dist/ZenzaWatch-dev.user.js'});
+    const {LazyImage, HTMLElement} = setup({rel: 'dist/ZenzaWatch-dev_BM.user.js'});
     const item = createItem(HTMLElement);
 
     assert.doesNotThrow(() => LazyImage._adjustSizeAndLoad(item, 'https://example.test/dist.jpg'));

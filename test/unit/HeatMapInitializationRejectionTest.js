@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('assert');
 const {read, createContext, run} = require('../helpers/extractSource');
-for (const artifact of ['src/VideoControlBar.js', 'dist/ZenzaWatch-dev.user.js']) {
+for (const artifact of ['src/VideoControlBar.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
  describe('HeatMap initialization rejection isolation: ' + artifact, () => {
   it('absorbs failed initialization without publishing a broken map or private error details', async () => {
    const text=read(artifact), start=text.indexOf('HeatMapWorker.init({'), end=text.indexOf('const updateHeatMapVisibility',start);

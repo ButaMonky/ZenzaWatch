@@ -38,7 +38,7 @@ function fixture(path) {
   return {dialog,calls,alerts,fulfilled,rejected,loaders,a,b,
     makeLoader,send,switchToB,settle};
 }
-for(const path of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev.user.js']) {
+for(const path of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task379 Nicoru originating-thread ownership '+path,()=>{
     it('uses A thread for A comment even if B becomes active synchronously',async()=>{
       const h=fixture(path),chat={no:1,text:'A'};

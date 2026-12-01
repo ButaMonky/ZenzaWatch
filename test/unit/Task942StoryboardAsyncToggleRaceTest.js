@@ -149,8 +149,8 @@ describe('Task942 storyboard async notification + toolbar click races',()=>{
     assert(b.includes('this.storyboard.toggle()'));
     assert(s.includes("command: 'toggle-enableStoryboardBar'"));
     assert(s.includes("command: 'toggle-enableStoryboard'"));
-    const dist=read('dist/ZenzaWatch-dev.user.js');
-    assert(dist.includes('https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js'));
+    const dist=read('dist/ZenzaWatch-dev_BM.user.js');
+    assert(dist.includes('https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js'));
     assert(!dist.includes('ZenzaWatch-Back-up/raw/develop'));
   });
 });

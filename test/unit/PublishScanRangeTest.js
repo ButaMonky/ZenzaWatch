@@ -152,7 +152,7 @@ describe('公開前スキャン：未送信コミット・公開される全フ�
       'tools/typescript-stage1/p12-runtime-manifest.json',
       'tools/typescript-stage1/scui-runtime-manifest.json',
       'packages/components/src/template.txt', 'packages/components/mock/config.js', 'packages/components/dist/main.js',
-      'dist/ZenzaWatch-dev.user.js', 'test/unit/utilTest.js', 'test/fixtures/VideoInfoRawData.json',
+      'dist/ZenzaWatch-dev_BM.user.js', 'test/unit/utilTest.js', 'test/fixtures/VideoInfoRawData.json',
       'test/mocha.opts', 'sample/CA_TEST.playlist.json',
       'packages/comment-history/src/core.mjs', 'packages/comment-history/src/panel.mjs',
       'packages/comment-history/src/generated/MANIFEST.json', 'packages/comment-history/src/generated/package.json',

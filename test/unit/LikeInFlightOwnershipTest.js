@@ -28,7 +28,7 @@ function setup(file,liked=false,login=true){
 describe('Task360 AUD-42 Like in-flight request ownership',()=>{
   for(const [label,file] of [
     ['source','src/NicoVideoPlayerDialog.js'],
-    ['generated dist','dist/ZenzaWatch-dev.user.js']
+    ['generated dist','dist/ZenzaWatch-dev_BM.user.js']
   ]) {
     it(label+' sends at most one request while the same video is pending',async()=>{
       const h=setup(file);

@@ -119,7 +119,7 @@ describe('Task972 collection pagination',function(){
   assert.strictEqual(requests.filter(u=>!String(u).includes('/v3/users/')).length,2);
  });
  it('the installable userscript includes full pagination, not just the source helper',async()=>{
-  const h=loader({source:'dist/ZenzaWatch-dev.user.js',total:1082});
+  const h=loader({source:'dist/ZenzaWatch-dev_BM.user.js',total:1082});
   const result=await h.api.load({type:'user-uploaded',id:1});
   assert.strictEqual(result.length,1082);assert.strictEqual(result[1081].watchId,'sm1082');assert.strictEqual(h.calls.length,3);
  });

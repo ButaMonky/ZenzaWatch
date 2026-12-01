@@ -20,7 +20,7 @@ function fixture(file,queue){
   return {d,fails,calls:()=>calls};
 }
 describe('Issue #256: DMC heartbeat result validation and owner isolation',()=>{
-  for(const file of ['packages/lib/src/nico/VideoSessionWorker.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['packages/lib/src/nico/VideoSessionWorker.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' rejects HTTP and API failures without overwriting a valid session',async()=>{
       for(const entry of [
         {status:403,json:{meta:{status:200},data:{session:{id:'session-1'}}}},

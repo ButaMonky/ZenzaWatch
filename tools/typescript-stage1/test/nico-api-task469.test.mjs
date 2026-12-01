@@ -21,6 +21,9 @@ function makeWorld(scenario={}){
   return {globals:{CrossDomainGate,Promise,Error},log,instances,reply};
 }
 
+// Task1147: 窓は転送されない https://ext.nicovideo.jp/robots.txt に置くようにした（意図した違い）。それ以外は同じ動き。
+const sameGate=value=>JSON.parse(JSON.stringify(snapshot(value)).replaceAll('"https://ext.nicovideo.jp/robots.txt"','"https://ext.nicovideo.jp/"'));
+
 async function parity(label,scenario,steps){
   const left=makeWorld(scenario),right=makeWorld(scenario);
   const old=loadLegacy(before,'ThumbInfoLoader',left.globals);
@@ -28,9 +31,9 @@ async function parity(label,scenario,steps){
   for(const [index,step] of steps.entries()){
     const a=await settle(()=>step(old,left));
     const b=await settle(()=>step(now,right));
-    assert.deepEqual(snapshot(b),snapshot(a),`${label} step ${index}`);
+    assert.deepEqual(sameGate(b),snapshot(a),`${label} step ${index}`);
   }
-  assert.deepEqual(snapshot(right.log),snapshot(left.log),label+' calls/options');
+  assert.deepEqual(sameGate(right.log),snapshot(left.log),label+' calls/options');
   assert.equal(right.instances.length,left.instances.length,label+' instantiations');
   return {left,right};
 }
@@ -46,6 +49,9 @@ test('ThumbInfoLoader: lazy gate, request URL, options and result identity',asyn
   assert.equal(right.instances.length,1);
   assert.deepEqual(snapshot(left.log[0][1]),{
     baseUrl:'https://ext.nicovideo.jp/',origin:'https://ext.nicovideo.jp/',type:'thumbInfo'
+  });
+  assert.deepEqual(snapshot(right.log[0][1]),{
+    baseUrl:'https://ext.nicovideo.jp/robots.txt',origin:'https://ext.nicovideo.jp/',type:'thumbInfo'
   });
   assert.equal(left.log.filter(row=>row[0]==='fetch').length,3);
   assert.equal(left.log[1][1],'https://ext.nicovideo.jp/api/getthumbinfo/sm9');

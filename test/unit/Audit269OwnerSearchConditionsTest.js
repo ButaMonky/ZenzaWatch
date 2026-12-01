@@ -49,7 +49,7 @@ const dates = [
 ];
 const idList = r => Array.from(r.list, x => x.id);
 
-for (const source of ['packages/lib/src/nico/VideoSearch.js', 'dist/ZenzaWatch-dev.user.js']) {
+for (const source of ['packages/lib/src/nico/VideoSearch.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('audit #269 owner-search filters, parity: ' + source, () => {
     it('applies inclusive JST calendar dates, comment count and requested view sorting', async () => {
       const h = harness(source, dates);

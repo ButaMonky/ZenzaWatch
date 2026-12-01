@@ -6,7 +6,7 @@ const assert = require('assert');
 const {extract, run, createContext} = require('../helpers/extractSource');
 const fixtures = [
   ['source', 'packages/lib/src/nico/VideoSessionWorker.js'],
-  ['dev-dist', 'dist/ZenzaWatch-dev.user.js']
+  ['dev-dist', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 const goodCache = () => ({
   status:'ok', watchId:'sm9',format:'domand',duration:120,

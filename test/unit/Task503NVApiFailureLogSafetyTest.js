@@ -7,7 +7,7 @@ const {extract, run, createContext} = require('../helpers/extractSource');
 
 const sourcePaths = [
   ['source', 'packages/lib/src/nico/NVApi.js'],
-  ['dev-dist', 'dist/ZenzaWatch-dev.user.js']
+  ['dev-dist', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 const PRIVATE = 'SYNTHETIC_SIGNED_VALUE_DO_NOT_EXPOSE';
 const endpoint = 'https://nvapi.nicovideo.jp/v1/users/me/likes/items?session=' + PRIVATE;

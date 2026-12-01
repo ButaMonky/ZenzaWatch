@@ -44,7 +44,7 @@ function fixture(path, failCounts = {}) {
 }
 
 for (const path of ['packages/lib/src/nico/VideoSearch.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task366 AUD-40 owner-page retry and completeness: ' + path, () => {
     it('retries a transient page failure once and returns complete results', async () => {
       const f = fixture(path, {3: 1});

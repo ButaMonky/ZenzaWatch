@@ -35,7 +35,7 @@ function fixture(file, broadcast = true) {
     context,saved,sent,delivered,store};
 }
 for(const file of ['packages/lib/src/nico/GateAPI.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task377 AUD-03 cross-tab config live sync ('+file+')', () => {
     it('stores JSON but broadcasts a typed value only on changes', () => {
       const h=fixture(file);

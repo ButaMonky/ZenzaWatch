@@ -5,7 +5,7 @@
 const assert=require('assert');
 const {extract,createContext,run}=require('../helpers/extractSource');
 const SOURCE='packages/lib/src/nico/StoryboardCacheDb.js';
-const VARIANTS=[['source',SOURCE],['dev-dist','dist/ZenzaWatch-dev.user.js']];
+const VARIANTS=[['source',SOURCE],['dev-dist','dist/ZenzaWatch-dev_BM.user.js']];
 const good=()=>({status:'ok',watchId:'sm9',storyboard:{images:[]}});
 function deferred(){
   let resolve,reject;

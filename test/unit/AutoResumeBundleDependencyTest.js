@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const names={
  entry:'src/_template.js',video:'src/VideoInfo.js',
  policy:'packages/zenza/src/resume/AutoResumePolicy.js',
- dist:'dist/ZenzaWatch-dev.user.js'
+ dist:'dist/ZenzaWatch-dev_BM.user.js'
 };
 describe('P12 onepoint runtime must resolve in the actual local dev bundle',()=>{
  it('registers the typed policy exactly once BEFORE VideoInfo model dependency',()=>{

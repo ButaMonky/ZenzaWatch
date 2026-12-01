@@ -32,7 +32,7 @@ function fixture(file) {
   return {h,p,timers,commands,data,start,play,snapshot};
 }
 for(const file of ['packages/zenza/src/Playlist/PlayList.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task383 AUD-41 stale import timer ownership ('+file+')',function(){
     this.timeout(16000);
     it('old import cannot open an item from the newer imported playlist',()=>{

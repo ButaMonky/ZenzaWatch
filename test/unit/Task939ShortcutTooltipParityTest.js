@@ -149,8 +149,8 @@ describe('Task939 actual shortcut tooltips and volume controls',function(){
     }finally{h.close();}
   });
   it('ships the shared source and actual volume tooltip in the private installers',()=>{
-    const player=read('dist/ZenzaWatch-dev.user.js');
-    const settings=read('dist/ZenzaWatch-dev.user.js');
+    const player=read('dist/ZenzaWatch-dev_BM.user.js');
+    const settings=read('dist/ZenzaWatch-dev_BM.user.js');
     const source=read('src/_template.js');
     const current=source.match(/^\/\/ @version\s+(\S+)/m)?.[1];
     // Task941: preserve Task939 feature checks for future release versions.

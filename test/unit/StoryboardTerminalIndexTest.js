@@ -17,8 +17,8 @@ function subject(file, raw=data()) {
   return {c,Model,model:new Model(raw)};
 }
 async function drawEnd(file) {
-  const modelFile=file==='dist'?'dist/ZenzaWatch-dev.user.js':'packages/zenza/src/storyboard/StoryboardInfoModel.js';
-  const workerFile=file==='dist'?'dist/ZenzaWatch-dev.user.js':'packages/zenza/src/storyboard/StoryboardWorker.js';
+  const modelFile=file==='dist'?'dist/ZenzaWatch-dev_BM.user.js':'packages/zenza/src/storyboard/StoryboardInfoModel.js';
+  const workerFile=file==='dist'?'dist/ZenzaWatch-dev_BM.user.js':'packages/zenza/src/storyboard/StoryboardWorker.js';
   const h=subject(modelFile);
   const Thumbnail=loadClass(workerFile,'ThumbnailView',h.c);
   const view=Object.create(Thumbnail.prototype),draws=[];
@@ -35,7 +35,7 @@ async function drawEnd(file) {
 describe('Task326 AUD-65 StoryboardInfoModel final-cell bounds',()=>{
   for(const [label,file] of [
     ['source','packages/zenza/src/storyboard/StoryboardInfoModel.js'],
-    ['dist','dist/ZenzaWatch-dev.user.js']
+    ['dist','dist/ZenzaWatch-dev_BM.user.js']
   ]) {
     it(label+' uses last valid cell at exact end and beyond',()=>{
       const {model}=subject(file);

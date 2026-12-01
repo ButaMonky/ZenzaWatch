@@ -10,7 +10,7 @@ const {REPO_ROOT} = require('../helpers/buildSandbox');
 const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 const SCRIPT = path.join(REPO_ROOT, 'tools', 'check_source_identity.py');
 const PUBLIC_REPO = 'https://github.com/ButaMonky/ZenzaWatch';
-const PUBLIC_RAW = PUBLIC_REPO + '/raw/develop/dist/ZenzaWatch-dev.user.js';
+const PUBLIC_RAW = PUBLIC_REPO + '/raw/develop/dist/ZenzaWatch-dev_BM.user.js';
 const VERSION = '2.7.999-task977';
 
 function run(command, args, cwd) {
@@ -53,12 +53,12 @@ function createCheckout(channel, overrides = {}) {
   fs.mkdirSync(path.join(root, 'src'), {recursive: true});
   fs.mkdirSync(path.join(root, 'dist'), {recursive: true});
   fs.writeFileSync(path.join(root, 'src', '_template.js'), source);
-  fs.writeFileSync(path.join(root, 'dist', 'ZenzaWatch-dev.user.js'), dist);
+  fs.writeFileSync(path.join(root, 'dist', 'ZenzaWatch-dev_BM.user.js'), dist);
 
   run('git', ['init', '--quiet'], root);
   run('git', ['config', 'user.name', 'Source Identity Test'], root);
   run('git', ['config', 'user.email', 'source-identity-test@example.invalid'], root);
-  run('git', ['add', 'src/_template.js', 'dist/ZenzaWatch-dev.user.js'], root);
+  run('git', ['add', 'src/_template.js', 'dist/ZenzaWatch-dev_BM.user.js'], root);
   run('git', ['commit', '--quiet', '-m', 'fixture'], root);
   run('git', ['remote', 'add', 'origin',
     'https://github.com/ButaMonky/' + repoName + '.git'], root);
@@ -102,7 +102,7 @@ describe('Task977 source identity and public update destination', function() {
 
   it('rejects a private @downloadURL in the private development checkout', function() {
     withCheckout('private', {
-      downloadURL: 'https://github.com/ButaMonky/ZenzaWatch-Back-up/raw/develop/dist/ZenzaWatch-dev.user.js'
+      downloadURL: 'https://github.com/ButaMonky/ZenzaWatch-Back-up/raw/develop/dist/ZenzaWatch-dev_BM.user.js'
     }, result => {
       assert.strictEqual(result.status, 1, result.stdout + result.stderr);
       assert.match(result.stdout, /@downloadURL/);
@@ -112,7 +112,7 @@ describe('Task977 source identity and public update destination', function() {
 
   it('rejects a private @updateURL even when @downloadURL is correct', function() {
     withCheckout('private', {
-      updateURL: 'https://github.com/ButaMonky/ZenzaWatch-Back-up/raw/develop/dist/ZenzaWatch-dev.user.js'
+      updateURL: 'https://github.com/ButaMonky/ZenzaWatch-Back-up/raw/develop/dist/ZenzaWatch-dev_BM.user.js'
     }, result => {
       assert.strictEqual(result.status, 1, result.stdout + result.stderr);
       assert.match(result.stdout, /@updateURL/);

@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {JSDOM}=require('jsdom');
 const code=fs.readFileSync(path.join(__dirname,'../../dist/ZenzaBlogPartsButton.user.js'),'utf8');
 
-const mainCode=fs.readFileSync(path.join(__dirname,'../../dist/ZenzaWatch-dev.user.js'),'utf8');
+const mainCode=fs.readFileSync(path.join(__dirname,'../../dist/ZenzaWatch-dev_BM.user.js'),'utf8');
 
 test('actual child frame receives userscript lexical dependencies before bootstrap',async()=>{
  const parent=new JSDOM('',{url:'https://example.org/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new (require('jsdom').VirtualConsole)()}).window;

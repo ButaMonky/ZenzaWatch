@@ -13,7 +13,7 @@ function converter(rel) {
 }
 
 describe('Audit #266 NicoQuery optional metadata and valid-date fallback', () => {
-  for (const rel of ['packages/lib/src/nico/NicoQuery.js', 'dist/ZenzaWatch-dev.user.js']) {
+  for (const rel of ['packages/lib/src/nico/NicoQuery.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
     it('preserves a valid video when FLAPI timestamps are missing or malformed (' + rel + ')', () => {
       const c = converter(rel);
       const data = {

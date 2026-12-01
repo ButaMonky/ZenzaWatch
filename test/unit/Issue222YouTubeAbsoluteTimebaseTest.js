@@ -24,7 +24,7 @@ function fixture(file,autoplay=true){
     setProviderTime:v=>seconds=v,setDuration:v=>duration=v,setClock:v=>now=v};
 }
 for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js',
-                   'dist/ZenzaWatch-dev.user.js']){
+                   'dist/ZenzaWatch-dev_BM.user.js']){
  describe('#222 YouTube absolute media timebase '+file,()=>{
    it('t=30 controls initial seek only, not reported currentTime/duration',async()=>{
      const f=fixture(file);

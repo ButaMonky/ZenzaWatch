@@ -59,7 +59,7 @@ describe('Task157 encyclopedia batch lookup',()=>{
     return new Promise(resolve=>{releaseFirst=()=>{active--;resolve(ok(names.map(article)));};});
    }
    active--;return ok(names.map(article));
-  },false,'dist/ZenzaWatch-dev.user.js');
+  },false,'dist/ZenzaWatch-dev_BM.user.js');
   const a=p.s.exists('A');
   await new Promise(resolve=>setImmediate(resolve));
   const later=Array.from({length:12},(_,i)=>p.s.exists('B'+i));

@@ -13,7 +13,7 @@ function fixture(path){
   return {h,p};
 }
 describe('Audit #244: bounded retry for visible lazy playlist details',()=>{
-  for(const path of ['packages/zenza/src/Playlist/PlayList.js','dist/ZenzaWatch-dev.user.js']){
+  for(const path of ['packages/zenza/src/Playlist/PlayList.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(path+' retries transient failures after backoff without rebuilding the playlist',async()=>{
       const {p}=fixture(path);
       await p.appendWatchIds(['sm319'],{deferDetails:true});

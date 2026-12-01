@@ -10,7 +10,7 @@ const modelData=({duration=101,interval=20000,count=6,cols=3,rows=2}={})=>({
 const paths=[
   ['source','packages/zenza/src/storyboard/StoryboardInfoModel.js',
     'packages/zenza/src/storyboard/StoryboardWorker.js'],
-  ['dist','dist/ZenzaWatch-dev.user.js','dist/ZenzaWatch-dev.user.js']
+  ['dist','dist/ZenzaWatch-dev_BM.user.js','dist/ZenzaWatch-dev_BM.user.js']
 ];
 function subject([,modelFile,workerFile],raw=modelData()) {
   const c=createContext({Emitter:class{emit(){}},console:{log(){},warn(){}}});

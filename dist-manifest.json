@@ -4,7 +4,6 @@
   "active": {
     "policy": "npm run build（node build.js --dev）でソースから生成する。ビルド後の構文検査（build.js）・再生成チェック（tools/check_regeneration.js）・DistSmokeTest の対象。通常の公開対象。",
     "files": [
-      {"file": "dist/ZenzaWatch-dev.user.js", "source": "src/_template.js"},
       {"file": "dist/ZenzaWatch-dev_BM.user.js", "source": "src/_template.js"},
       {"file": "dist/uQuery.user.js", "source": "src/_uquery.js"},
       {"file": "dist/MylistPocket.user.js", "source": "src/_pocket.js"},
@@ -50,6 +49,16 @@
         "gitBlobSha1": "a6b71150aed25530ce44b3d31976f32c1a95751d",
         "bytes": 2085,
         "decision": "削除・アーカイブ移動は別タスクで判断。INV-13"
+      },
+      {
+        "file": "dist/ZenzaWatch-dev.user.js",
+        "userscript": {"name": "ZenzaWatch DEV版 fix playlist", "namespace": "https://github.com/segabito/", "version": "2.7.508-task1137", "downloadURL": "https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js", "updateURL": "https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js"},
+        "origin": "ButaMonky/ZenzaWatch の旧名の配布物（ZenzaWatch DEV版 fix playlist）。2.7.508-task1137 で更新を終了",
+        "originalSource": "src/_template.js。Task1138 以降、build.js は BM版を作るためだけに組み立て、このファイルへは書かない",
+        "sha256": "24153802f62c5307910e70cdc5fc1107d1d29170b5e720270f40b5bd11e42d1c",
+        "gitBlobSha1": "97961ffef2e570cd785dbe356a781ef537742933",
+        "bytes": 3999193,
+        "decision": "Task1138（2026-12-01 利用者の指示: BM版へ切り替えたので今後は更新しない）。開くと BM版への移行の案内を出す"
       }
     ]
   }

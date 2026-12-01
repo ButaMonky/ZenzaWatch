@@ -32,7 +32,7 @@ function fixture(path) {
   return {h,p,a,b,c,waits,events,order:()=>Array.from(p.model.items,x=>x.watchId)};
 }
 for(const path of ['packages/zenza/src/Playlist/PlayList.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task382 AUD-41 next-play insertion follows stable item ownership '+path,
     function() {
     this.timeout(18000);

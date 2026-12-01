@@ -3,7 +3,7 @@
   "source": "tools/typescript-stage1/advanced-src/UiVisibilityRegistry.ts",
   "emitted": "tools/typescript-stage1/.generated/advanced/UiVisibilityRegistry.js",
   "runtime": "src/UiVisibilityRegistry.js",
-  "sourceSha256": "90508c97bab503d6dfaed20c474cf94ce4f2103f1746d503b59cc4d0695c887f",
-  "runtimeSha256": "470fabbdca6392484f95f406da575d4e3883c4d1d2112e731a11f5c80d084f4e",
-  "semanticSha256": "aaf0ec33c6b70f265231cca482de4baea79eccbe3c3099e3ed050700ab7d513c"
+  "sourceSha256": "124f60932a236a14ccd07157937cccc1f05bdb7c1d84105eae0fc87c2248b787",
+  "runtimeSha256": "97e56975ddade4d74ab29aec6870ba7e21fcae6fcd1a49850f7d40f209f7ce98",
+  "semanticSha256": "7f0fa698063675c1c83e99e49218d39f72678a9890f778b763974055e47dcfb9"
 }

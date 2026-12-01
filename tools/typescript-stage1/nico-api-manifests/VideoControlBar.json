@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/VideoControlBar.ts",
   "runtime": "src/VideoControlBar.js",
-  "sourceSha256": "4e85f628a8435ea9cefb2e804135cde1d65c83fed33059256cedeb38d019061a",
-  "runtimeSha256": "ae8a4d23aa8c23eee6c00c12cbbb1b2746d8de529f56554b4f6a4fa5da5e2fa3"
+  "sourceSha256": "6410c8e6ebdc14bd8087e1066545b131a4cee3401750423cf22a55a17a32af5c",
+  "runtimeSha256": "30a462ab6febf84898f78a2fce01cc418656f18dafc89a238b5b956662beafde"
 }

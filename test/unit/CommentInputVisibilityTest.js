@@ -94,7 +94,7 @@ describe('Task318 comment input Config subscription integration',()=>{
 
 describe('Task318 compiled player parity',()=>{
   it('keeps hidden-field focus isolation in the generated dev userscript',()=>{
-    const h=setup(false,'dist/ZenzaWatch-dev.user.js');
+    const h=setup(false,'dist/ZenzaWatch-dev_BM.user.js');
     h.panel._applyVisibility();
     assert(h.view.hidden);
     h.panel.focus();

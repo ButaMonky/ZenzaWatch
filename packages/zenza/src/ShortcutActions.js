@@ -203,6 +203,13 @@ const SHORTCUT_ACTIONS = [
     { id: 'SHARE_ZENZA_FULL', category: '共有', label: '全編をZenzaでMP4にしてXの下書きに添付',
         description: '動画の先頭から最後までをMP4作成キューに追加します。完成後にXで添付を確認し、自分で「ポスト」を押します。ほかの操作と重複しないキーを割り当ててください。',
         shareShortcut: true, defaultKey: 0, command: 'shareZenzaFull' },
+    // Task1134: シリーズの前後の動画（プレイリストに関係しない）。既定は未設定。
+    { id: 'SERIES_NEXT', category: 'シリーズ', label: 'シリーズの次の動画へ',
+        description: '今の動画のシリーズの次の動画を開きます。プレイリストや別のタブに左右されません。',
+        defaultKey: 0, command: 'playSeriesNext' },
+    { id: 'SERIES_PREV', category: 'シリーズ', label: 'シリーズの前の動画へ',
+        description: '今の動画のシリーズの前の動画を開きます。プレイリストや別のタブに左右されません。',
+        defaultKey: 0, command: 'playSeriesPrevious' },
     // ---- ここから新規(Task 059)。既定キーは全て未設定(0)。 ----
     // execCommandのswitch文で直接処理されており、追加の配線が不要な6件。
     { id: 'TOGGLE_LIKE', category: '再生', label: 'いいね！ ON/OFF',

@@ -40,6 +40,6 @@ describe('Task260 touchcancel source/dist parity', () => {
   });
 
   it('resets canceled gesture state in generated dev dist', () => {
-    verifyReset('dist/ZenzaWatch-dev.user.js');
+    verifyReset('dist/ZenzaWatch-dev_BM.user.js');
   });
 });

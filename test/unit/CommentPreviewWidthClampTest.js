@@ -16,7 +16,7 @@ function subject(source, width, mode = 'list') {
   view.applyView = () => view.applied++;
   return {view, global};
 }
-for (const source of ['src/VideoControlBar.js','dist/ZenzaWatch-dev.user.js']) {
+for (const source of ['src/VideoControlBar.js','dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task375 AUD-06 preview bounds: ' + source, () => {
     it('centers the actual hover preview width', () => {
       const {view} = subject(source, 1000, 'hover');

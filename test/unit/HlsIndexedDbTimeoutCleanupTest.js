@@ -91,7 +91,7 @@ describe('AUD-13 generated main userscript HLS timer parity', function() {
   this.timeout(10000);
   for (const method of ['getRecord', 'getCount']) {
     it(method + ': generated success clears its timer', async () => {
-      const {pending, start} = harness('dist/ZenzaWatch-dev.user.js');
+      const {pending, start} = harness('dist/ZenzaWatch-dev_BM.user.js');
       const {request, promise} = start(method);
       assert.strictEqual(pending.size, 1);
       request.result = 7;
@@ -101,7 +101,7 @@ describe('AUD-13 generated main userscript HLS timer parity', function() {
     });
 
     it(method + ': generated error clears its timer', async () => {
-      const {pending, start} = harness('dist/ZenzaWatch-dev.user.js');
+      const {pending, start} = harness('dist/ZenzaWatch-dev_BM.user.js');
       const {request, promise} = start(method);
       const error = new Error('IDB failure');
       request.onerror(error);

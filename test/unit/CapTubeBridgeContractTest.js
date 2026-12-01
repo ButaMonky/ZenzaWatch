@@ -54,7 +54,7 @@ function embedFixture(path) {
 }
 for(const [host,embed] of [
   ['packages/lib/src/dom/VideoCaptureUtil.js','src/_captube.js'],
-  ['dist/ZenzaWatch-dev.user.js','dist/CapTube.user.js']]) {
+  ['dist/ZenzaWatch-dev_BM.user.js','dist/CapTube.user.js']]) {
   describe('Task374 CapTube iframe protocol '+host,()=>{
     it('refuses capture metadata delivery to an untrusted iframe',()=>{
       const h=parentFixture(host);

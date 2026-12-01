@@ -2,7 +2,7 @@
 const assert=require('assert');
 const {createContext,extract,run}=require('../helpers/extractSource');
 const SOURCE='packages/lib/src/dom/Fullscreen.js';
-const DIST='dist/ZenzaWatch-dev.user.js';
+const DIST='dist/ZenzaWatch-dev_BM.user.js';
 
 function createHarness(file,mode='standard'){
   const events=[], emissions=[], css=[], calls=[];

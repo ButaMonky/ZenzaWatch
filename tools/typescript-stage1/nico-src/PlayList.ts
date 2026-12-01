@@ -85,6 +85,11 @@ class PlayList extends VideoList {
   declare _nicoSearchApiLoader: typeof NicoSearchApiV2Loader;
   declare _playlistApiLoader: typeof PlaylistApiLoader;
   declare _replaceLoadGeneration: number;
+  declare _shareMode: boolean;
+  declare _shareTabId: string;
+  declare _shareLastJson: string;
+  declare _applyingShared: boolean;
+  declare _onShareStorage: ((e: StorageEvent) => void) | null;
   declare _thumbInfoLoader: {load(watchId: string): Promise<Loose>};
   declare model: PlaylistModelLike;
   declare view: Loose;
@@ -118,6 +123,8 @@ class PlayList extends VideoList {
 
     global.debug.playlist = this;
     this.on('update', _.debounce(() => PlayListSession.save(this.serialize()), 3000));
+    // Task1141: 別タブとの共有がオンなら、中身が変わった時に共有用の保存場所へ書く
+    this.on('update', _.debounce(() => this._writeShared(), 800));
     global.emitter.on('tabChange', tab => {
       if (tab === 'playlist') {
         this.scrollToActiveItem();
@@ -205,6 +212,92 @@ class PlayList extends VideoList {
       return Math.min(fallback, length - 1);
     }
     return Math.min(n, length - 1);
+  }
+  /**
+   * Task1141: 別のタブとプレイリストを共有する（上級者設定「別のタブとプレイリストを共有する」）。
+   * 共有するのは中身（並び・追加・削除・再生済みの印）だけ。再生中の動画（active）と連続再生のオン・オフはタブごと。
+   * 保存場所は localStorage（同じ www.nicovideo.jp のタブどうしで見える）。ほかのタブが書くと storage イベントが来る。
+   * adoptShared=true（開いた時）は共有中の一覧で自分を上書きし、false（このタブで設定をオンにした時）は自分の一覧を共有にする。
+   * 設定はタブを開いた時に読む。開いたままのオフのタブはそのまま（書かないし、読まない）。
+   */
+  setShareMode(on: unknown, {adoptShared = false}: {adoptShared?: boolean} = {}) {
+    const enable = !!on;
+    if (enable === !!this._shareMode) { return; }
+    this._shareMode = enable;
+    if (!enable) {
+      if (this._onShareStorage) { window.removeEventListener('storage', this._onShareStorage); }
+      this._onShareStorage = null;
+      return;
+    }
+    this._shareTabId = this._shareTabId || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    this._onShareStorage = (e: StorageEvent) => {
+      if (e.key === PlayList.SHARE_KEY && e.newValue) { this._applyShared(e.newValue); }
+    };
+    window.addEventListener('storage', this._onShareStorage);
+    let raw: string | null = null;
+    try { raw = window.localStorage.getItem(PlayList.SHARE_KEY); } catch (_) { raw = null; }
+    if (adoptShared && raw) {
+      this._applyShared(raw, true);
+    } else {
+      this._writeShared(true);
+    }
+  }
+  get isShareMode() { return !!this._shareMode; }
+  /** Task1141: 別タブとのプレイリスト共有の保存場所（localStorage） */
+  static get SHARE_KEY() { return 'ZenzaWatchSharedPlaylist'; }
+  /** 共有する形（タブごとの active・last_activated を除く）。 */
+  _sharedItems(): Loose[] {
+    return this.model.serialize().map((item: Loose) => {
+      const copy = {...item};
+      delete copy.active;
+      delete copy.last_activated;
+      return copy;
+    });
+  }
+  _writeShared(force = false) {
+    if (!this._shareMode || this._applyingShared) { return; }
+    let items = this._sharedItems();
+    const json = JSON.stringify(items);
+    if (!force && json === this._shareLastJson) { return; }
+    for (;;) {
+      try {
+        window.localStorage.setItem(PlayList.SHARE_KEY,
+          JSON.stringify({version: 1, from: this._shareTabId, at: Date.now(), items}));
+        this._shareLastJson = json;
+        return;
+      } catch (e: Loose) {
+        const quota = e && (e.name === 'QuotaExceededError' || e.code === 22);
+        if (!quota || items.length <= 100) {
+          window.console.warn('プレイリストを別のタブと共有できませんでした', e);
+          this._shareLastJson = json;
+          return;
+        }
+        // 容量が足りない時は新しい方（後ろ）を残して半分にする
+        items = items.slice(-Math.floor(items.length / 2));
+      }
+    }
+  }
+  _applyShared(raw: string, fromOpen = false) {
+    let data: Loose;
+    try { data = JSON.parse(raw); } catch (_) { return; }
+    if (!data || data.version !== 1 || !Array.isArray(data.items)) { return; }
+    if (!fromOpen && data.from === this._shareTabId) { return; }
+    const activeIds = [this._activeItem?.watchId].filter(Boolean);
+    this._applyingShared = true;
+    try {
+      this._replaceLoadGeneration = (this._replaceLoadGeneration || 0) + 1;
+      this._invalidateAdditiveLoads();
+      this._initializeView();
+      const items = data.items.slice(0, 10000);
+      this.model.maxItems = Math.max(this._retentionLimit || 3000, items.length);
+      this.model.unserialize(items);
+      const active = activeIds.length ? this.model.findByWatchId(activeIds[0]) : null;
+      this.setIndex(active ? this.model.indexOf(active) : -1, true);
+      this._shareLastJson = JSON.stringify(this._sharedItems());
+      this.emit('update');
+    } finally {
+      this._applyingShared = false;
+    }
   }
   restoreFromSession() {
     this.unserialize(PlayListSession.restore());
@@ -1282,6 +1375,30 @@ class PlayList extends VideoList {
       result.push(id);
     }
     return result;
+  }
+  /**
+   * Task1140: 前（-1）・次（1）に再生する動画を、並びを動かさずに見る（次の動画の案内・前後ボタンの表示用）。
+   * selectNext / selectPrevious と同じ決まり（ループ中は端で反対側へ回る）で選ぶ。
+   */
+  peekNeighbourItem(direction: 1 | -1): {watchId: string; title: string; thumbnail: string} | null {
+    const len = this.length;
+    if (len < 1) { return null; }
+    const index = this.getIndex();
+    let target: number;
+    if (index < 0) {
+      if (direction < 0) { return null; }
+      target = 0;
+    } else {
+      target = index + direction;
+      if (target < 0 || target >= len) {
+        if (!this.isLoop) { return null; }
+        target = (target + len) % len;
+      }
+      if (target === index) { return null; }
+    }
+    const item: Loose = this.model.getItemByIndex(target);
+    if (!item || typeof item.watchId !== 'string' || !item.watchId) { return null; }
+    return {watchId: item.watchId, title: String(item.title || item.watchId), thumbnail: String(item.thumbnail || '')};
   }
   /** Backward-compatible convenience helper for single-video prefetch. */
   peekNextId(): string | null {

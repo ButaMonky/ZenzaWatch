@@ -119,7 +119,7 @@ describe('Task264 Mylist/Watch-Later error contract', () => {
   });
 
   for (const file of ['packages/lib/src/nico/MylistApiLoader.js',
-    'dist/ZenzaWatch-dev.user.js', 'dist/MylistPocket.user.js']) {
+    'dist/ZenzaWatch-dev_BM.user.js', 'dist/MylistPocket.user.js']) {
     it('audit #240 does not DELETE an already saved watch-later entry ('+file+')', async()=>{
       const {loader,netUtil,fetches}=loadLoader(file);
       const conflict={meta:{status:409},error:{description:'exists',code:'CONFLICT'}};
@@ -164,7 +164,7 @@ describe('Task264 Mylist/Watch-Later error contract', () => {
   });
 
   it('keeps generated dev dist mylist DELETE itemId behavior in parity', async () => {
-    const {loader, netUtil, fetches} = loadLoader('dist/ZenzaWatch-dev.user.js');
+    const {loader, netUtil, fetches} = loadLoader('dist/ZenzaWatch-dev_BM.user.js');
     loader.findMylistItemByWatchId = async () => ({watchId: 'sm999', itemId: 123});
     netUtil.fetch = async (...args) => {
       fetches.push(args);
@@ -194,7 +194,7 @@ describe('Task264 Mylist/Watch-Later error contract', () => {
   });
 
   it('keeps generated dev dist not-found/retrieval error behavior in parity', async () => {
-    const {loader} = loadLoader('dist/ZenzaWatch-dev.user.js');
+    const {loader} = loadLoader('dist/ZenzaWatch-dev_BM.user.js');
 
     loader._getDeflistItems = async () => [];
     await assert.rejects(

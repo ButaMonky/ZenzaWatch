@@ -3,7 +3,7 @@ const assert = require('assert');
 const {extract, createContext, loadClass, run} = require('../helpers/extractSource');
 const variants = [
   ['source', 'packages/zenza/src/storyboard/StoryboardWorker.js'],
-  ['generated dev', 'dist/ZenzaWatch-dev.user.js']
+  ['generated dev', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 function fixture(path, failed = {P0: 1}) {
   const calls = new Map(), draws = [];

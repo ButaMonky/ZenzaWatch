@@ -136,7 +136,7 @@ describe('Task262 tag edit permission state', () => {
   });
 
   it('keeps generated dev dist permission behavior in parity with source', () => {
-    const {TagListView} = loadTagListView('dist/ZenzaWatch-dev.user.js');
+    const {TagListView} = loadTagListView('dist/ZenzaWatch-dev_BM.user.js');
     const subject = makeSubject(TagListView);
 
     subject._tagEdit = {isEditable: false, uneditableReason: 'PREMIUM_ONLY'};

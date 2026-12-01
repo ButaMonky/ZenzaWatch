@@ -26,7 +26,7 @@ function makeWrapper(artifact, options = {}) {
 }
 
 for (const artifact of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task365 AUD-36 YouTube autoplay policy: ' + artifact, function() {
     for (const [label, opts, expected] of [
       ['explicit true', {autoplay: true}, 1],

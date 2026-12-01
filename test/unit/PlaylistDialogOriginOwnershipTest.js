@@ -61,7 +61,7 @@ function fixture(path, {enabled = false} = {}) {
   return {dialog,A,B,A2,playlist,requests,commands,inserts,searches,timers,
     scrolls,switchToB,result,messages};
 }
-for(const path of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev.user.js']) {
+for(const path of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task385 AUD-41 originating-video dialog load ownership '+path,()=>{
     for(const [name,start] of modes){
       it('ignores a rejected old-video load: '+name,async()=>{

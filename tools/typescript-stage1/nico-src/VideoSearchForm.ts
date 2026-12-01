@@ -252,7 +252,10 @@ class VideoSearchForm extends Emitter {
     for (const token of tokens) {
       const m = VideoSearchForm.VIDEO_ID_REG.exec(token);
       if (!m) {
-        return empty;
+        // Task1136: 「これ面白いですよ！sm9」「こんな動画も sm1sm2sm3」のように文章の中に動画IDがある時も、
+        // 中のIDを全部拾ってカードを出す。普通の語を含むので検索語としても扱う（bare: Enter/▶ は通常の検索）。
+        const embedded = VideoSearchForm.extractEmbeddedVideoIds(src);
+        return embedded.length ? {ids: embedded.slice(0, VideoSearchForm.maxVideoIdCards()), bare: true} : empty;
       }
       if (token.length !== m[1].length) {
         bare = false;
@@ -260,7 +263,28 @@ class VideoSearchForm extends Emitter {
       const id = m[1].toLowerCase();
       ids.includes(id) || ids.push(id);
     }
-    return {ids: ids.slice(0, VideoSearchForm.MAX_VIDEO_ID_CARDS), bare};
+    return {ids: ids.slice(0, VideoSearchForm.maxVideoIdCards()), bare};
+  }
+
+  /*
+   * Task1136: 文章の中の動画ID（sm/nm/so/ss + 数字）を出てきた順に重複なしで取り出す。
+   * 全角（ｓｍ９）も半角にしてから探す。英字の直後（例: class123）は語の一部なので拾わない。
+   * 「sm1sm2」のようにIDが続けて書かれていても、それぞれ別のIDとして拾う。
+   */
+  /** Task1143: 動画IDのカードを一度に出す最大数（上級者設定「検索欄に出す動画カードの最大数」、1〜20、初期値5）。 */
+  static maxVideoIdCards(): number {
+    const value = Number(typeof Config !== 'undefined' ? Config.props?.['videoSearch.maxVideoIdCards'] : NaN);
+    return Number.isInteger(value) && value >= 1 && value <= 20 ? value : VideoSearchForm.MAX_VIDEO_ID_CARDS;
+  }
+
+  static extractEmbeddedVideoIds(text?: Loose) {
+    const src = String(text || '').normalize('NFKC');
+    const ids: Loose = [];
+    for (const m of src.matchAll(/(?<![a-z])((?:sm|nm|so|ss)\d+)/gi)) {
+      const id = String(m[1]).toLowerCase();
+      ids.includes(id) || ids.push(id);
+    }
+    return ids;
   }
 
   _initVideoIdPreview() {
@@ -1133,7 +1157,12 @@ class VideoSearchForm extends Emitter {
 
     switch (command) {
       case 'clear':
+        // Task1143: 入力欄だけでなく、保存している前回の検索語も消す。以前は保存した語が残り、
+        // 次に開いた時にまた入力欄へ戻って動画IDのカードが出続けていた。
         this._word.value = '';
+        this._config.props.word = '';
+        this._videoIdDismissedKey = '';
+        this._updateVideoIdPreview();
         break;
       default:
         domEvent.dispatchCommand(e.target, command, param);

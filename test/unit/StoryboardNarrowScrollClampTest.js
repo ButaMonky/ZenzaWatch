@@ -20,7 +20,7 @@ function harness(path, totalWidth, viewportWidth = 900) {
 }
 
 for (const path of ['packages/zenza/src/storyboard/StoryboardView.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task363 AUD-07 narrow storyboard scrolling: ' + path, () => {
     it('never reports negative scroll on a board narrower than viewport', () => {
       const {view, canvas} = harness(path, 500);

@@ -10,7 +10,7 @@ describe('SCUI actual distribution dependency graph',function(){
   try{
    const result=runBuild(temp,['--dev']);
    assert.equal(result.status,0,(result.stderr||'').slice(-1000));
-   const text=fs.readFileSync(path.join(temp,'dist/ZenzaWatch-dev.user.js'),'utf8');
+   const text=fs.readFileSync(path.join(temp,'dist/ZenzaWatch-dev_BM.user.js'),'utf8');
    for(const name of ['SceneSearchPlayerBinding','SceneSearchLegacyAdapter',
     'SceneSearchIntegrationBridge','SceneSearchController','SceneSearchInteraction',
     'ScenePreviewIdleLimiter','SceneSearchLayoutRegistry','SceneSearchLayoutCatalog',

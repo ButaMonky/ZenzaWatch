@@ -91,13 +91,177 @@ const NicoVideoPlayerDialogNicoadEnd = {
     for (const type of ['mousedown', 'dblclick', 'wheel']) {
       view.addEventListener(type, e => e.stopPropagation());
     }
-    parent.append(view);
+    // Task1145: 動画の中ではなく、コメントより上の重ね用の入れ物に出す（以前はコメントの下に隠れていた）
+    (this._videoOverlayHost?.() || parent).append(view);
     this._nicoadEnd = view;
   },
   _hideNicoadEndScreen(this: Dialog) {
     const view = this._nicoadEnd;
     this._nicoadEnd = null;
     try { view?.remove(); } catch (_) { /* noop */ }
+  },
+
+  /**
+   * Task1145: 動画の上・コメントより上に重ねる入れ物（終了画面・次の動画の案内）。
+   * 動画（.videoPlayer, z-index:100）とコメント（.commentLayerFrame, z-index:101）は .zenzaPlayerContainer の
+   * 直接の子なので、動画の中に置いた物はコメントの下になる。同じ親に z-index:102 の入れ物を置き、動画と同じ位置・大きさに合わせる。
+   */
+  _videoOverlayHost(this: Dialog): HTMLElement | null {
+    const video: HTMLElement | undefined = this._nicoVideoPlayer?._videoPlayer?._body;
+    const container = video?.parentElement;
+    if (!video || !container) { return null; }
+    let host: HTMLElement | null = this._videoOverlay;
+    if (!host || host.parentElement !== container) {
+      try { host?.remove(); } catch (_) { /* noop */ }
+      NicoVideoPlayerDialog.ensureNicoadEndStyle();
+      host = document.createElement('div');
+      host.className = 'zenzaVideoOverlay';
+      container.append(host);
+      this._videoOverlay = host;
+    }
+    this._syncVideoOverlayHost();
+    return host;
+  },
+  _syncVideoOverlayHost(this: Dialog) {
+    const host: HTMLElement | null = this._videoOverlay;
+    const video: HTMLElement | undefined = this._nicoVideoPlayer?._videoPlayer?._body;
+    if (!host || !video || !host.parentElement) { return; }
+    const r = video.getBoundingClientRect(), c = host.parentElement.getBoundingClientRect();
+    const box = {left: `${r.left - c.left}px`, top: `${r.top - c.top}px`, width: `${r.width}px`, height: `${r.height}px`};
+    for (const [k, v] of Object.entries(box)) {
+      if (host.style.getPropertyValue(k) !== v) { host.style.setProperty(k, v); }
+    }
+  },
+
+  /**
+   * Task1140: 連続再生中、動画の終わりの指定した秒数前から、動画の右下に次の動画を出して残りの秒数を数える。
+   * 押すと次の動画へ、×でその動画の間だけ消す。提供画面の「スキップ」とは重ならない高さに出す。
+   * あわせて、操作バーの前後ボタンの「押せるか」と、乗せた時の動画の表示も更新する。
+   * 再生中の timeupdate と、提供画面の間の creditTick（NicoVideoPlayer の100msごとの時計）から呼ぶ。
+   */
+  _updateNextVideoNotice(this: Dialog) {
+    const props = this._playerConfig?.props || {};
+    this._updatePlaylistNeighbourButtons();
+    if (this._nicoadEnd) { this._syncVideoOverlayHost(); }
+    const seconds = Number(props['playlist.nextNotice.seconds'] ?? 10);
+    const player = this._nicoVideoPlayer;
+    const next = this._playlist?.peekNeighbourItem?.(1) || null;
+    const remain = player ? Number(player.timeUntilEnd) : NaN;
+    const show = !!(this.isOpen && player && seconds > 0 && this.isPlaylistEnable && !props.loop && next &&
+      this._nextNoticeDismissed !== this._requestId && !this._state?.isError &&
+      Number.isFinite(remain) && remain <= seconds && (remain > 0 || player.isSupporterCreditActive));
+    if (!show) {
+      this._hideNextVideoNotice();
+      return;
+    }
+    const host = this._videoOverlayHost();
+    if (!host) { return; }
+    let view: HTMLElement | null = this._nextNotice;
+    if (!view || view.parentElement !== host) {
+      view = this._createNextVideoNotice();
+      host.append(view);
+      this._nextNotice = view;
+    }
+    if (view.dataset.watchId !== next.watchId) {
+      view.dataset.watchId = next.watchId;
+      (view.querySelector('.zenzaNextNotice-title') as HTMLElement).textContent = next.title;
+      const thumb = view.querySelector('.zenzaNextNotice-thumb') as HTMLElement;
+      thumb.style.backgroundImage = /^https:\/\//.test(next.thumbnail) ? `url("${next.thumbnail.replace(/["\\]/g, '')}")` : '';
+      view.title = `次の動画を再生: ${next.title}`;
+    }
+    const left = Math.max(0, Math.ceil(remain));
+    const label = view.querySelector('.zenzaNextNotice-label') as HTMLElement;
+    const text = `次の動画 · あと ${left} 秒`;
+    if (label.textContent !== text) { label.textContent = text; }
+    (view.querySelector('.zenzaNextNotice-barFill') as HTMLElement).style.width =
+      `${Math.max(0, Math.min(100, remain / seconds * 100))}%`;
+    view.classList.toggle('is-credit', !!player.isSupporterCreditActive);
+  },
+  _createNextVideoNotice(this: Dialog): HTMLElement {
+    const view = document.createElement('div');
+    view.className = 'zenzaNextNotice';
+    view.setAttribute('role', 'button');
+    view.tabIndex = 0;
+    view.innerHTML = '<div class="zenzaNextNotice-body"><div class="zenzaNextNotice-thumb"></div>' +
+      '<div class="zenzaNextNotice-text"><div class="zenzaNextNotice-label"></div><div class="zenzaNextNotice-title"></div></div></div>' +
+      '<div class="zenzaNextNotice-bar"><div class="zenzaNextNotice-barFill"></div></div>' +
+      '<button type="button" class="zenzaNextNotice-close" title="この動画では出さない" aria-label="閉じる">✕</button>';
+    const go = (e: Event) => {
+      e.stopPropagation();
+      e.preventDefault();
+      this._hideNextVideoNotice();
+      this.playNextVideo({eventType: 'playlist'});
+    };
+    view.addEventListener('click', go);
+    view.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { go(e); } });
+    view.querySelector('.zenzaNextNotice-close')!.addEventListener('click', (e: Event) => {
+      e.stopPropagation();
+      e.preventDefault();
+      this._nextNoticeDismissed = this._requestId;
+      this._hideNextVideoNotice();
+    });
+    for (const type of ['mousedown', 'dblclick', 'wheel', 'contextmenu']) {
+      view.addEventListener(type, e => e.stopPropagation());
+    }
+    return view;
+  },
+  _hideNextVideoNotice(this: Dialog) {
+    const view = this._nextNotice;
+    this._nextNotice = null;
+    try { view?.remove(); } catch (_) { /* noop */ }
+  },
+  /**
+   * Task1140: 前後ボタン（プレイリスト・シリーズ）。プレイリストに前後の動画が無い時は is-playlist…Available を外して
+   * グレーにし、乗せた時の説明にサムネイルとタイトルを出す。
+   */
+  _updatePlaylistNeighbourButtons(this: Dialog) {
+    const view = this._view;
+    if (!view || typeof view.toggleClass !== 'function') { return; }
+    const props = this._playerConfig?.props || {};
+    const prev = this._playlist?.peekNeighbourItem?.(-1) || null;
+    const next = this._playlist?.peekNeighbourItem?.(1) || null;
+    const info: Loose = this._videoInfo;
+    const seriesPrev = info?.prevVideo || null, seriesNext = info?.nextVideo || null;
+    const thumbOf = (v: Loose) => {
+      const t = v?.thumbnail;
+      const url = typeof t === 'string' ? t : (t?.middleUrl || t?.url || t?.listingUrl || '');
+      return typeof url === 'string' && /^https:\/\//.test(url) ? url : '';
+    };
+    const key = JSON.stringify([prev?.watchId, next?.watchId, seriesPrev?.id, seriesNext?.id,
+      !!props['playlist.prevNextOnlyWhilePlaylist']]);
+    if (this._neighbourKey === key) { return; }
+    view.toggleClass('is-playlistPrevAvailable', !!prev);
+    view.toggleClass('is-playlistNextAvailable', !!next);
+    view.toggleClass('is-prevNextOnlyWhilePlaylist', !!props['playlist.prevNextOnlyWhilePlaylist']);
+    const root: HTMLElement | null = typeof document !== 'undefined' ?
+      document.querySelector('.zenzaVideoPlayerDialog .videoControlBar') : null;
+    if (!root) { return; }
+    this._neighbourKey = key;
+    const fill = (selector: string, base: string, item: {title: string; thumbnail: string} | null, empty: string) => {
+      const tip = root.querySelector(`${selector} .tooltip`) as HTMLElement | null;
+      if (!tip) { return; }
+      tip.replaceChildren();
+      tip.classList.toggle('is-videoPreview', !!item);
+      if (!item) { tip.textContent = empty; return; }
+      if (item.thumbnail) {
+        const img = document.createElement('img');
+        img.className = 'tooltipVideoThumb';
+        img.src = item.thumbnail;
+        img.alt = '';
+        tip.append(img);
+      }
+      const label = document.createElement('span');
+      label.className = 'tooltipVideoLabel';
+      label.textContent = base;
+      const title = document.createElement('span');
+      title.className = 'tooltipVideoTitle';
+      title.textContent = item.title;
+      tip.append(label, title);
+    };
+    fill('.prevVideo', '前の動画', prev, 'プレイリストに前の動画はありません');
+    fill('.nextVideo', '次の動画', next, 'プレイリストに次の動画はありません');
+    fill('.seriesPrevVideo', 'シリーズの前の動画', seriesPrev && {title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev)}, 'シリーズの前の動画');
+    fill('.seriesNextVideo', 'シリーズの次の動画', seriesNext && {title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext)}, 'シリーズの次の動画');
   },
 };
 

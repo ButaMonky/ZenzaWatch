@@ -36,7 +36,7 @@ function fixture(artifact, autoplay, requestedRate = 1.75) {
 }
 
 for (const artifact of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js',
-  'dist/ZenzaWatch-dev.user.js']) {
+  'dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Issue #224 YouTube subsequent-video policy: ' + artifact, () => {
     it('cues subsequent videos when autoplay is disabled, never loading a playlist', async () => {
       const h = fixture(artifact, false);

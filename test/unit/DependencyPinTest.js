@@ -72,7 +72,7 @@ describe('外部の依存の版の固定（ZW-010・ZW-011）', function() {
   it('hls.js は @require・読み込み失敗時の代わり・プレイヤーが読む URL が同じ1つの版', function() {
     const files = {
       'packages/zenza/src/hls/HlsLibrary.js': read('packages/zenza/src/hls/HlsLibrary.js'),
-      'dist/ZenzaWatch-dev.user.js': read('dist/ZenzaWatch-dev.user.js')
+      'dist/ZenzaWatch-dev_BM.user.js': read('dist/ZenzaWatch-dev_BM.user.js')
     };
     const hls = collectCdnRefs(files).filter(x => x.pkg === 'hls.js');
     assert.ok(hls.length >= 2);
@@ -85,7 +85,7 @@ describe('外部の依存の版の固定（ZW-010・ZW-011）', function() {
   });
 
   it('HLS: 致命的でないエラーに recoverMediaError を無条件に掛けない（呼び出しが無い）', function() {
-    for (const f of ['packages/zenza/src/hls/HlsVideoElement.js', 'dist/ZenzaWatch-dev.user.js']) {
+    for (const f of ['packages/zenza/src/hls/HlsVideoElement.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
       const calls = read(f).split(/\r?\n/).filter(l => /recoverMediaError\s*\(/.test(l) && !/^\s*\/\//.test(l));
       assert.deepEqual(calls, [], f);
     }

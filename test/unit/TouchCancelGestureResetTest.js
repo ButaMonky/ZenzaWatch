@@ -129,7 +129,7 @@ describe('Task257 touchcancel gesture reset', () => {
 
 describe('Task289 generated dist touchcancel parity', () => {
   it('preserves partial gestures and clears canceled counts before a new tap', () => {
-    const TouchWrapper = loadTouchWrapper('dist/ZenzaWatch-dev.user.js');
+    const TouchWrapper = loadTouchWrapper('dist/ZenzaWatch-dev_BM.user.js');
     const {subject, commands, getCancelCounts} = makeSubject(TouchWrapper);
     subject._currentPointers = [touch(1), touch(2), touch(3)];
     subject._maxCount = 3;

@@ -52,6 +52,13 @@ const NicoVideoPlayerDialogPlaylistSources = {
     _onPlaylistAppend(watchId) {
         this._playlist.append(watchId);
     },
+    /**
+     * Task1139: プレイリストに一覧を読み込む時、今のプレイリストに足すか（true）置き換えるか（false）。
+     * 連続再生していない時は今まで通り置き換え、連続再生中は足す。上級者設定「連続再生中もプレイリストを置き換えて読み込む」がオンなら置き換える。
+     */
+    _playlistLoadAppends() {
+        return !!this._playlist?.isEnable && !this._playerConfig?.props?.['playlist.replaceOnLoad'];
+    },
     _onPlaylistInsert(watchId) {
         this._playlist.insert(watchId);
     },
@@ -93,7 +100,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
         let option = { watchId: this._watchId };
         // 通常時はプレイリストの置き換え、
         // 連続再生中はプレイリストに追加で読み込む
-        option.insert = this._playlist.isEnable;
+        option.insert = this._playlistLoadAppends();
         owner.playlist.load({ type: 'mylist', id }, option, owner.videoInfo.msgInfo, () => this._isCurrentPlaylistLoadOwner(owner)).then((result) => {
             // A stale response must never insert the new video's metadata into the old list.
             if (!this._acceptPlaylistLoadResult(owner, result)) {
@@ -112,7 +119,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
         let option = { watchId: this._watchId };
         // 通常時はプレイリストの置き換え、
         // 連続再生中はプレイリストに追加で読み込む
-        option.insert = this._playlist.isEnable;
+        option.insert = this._playlistLoadAppends();
         owner.playlist.load({ type: 'user-uploaded', id, ...(contentType === 'all' ? {} : { contentType }) }, option, owner.videoInfo.msgInfo, () => this._isCurrentPlaylistLoadOwner(owner)).then((result) => {
             if (!this._acceptPlaylistLoadResult(owner, result)) {
                 return;
@@ -128,7 +135,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
         let word = params.word;
         // 通常時はプレイリストの置き換え、
         // 連続再生中はプレイリストに追加で読み込む
-        option.insert = this._playlist.isEnable;
+        option.insert = this._playlistLoadAppends();
         if (option.owner) {
             const owner = this._videoInfo && this._videoInfo.owner;
             let ownerId = parseInt(owner && owner.id, 10);
@@ -180,7 +187,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
     _onPlaylistSetSeriesVideo(id) {
         const owner = this._capturePlaylistLoadOwner();
         let option = { watchId: this._watchId };
-        option.insert = this._playlist.isEnable;
+        option.insert = this._playlistLoadAppends();
         this._state.currentTab = 'playlist';
         owner.playlist.load({ type: 'series', id }, option, owner.videoInfo.msgInfo, () => this._isCurrentPlaylistLoadOwner(owner)).then((result) => {
             if (!this._acceptPlaylistLoadResult(owner, result)) {
@@ -344,7 +351,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
         if (Object.keys(hints).length) {
             option.hints = hints;
         }
-        option.insert = this._playlist.isEnable;
+        option.insert = this._playlistLoadAppends();
         // Task199 (review R03): a resumed batch goes right after the previous batch of the same job,
         // not before it (insert mode puts items behind the active item otherwise)
         if (option.insert && accum.lastAddedWatchId) {
@@ -452,7 +459,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
         }
         const report = {};
         const option = { watchId, isCancelled: () => !isCurrent(), deferDetails: true, report,
-            insert: this._playlist.isEnable };
+            insert: this._playlistLoadAppends() };
         this._state.currentTab = 'playlist';
         const added = await this._playlist.appendWatchIds(ids, option);
         if (added === null || !isCurrent()) {

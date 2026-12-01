@@ -27,7 +27,7 @@ function harness(file, liked=false, loggedIn=true) {
 const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve();};
 
 describe('Task321 AUD-42 Like result video ownership',()=>{
-  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' preserves the current B video when A finishes late',async()=>{
       const h=harness(file),b={videoId:'smB',isLiked:false};
       h.dialog._onToggleLike();

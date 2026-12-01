@@ -45,7 +45,7 @@ function createHarness(file) {
 describe('Issue #226 YouTube pending seek ownership', () => {
   for (const file of [
     'packages/zenza/src/videoPlayer/YouTubeWrapper.js',
-    'dist/ZenzaWatch-dev.user.js'
+    'dist/ZenzaWatch-dev_BM.user.js'
   ]) {
     it(file + ' cancels A seek before loading B and commits only B seek', async () => {
       const h = createHarness(file);

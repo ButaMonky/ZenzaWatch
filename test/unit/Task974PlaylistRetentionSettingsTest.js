@@ -126,9 +126,9 @@ describe('Task974 large-budget distribution guards',function(){
    netUtil:{fetch:async url=>{calls++;const u=new URL(url),page=Number(u.searchParams.get('page')),size=Number(u.searchParams.get('pageSize'));
     return {json:async()=>({meta:{status:200},data:{totalCount:30001,items:records(size,(page-1)*size+1)}})};
    }}});
-  run('const PlaylistApiLoader='+extract('dist/ZenzaWatch-dev.user.js','PlaylistApiLoader','var')+';this.api=PlaylistApiLoader;',c);
+  run('const PlaylistApiLoader='+extract('dist/ZenzaWatch-dev_BM.user.js','PlaylistApiLoader','var')+';this.api=PlaylistApiLoader;',c);
   const list=await c.api.load({type:'series',id:1});assert.strictEqual(list.length,10000);assert.strictEqual(calls,20);assert.strictEqual(list.playlistLoadInfo.limited,true);
-  assert(read('dist/ZenzaWatch-dev.user.js').includes("'playlist.maxItems': 3000"));
-  assert(read('dist/ZenzaWatch-dev.user.js').includes("presentation: 'dropdown'"));
+  assert(read('dist/ZenzaWatch-dev_BM.user.js').includes("'playlist.maxItems': 3000"));
+  assert(read('dist/ZenzaWatch-dev_BM.user.js').includes("presentation: 'dropdown'"));
  });
 });

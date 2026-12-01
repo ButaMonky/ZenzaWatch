@@ -21,7 +21,7 @@ import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const distPath = resolve(root, 'dist/ZenzaWatch-dev.user.js');
+const distPath = resolve(root, 'dist/ZenzaWatch-dev_BM.user.js');
 
 const DEFINITIONS = [
   'class PlaybackRateReconciler',
@@ -46,7 +46,7 @@ test('task1029 the generated entry files carry the //@require directives', () =>
 
 test('task1029 the built userscript actually defines the new modules', (t) => {
   if (!existsSync(distPath)) {
-    t.skip('dist/ZenzaWatch-dev.user.js が無い（ビルド前）');
+    t.skip('dist/ZenzaWatch-dev_BM.user.js が無い（ビルド前）');
     return;
   }
   const dist = readFileSync(distPath, 'utf8');
@@ -62,7 +62,7 @@ test('task1029 the built userscript actually defines the new modules', (t) => {
 
 test('task1029 the built userscript no longer drops to 1x before setting a rate', (t) => {
   if (!existsSync(distPath)) {
-    t.skip('dist/ZenzaWatch-dev.user.js が無い（ビルド前）');
+    t.skip('dist/ZenzaWatch-dev_BM.user.js が無い（ビルド前）');
     return;
   }
   const dist = readFileSync(distPath, 'utf8');

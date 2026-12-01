@@ -10,8 +10,8 @@ describe('Task955 isolated userscript build channel parity',()=>{
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zw955-private-'));
     try {
       fs.mkdirSync(path.join(dir,'dist'));
-      fs.writeFileSync(path.join(dir,'dist','ZenzaWatch-dev.user.js'),
-        '// ==UserScript==\n// @downloadURL    https://github.com/ButaMonky/ZenzaWatch-Back-up/raw/develop/dist/ZenzaWatch-dev.user.js\n// ==/UserScript==');
+      fs.writeFileSync(path.join(dir,'dist','ZenzaWatch-dev_BM.user.js'),
+        '// ==UserScript==\n// @downloadURL    https://github.com/ButaMonky/ZenzaWatch-Back-up/raw/develop/dist/ZenzaWatch-dev_BM.user.js\n// ==/UserScript==');
       assert.strictEqual(inferBuildChannel(dir),'public');
     } finally {fs.rmSync(dir,{recursive:true,force:true});}
   });
@@ -20,8 +20,8 @@ describe('Task955 isolated userscript build channel parity',()=>{
     try {
       assert.strictEqual(inferBuildChannel(dir),'public');
       fs.mkdirSync(path.join(dir,'dist'));
-      fs.writeFileSync(path.join(dir,'dist','ZenzaWatch-dev.user.js'),
-        '// @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js\n');
+      fs.writeFileSync(path.join(dir,'dist','ZenzaWatch-dev_BM.user.js'),
+        '// @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js\n');
       assert.strictEqual(inferBuildChannel(dir),'public');
     } finally {fs.rmSync(dir,{recursive:true,force:true});}
   });
@@ -29,7 +29,7 @@ describe('Task955 isolated userscript build channel parity',()=>{
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zw955-spoof-'));
     try {
       fs.mkdirSync(path.join(dir,'dist'));
-      fs.writeFileSync(path.join(dir,'dist','ZenzaWatch-dev.user.js'),
+      fs.writeFileSync(path.join(dir,'dist','ZenzaWatch-dev_BM.user.js'),
         '// @homepageURL https://github.com/ButaMonky/ZenzaWatch-Back-up\n// @downloadURL https://example.test/file.user.js\n');
       assert.strictEqual(inferBuildChannel(dir),'public');
     } finally {fs.rmSync(dir,{recursive:true,force:true});}

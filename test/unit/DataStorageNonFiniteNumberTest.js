@@ -4,9 +4,9 @@ const {createContext, beginSection, loadClass, run} = require('../helpers/extrac
 
 const artifacts = [
   ['source', 'packages/lib/src/infra/DataStorage.js'],
-  ['Zenza dist', 'dist/ZenzaWatch-dev.user.js'],
+  ['Zenza dist', 'dist/ZenzaWatch-dev_BM.user.js'],
   ['Pocket dist', 'dist/MylistPocket.user.js'],
-  ['Advanced Settings dist', 'dist/ZenzaWatch-dev.user.js']
+  ['Advanced Settings dist', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 
 function makeStorage(path, readonly = false) {

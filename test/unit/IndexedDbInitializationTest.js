@@ -137,7 +137,7 @@ describe('IndexedDB initialization and exception propagation (ZW-083)', function
       StoryboardCacheDb: {initWorker: async () => {}},
       WatchInfoCacheDb: {initWorker: async () => {}}
     });
-    const dist = fs.readFileSync(path.join(__dirname, '../../dist/ZenzaWatch-dev.user.js'), 'utf8');
+    const dist = fs.readFileSync(path.join(__dirname, '../../dist/ZenzaWatch-dev_BM.user.js'), 'utf8');
     const anchor = dist.indexOf("void ThumbInfoLoader.load('sm9').catch(");
     assert.ok(anchor >= 0, 'initializer warm-up anchor missing from generated dev dist');
     const start = dist.lastIndexOf('const initWorker =', anchor);
@@ -195,7 +195,7 @@ describe('Task291 generated dist IndexedDB initialization parity', function() {
       },
       IDBKeyRange: {only: value => value, upperBound: value => value}
     });
-    run(`globalThis.controller = (${extract('dist/ZenzaWatch-dev.user.js', 'workerFunc', 'var')})(self);`, context);
+    run(`globalThis.controller = (${extract('dist/ZenzaWatch-dev_BM.user.js', 'workerFunc', 'var')})(self);`, context);
     const args = {name: 'fixture', ver: 2, stores: []};
     const initial = observe(context.controller.init(args));
     assert.strictEqual(requests.length, 1);

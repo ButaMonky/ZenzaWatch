@@ -4,7 +4,7 @@ const {loadClass,createContext} = require('../helpers/extractSource');
 
 const files = [
   ['source','packages/zenza/src/storyboard/StoryboardWorker.js'],
-  ['generated dev','dist/ZenzaWatch-dev.user.js']
+  ['generated dev','dist/ZenzaWatch-dev_BM.user.js']
 ];
 
 function createView(file) {

@@ -46,7 +46,7 @@ function modelInfo(id){
   return new context.Model({watchApiData:{videoDetail:{id,v:id,title:'model title'},uploaderInfo:{name:'model owner'}}});
 }
 describe('Audit #257/#258 history state and debounced event ownership',()=>{
-  for(const file of ['packages/zenza/src/init/WatchPageHistory.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['packages/zenza/src/init/WatchPageHistory.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' honors disabled history before and during pending playback',()=>{
       const h=fixture(file); h.setEnabled(false); h.events.open();h.events.loadVideoInfo(info('smA'));h.timers[1].flush();
       assert.equal(h.dom.window.location.href,h.originalUrl);

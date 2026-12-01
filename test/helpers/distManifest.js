@@ -22,7 +22,9 @@ function buildOutputs(buildJsText) {
   const renamed = buildJsText.match(/const RENAMED_DIST = '([^']+)';/);
   const main = outputs.find(o => o.file === 'dist/ZenzaWatch-dev.user.js');
   if (renamed && main) { outputs.push({file: renamed[1], source: main.source}); }
-  return outputs;
+  // Task1138: 旧名の配布物は組み立てるがファイルへは書かない（legacyFrozen で固定）
+  const frozen = buildJsText.match(/const LEGACY_FROZEN_DIST = '([^']+)';/);
+  return frozen ? outputs.filter(o => o.file !== frozen[1]) : outputs;
 }
 
 function header(text, key) {

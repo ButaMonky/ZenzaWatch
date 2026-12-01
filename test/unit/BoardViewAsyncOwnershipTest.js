@@ -41,7 +41,7 @@ function harness(pages={}, variant='source') {
   const Model=loadClass('packages/zenza/src/storyboard/StoryboardInfoModel.js',
     'StoryboardInfoModel',ctx);
   ctx.StoryboardInfoModel=Model;
-  const Board=loadClass(variant==='dist'?'dist/ZenzaWatch-dev.user.js':
+  const Board=loadClass(variant==='dist'?'dist/ZenzaWatch-dev_BM.user.js':
     'packages/zenza/src/storyboard/StoryboardWorker.js',
     'BoardView',ctx);
   const view=new Board({canvas:fakeCanvas(320,90),name:'AUD66',info:null});

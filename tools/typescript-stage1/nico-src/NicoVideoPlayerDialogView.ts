@@ -615,6 +615,8 @@ class NicoVideoPlayerDialogView extends Emitter {
       pending.requestId !== this._dialog?._requestId) { return; }
     const {info:videoInfo,requestId} = pending as {info:DialogVideoInfoFields;requestId:unknown};
     if (pending.failed || this._state.isError) {
+      this.classList?.toggle('is-seriesPrevAvailable', false);
+      this.classList?.toggle('is-seriesNextAvailable', false);
       this._bookmarkActivation = undefined;
       this.manualBookmarkDock?.deactivate();
       if (videoInfo) { this.videoInfoPanel.update(videoInfo); }
@@ -622,6 +624,10 @@ class NicoVideoPlayerDialogView extends Emitter {
       return;
     }
     this.videoInfoPanel.update(videoInfo);
+    // Task1134: シリーズの前後の動画ボタン
+    const series = videoInfo as {prevVideo?: {id?: unknown} | null; nextVideo?: {id?: unknown} | null};
+    this.classList?.toggle('is-seriesPrevAvailable', typeof series.prevVideo?.id === 'string');
+    this.classList?.toggle('is-seriesNextAvailable', typeof series.nextVideo?.id === 'string');
     // Rendering may synchronously open another video or deliver a newer result.
     if (this._pendingVideoInfo !== pending || requestId !== this._dialog?._requestId) { return; }
     if(this.manualBookmarkDock&&typeof videoInfo?.watchId==='string'&&

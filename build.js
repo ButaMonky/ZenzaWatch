@@ -472,6 +472,9 @@ function checkHistoryGeneration() {
 // Task1129: 旧名（@name「ZenzaWatch DEV版 fix playlist」・@namespace segabito）は本家・kphrx版と同じで、
 // 両方を入れると上書きになる。中身は同じで、名前・作者の識別・更新先だけを変えた配布物を作る。
 const RENAMED_DIST = 'dist/ZenzaWatch-dev_BM.user.js';
+// Task1138: 旧名の配布物（dist/ZenzaWatch-dev.user.js）は 2.7.508-task1137 で更新をやめた（BM版へ移行済み）。
+// BM版を作るために中身は今まで通り組み立てるが、ファイルへは書かない（dist-manifest.json の legacyFrozen で内容を固定）。
+const LEGACY_FROZEN_DIST = 'dist/ZenzaWatch-dev.user.js';
 function renamedDistribution(main) {
   const swap = (text, pattern, replacement) => {
     if (!pattern.test(text)) throw new Error(`${RENAMED_DIST}: 置き換え元が見つかりません（${pattern}）`);
@@ -524,7 +527,7 @@ function build(params) {
   }
   if (!errors.length) {
     try {
-      commitOutputs(outputs);
+      commitOutputs(outputs.filter(({outFile}) => outFile !== LEGACY_FROZEN_DIST));
     } catch (e) {
       errors.push(`書き込みに失敗しました: ${e.message || e}`);
     }

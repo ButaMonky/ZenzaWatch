@@ -21,7 +21,7 @@ function fixture(file) {
 describe('Task387 AUD-05 consolidated single-comment diagnostic reduction', () => {
   for (const file of [
     'packages/zenza/src/commentLayer/NicoChatFilter.js',
-    'dist/ZenzaWatch-dev.user.js'
+    'dist/ZenzaWatch-dev_BM.user.js'
   ]) {
     it(file + ' filters an individual chat without aggregate console calls', () => {
       const h = fixture(file);

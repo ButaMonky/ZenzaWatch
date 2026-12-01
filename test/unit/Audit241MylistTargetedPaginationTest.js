@@ -39,7 +39,7 @@ function load(source='packages/lib/src/nico/MylistApiLoader.js',reply){
 describe('Issue #241 targeted single-item delete and pagination safety',function(){
  this.timeout(20000);
  for(const source of ['packages/lib/src/nico/MylistApiLoader.js',
-   'dist/ZenzaWatch-dev.user.js','dist/MylistPocket.user.js']){
+   'dist/ZenzaWatch-dev_BM.user.js','dist/MylistPocket.user.js']){
   it(source+' deletes a watch-later row on page 1 without enumerating the rest',async()=>{
    const h=load(source,()=>({
      meta:{status:200},data:{watchLater:{hasNext:true,

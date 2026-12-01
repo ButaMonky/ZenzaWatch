@@ -39,7 +39,7 @@ function fixture(path) {
   };
   return {panel,A,B,timers,commands,recommendations,can,switchTo,finish,tick};
 }
-for(const path of ['src/VideoInfoPanel.js','dist/ZenzaWatch-dev.user.js']){
+for(const path of ['src/VideoInfoPanel.js','dist/ZenzaWatch-dev_BM.user.js']){
   describe('Task380 AUD-36 AutoZenTube stale-timer ownership ('+path+')',()=>{
     it('never emits B from stale A callback when B has a YouTube URL',async()=>{
       const f=fixture(path);

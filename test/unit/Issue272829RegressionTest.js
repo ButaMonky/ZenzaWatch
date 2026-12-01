@@ -99,7 +99,7 @@ describe('Issue #29: comment time normalization stays finite', () => {
 
 describe('Issues #27-#29: generated dev userscript matches source', () => {
   it('keeps snapshot parsing, caller page and same-date comments fixed in dist', async () => {
-    const dist = 'dist/ZenzaWatch-dev.user.js';
+    const dist = 'dist/ZenzaWatch-dev_BM.user.js';
     const Loader = snapshotLoader(dist);
     const snapshot = Loader.parseResult(JSON.stringify(
       thumbnailFixture('https://example.invalid/thumb.M')));

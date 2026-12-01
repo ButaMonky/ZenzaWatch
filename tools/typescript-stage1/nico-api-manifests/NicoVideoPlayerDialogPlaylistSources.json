@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/NicoVideoPlayerDialogPlaylistSources.ts",
   "runtime": "src/NicoVideoPlayerDialogPlaylistSources.js",
-  "sourceSha256": "fb83de4602ad68a29c92c736f720a0a5eb189701c207df50ca55fa5038147460",
-  "runtimeSha256": "22e04a7dcf19627ec01a6da6ee6ae1bc27f69bbfe9ccf152de3fec19051eefd9"
+  "sourceSha256": "c483a1e0a6e3aa69a507b9eb9005546ccee0c996aaec2e101cf60ad3b8d207b5",
+  "runtimeSha256": "dbf9a283dc43d2c2477dc707ba0affbf35e7ec5cbec93bccb44eadc520a4ff6f"
 }

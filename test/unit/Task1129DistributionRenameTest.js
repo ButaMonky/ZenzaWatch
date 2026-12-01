@@ -18,22 +18,32 @@ function notice(url = 'https://www.nicovideo.jp/tag/test') {
 }
 
 describe('Task1129 renamed distribution', () => {
-  it('differs from the legacy file only in identity, update destination and the distribution marker', () => {
-    const legacy = fs.readFileSync(path.join(ROOT, 'dist/ZenzaWatch-dev.user.js'), 'utf8');
+  it('the renamed file has its own identity, update destination and the BM distribution marker', () => {
+    // Task1138: 旧名の配布物は 2.7.508-task1137 で更新をやめた（中身は dist-manifest.json の legacyFrozen で固定）。
+    // 以前は「旧名と5行だけ違う」ことを確かめていたが、今は BM版だけが更新される。
     const renamed = fs.readFileSync(path.join(ROOT, 'dist/ZenzaWatch-dev_BM.user.js'), 'utf8');
-    const a = legacy.split('\n'), b = renamed.split('\n');
-    assert.strictEqual(a.length, b.length);
-    const changed = a.map((line, i) => line === b[i] ? null : [line, b[i]]).filter(Boolean);
-    assert.deepStrictEqual(changed.map(([, now]) => now.replace(/\s+/g, ' ').trim()), [
-      '// @name ZenzaWatch DEV版 (BM ver.)',
-      '// @namespace https://github.com/ButaMonky/',
-      '// @downloadURL https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js',
-      '// @updateURL https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js',
-      "const DISTRIBUTION = 'BM';"
-    ]);
+    const bm = headerOf('dist/ZenzaWatch-dev_BM.user.js');
+    assert.strictEqual(field(bm, 'name'), 'ZenzaWatch DEV版 (BM ver.)');
+    assert.strictEqual(field(bm, 'namespace'), 'https://github.com/ButaMonky/');
+    assert.strictEqual(field(bm, 'downloadURL'), 'https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js');
+    assert.strictEqual(field(bm, 'updateURL'), 'https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js');
+    assert(renamed.includes("const DISTRIBUTION = 'BM';"));
+    assert(!renamed.includes("const DISTRIBUTION = 'legacy';"));
+    const legacy = fs.readFileSync(path.join(ROOT, 'dist/ZenzaWatch-dev.user.js'), 'utf8');
     const old = headerOf('dist/ZenzaWatch-dev.user.js');
-    assert.strictEqual(field(old, 'name'), 'ZenzaWatch DEV版 fix playlist', 'existing installs keep updating');
+    assert.strictEqual(field(old, 'name'), 'ZenzaWatch DEV版 fix playlist', 'the frozen legacy file keeps its identity');
     assert.strictEqual(field(old, 'namespace'), 'https://github.com/segabito/');
+    assert.strictEqual(field(old, 'version'), '2.7.508-task1137', 'the legacy file is frozen at its last version');
+    assert(legacy.includes("const DISTRIBUTION = 'legacy';"), 'the frozen legacy file still shows the migration notice');
+  });
+
+  it('build.js no longer writes the legacy file (Task1138)', () => {
+    const build = fs.readFileSync(path.join(ROOT, 'build.js'), 'utf8');
+    assert(build.includes("const LEGACY_FROZEN_DIST = 'dist/ZenzaWatch-dev.user.js';"));
+    assert(/commitOutputs\(outputs\.filter\(\(\{outFile\}\) => outFile !== LEGACY_FROZEN_DIST\)\)/.test(build));
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist-manifest.json'), 'utf8'));
+    assert(!manifest.active.files.some(f => f.file === 'dist/ZenzaWatch-dev.user.js'));
+    assert(manifest.legacyFrozen.files.some(f => f.file === 'dist/ZenzaWatch-dev.user.js'));
   });
 
   it('README installs the renamed file', () => {

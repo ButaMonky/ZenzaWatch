@@ -37,7 +37,7 @@ function fixture(file, failedPages=[]) {
 }
 
 describe('Task322 AUD-40 owner-video result retains successful page siblings',()=>{
-  for(const file of ['packages/lib/src/nico/VideoSearch.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['packages/lib/src/nico/VideoSearch.js','dist/ZenzaWatch-dev_BM.user.js']){
     it(file+' keeps successful pages after a failed first sibling',async()=>{
       const h=fixture(file,[2]);
       const result=await h.Loader.searchByOwner('test',{userId:42},5000);

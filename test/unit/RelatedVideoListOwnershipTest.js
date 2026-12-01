@@ -40,7 +40,7 @@ function setup([label,relatedFile,modelFile]){
 }
 const paths=[
   ['source','packages/zenza/src/Playlist/RelatedVideoList.js','packages/zenza/src/Playlist/VideoListModel.js'],
-  ['generated dev dist','dist/ZenzaWatch-dev.user.js','dist/ZenzaWatch-dev.user.js']
+  ['generated dev dist','dist/ZenzaWatch-dev_BM.user.js','dist/ZenzaWatch-dev_BM.user.js']
 ];
 const ids=list=>Array.from(list.model.items,x=>x.watchId);
 describe('Task359 AUD-31 RelatedVideoList per-video replacement',()=>{
@@ -142,7 +142,7 @@ describe('Task359 AUD-31 RelatedVideoList per-video replacement',()=>{
 describe('Task359 AUD-31 stale canplay idle ownership',()=>{
   for(const [label,file] of [
     ['source','src/VideoInfoPanel.js'],
-    ['generated dev dist','dist/ZenzaWatch-dev.user.js']
+    ['generated dev dist','dist/ZenzaWatch-dev_BM.user.js']
   ]) {
     it(label+' discards A idle continuation after B becomes active',async()=>{
       const idleQueue=[],calls=[];

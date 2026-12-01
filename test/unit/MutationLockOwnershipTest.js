@@ -55,7 +55,7 @@ const actions={
 const busyFlag=kind=>kind.startsWith('mylist')?'isUpdatingMylist':'isUpdatingDeflist';
 
 describe('Task324 AUD-44 mutation lock generation ownership',()=>{
-  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev.user.js']){
+  for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev_BM.user.js']){
     for(const [first,second] of [
       ['mylistAdd','mylistRemove'],['mylistRemove','mylistAdd'],
       ['deflistAdd','deflistRemove'],['deflistRemove','deflistAdd']

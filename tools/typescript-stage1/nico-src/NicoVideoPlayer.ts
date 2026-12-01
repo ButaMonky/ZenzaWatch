@@ -59,6 +59,7 @@ class NicoVideoPlayer extends Emitter {
   declare _playerConfig: Loose;
   declare _state: Loose;
   declare _supporterCredit: Loose;
+  declare _creditTickCount: number;
   declare _videoInfo: Loose;
   declare _videoPlayer: Loose;
   declare _videoWatchTimer: Loose;
@@ -340,6 +341,24 @@ class NicoVideoPlayer extends Emitter {
     credit.stop();
     return true;
   }
+  /**
+   * Task1140: 次の動画へ進むまでの残り秒数。提供画面を出す予定・表示中なら、提供画面の長さも含める。
+   * 分からない時は NaN。
+   */
+  get timeUntilEnd(): number {
+    const credit = this._supporterCredit;
+    if (credit && credit.isActive) {
+      return Math.max(0, credit.duration - credit.currentTime);
+    }
+    const duration = this._videoPlayer.duration;
+    if (!Number.isFinite(duration) || duration <= 0) { return NaN; }
+    const remain = Math.max(0, duration - this._videoPlayer.currentTime);
+    const props = this._playerConfig.props;
+    const willCredit = !!(credit && this._creditData && credit.isReady && props['uaa.enable'] &&
+      props['supporterCredit.enable'] && !this._videoPlayer._isYouTube &&
+      !(props['supporterCredit.skipInPlaylist'] && this._state.isPlaylistEnable));
+    return remain + (willCredit ? credit.duration : 0);
+  }
   get isSupporterCreditActive() {
     return !!(this._supporterCredit && this._supporterCredit.isActive);
   }
@@ -398,6 +417,9 @@ class NicoVideoPlayer extends Emitter {
     const credit = this._supporterCredit;
     if (credit && credit.isActive) {
       this._commentPlayer.currentTime = this._creditBaseTime + credit.currentTime;
+      // Task1140: 提供画面の間も「次の動画の案内」の残り秒数を進める（4回に1回 = 0.4秒ごと）
+      this._creditTickCount = ((this._creditTickCount || 0) + 1) % 4;
+      if (this._creditTickCount === 0) { this.emit('creditTick'); }
       return;
     }
     const videoTime = this._videoPlayer.currentTime;

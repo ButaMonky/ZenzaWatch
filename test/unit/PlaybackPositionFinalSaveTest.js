@@ -75,8 +75,8 @@ describe('Task178 final resume-position save is not throttled away (Watch V4 aud
   it('keeps generated dev dist final-save bypass in parity with source', () => {
     class Emitter {}
     const context = createContext({Emitter, _});
-    run(`${extract('dist/ZenzaWatch-dev.user.js', 'NicoVideoPlayerDialog')}; globalThis.Dialog = NicoVideoPlayerDialog;`, context);
-    installDialogRoles('dist/ZenzaWatch-dev.user.js', context.Dialog, context); // Task1060
+    run(`${extract('dist/ZenzaWatch-dev_BM.user.js', 'NicoVideoPlayerDialog')}; globalThis.Dialog = NicoVideoPlayerDialog;`, context);
+    installDialogRoles('dist/ZenzaWatch-dev_BM.user.js', context.Dialog, context); // Task1060
     const subject = Object.create(context.Dialog.prototype);
     const calls = [];
     subject._savePlaybackPositionNow = (...args) => calls.push(args);

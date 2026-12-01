@@ -24,7 +24,7 @@ function harness(file,liked=false) {
     setFailure(value){failSynchronously=value;},
     select(model){dialog._videoInfo=model;dialog._state.isLiked=!!model?.isLiked;}};
 }
-for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev.user.js']) {
+for(const file of ['src/NicoVideoPlayerDialog.js','dist/ZenzaWatch-dev_BM.user.js']) {
   describe('Task360 completion: like reentry and failure recovery ('+file+')',()=>{
     it('retains A ownership when returning from a pending B request',async()=>{
       const h=harness(file);

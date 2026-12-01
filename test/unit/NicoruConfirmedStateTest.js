@@ -50,7 +50,7 @@ function harness(file) {
   };
   return {model,item,chat,panel,row,classes,requests,notifications,click,settle};
 }
-for (const file of ['src/CommentPanel.js','dist/ZenzaWatch-dev.user.js']) {
+for (const file of ['src/CommentPanel.js','dist/ZenzaWatch-dev_BM.user.js']) {
   describe('AUD-43 Nicoru server-confirmed state ('+file+')', () => {
     it('does not mark a row before successful API completion',async()=>{
       const h=harness(file);

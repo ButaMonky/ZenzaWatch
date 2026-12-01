@@ -22,7 +22,7 @@ function setup(file,{autoplay=true}={}){
   return {w,commands,constructed,events};
 }
 for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js',
-                   'dist/ZenzaWatch-dev.user.js']){
+                   'dist/ZenzaWatch-dev_BM.user.js']){
   describe('#223 latest-source ownership '+file,()=>{
     it('A→B before iframe readiness starts only B after ready',async()=>{
       const h=setup(file),a=h.w.setSrc('A',11),b=h.w.setSrc('B',22);
@@ -64,7 +64,7 @@ for(const file of ['packages/zenza/src/videoPlayer/YouTubeWrapper.js',
     });
   });
 }
-for(const file of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev.user.js']){
+for(const file of ['src/NicoVideoPlayer.js','dist/ZenzaWatch-dev_BM.user.js']){
   describe('#223 native supersedes pending YouTube '+file,()=>{
     it('invalidates a not-yet-active iframe on normal-source assignment',()=>{
       const cls=loadClass(file,'VideoPlayer',createContext({

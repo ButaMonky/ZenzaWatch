@@ -4,7 +4,7 @@ const {createContext, loadClass} = require('../helpers/extractSource');
 const variants = [
   ['source', 'packages/zenza/src/storyboard/StoryboardWorker.js',
     'packages/zenza/src/storyboard/StoryboardInfoModel.js'],
-  ['generated dev', 'dist/ZenzaWatch-dev.user.js', 'dist/ZenzaWatch-dev.user.js']
+  ['generated dev', 'dist/ZenzaWatch-dev_BM.user.js', 'dist/ZenzaWatch-dev_BM.user.js']
 ];
 const info = prefix => ({status:'ok', format:'dmc', duration:30,
   storyboard:{thumbnail:{width:160,height:90}, columns:1, rows:1,

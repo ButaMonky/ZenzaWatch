@@ -175,7 +175,7 @@ describe('Task1052 DiagnosticConsole（診断ログ）', function() {
 
   it('配布物に組み込まれ、TS の正本から生成された JS が最新である', () => {
     require(path.join(ROOT, 'tools/generate-watch-click-navigation.cjs')).generate(true);
-    const dist = fs.readFileSync(path.join(ROOT, 'dist/ZenzaWatch-dev.user.js'), 'utf8');
+    const dist = fs.readFileSync(path.join(ROOT, 'dist/ZenzaWatch-dev_BM.user.js'), 'utf8');
     assert(dist.includes('const DiagnosticConsole = (() => {'));
     assert(dist.includes('DiagnosticConsole.install({'));
   });

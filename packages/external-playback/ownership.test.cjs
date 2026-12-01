@@ -9,7 +9,7 @@ test('companion is a launcher without a second player or HLS dependency',()=>{
  assert.ok(source.includes('createMainPlayerClient'));
 });
 test('main owns exactly one runtime and provides isolated authenticated playback',()=>{
- const source=read('ZenzaWatch-dev.user.js');
+ const source=read('ZenzaWatch-dev_BM.user.js');
  assert.equal(source.split('const monkey = async').length,2);
  assert.ok(source.includes('installMainPlayerProvider(window,externalTrial'));
  assert.ok(source.includes('externalTrial.gm=createGmNetwork'));

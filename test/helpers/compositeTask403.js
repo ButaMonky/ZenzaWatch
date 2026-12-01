@@ -37,7 +37,7 @@ function load(kind='source',extra={}){
   let code;
   if(kind==='baseline')code=baseline[path];
   else if(kind==='dist'){
-   const d='dist/ZenzaWatch-dev.user.js';
+   const d='dist/ZenzaWatch-dev_BM.user.js';
    code=name==='Emitter'?distEmitter(d):
     (name==='NgCompositeRules'?'const NG_COLOR_HEX='+extract(d,'NG_COLOR_HEX','var')+';':'')+extract(d,name);
   }else code=beginSection(path);

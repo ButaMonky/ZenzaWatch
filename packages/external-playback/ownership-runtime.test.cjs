@@ -36,7 +36,7 @@ for(const mainFirst of [true,false])test('distributed main and launcher use sepa
   if(e.data.type==='ready')port.postMessage({type:'open',id:'sm9',requestId:1});
  });
  w.__open=id=>opened.push(id);w.__config=null;
- let source=read('ZenzaWatch-dev.user.js')
+ let source=read('ZenzaWatch-dev_BM.user.js')
   .replaceAll("new Function('u', 'return import(u)')","(() => Promise.resolve({}))")
   .replace('initialize:async()=>{await initialize();}','initialize:async()=>{window.__config=Config;}')
   .replace("open:id=>ZenzaWatch.external.open(id,{autoCloseFullScreen:false})","open:id=>window.__open(id)");
@@ -66,7 +66,7 @@ test('normal main bootstrap stays in page realm without granting page code privi
  const w=new JSDOM('',{url:'https://www.nicovideo.jp/my',runScripts:'outside-only',virtualConsole:new VirtualConsole()}).window;
  const store=storage();let product,seen=0;
  const dependency=fs.readFileSync(require.resolve('lodash/lodash.min.js'),'utf8');
- const source=read('ZenzaWatch-dev.user.js').replace('return boot(monkey, PRODUCT, START_PAGE_QUERY, !externalTrial);','window.__seenBoot(PRODUCT, window.ZenzaLib._.VERSION);');
+ const source=read('ZenzaWatch-dev_BM.user.js').replace('return boot(monkey, PRODUCT, START_PAGE_QUERY, !externalTrial);','window.__seenBoot(PRODUCT, window.ZenzaLib._.VERSION);');
  w.__seenBoot=(p,version)=>{product=p;seen++;assert.equal(version,require('lodash').VERSION);assert.equal(w.GM_xmlhttpRequest,undefined);};
  try{
   execute(w,source,store,{
@@ -84,7 +84,7 @@ test('ordinary startup failure crosses the outer page runtime as an attributable
  // The bundled legacy image observer checks this browser global during boot.
  w.IntersectionObserver=class {};
  const call='return boot(monkey, PRODUCT, START_PAGE_QUERY, !externalTrial);';
- const source=read('ZenzaWatch-dev.user.js').replace(call,call.replace('boot(monkey,','boot(async () => {throw Error("private-message");},'));
+ const source=read('ZenzaWatch-dev_BM.user.js').replace(call,call.replace('boot(monkey,','boot(async () => {throw Error("private-message");},'));
  const warnings=[];
  w.console.warn=(...args)=>warnings.push(args);
  try{

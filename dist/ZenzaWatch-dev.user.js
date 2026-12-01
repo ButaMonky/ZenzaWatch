@@ -54,7 +54,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.506-task1133
+// @version        2.7.508-task1137
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -62,7 +62,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev.user.js
 // ==/UserScript==
-// build: 2026-11-29 14:57Z 45d725e0
+// build: 2026-11-30 14:55Z cb5e6cd7
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -14222,10 +14222,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.506-task1133';
+    var VER = '2.7.508-task1137';
     const ENV = 'DEV';
 
-    var BUILD = '2026-11-29 14:57Z 45d725e0';
+    var BUILD = '2026-11-30 14:55Z cb5e6cd7';
     const DISTRIBUTION = 'legacy';
 
     console.log(
@@ -74147,7 +74147,7 @@ const NicoVideoPlayerDialogCommands = {
 										this._ensureCommentHistory()?.panel.toggle();
 										break;
 								case 'nextVideo':
-										this._nextVideo = param;
+										this._onNicosJumpVideo(param);
 										break;
 								case 'nicosSeek':
 										this._onNicosSeek(param);
@@ -75395,17 +75395,23 @@ class NicoVideoPlayerDialog extends Emitter {
 				if (this._videoWatchOptions.eventType === 'playlist' && this.isOpen) {
 						this.play();
 				}
-				if (this._nextVideo) {
-						const nextVideo = this._nextVideo;
-						this._nextVideo = null;
-						if (this._playlist && this._playerConfig.props.enableNicosJumpVideo) {
-								const nv = this._playlist.findByWatchId(nextVideo);
-								if (nv && nv.isPlayed()) {
-										return;
-								} // 既にリストにあって再生済みなら追加しない(無限ループ対策)
-								this.execCommand('notify', '@ジャンプ: ' + nextVideo);
-								this.execCommand('playlistInsert', nextVideo);
-						}
+		}
+		_onNicosJumpVideo(watchId) {
+				const target = String(watchId || '');
+				if (!target || !this._playlist || !this._playerConfig.props.enableNicosJumpVideo) {
+						return;
+				}
+				const current = [this._watchId, this._videoInfo?.watchId, this._videoInfo?.videoId].filter(Boolean).map(String);
+				if (current.includes(target) || this._playlist.findByWatchId(target)) {
+						return;
+				}
+				if (this.isPlaylistEnable) {
+						this.execCommand('notify', `@ジャンプ: ${target}`);
+						this.execCommand('playlistAppend', target);
+				}
+				else {
+						this.execCommand('notify', `@ジャンプ: ${target}`);
+						this.execCommand('playlistInsert', target);
 				}
 		}
 		_onVideoPlay() {
@@ -80118,7 +80124,48 @@ class VideoInfoPanel extends Emitter {
 						wrapper.append(link, button);
 				};
 				const mylistLink = (link) => playlistLink(link, { kind: 'mylist', tag: 'zenza-mylist-link', idKey: 'mylistId', command: 'playlistSetMylist' });
-				const seriesLink = (link) => playlistLink(link, { kind: 'series', tag: 'zenza-series-link', idKey: 'seriesId', command: 'playlistSetSeries' });
+				/*
+				* Task1137: シリーズのリンク（series/123・https://www.nicovideo.jp/user/…/series/123）の直下に、
+				* サムネイル・名前・動画の数・「▶ プレイリストで開く」のカードを置く。取れなかった時はカードを消す（リンクと▶は残る）。
+				*/
+				const seriesLink = (link) => {
+						playlistLink(link, { kind: 'series', tag: 'zenza-series-link', idKey: 'seriesId', command: 'playlistSetSeries' });
+						const id = playlistLinkId(link, 'series');
+						const wrapper = link.parentNode;
+						if (!id || !wrapper) {
+								return;
+						}
+						const card = VideoInfoPanel.createDescriptionCard('series', id);
+						wrapper.after(card);
+						VideoInfoPanel.loadDescriptionSeries(id).then((info) => VideoInfoPanel.fillDescriptionCard(card, info));
+				};
+				/*
+				* Task1137: ユーザーのリンク（user/123・https://www.nicovideo.jp/user/123）の直下に、
+				* アイコン・名前・「▶ 投稿動画一覧をプレイリストで開く」のカードを置く。
+				* アイコンを押すとユーザーページを新しいタブで開き、名前は押しても何もしない（動画情報欄の投稿者と同じ）。
+				* 退会などで見つからない時は、名前（user/123）に取り消し線を引き、▶ は出さない。
+				*/
+				const userLinkId = (link) => {
+						const host = (link.hostname || '').replace(/^(www|sp)\./, '');
+						if (host === 'nicovideo.jp') {
+								const m = /^\/user\/([0-9]+)(?:\/video)?\/?$/.exec(link.pathname || '');
+								if (m) {
+										return m[1];
+								}
+						}
+						const t = /^user\/([0-9]+)$/.exec((link.textContent || '').trim());
+						return t ? t[1] : null;
+				};
+				const userLink = (link) => {
+						const id = userLinkId(link);
+						if (!id) {
+								return;
+						}
+						link.classList.add('userLink');
+						const card = VideoInfoPanel.createDescriptionCard('user', id);
+						link.after(card);
+						VideoInfoPanel.loadDescriptionUser(id).then((info) => VideoInfoPanel.fillDescriptionCard(card, info));
+				};
 				/*
 				* Task 088（監査v2 ZW-052）: 説明文の本文はニコニコが返す HTML をそのまま表示している。
 				* 念のため、表示する前にスクリプトとして動き得るもの（script 等の要素、on〜 の属性、
@@ -80168,11 +80215,14 @@ class VideoInfoPanel extends Emitter {
 						else if (a.classList.contains('seekTime')) {
 								seekTime(a);
 						}
-						else if (/^mylist\//.test(a.textContent)) {
+						else if (playlistLinkId(a, 'mylist')) {
 								mylistLink(a);
 						}
-						else if (/^series\//.test(a.textContent)) {
+						else if (playlistLinkId(a, 'series')) {
 								seriesLink(a);
+						}
+						else if (userLinkId(a)) {
+								userLink(a);
 						}
 						else if (nicodicArticleUrl(a)) {
 								nicodicLink(a);
@@ -80196,6 +80246,139 @@ class VideoInfoPanel extends Emitter {
 		* 本文はテキストとして選択でき、中のURLは自動でリンクになる。
 		* 「コピー」ボタンで本文全体をクリップボードへコピーできる。
 		*/
+		/*
+		* Task1137: 説明欄のユーザー・シリーズのリンクの直下に置くカード。
+		* 情報はニコニコの公開API（読み取りのみ）から取る。同じIDは一度だけ取り、失敗した時は次に表示する時に取り直す。
+		*   ユーザー: GET https://nvapi.nicovideo.jp/v1/users/{id} → data.user.nickname / icons（退会・存在しない時は 404）
+		*   シリーズ: GET https://nvapi.nicovideo.jp/v2/series/{id}?page=1&pageSize=1 → data.detail.title / thumbnailUrl、data.totalCount
+		*/
+		static get BLANK_USER_ICON() {
+				return 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg';
+		}
+		static createDescriptionCard(kind, id) {
+				const card = document.createElement('zenza-description-card');
+				card.className = `zenzaDescriptionCard is-${kind} is-loading`;
+				Object.assign(card.dataset, { kind, id });
+				card.textContent = '読み込み中…';
+				return card;
+		}
+		static _cachedDescriptionInfo(key, load) {
+				const cache = VideoInfoPanel._descriptionCardCache || (VideoInfoPanel._descriptionCardCache = new Map());
+				const hit = cache.get(key);
+				if (hit) {
+						return hit;
+				}
+				const promise = load().catch(() => ({ status: 'error' })).then((info) => {
+						if (!info || info.status === 'error') {
+								cache.delete(key);
+						}
+						return info || { status: 'error' };
+				});
+				cache.set(key, promise);
+				return promise;
+		}
+		static _httpsUrl(value) {
+				return typeof value === 'string' && /^https:\/\//.test(value) ? value : '';
+		}
+		static loadDescriptionUser(id) {
+				return VideoInfoPanel._cachedDescriptionInfo(`user:${id}`, async () => {
+						const res = await NVApi.call(`https://nvapi.nicovideo.jp/v1/users/${id}`);
+						if (!res) {
+								return { kind: 'user', id, status: 'error' };
+						}
+						if (res.status === 404) {
+								return { kind: 'user', id, status: 'missing' };
+						}
+						const json = res.ok ? await res.json().catch(() => null) : null;
+						const user = json?.data?.user;
+						if (!user || String(user.id) !== String(id)) {
+								return { kind: 'user', id, status: 'error' };
+						}
+						return {
+								kind: 'user', id, status: 'ok',
+								name: typeof user.nickname === 'string' ? user.nickname : '',
+								icon: VideoInfoPanel._httpsUrl(user.icons?.large) || VideoInfoPanel._httpsUrl(user.icons?.small)
+						};
+				});
+		}
+		static loadDescriptionSeries(id) {
+				return VideoInfoPanel._cachedDescriptionInfo(`series:${id}`, async () => {
+						const res = await NVApi.call(`https://nvapi.nicovideo.jp/v2/series/${id}?page=1&pageSize=1`);
+						if (!res) {
+								return { kind: 'series', id, status: 'error' };
+						}
+						if (res.status === 404) {
+								return { kind: 'series', id, status: 'missing' };
+						}
+						const json = res.ok ? await res.json().catch(() => null) : null;
+						const data = json?.data, detail = data?.detail;
+						if (!detail || String(detail.id) !== String(id)) {
+								return { kind: 'series', id, status: 'error' };
+						}
+						const firstThumbnail = data.items?.[0]?.video?.thumbnail;
+						return {
+								kind: 'series', id, status: 'ok',
+								title: typeof detail.title === 'string' ? detail.title : '',
+								thumbnail: VideoInfoPanel._httpsUrl(detail.thumbnailUrl) ||
+										VideoInfoPanel._httpsUrl(firstThumbnail?.middleUrl) || VideoInfoPanel._httpsUrl(firstThumbnail?.url),
+								count: Number.isSafeInteger(data.totalCount) ? data.totalCount : null
+						};
+				});
+		}
+		static fillDescriptionCard(card, info) {
+				const { kind, id } = card.dataset;
+				card.classList.remove('is-loading');
+				card.replaceChildren();
+				const el = (tag, className, text) => {
+						const e = document.createElement(tag);
+						e.className = className;
+						if (text !== undefined) {
+								e.textContent = text;
+						}
+						return e;
+				};
+				const playButton = (command, title) => {
+						const button = el('zenza-playlist-append', `${command} clickable-item`, '▶');
+						button.title = title;
+						Object.assign(button.dataset, { command, param: id });
+						return button;
+				};
+				if (kind === 'user' && info?.status === 'ok') {
+						const iconLink = el('a', 'zenzaDescriptionCard-iconLink');
+						Object.assign(iconLink, { href: `https://www.nicovideo.jp/user/${id}`, target: '_blank', rel: 'noopener' });
+						const icon = el('img', 'zenzaDescriptionCard-icon');
+						icon.src = info.icon || VideoInfoPanel.BLANK_USER_ICON;
+						icon.alt = '';
+						iconLink.append(icon);
+						card.append(iconLink, el('span', 'zenzaDescriptionCard-name', info.name || `user/${id}`), playButton('playlistSetUploadedVideo', '投稿動画一覧をプレイリストで開く'));
+						return;
+				}
+				if (kind === 'user' && info?.status === 'missing') {
+						card.classList.add('is-missing');
+						card.title = '退会したか、見つからないユーザーです';
+						const icon = el('img', 'zenzaDescriptionCard-icon');
+						icon.src = VideoInfoPanel.BLANK_USER_ICON;
+						icon.alt = '';
+						card.append(icon, el('span', 'zenzaDescriptionCard-name', `user/${id}`));
+						return;
+				}
+				if (kind === 'series' && info?.status === 'ok') {
+						if (info.thumbnail) {
+								const thumbnail = el('img', 'zenzaDescriptionCard-thumbnail');
+								thumbnail.src = info.thumbnail;
+								thumbnail.alt = '';
+								card.append(thumbnail);
+						}
+						const text = el('span', 'zenzaDescriptionCard-text');
+						text.append(el('span', 'zenzaDescriptionCard-name', info.title || `series/${id}`));
+						if (info.count !== null && info.count !== undefined) {
+								text.append(el('span', 'zenzaDescriptionCard-count', `全${info.count}件`));
+						}
+						card.append(text, playButton('playlistSetSeries', 'シリーズをプレイリストで開く'));
+						return;
+				}
+				card.remove();
+		}
 		_onLikeThanksMessage({ message = '', videoId = '' } = {}) {
 				const container = this._likeMessageContainer;
 				if (!container) {
@@ -80686,6 +80869,76 @@ startup.add('VideoInfoPanel:style-1', () => {
 	.zenzaWatchVideoInfoPanel .videoDescription .seriesLink {
 		white-space: nowrap;
 		display: inline-block;
+	}
+	/* Task1137: 説明欄のユーザー・シリーズのカード（リンクの直下） */
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		max-width: 100%;
+		margin: 4px 0;
+		padding: 6px 8px;
+		border: 1px solid var(--zt-border, #555);
+		border-radius: 4px;
+		background: var(--zt-overlay-light, rgba(255, 255, 255, 0.06));
+		line-height: 1.3;
+		white-space: normal;
+	}
+	/* URLのまま書かれたシリーズ・マイリストのリンクは長いので折り返す（短い series/123 は今まで通り1行） */
+	.zenzaWatchVideoInfoPanel .videoDescription .mylistLink,
+	.zenzaWatchVideoInfoPanel .videoDescription .seriesLink {
+		white-space: normal;
+		word-break: break-all;
+	}
+	/* カードが出たら、リンク横の ▶ はカードの ▶ と重なるので隠す（カードが出ない時はリンク横の ▶ が残る） */
+	.zenzaWatchVideoInfoPanel .videoDescription zenza-series-link:has(+ .zenzaDescriptionCard:not(.is-loading)) > zenza-playlist-append {
+		display: none;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard.is-loading {
+		color: var(--zt-text-2, #999);
+		font-size: 12px;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard-iconLink {
+		display: block;
+		flex: none;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard-icon {
+		display: block;
+		width: 48px;
+		height: 48px;
+		border-radius: 4px;
+		flex: none;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard-thumbnail {
+		display: block;
+		width: 96px;
+		height: 54px;
+		object-fit: cover;
+		border-radius: 4px;
+		flex: none;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard-text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard-name {
+		font-weight: bold;
+		word-break: break-all;
+		min-width: 0;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard-count {
+		font-size: 12px;
+		color: var(--zt-text-1, #ccc);
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard.is-missing .zenzaDescriptionCard-name {
+		text-decoration: line-through;
+		color: var(--zt-text-2, #999);
+		font-weight: normal;
+	}
+	.zenzaWatchVideoInfoPanel .videoDescription .zenzaDescriptionCard zenza-playlist-append {
+		margin-left: auto;
+		flex: none;
 	}
 	.zenzaWatchVideoInfoPanel:not(.is-pocketReady) .pocket-info {
 		display: none !important;
@@ -82242,7 +82495,8 @@ class VideoSearchForm extends Emitter {
 				for (const token of tokens) {
 						const m = VideoSearchForm.VIDEO_ID_REG.exec(token);
 						if (!m) {
-								return empty;
+								const embedded = VideoSearchForm.extractEmbeddedVideoIds(src);
+								return embedded.length ? { ids: embedded.slice(0, VideoSearchForm.MAX_VIDEO_ID_CARDS), bare: true } : empty;
 						}
 						if (token.length !== m[1].length) {
 								bare = false;
@@ -82251,6 +82505,20 @@ class VideoSearchForm extends Emitter {
 						ids.includes(id) || ids.push(id);
 				}
 				return { ids: ids.slice(0, VideoSearchForm.MAX_VIDEO_ID_CARDS), bare };
+		}
+		/*
+		* Task1136: 文章の中の動画ID（sm/nm/so/ss + 数字）を出てきた順に重複なしで取り出す。
+		* 全角（ｓｍ９）も半角にしてから探す。英字の直後（例: class123）は語の一部なので拾わない。
+		* 「sm1sm2」のようにIDが続けて書かれていても、それぞれ別のIDとして拾う。
+		*/
+		static extractEmbeddedVideoIds(text) {
+				const src = String(text || '').normalize('NFKC');
+				const ids = [];
+				for (const m of src.matchAll(/(?<![a-z])((?:sm|nm|so|ss)\d+)/gi)) {
+						const id = String(m[1]).toLowerCase();
+						ids.includes(id) || ids.push(id);
+				}
+				return ids;
 		}
 		_initVideoIdPreview() {
 				this._videoIdKey = '';
@@ -95567,7 +95835,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.506-task1133",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.508-task1137",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

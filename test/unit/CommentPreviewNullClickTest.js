@@ -31,7 +31,7 @@ function harness(file) {
 }
 
 describe('AUD-06 CommentPreview empty-region click null guard (Task305)', function() {
-  for (const file of ['src/VideoControlBar.js', 'dist/ZenzaWatch-dev.user.js']) {
+  for (const file of ['src/VideoControlBar.js', 'dist/ZenzaWatch-dev_BM.user.js']) {
     it(file + ': safely ignores preview background and empty list clicks', function() {
       const h = harness(file);
       try {

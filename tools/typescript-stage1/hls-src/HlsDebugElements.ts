@@ -118,6 +118,7 @@ export function defineHlsDebugElements(_config: Record<string, Loose>, {Storage,
   class VideoDebugDialog extends HTMLElement {
     private root:ShadowRoot;
     private dialog:HTMLDialogElement|null=null;
+    private closeTimer=0;
     private fields:Record<string,VideoDebugInput>={};
     private saved:Record<string,Loose>={};
     private defaults:Record<string,Loose>={};
@@ -144,9 +145,22 @@ export function defineHlsDebugElements(_config: Record<string, Loose>, {Storage,
       if(!value)this.syncAutomatic();
       this.dialog?.setAttribute('aria-busy',String(value));
     }
-    get isOpen():boolean{return !!this.dialog?.open;}
-    open():void{if(this.dialog&&!this.dialog.open)this.dialog.showModal();}
-    close():void{if(this.dialog?.open)this.dialog.close();}
+    // Task1146: 画面フィルターのパネルと同じく、開く時はふわっと広がり、閉じる時は縮みながら消える。
+    get isOpen():boolean{return !!this.dialog?.open&&!this.dialog.classList.contains('is-closing');}
+    open():void{
+      const dialog=this.dialog;if(!dialog)return;
+      window.clearTimeout(this.closeTimer);dialog.classList.remove('is-closing');
+      if(!dialog.open)dialog.showModal();
+    }
+    close():void{
+      const dialog=this.dialog;if(!dialog?.open||dialog.classList.contains('is-closing'))return;
+      dialog.classList.add('is-closing');
+      const finish=()=>{window.clearTimeout(this.closeTimer);dialog.removeEventListener('animationend',onEnd);
+        if(dialog.classList.contains('is-closing')){dialog.classList.remove('is-closing');if(dialog.open)dialog.close();}};
+      const onEnd=(event:Event)=>{if(event.target===dialog)finish();};
+      dialog.addEventListener('animationend',onEnd);
+      this.closeTimer=window.setTimeout(finish,400);
+    }
     toggle():void{this.isOpen?this.close():this.open();}
     setValue(key:string,value:Loose):void{if(this.dirty)return;if(this.fields[key])this.fields[key].value=value;this.syncAutomatic();}
     getValue(key:string):Loose{return this.fields[key]?.value;}
@@ -190,7 +204,12 @@ export function defineHlsDebugElements(_config: Record<string, Loose>, {Storage,
       this.root.append(node('style',`
         :host{color-scheme:dark;font:13px/1.45 system-ui,sans-serif}*{box-sizing:border-box}
         .root{width:min(580px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid #586a80;border-radius:9px;background:#171e2a;color:#e7edf4;box-shadow:0 8px 32px #0008;overflow:hidden}
-        .root[open]{display:flex;flex-direction:column}.root::backdrop{background:#0006}
+        .root[open]{display:flex;flex-direction:column;animation:hlsPanelIn .22s cubic-bezier(.2,.9,.3,1.15) both}.root::backdrop{background:#0006;animation:hlsBackdropIn .22s ease-out both}
+        .root.is-closing{pointer-events:none;animation:hlsPanelOut .16s ease-in both}.root.is-closing::backdrop{animation:hlsBackdropOut .16s ease-in both}
+        @keyframes hlsPanelIn{from{opacity:0;transform:translateY(18px) scale(.9);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+        @keyframes hlsPanelOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(12px) scale(.94)}}
+        @keyframes hlsBackdropIn{from{opacity:0}to{opacity:1}}@keyframes hlsBackdropOut{from{opacity:1}to{opacity:0}}
+        @media(prefers-reduced-motion:reduce){.root[open],.root.is-closing,.root::backdrop,.root.is-closing::backdrop{animation-duration:.01s}}
         header,footer{flex:none;padding:12px 16px;background:#1c2735}header{border-bottom:1px solid #39485a}h1{font-size:17px;margin:0 0 3px}.version{font-size:11px;color:#b8c7d5}.help{font-size:11px;color:#91cddd}.help:focus-visible{outline:2px solid #8ce6d5;outline-offset:3px}
         .body{overflow:auto;min-height:0;padding:10px 16px;overscroll-behavior:contain}.intro{font-size:12px;color:#b8c7d5;margin:0 0 10px}
         section{margin-bottom:14px}h2{font-size:14px;color:#8ce6d5;margin:6px 0;border-bottom:1px solid #415364;padding-bottom:5px}
@@ -220,6 +239,8 @@ export function defineHlsDebugElements(_config: Record<string, Loose>, {Storage,
         if(command==='save')this.save();if(command==='reset'&&!this.saving)this.dispatchEvent(new CustomEvent('reset'));if(command==='clear-cache')void this.clearCache();
       });
       for(const name of ['keydown','keyup'])dialog.addEventListener(name,event=>event.stopPropagation());
+      // Esc でもアニメーションしてから閉じる
+      dialog.addEventListener('cancel',event=>{event.preventDefault();this.close();});
       this.updateVersion();this.syncAutomatic();
     }
   }

@@ -10,7 +10,7 @@ const {createDialogHarness, flush} = require('../helpers/dialogHarness');
 function position(responder, rel = 'packages/lib/src/nico/PlaybackPosition.js') {
   const requests = [];
   const c = createContext({netUtil: {fetch: async (url, options) => { requests.push({url, options}); return responder(); }}});
-  const code = rel === 'dist/ZenzaWatch-dev.user.js'
+  const code = rel === 'dist/ZenzaWatch-dev_BM.user.js'
     ? extract(rel, 'PlaybackPosition', 'var')
     : beginSection(rel) + ';PlaybackPosition;';
   const value = run(code, c);
@@ -35,7 +35,7 @@ describe('Task177 playback position uses the v2 contract and detects failures', 
   });
 
   it('keeps generated dev dist v2 playback-position request contract in parity with source', async () => {
-    const h = position(() => res(200, '{"meta":{"status":200}}'), 'dist/ZenzaWatch-dev.user.js');
+    const h = position(() => res(200, '{"meta":{"status":200}}'), 'dist/ZenzaWatch-dev_BM.user.js');
     await h.value.record('so46814227', 31.4, 6, 0);
     assert.strictEqual(h.requests.length, 1);
     const {url, options} = h.requests[0];

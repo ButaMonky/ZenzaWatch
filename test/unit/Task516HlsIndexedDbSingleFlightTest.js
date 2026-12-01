@@ -6,7 +6,7 @@ const assert=require('assert');
 const {loadClass,createContext}=require('../helpers/extractSource');
 const VARIANTS=[
   ['source','packages/zenza/src/hls/HlsStorage.js'],
-  ['dev-dist','dist/ZenzaWatch-dev.user.js']
+  ['dev-dist','dist/ZenzaWatch-dev_BM.user.js']
 ];
 function harness(file){
   const pending=[],opened=[],closed=[];

@@ -3,8 +3,7 @@
 // @namespace      https://github.com/segabito/
 // @description    ニコニコ動画の速くて軽い動画プレイヤー
 // @match          *://www.nicovideo.jp/*
-// @match          *://ext.nicovideo.jp/
-// @match          *://ext.nicovideo.jp/#*
+// @match          *://ext.nicovideo.jp/robots.txt*
 // @match          *://blog.nicovideo.jp/*
 // @match          *://ch.nicovideo.jp/*
 // @match          *://com.nicovideo.jp/*
@@ -33,7 +32,7 @@
 // @exclude        *://ext.nicovideo.jp/thumb_channel/*
 // @grant          none
 // @author         segabito
-// @version        2.7.506-task1133
+// @version        2.7.510-task1147
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // ==/UserScript==

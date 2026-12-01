@@ -137,7 +137,7 @@ describe('Task242 TagListView listener lifetime', () => {
 });
 
 describe('Task288 generated dist TagListView lifecycle parity', () => {
-  const distPath = 'dist/ZenzaWatch-dev.user.js';
+  const distPath = 'dist/ZenzaWatch-dev_BM.user.js';
 
   it('removes the owned body listener when a video update interrupts edit mode', () => {
     const s = makeSubject(distPath);

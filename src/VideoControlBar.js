@@ -1618,7 +1618,7 @@ startup.add('VideoControlBar:style', () => {
     cursor: default;
   }
   /* Task1148: 前後ボタンに乗せた時の動画（A案: ボタンの真上に縦長のふきだし）。
-     見出しはボタンの説明（ショートカットキー付き）をそのまま使い、説明の文字は隠す。
+     Task1149 からはボタンの説明（ショートカットキー付き）も出し、ふきだしはその上に置く。
      左右は画面からはみ出さないよう JS で --pop-shift を入れる。 */
   .videoControlBar .controlButton > .videoPreviewPop {
     position: absolute;
@@ -1648,8 +1648,16 @@ startup.add('VideoControlBar:style', () => {
     visibility: visible;
     transition: opacity 0.15s ease 0.2s, visibility 0s linear 0.2s;
   }
-  .videoControlBar .controlButton.has-videoPreview:hover > .tooltip {
-    display: none !important;
+  /* Task1149: ボタンの説明（黄色い文字・機能名とショートカットキー）はほかのボタンと同じく出し、
+     動画のふきだしはその上に出す。見出しは説明と重なるので出さない。 */
+  .videoControlBar .controlButton.has-videoPreview > .videoPreviewPop {
+    bottom: calc(100% + 36px);
+  }
+  .videoControlBar .controlButton.has-videoPreview > .videoPreviewPop .videoPreviewPop-label {
+    display: none;
+  }
+  .videoControlBar .controlButton.has-videoPreview > .videoPreviewPop .videoPreviewPop-thumb:not([hidden]) + .videoPreviewPop-label + .videoPreviewPop-title {
+    margin-top: 4px;
   }
   .videoControlBar .videoPreviewPop-thumb {
     display: block;

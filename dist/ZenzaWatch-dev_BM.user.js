@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.511-task1148
+// @version        2.7.512-task1149
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-01 13:21Z c875c58c
+// build: 2026-12-01 14:06Z a430872f
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -14246,10 +14246,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.511-task1148';
+    var VER = '2.7.512-task1149';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-01 13:21Z c875c58c';
+    var BUILD = '2026-12-01 14:06Z a430872f';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -46889,7 +46889,7 @@ startup.add('VideoControlBar:style', () => {
 		cursor: default;
 	}
 	/* Task1148: 前後ボタンに乗せた時の動画（A案: ボタンの真上に縦長のふきだし）。
-		見出しはボタンの説明（ショートカットキー付き）をそのまま使い、説明の文字は隠す。
+		Task1149 からはボタンの説明（ショートカットキー付き）も出し、ふきだしはその上に置く。
 		左右は画面からはみ出さないよう JS で --pop-shift を入れる。 */
 	.videoControlBar .controlButton > .videoPreviewPop {
 		position: absolute;
@@ -46919,8 +46919,16 @@ startup.add('VideoControlBar:style', () => {
 		visibility: visible;
 		transition: opacity 0.15s ease 0.2s, visibility 0s linear 0.2s;
 	}
-	.videoControlBar .controlButton.has-videoPreview:hover > .tooltip {
-		display: none !important;
+	/* Task1149: ボタンの説明（黄色い文字・機能名とショートカットキー）はほかのボタンと同じく出し、
+		動画のふきだしはその上に出す。見出しは説明と重なるので出さない。 */
+	.videoControlBar .controlButton.has-videoPreview > .videoPreviewPop {
+		bottom: calc(100% + 36px);
+	}
+	.videoControlBar .controlButton.has-videoPreview > .videoPreviewPop .videoPreviewPop-label {
+		display: none;
+	}
+	.videoControlBar .controlButton.has-videoPreview > .videoPreviewPop .videoPreviewPop-thumb:not([hidden]) + .videoPreviewPop-label + .videoPreviewPop-title {
+		margin-top: 4px;
 	}
 	.videoControlBar .videoPreviewPop-thumb {
 		display: block;
@@ -96543,7 +96551,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.511-task1148",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.512-task1149",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

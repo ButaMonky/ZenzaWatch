@@ -181,6 +181,7 @@ class TagListView extends BaseViewComponent {
         return 'この動画ではタグ編集できません';
     }
     _update(tagList = []) {
+        this._tagNames = (Array.isArray(tagList) ? tagList : []).map((tag) => tag?.name).filter((name) => typeof name === 'string');
         let tags = [];
         const genre = this._genre;
         if (genre && genre.label) {
@@ -287,8 +288,35 @@ class TagListView extends BaseViewComponent {
         const detail = status ? `（${status}）` : '';
         this.emit('command', 'alert', `${label}の結果を確認できません${detail}。通知履歴の詳細を確認してください。`);
     }
+    /**
+     * Task1150: ニコニコの仕様に合わせ、空白（半角・全角）で区切った複数のタグを一度に追加する。
+     * タグ名には空白を含められないので、区切りは常に安全。同じ入力の重複と、すでに付いている
+     * タグは送らない。1件ずつ順に送り、失敗したらそこで止めて、残りは送らない（上限などで
+     * 続けても失敗するため）。最後に受け取ったタグ一覧で表示を更新する。
+     */
+    static splitTagInput(text) {
+        const seen = new Set();
+        return String(text ?? '').split(/[\s\u3000]+/).filter(tag => {
+            if (!tag || seen.has(tag)) {
+                return false;
+            }
+            seen.add(tag);
+            return true;
+        });
+    }
     _addTag(tag) {
         if (!this._canEditTags()) {
+            return;
+        }
+        const existing = new Set((this._tagNames || []));
+        const requested = TagListView.splitTagInput(tag);
+        const tags = requested.filter(name => !existing.has(name));
+        const skipped = requested.length - tags.length;
+        if (!tags.length) {
+            this.setState({ isInputing: false, isEditing: false });
+            if (skipped) {
+                this.emit('command', 'notify', 'そのタグはすでに付いています');
+            }
             return;
         }
         this.setState({ isUpdating: true });
@@ -296,29 +324,57 @@ class TagListView extends BaseViewComponent {
         const watchId = this._watchId;
         const videoId = this._videoId;
         const csrfToken = this._token;
-        const editKey = this._tagEdit?.editKey;
-        const addTag = () => {
-            return this._tagEditApi.add({
-                videoId,
-                tag,
-                csrfToken,
-                editKey,
-                onEditKeyUpdate: (key) => this._onEditKeyUpdate(watchId, key)
-            });
+        const addTags = async () => {
+            let last = null, added = 0;
+            for (const name of tags) {
+                if (watchId !== this._watchId) {
+                    break;
+                }
+                try {
+                    const result = await this._tagEditApi.add({
+                        videoId,
+                        tag: name,
+                        csrfToken,
+                        editKey: this._tagEdit?.editKey,
+                        onEditKeyUpdate: (key) => this._onEditKeyUpdate(watchId, key)
+                    });
+                    last = result || last;
+                    if (result?.error_msg) {
+                        return { last, added, failed: name, err: undefined };
+                    }
+                    added++;
+                }
+                catch (err) {
+                    return { last, added, failed: name, err };
+                }
+            }
+            return { last, added, failed: null, err: undefined };
         };
-        return Promise.all([addTag(), wait3s]).then(results => {
-            let result = results[0] || {};
+        return Promise.all([addTags(), wait3s]).then(([outcome]) => {
+            const { last, added, failed, err } = outcome;
             if (watchId !== this._watchId) {
                 return;
             } // 待ってる間に動画が変わったぽい
-            if (result.tags) {
-                this._update(result.tags);
+            if (last?.tags) {
+                this._update(last.tags);
             }
             this.setState({ isInputing: false, isUpdating: false, isEditing: false });
-            if (result.error_msg) {
-                this._onTagEditError(watchId, undefined, 'タグの追加');
+            if (failed !== null) {
+                if (tags.length > 1) {
+                    const rest = tags.length - added;
+                    this.emit('command', 'alert', `タグを${added}件追加しました。「${failed}」の追加に失敗したため、残り${rest}件は追加していません。`);
+                    if (err) {
+                        window.console.warn('[TagListView] タグの追加に失敗', failed, err);
+                    }
+                    return;
+                }
+                this._onTagEditError(watchId, err, 'タグの追加');
+                return;
             }
-        }).catch(err => this._onTagEditError(watchId, err, 'タグの追加'));
+            if (tags.length > 1 || skipped) {
+                this.emit('command', 'notify', `タグを${added}件追加しました` + (skipped ? `（${skipped}件はすでに付いています）` : ''));
+            }
+        });
     }
     _removeTag(tagId, tag = '') {
         if (!this._canEditTags()) {
@@ -419,7 +475,9 @@ class TagListView extends BaseViewComponent {
         let search = this._createSearch(tagName);
         let data = textUtil.escapeHtml(JSON.stringify(tag));
         let className = tag.isLocked ? 'tagItem is-Locked' : 'tagItem';
-        return `<li class="${className}" data-tag="${data}" data-tag-id="${textUtil.escapeHtml(String(tagName))}">${dic}${del}${link}${search}</li>`;
+        // Task1152: ロックされたタグは大百科の四角に黄色い枠を付けて一目で分かるようにする（A案）
+        let lockTitle = tag.isLocked ? ' title="ロックされたタグ"' : '';
+        return `<li class="${className}"${lockTitle} data-tag="${data}" data-tag-id="${textUtil.escapeHtml(String(tagName))}">${dic}${del}${link}${search}</li>`;
     }
     _onTagInputKeyDown(e) {
         if (this._state.isUpdating) {
@@ -694,6 +752,13 @@ TagListView.__shadow__ = (`
         vertical-align: middle;
       }
 
+      /* Task1152: ロックされたタグは大百科の四角に黄色い枠（A案）。赤（記事あり）・灰色（記事なし）の色は変えない。 */
+      .TagListView .tagItem.is-Locked .dicIcon {
+        outline: 2px solid var(--zt-accent, #ffd23f);
+        outline-offset: 1px;
+        border-radius: 1px;
+      }
+
       .TagListView.is-Editing .tagItemMenu,
       .TagListView.is-Editing .nicodic,
       .TagListView:not(.is-Editing) .deleteButton {
@@ -965,7 +1030,7 @@ TagListView.__shadow__ = (`
         <span class="videoTagsInner"></span>
         <div class="tagInputContainer">
           <form action="javascript: void">
-            <input type="text" name="tagText" class="tagInputText">
+            <input type="text" name="tagText" class="tagInputText" placeholder="空白区切りで複数可" title="空白（半角・全角）で区切ると、複数のタグをまとめて追加します">
             <button class="submit button">O K</button>
           </form>
         </div>

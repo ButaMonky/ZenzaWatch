@@ -3,7 +3,7 @@
   "source": "tools/typescript-stage1/advanced-src/Config.ts",
   "emitted": "tools/typescript-stage1/.generated/advanced/Config.js",
   "runtime": "src/Config.js",
-  "sourceSha256": "250e6c396dbb7943d36b3ce0bd3565dd9ecf64bd8badd8be500f880cd940e5f7",
-  "runtimeSha256": "cd11c049e0e1ecb4b25b3a5f43990e6e64a947d616cae5903b2b7da5d09101b0",
-  "semanticSha256": "f09c27733deb93fcc70307d8b32657f3ce20accfc8b644d73c3119505f8d4782"
+  "sourceSha256": "f8c00fd1483b42a71171bb3140e17036abb2d5979a4f941780e88fad27ac9128",
+  "runtimeSha256": "3fc666e48a05eed35bb045f8e2e239a6f53df4ae691159430dc5a46dc65b414b",
+  "semanticSha256": "2327e3b9cfb2d6ca9284afd0bf40b018ec7849103c7807a964560cd2e42ddc6f"
 }

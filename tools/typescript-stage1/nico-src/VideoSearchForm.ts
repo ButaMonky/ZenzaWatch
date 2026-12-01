@@ -59,6 +59,10 @@ class VideoSearchForm extends Emitter {
   declare _videoIdWaitTimer: Loose;
   declare _view: Loose;
   declare _word: Loose;
+  declare _historyBox: Loose;
+  declare _historyList: Loose;
+  declare _historyIndex: number;
+  declare _historyDismissed: boolean;
   declare _wordCountCache: Loose;
   declare _wordCountSeq: Loose;
   declare _wordCountTimer: Loose;
@@ -83,6 +87,8 @@ class VideoSearchForm extends Emitter {
     this._word = view.querySelector('.searchWordInput');
     this._videoIdBox = view.querySelector('.searchVideoIdResult');
     this._videoIdList = view.querySelector('.searchVideoIdResult-list');
+    this._historyBox = view.querySelector('.searchHistory');
+    this._historyList = view.querySelector('.searchHistory-list');
     // Task 068: 並び順は「キー」と「昇順/降順」の2つのselectに分けた（本家と同じ9種類）。
     // 保存形式は従来通り videoSearch.sort に "キー" または "キー,a|d"（"playlist"は自動）。
     this._sortKey = view.querySelector('.searchSortKeySelect');
@@ -126,6 +132,7 @@ class VideoSearchForm extends Emitter {
 
     // Task 073: 以前の「入力欄の下に出る小さなタグ候補リスト」(_initSuggest)は廃止し、
     // 普通の単語でも動画ID入力時と同じ「検索（件数）＋タグ予測」の枠で表示する。
+    this._initSearchHistory();
     this._initVideoIdPreview();
     this._view.addEventListener('click', this._onClick.bind(this));
     // Task 071: 以前は DocumentFragment（view）に付けていたため一度も発火せず、
@@ -317,6 +324,8 @@ class VideoSearchForm extends Emitter {
      * 入力欄にフォーカスし直した時と、↓キーを押した時は、もう一度出すようにする。
      */
     input.addEventListener('focus', () => {
+      this._historyDismissed = false;
+      this._updateSearchHistory();
       if (this._videoIdDismissedKey && this.word) {
         this._videoIdDismissedKey = '';
         this._videoIdKey = '';
@@ -430,6 +439,7 @@ class VideoSearchForm extends Emitter {
   }
 
   _updateVideoIdPreview() {
+    this._updateSearchHistory();
     const {ids, bare: idBare} = VideoSearchForm.parseVideoIdInput(this._word.value);
     // Task 073: 動画IDではない普通の単語でも、同じ枠で「検索（件数）＋タグ予測」を出す
     const wordOnly = !ids.length && !!this.word;
@@ -859,6 +869,9 @@ class VideoSearchForm extends Emitter {
     if (e.isComposing || e.keyCode === 229) {
       return;
     }
+    if (this._onSearchHistoryKeyDown(e)) {
+      return;
+    }
     if (!this._videoIdBox.classList.contains('is-open')) {
       // Task 074: 閉じている時に↓キーを押したら、もう一度予測を出す
       if (e.key === 'ArrowDown' && this.word) {
@@ -1161,6 +1174,7 @@ class VideoSearchForm extends Emitter {
         // 次に開いた時にまた入力欄へ戻って動画IDのカードが出続けていた。
         this._word.value = '';
         this._config.props.word = '';
+        this._historyDismissed = false;
         this._videoIdDismissedKey = '';
         this._updateVideoIdPreview();
         break;
@@ -1199,6 +1213,7 @@ class VideoSearchForm extends Emitter {
       return;
     }
 
+    this._recordSearchHistory(word, parsed.ids.length > 0);
     domEvent.dispatchCommand(this._view, 'playlistSetSearchVideo', {
       word,
       option: Object.assign({
@@ -1209,6 +1224,329 @@ class VideoSearchForm extends Emitter {
         playlistSort: this.isPlaylistSort
       }, this.filterOptions)
     });
+  }
+
+  /*
+   * Task1153: 簡易検索の検索履歴。
+   * - 入力欄が空の時だけ、候補の代わりに出す（文字を入れると今まで通りの検索予測）。
+   * - 覚えるのは「一度に出す数」（上級者設定 videoSearch.history.max、初期10）まで。ロックしたものも数に入り、
+   *   ロックしたものは上限で消さない。全部ロックした時は新しい語を覚えない（利用者の指示）。
+   * - ロックしたものはロックした順で上、ほかは最後に検索した順。同じ語を検索したら一番上へ移す。
+   * - 語と一緒に検索方法（タグ／キーワード）・並べ替え・期間・長さ・ジャンル・動画／ショートを覚え、
+   *   押した時に元に戻して検索する。一覧には語と「タグ」の札だけを出す。
+   * - 保存場所は localStorage（全部のタブで共通）。開くたびに読み直す。
+   */
+  /** Task1153: 検索履歴の保存場所（localStorage、全部のタブで共通） */
+  static get HISTORY_KEY(): string {
+    return 'ZenzaWatchSearchHistory';
+  }
+
+  static historyEnabled(): boolean {
+    return (typeof Config !== 'undefined' ? Config.props?.['videoSearch.history.enable'] : true) !== false;
+  }
+
+  static historyMax(): number {
+    const value = Number(typeof Config !== 'undefined' ? Config.props?.['videoSearch.history.max'] : NaN);
+    return Number.isInteger(value) && value >= 1 && value <= 30 ? value : 10;
+  }
+
+  static historySkipsVideoId(): boolean {
+    return (typeof Config !== 'undefined' ? Config.props?.['videoSearch.history.skipVideoId'] : true) !== false;
+  }
+
+  static normalizeSearchHistory(raw?: Loose): Loose[] {
+    const items = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+    const seen = new Set<string>();
+    const result: Loose[] = [];
+    items.forEach((item?: Loose) => {
+      const word = typeof item?.word === 'string' ? item.word.trim().slice(0, 75) : '';
+      if (!word || seen.has(word)) { return; }
+      seen.add(word);
+      result.push({
+        word,
+        mode: item.mode === 'keyword' ? 'keyword' : 'tag',
+        sort: typeof item.sort === 'string' ? item.sort : 'playlist',
+        f_range: String(item.f_range ?? '0'),
+        l_range: String(item.l_range ?? '0'),
+        genre: typeof item.genre === 'string' && item.genre ? item.genre : 'all',
+        selectContentType: item.selectContentType === 'short' ? 'short' : 'long',
+        at: Number.isFinite(item.at) ? item.at : 0,
+        locked: item.locked === true,
+        lockedAt: Number.isFinite(item.lockedAt) ? item.lockedAt : 0
+      });
+    });
+    return VideoSearchForm.orderSearchHistory(result);
+  }
+
+  /** ロックしたもの（ロックした順）→ ほか（最後に検索した順） */
+  static orderSearchHistory(items: Loose[]): Loose[] {
+    const locked = items.filter(item => item.locked).sort((a, b) => a.lockedAt - b.lockedAt);
+    const free = items.filter(item => !item.locked).sort((a, b) => b.at - a.at);
+    return locked.concat(free);
+  }
+
+  static addSearchHistory(items: Loose[], entry: Loose, {max = 10, now = Date.now()}: Loose = {}): Loose[] {
+    const word = String(entry?.word || '').trim();
+    if (!word) { return items; }
+    const current = items.find(item => item.word === word);
+    const next = items.filter(item => item.word !== word);
+    const record = Object.assign({}, current || {locked: false, lockedAt: 0}, entry, {word, at: now},
+      current ? {locked: current.locked, lockedAt: current.lockedAt} : {});
+    next.push(record);
+    const locked = next.filter(item => item.locked);
+    const room = Math.max(0, max - locked.length);
+    const free = next.filter(item => !item.locked).sort((a, b) => b.at - a.at).slice(0, room);
+    return VideoSearchForm.orderSearchHistory(locked.concat(free));
+  }
+
+  static toggleSearchHistoryLock(items: Loose[], word: string, now = Date.now()): Loose[] {
+    return VideoSearchForm.orderSearchHistory(items.map(item => item.word !== word ? item :
+      Object.assign({}, item, item.locked ? {locked: false, lockedAt: 0} : {locked: true, lockedAt: now})));
+  }
+
+  static removeSearchHistory(items: Loose[], word: string): Loose[] {
+    return items.filter(item => item.word !== word || item.locked);
+  }
+
+  static clearUnlockedSearchHistory(items: Loose[]): Loose[] {
+    return items.filter(item => item.locked);
+  }
+
+  static loadSearchHistory(): Loose[] {
+    let raw: Loose = null;
+    try { raw = JSON.parse(window.localStorage.getItem(VideoSearchForm.HISTORY_KEY) || 'null'); } catch (_) { raw = null; }
+    return VideoSearchForm.normalizeSearchHistory(raw);
+  }
+
+  static saveSearchHistory(items: Loose[]) {
+    try {
+      window.localStorage.setItem(VideoSearchForm.HISTORY_KEY, JSON.stringify({version: 1, items}));
+    } catch (_) { /* 保存できない環境では覚えない */ }
+  }
+
+  _initSearchHistory() {
+    this._historyIndex = -1;
+    this._historyDismissed = false;
+    const box = this._historyBox;
+    if (!box) { return; }
+    box.addEventListener('mousedown', (e?: Loose) => { if (e.button === 0) { e.preventDefault(); } });
+    box.addEventListener('click', (e?: Loose) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.target.closest('.searchHistory-clear')) {
+        VideoSearchForm.saveSearchHistory(VideoSearchForm.clearUnlockedSearchHistory(VideoSearchForm.loadSearchHistory()));
+        this._historyIndex = -1;
+        this._updateSearchHistory(true);
+        return;
+      }
+      const li = e.target.closest('.searchHistory-item');
+      if (!li) { return; }
+      const word = li.dataset.word;
+      if (e.target.closest('.searchHistory-lock')) {
+        VideoSearchForm.saveSearchHistory(VideoSearchForm.toggleSearchHistoryLock(VideoSearchForm.loadSearchHistory(), word));
+        this._updateSearchHistory(true);
+        return;
+      }
+      if (e.target.closest('.searchHistory-remove')) {
+        this._removeSearchHistoryWord(word);
+        return;
+      }
+      this._applySearchHistory(word);
+    });
+    box.addEventListener('mouseover', (e?: Loose) => {
+      const li = e.target.closest?.('.searchHistory-item');
+      if (!li) { return; }
+      const index = Array.from(this._historyList.children).indexOf(li);
+      if (index !== this._historyIndex) {
+        this._historyIndex = index;
+        this._updateSearchHistorySelection();
+      }
+    });
+    window.addEventListener('storage', (e?: Loose) => {
+      if (e.key === VideoSearchForm.HISTORY_KEY) { this._updateSearchHistory(true); }
+    });
+    if (typeof Config !== 'undefined' && Config.onkey) {
+      ['videoSearch.history.enable', 'videoSearch.history.max'].forEach(key =>
+        Config.onkey(key, () => this._updateSearchHistory(true)));
+    }
+  }
+
+  _searchHistoryItems(): Loose[] {
+    return VideoSearchForm.loadSearchHistory().slice(0, VideoSearchForm.historyMax());
+  }
+
+  _updateSearchHistory(force = false) {
+    const box = this._historyBox;
+    if (!box) { return; }
+    const items = !this.word && !this._historyDismissed && VideoSearchForm.historyEnabled() ?
+      this._searchHistoryItems() : [];
+    const visible = items.length > 0;
+    const wasOpen = box.classList.contains('is-open');
+    if (!visible) {
+      box.classList.remove('is-open');
+      this._historyIndex = -1;
+      return;
+    }
+    const key = JSON.stringify(items.map(item => [item.word, item.mode, item.locked]));
+    if (force || !wasOpen || box.dataset.key !== key) {
+      box.dataset.key = key;
+      this._renderSearchHistory(items);
+    }
+    if (this._historyIndex >= items.length) { this._historyIndex = items.length - 1; }
+    this._updateSearchHistorySelection();
+    box.classList.add('is-open');
+  }
+
+  _renderSearchHistory(items: Loose[]) {
+    const list = this._historyList;
+    list.textContent = '';
+    items.forEach((item, i) => {
+      const li = document.createElement('li');
+      li.className = 'searchHistory-item' + (item.locked ? ' is-locked' : '');
+      li.dataset.word = item.word;
+      li.setAttribute('role', 'option');
+      li.style.setProperty('--tag-delay', `${Math.min(i, 10) * 20}ms`);
+      const lock = document.createElement('button');
+      lock.type = 'button';
+      lock.className = 'searchHistory-lock';
+      lock.title = item.locked ? 'ロックを外す' : 'ロックする（上に固定して、自動では消えません）';
+      lock.setAttribute('aria-pressed', item.locked ? 'true' : 'false');
+      lock.innerHTML = item.locked ?
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' :
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.8" y="7.8" width="8.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7.5V5a3 3 0 0 1 5.8-1.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+      const word = document.createElement('span');
+      word.className = 'searchHistory-word';
+      word.textContent = item.word;
+      li.append(lock, word);
+      if (item.mode === 'tag') {
+        const mode = document.createElement('span');
+        mode.className = 'searchHistory-mode';
+        mode.textContent = 'タグ';
+        li.append(mode);
+      }
+      if (!item.locked) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'searchHistory-remove';
+        remove.title = '履歴から消す';
+        remove.textContent = '✖';
+        li.append(remove);
+      }
+      list.append(li);
+    });
+  }
+
+  _updateSearchHistorySelection() {
+    const items = Array.from(this._historyList?.children || []) as HTMLElement[];
+    items.forEach((li, i) => li.classList.toggle('is-selected', i === this._historyIndex));
+    const selected = items[this._historyIndex];
+    selected?.scrollIntoView?.({block: 'nearest'});
+  }
+
+  _onSearchHistoryKeyDown(e?: Loose): boolean {
+    const box = this._historyBox;
+    if (!box || this.word) { return false; }
+    if (!box.classList.contains('is-open')) {
+      if (e.key === 'ArrowDown' && this._historyDismissed) {
+        e.preventDefault();
+        e.stopPropagation();
+        this._historyDismissed = false;
+        this._updateSearchHistory(true);
+        return true;
+      }
+      return false;
+    }
+    const items = Array.from(this._historyList.children) as HTMLElement[];
+    const selected = items[this._historyIndex];
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        e.preventDefault();
+        e.stopPropagation();
+        const delta = e.key === 'ArrowDown' ? 1 : -1;
+        const index = this._historyIndex < 0 ? (delta > 0 ? 0 : items.length - 1) :
+          (this._historyIndex + delta + items.length) % items.length;
+        this._historyIndex = index;
+        this._updateSearchHistorySelection();
+        return true;
+      }
+      case 'Enter':
+        if (!selected) { return false; }
+        e.preventDefault();
+        e.stopPropagation();
+        this._applySearchHistory(selected.dataset.word);
+        return true;
+      case 'Delete':
+        if (!selected || selected.classList.contains('is-locked')) { return !!selected; }
+        e.preventDefault();
+        e.stopPropagation();
+        this._removeSearchHistoryWord(selected.dataset.word);
+        return true;
+      case 'Escape':
+        e.preventDefault();
+        e.stopPropagation();
+        this._historyDismissed = true;
+        this._updateSearchHistory();
+        return true;
+    }
+    return false;
+  }
+
+  _removeSearchHistoryWord(word?: Loose) {
+    VideoSearchForm.saveSearchHistory(VideoSearchForm.removeSearchHistory(VideoSearchForm.loadSearchHistory(), word));
+    this._updateSearchHistory(true);
+  }
+
+  _currentSearchCondition() {
+    const form = this._form;
+    return {
+      mode: this.searchType === 'keyword' ? 'keyword' : 'tag',
+      sort: this._composeSortValue(),
+      f_range: String(form['f_range'].value || '0'),
+      l_range: String(form['l_range'].value || '0'),
+      genre: form['genre'].value || 'all',
+      selectContentType: form.elements?.namedItem('selectContentType')?.value === 'short' ? 'short' : 'long'
+    };
+  }
+
+  _recordSearchHistory(word: string, isVideoId: boolean) {
+    if (!VideoSearchForm.historyEnabled() || (isVideoId && VideoSearchForm.historySkipsVideoId())) { return; }
+    const entry = Object.assign({word}, this._currentSearchCondition());
+    VideoSearchForm.saveSearchHistory(
+      VideoSearchForm.addSearchHistory(VideoSearchForm.loadSearchHistory(), entry, {max: VideoSearchForm.historyMax()}));
+  }
+
+  /** 履歴の語と、その時の検索方法・並べ替え・絞り込みを元に戻して検索する */
+  _applySearchHistory(word?: Loose) {
+    const entry = VideoSearchForm.loadSearchHistory().find(item => item.word === word);
+    if (!entry) { return; }
+    const form = this._form, config = this._config;
+    const setSelect = (name: string, value: string, fallback: string) => {
+      const elm = form.elements.namedItem(name);
+      if (!elm) { return; }
+      elm.value = value;
+      if (elm.value !== value) { elm.value = fallback; }
+      config.props[name] = elm.value;
+    };
+    form['mode'].value = entry.mode;
+    config.props.mode = entry.mode;
+    this._applySortValue(entry.sort);
+    config.props.sort = this._composeSortValue();
+    setSelect('f_range', entry.f_range, '0');
+    setSelect('l_range', entry.l_range, '0');
+    setSelect('genre', entry.genre, 'all');
+    const contentType = form.elements.namedItem('selectContentType');
+    if (contentType) {
+      contentType.value = entry.selectContentType;
+      config.props.selectContentType = entry.selectContentType;
+    }
+    this._syncContentTypeControls();
+    this._historyIndex = -1;
+    this._word.value = entry.word;
+    config.props.word = entry.word;
+    this._videoIdDismissedKey = this._videoIdKeyOf(entry.word);
+    this._updateVideoIdPreview();
+    this.submit();
   }
 
   _hasFocus() {
@@ -1530,6 +1868,145 @@ VideoSearchForm.__css__ = (`
       }
       .zenzaVideoSearchPanel .searchVideoIdResult:not(.is-multi) .multiOnly {
         display: none;
+      }
+      /* Task1153: 検索履歴（入力欄が空の時だけ出す）。開閉は検索予測の枠と同じ動き。 */
+      .zenzaVideoSearchPanel .searchHistory {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transform: translateY(-6px);
+        margin: 0 4px;
+        transition:
+          grid-template-rows 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.22s ease,
+          transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+          margin 0.32s ease;
+        pointer-events: none;
+        box-sizing: border-box;
+      }
+      .zenzaVideoSearchPanel:focus-within .searchHistory.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: none;
+        margin: 6px 4px 4px;
+        pointer-events: auto;
+      }
+      .zenzaVideoSearchPanel .searchHistory-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+      .zenzaVideoSearchPanel .searchHistory-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        padding: 0 2px 4px;
+        font-size: 11px;
+        color: var(--zt-text-2, #999);
+        white-space: nowrap;
+      }
+      .zenzaVideoSearchPanel .searchHistory-label {
+        color: var(--zt-accent, #ffb74d);
+        font-weight: bold;
+        letter-spacing: 0.05em;
+      }
+      .zenzaVideoSearchPanel .searchHistory-hint {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .zenzaVideoSearchPanel .searchHistory-list {
+        list-style: none;
+        margin: 0;
+        padding: 3px 0;
+        border-radius: 8px;
+        background: var(--zt-overlay-dark, rgba(30, 30, 30, 0.95));
+        border: 1px solid var(--zt-border, #555);
+        max-height: 320px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .zenzaVideoSearchPanel .searchHistory-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 6px;
+        color: var(--zt-text-1, #ccc);
+        font-size: 13px;
+        line-height: 1.4;
+        cursor: pointer;
+        white-space: nowrap;
+        animation: zenzaVideoTagIn 0.25s ease both;
+        animation-delay: var(--tag-delay, 0ms);
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .zenzaVideoSearchPanel .searchHistory-item:hover,
+      .zenzaVideoSearchPanel .searchHistory-item.is-selected {
+        background: var(--zt-surface-3, #555);
+        color: var(--zt-text-0, #fff);
+      }
+      .zenzaVideoSearchPanel .searchHistory-lock,
+      .zenzaVideoSearchPanel .searchHistory-remove {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--zt-text-inverse, #777);
+        cursor: pointer;
+        font-size: 11px;
+      }
+      .zenzaVideoSearchPanel .searchHistory-lock svg {
+        width: 13px;
+        height: 13px;
+      }
+      .zenzaVideoSearchPanel .searchHistory-lock:hover,
+      .zenzaVideoSearchPanel .searchHistory-remove:hover {
+        background: var(--zt-surface-2, #333);
+        color: var(--zt-text-0, #fff);
+      }
+      .zenzaVideoSearchPanel .searchHistory-item.is-locked .searchHistory-lock {
+        color: var(--zt-accent, #ffd23f);
+      }
+      .zenzaVideoSearchPanel .searchHistory-word {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .zenzaVideoSearchPanel .searchHistory-mode {
+        flex: 0 0 auto;
+        padding: 0 5px;
+        border-radius: 6px;
+        border: 1px solid var(--zt-info, #4fc3f7);
+        color: var(--zt-info, #4fc3f7);
+        font-size: 10px;
+        line-height: 14px;
+      }
+      .zenzaVideoSearchPanel .searchHistory-remove {
+        margin-left: auto;
+        opacity: 0;
+      }
+      .zenzaVideoSearchPanel .searchHistory-item:hover .searchHistory-remove,
+      .zenzaVideoSearchPanel .searchHistory-item.is-selected .searchHistory-remove {
+        opacity: 1;
+      }
+      .zenzaVideoSearchPanel .searchHistory-clear {
+        display: block;
+        margin: 4px 2px 0 auto;
+        padding: 2px 6px;
+        border: 0;
+        background: transparent;
+        color: var(--zt-text-2, #999);
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .zenzaVideoSearchPanel .searchHistory-clear:hover {
+        color: var(--zt-text-0, #fff);
+        text-decoration: underline;
       }
       /* Task 072: タグ予測の表示方式 A(merged) / B(side) / C(delayed) */
       .zenzaVideoSearchPanel .searchVideoIdResult-body {
@@ -2247,6 +2724,17 @@ VideoSearchForm.__tpl__ = (`
                 <div class="searchVideoIdResult-list"></div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="searchHistory">
+          <div class="searchHistory-inner">
+            <div class="searchHistory-head">
+              <span class="searchHistory-label">検索履歴</span>
+              <span class="searchHistory-hint" title="Enter: 選んだ履歴で検索　↑↓: 選択　Delete: 選んだ履歴を消す　Esc: 閉じる">Enter 検索・↑↓ 選択・Delete 消す</span>
+            </div>
+            <ul class="searchHistory-list" role="listbox"></ul>
+            <button type="button" class="searchHistory-clear">ロック以外の履歴をすべて消す</button>
           </div>
         </div>
 

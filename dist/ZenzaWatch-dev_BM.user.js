@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.512-task1149
+// @version        2.7.516-task1153
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-01 14:06Z a430872f
+// build: 2026-12-01 17:15Z 22fb1832
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2088,7 +2088,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -3915,6 +3915,16 @@ class ModernAdvancedSettingsModel {
 								['videoSearch.maxVideoIdCards', '検索欄に出す動画カードの最大数', {
 												...slider(1, 20, 1), unit: '件', input: null,
 												description: '検索欄に動画ID（sm9 など）や、動画IDを含む文章を入れた時に、一度に出す動画のカードの最大数です。1～20件を指定できます。初期値は5件です。多い時は枠の中でスクロールします。'
+										}],
+								['videoSearch.history.enable', '検索履歴を使う', {
+												description: '簡易検索の入力欄が空の時に、これまでに検索した語を出します。左の鍵でロックすると上に固定され、自動では消えません。押すと、その時の検索方法・並べ替え・絞り込みに戻して検索します。'
+										}],
+								['videoSearch.history.max', '検索履歴を一度に出す数', {
+												...slider(1, 30, 1), unit: '件', input: null,
+												description: '検索履歴に出す数で、覚えておく数も同じです。ロックした履歴も数に入ります。全部をロックすると、新しい語は履歴に残りません。1～30件を指定できます。初期値は10件です。'
+										}],
+								['videoSearch.history.skipVideoId', '動画IDだけの検索は履歴に残さない', {
+												description: 'sm9 のような動画IDだけで検索した時は、履歴に残しません（入力すると動画のカードが出るため）。'
 										}],
 								['search.limit', '検索1回で取得する最大動画数', {
 												...slider(1, 5000, 1), unit: '件', input: null,
@@ -14246,10 +14256,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.512-task1149';
+    var VER = '2.7.516-task1153';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-01 14:06Z a430872f';
+    var BUILD = '2026-12-01 17:15Z 22fb1832';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -18577,6 +18587,9 @@ const Config = (() => {
 				'screenshot.filenameTemplate': '', // 空は従来書式。トークンでファイル名構成を指定可能
 				'search.limit': 1000,
 				'videoSearch.maxVideoIdCards': 5,
+				'videoSearch.history.enable': true,
+				'videoSearch.history.max': 10,
+				'videoSearch.history.skipVideoId': true,
 				'touch.enable': window.ontouchstart !== undefined,
 				'touch.tap2command': '',
 				'touch.tap3command': 'toggle-mute',
@@ -18836,6 +18849,12 @@ const Config = (() => {
 						}
 						if (key === 'videoSearch.maxVideoIdCards') {
 								return Number.isInteger(value) && value >= 1 && value <= 20;
+						}
+						if (key === 'videoSearch.history.max') {
+								return Number.isInteger(value) && value >= 1 && value <= 30;
+						}
+						if (key === 'videoSearch.history.enable' || key === 'videoSearch.history.skipVideoId') {
+								return typeof value === 'boolean';
 						}
 						if (key === 'playlist.nextNotice.seconds') {
 								return Number.isInteger(value) && value >= 0 && value <= 60;
@@ -46958,9 +46977,10 @@ startup.add('VideoControlBar:style', () => {
 		overflow-wrap: anywhere;
 		font-weight: bold;
 	}
-	.videoControlBar .videoPreviewPop.is-empty .videoPreviewPop-title {
-		font-weight: normal;
-		color: var(--zt-text-2, #bbb);
+	/* Task1151: 前後の動画が無い時はボタンをグレーにしているので、「ありません」のふきだしは出さない
+		（ボタンの説明だけ出す）。 */
+	.videoControlBar .videoPreviewPop.is-empty {
+		display: none;
 	}
 	.videoControlBar .videoPreviewPop-arrow {
 		position: absolute;
@@ -74472,7 +74492,7 @@ const NicoVideoPlayerDialogNicoadEnd = {
 						return;
 				}
 				this._neighbourKey = key;
-				const fill = (selector, item, empty) => {
+				const fill = (selector, item) => {
 						const button = root.querySelector(`.controlButton${selector}`);
 						if (!button) {
 								return;
@@ -74502,13 +74522,13 @@ const NicoVideoPlayerDialogNicoadEnd = {
 								thumb.hidden = true;
 						}
 						pop.classList.toggle('is-empty', !item);
-						pop.querySelector('.videoPreviewPop-title').textContent = item ? item.title : empty;
+						pop.querySelector('.videoPreviewPop-title').textContent = item ? item.title : '';
 						button.classList.add('has-videoPreview');
 				};
-				fill('.prevVideo', prev, 'プレイリストに前の動画はありません');
-				fill('.nextVideo', next, 'プレイリストに次の動画はありません');
-				fill('.seriesPrevVideo', seriesPrev && { title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev) }, 'シリーズの前の動画はありません');
-				fill('.seriesNextVideo', seriesNext && { title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext) }, 'シリーズの次の動画はありません');
+				fill('.prevVideo', prev);
+				fill('.nextVideo', next);
+				fill('.seriesPrevVideo', seriesPrev && { title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev) });
+				fill('.seriesNextVideo', seriesNext && { title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext) });
 		},
 };
 const NicoVideoPlayerDialogCommands = {
@@ -79609,6 +79629,7 @@ class TagListView extends BaseViewComponent {
 				return 'この動画ではタグ編集できません';
 		}
 		_update(tagList = []) {
+				this._tagNames = (Array.isArray(tagList) ? tagList : []).map((tag) => tag?.name).filter((name) => typeof name === 'string');
 				let tags = [];
 				const genre = this._genre;
 				if (genre && genre.label) {
@@ -79693,8 +79714,29 @@ class TagListView extends BaseViewComponent {
 				const detail = status ? `（${status}）` : '';
 				this.emit('command', 'alert', `${label}の結果を確認できません${detail}。通知履歴の詳細を確認してください。`);
 		}
+		static splitTagInput(text) {
+				const seen = new Set();
+				return String(text ?? '').split(/[\s\u3000]+/).filter(tag => {
+						if (!tag || seen.has(tag)) {
+								return false;
+						}
+						seen.add(tag);
+						return true;
+				});
+		}
 		_addTag(tag) {
 				if (!this._canEditTags()) {
+						return;
+				}
+				const existing = new Set((this._tagNames || []));
+				const requested = TagListView.splitTagInput(tag);
+				const tags = requested.filter(name => !existing.has(name));
+				const skipped = requested.length - tags.length;
+				if (!tags.length) {
+						this.setState({ isInputing: false, isEditing: false });
+						if (skipped) {
+								this.emit('command', 'notify', 'そのタグはすでに付いています');
+						}
 						return;
 				}
 				this.setState({ isUpdating: true });
@@ -79702,29 +79744,57 @@ class TagListView extends BaseViewComponent {
 				const watchId = this._watchId;
 				const videoId = this._videoId;
 				const csrfToken = this._token;
-				const editKey = this._tagEdit?.editKey;
-				const addTag = () => {
-						return this._tagEditApi.add({
-								videoId,
-								tag,
-								csrfToken,
-								editKey,
-								onEditKeyUpdate: (key) => this._onEditKeyUpdate(watchId, key)
-						});
+				const addTags = async () => {
+						let last = null, added = 0;
+						for (const name of tags) {
+								if (watchId !== this._watchId) {
+										break;
+								}
+								try {
+										const result = await this._tagEditApi.add({
+												videoId,
+												tag: name,
+												csrfToken,
+												editKey: this._tagEdit?.editKey,
+												onEditKeyUpdate: (key) => this._onEditKeyUpdate(watchId, key)
+										});
+										last = result || last;
+										if (result?.error_msg) {
+												return { last, added, failed: name, err: undefined };
+										}
+										added++;
+								}
+								catch (err) {
+										return { last, added, failed: name, err };
+								}
+						}
+						return { last, added, failed: null, err: undefined };
 				};
-				return Promise.all([addTag(), wait3s]).then(results => {
-						let result = results[0] || {};
+				return Promise.all([addTags(), wait3s]).then(([outcome]) => {
+						const { last, added, failed, err } = outcome;
 						if (watchId !== this._watchId) {
 								return;
 						} // 待ってる間に動画が変わったぽい
-						if (result.tags) {
-								this._update(result.tags);
+						if (last?.tags) {
+								this._update(last.tags);
 						}
 						this.setState({ isInputing: false, isUpdating: false, isEditing: false });
-						if (result.error_msg) {
-								this._onTagEditError(watchId, undefined, 'タグの追加');
+						if (failed !== null) {
+								if (tags.length > 1) {
+										const rest = tags.length - added;
+										this.emit('command', 'alert', `タグを${added}件追加しました。「${failed}」の追加に失敗したため、残り${rest}件は追加していません。`);
+										if (err) {
+												window.console.warn('[TagListView] タグの追加に失敗', failed, err);
+										}
+										return;
+								}
+								this._onTagEditError(watchId, err, 'タグの追加');
+								return;
 						}
-				}).catch(err => this._onTagEditError(watchId, err, 'タグの追加'));
+						if (tags.length > 1 || skipped) {
+								this.emit('command', 'notify', `タグを${added}件追加しました` + (skipped ? `（${skipped}件はすでに付いています）` : ''));
+						}
+				});
 		}
 		_removeTag(tagId, tag = '') {
 				if (!this._canEditTags()) {
@@ -79822,7 +79892,8 @@ class TagListView extends BaseViewComponent {
 				let search = this._createSearch(tagName);
 				let data = textUtil.escapeHtml(JSON.stringify(tag));
 				let className = tag.isLocked ? 'tagItem is-Locked' : 'tagItem';
-				return `<li class="${className}" data-tag="${data}" data-tag-id="${textUtil.escapeHtml(String(tagName))}">${dic}${del}${link}${search}</li>`;
+				let lockTitle = tag.isLocked ? ' title="ロックされたタグ"' : '';
+				return `<li class="${className}"${lockTitle} data-tag="${data}" data-tag-id="${textUtil.escapeHtml(String(tagName))}">${dic}${del}${link}${search}</li>`;
 		}
 		_onTagInputKeyDown(e) {
 				if (this._state.isUpdating) {
@@ -80059,6 +80130,12 @@ TagListView.__shadow__ = (`
 				height: 16px;
 				vertical-align: middle;
 			}
+			/* Task1152: ロックされたタグは大百科の四角に黄色い枠（A案）。赤（記事あり）・灰色（記事なし）の色は変えない。 */
+			.TagListView .tagItem.is-Locked .dicIcon {
+				outline: 2px solid var(--zt-accent, #ffd23f);
+				outline-offset: 1px;
+				border-radius: 1px;
+			}
 			.TagListView.is-Editing .tagItemMenu,
 			.TagListView.is-Editing .nicodic,
 			.TagListView:not(.is-Editing) .deleteButton {
@@ -80286,7 +80363,7 @@ TagListView.__shadow__ = (`
 				<span class="videoTagsInner"></span>
 				<div class="tagInputContainer">
 					<form action="javascript: void">
-						<input type="text" name="tagText" class="tagInputText">
+						<input type="text" name="tagText" class="tagInputText" placeholder="空白区切りで複数可" title="空白（半角・全角）で区切ると、複数のタグをまとめて追加します">
 						<button class="submit button">O K</button>
 					</form>
 				</div>
@@ -83021,6 +83098,8 @@ class VideoSearchForm extends Emitter {
 				this._word = view.querySelector('.searchWordInput');
 				this._videoIdBox = view.querySelector('.searchVideoIdResult');
 				this._videoIdList = view.querySelector('.searchVideoIdResult-list');
+				this._historyBox = view.querySelector('.searchHistory');
+				this._historyList = view.querySelector('.searchHistory-list');
 				this._sortKey = view.querySelector('.searchSortKeySelect');
 				this._sortOrder = view.querySelector('.searchOrderSelect');
 				this._mode = view.querySelector('.searchMode') || 'tag';
@@ -83057,6 +83136,7 @@ class VideoSearchForm extends Emitter {
 				if (!form['genre'].value) {
 						form['genre'].value = 'all';
 				}
+				this._initSearchHistory();
 				this._initVideoIdPreview();
 				this._view.addEventListener('click', this._onClick.bind(this));
 				this._view.addEventListener('paste', (e) => e.stopPropagation());
@@ -83232,6 +83312,8 @@ class VideoSearchForm extends Emitter {
 				* 入力欄にフォーカスし直した時と、↓キーを押した時は、もう一度出すようにする。
 				*/
 				input.addEventListener('focus', () => {
+						this._historyDismissed = false;
+						this._updateSearchHistory();
 						if (this._videoIdDismissedKey && this.word) {
 								this._videoIdDismissedKey = '';
 								this._videoIdKey = '';
@@ -83336,6 +83418,7 @@ class VideoSearchForm extends Emitter {
 				return `${bare ? 'w' : 'u'}:${ids.join(',')}`;
 		}
 		_updateVideoIdPreview() {
+				this._updateSearchHistory();
 				const { ids, bare: idBare } = VideoSearchForm.parseVideoIdInput(this._word.value);
 				const wordOnly = !ids.length && !!this.word;
 				const bare = idBare || wordOnly;
@@ -83764,6 +83847,9 @@ class VideoSearchForm extends Emitter {
 				if (e.isComposing || e.keyCode === 229) {
 						return;
 				}
+				if (this._onSearchHistoryKeyDown(e)) {
+						return;
+				}
 				if (!this._videoIdBox.classList.contains('is-open')) {
 						if (e.key === 'ArrowDown' && this.word) {
 								e.preventDefault();
@@ -84054,6 +84140,7 @@ class VideoSearchForm extends Emitter {
 						case 'clear':
 								this._word.value = '';
 								this._config.props.word = '';
+								this._historyDismissed = false;
 								this._videoIdDismissedKey = '';
 								this._updateVideoIdPreview();
 								break;
@@ -84084,6 +84171,7 @@ class VideoSearchForm extends Emitter {
 				if (parsed.ids.length && !parsed.bare) {
 						return;
 				}
+				this._recordSearchHistory(word, parsed.ids.length > 0);
 				domEvent.dispatchCommand(this._view, 'playlistSetSearchVideo', {
 						word,
 						option: Object.assign({
@@ -84094,6 +84182,339 @@ class VideoSearchForm extends Emitter {
 								playlistSort: this.isPlaylistSort
 						}, this.filterOptions)
 				});
+		}
+		/*
+		* Task1153: 簡易検索の検索履歴。
+		* - 入力欄が空の時だけ、候補の代わりに出す（文字を入れると今まで通りの検索予測）。
+		* - 覚えるのは「一度に出す数」（上級者設定 videoSearch.history.max、初期10）まで。ロックしたものも数に入り、
+		*   ロックしたものは上限で消さない。全部ロックした時は新しい語を覚えない（利用者の指示）。
+		* - ロックしたものはロックした順で上、ほかは最後に検索した順。同じ語を検索したら一番上へ移す。
+		* - 語と一緒に検索方法（タグ／キーワード）・並べ替え・期間・長さ・ジャンル・動画／ショートを覚え、
+		*   押した時に元に戻して検索する。一覧には語と「タグ」の札だけを出す。
+		* - 保存場所は localStorage（全部のタブで共通）。開くたびに読み直す。
+		*/
+		static get HISTORY_KEY() {
+				return 'ZenzaWatchSearchHistory';
+		}
+		static historyEnabled() {
+				return (typeof Config !== 'undefined' ? Config.props?.['videoSearch.history.enable'] : true) !== false;
+		}
+		static historyMax() {
+				const value = Number(typeof Config !== 'undefined' ? Config.props?.['videoSearch.history.max'] : NaN);
+				return Number.isInteger(value) && value >= 1 && value <= 30 ? value : 10;
+		}
+		static historySkipsVideoId() {
+				return (typeof Config !== 'undefined' ? Config.props?.['videoSearch.history.skipVideoId'] : true) !== false;
+		}
+		static normalizeSearchHistory(raw) {
+				const items = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+				const seen = new Set();
+				const result = [];
+				items.forEach((item) => {
+						const word = typeof item?.word === 'string' ? item.word.trim().slice(0, 75) : '';
+						if (!word || seen.has(word)) {
+								return;
+						}
+						seen.add(word);
+						result.push({
+								word,
+								mode: item.mode === 'keyword' ? 'keyword' : 'tag',
+								sort: typeof item.sort === 'string' ? item.sort : 'playlist',
+								f_range: String(item.f_range ?? '0'),
+								l_range: String(item.l_range ?? '0'),
+								genre: typeof item.genre === 'string' && item.genre ? item.genre : 'all',
+								selectContentType: item.selectContentType === 'short' ? 'short' : 'long',
+								at: Number.isFinite(item.at) ? item.at : 0,
+								locked: item.locked === true,
+								lockedAt: Number.isFinite(item.lockedAt) ? item.lockedAt : 0
+						});
+				});
+				return VideoSearchForm.orderSearchHistory(result);
+		}
+		static orderSearchHistory(items) {
+				const locked = items.filter(item => item.locked).sort((a, b) => a.lockedAt - b.lockedAt);
+				const free = items.filter(item => !item.locked).sort((a, b) => b.at - a.at);
+				return locked.concat(free);
+		}
+		static addSearchHistory(items, entry, { max = 10, now = Date.now() } = {}) {
+				const word = String(entry?.word || '').trim();
+				if (!word) {
+						return items;
+				}
+				const current = items.find(item => item.word === word);
+				const next = items.filter(item => item.word !== word);
+				const record = Object.assign({}, current || { locked: false, lockedAt: 0 }, entry, { word, at: now }, current ? { locked: current.locked, lockedAt: current.lockedAt } : {});
+				next.push(record);
+				const locked = next.filter(item => item.locked);
+				const room = Math.max(0, max - locked.length);
+				const free = next.filter(item => !item.locked).sort((a, b) => b.at - a.at).slice(0, room);
+				return VideoSearchForm.orderSearchHistory(locked.concat(free));
+		}
+		static toggleSearchHistoryLock(items, word, now = Date.now()) {
+				return VideoSearchForm.orderSearchHistory(items.map(item => item.word !== word ? item :
+						Object.assign({}, item, item.locked ? { locked: false, lockedAt: 0 } : { locked: true, lockedAt: now })));
+		}
+		static removeSearchHistory(items, word) {
+				return items.filter(item => item.word !== word || item.locked);
+		}
+		static clearUnlockedSearchHistory(items) {
+				return items.filter(item => item.locked);
+		}
+		static loadSearchHistory() {
+				let raw = null;
+				try {
+						raw = JSON.parse(window.localStorage.getItem(VideoSearchForm.HISTORY_KEY) || 'null');
+				}
+				catch (_) {
+						raw = null;
+				}
+				return VideoSearchForm.normalizeSearchHistory(raw);
+		}
+		static saveSearchHistory(items) {
+				try {
+						window.localStorage.setItem(VideoSearchForm.HISTORY_KEY, JSON.stringify({ version: 1, items }));
+				}
+				catch (_) { /* 保存できない環境では覚えない */ }
+		}
+		_initSearchHistory() {
+				this._historyIndex = -1;
+				this._historyDismissed = false;
+				const box = this._historyBox;
+				if (!box) {
+						return;
+				}
+				box.addEventListener('mousedown', (e) => { if (e.button === 0) {
+						e.preventDefault();
+				} });
+				box.addEventListener('click', (e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						if (e.target.closest('.searchHistory-clear')) {
+								VideoSearchForm.saveSearchHistory(VideoSearchForm.clearUnlockedSearchHistory(VideoSearchForm.loadSearchHistory()));
+								this._historyIndex = -1;
+								this._updateSearchHistory(true);
+								return;
+						}
+						const li = e.target.closest('.searchHistory-item');
+						if (!li) {
+								return;
+						}
+						const word = li.dataset.word;
+						if (e.target.closest('.searchHistory-lock')) {
+								VideoSearchForm.saveSearchHistory(VideoSearchForm.toggleSearchHistoryLock(VideoSearchForm.loadSearchHistory(), word));
+								this._updateSearchHistory(true);
+								return;
+						}
+						if (e.target.closest('.searchHistory-remove')) {
+								this._removeSearchHistoryWord(word);
+								return;
+						}
+						this._applySearchHistory(word);
+				});
+				box.addEventListener('mouseover', (e) => {
+						const li = e.target.closest?.('.searchHistory-item');
+						if (!li) {
+								return;
+						}
+						const index = Array.from(this._historyList.children).indexOf(li);
+						if (index !== this._historyIndex) {
+								this._historyIndex = index;
+								this._updateSearchHistorySelection();
+						}
+				});
+				window.addEventListener('storage', (e) => {
+						if (e.key === VideoSearchForm.HISTORY_KEY) {
+								this._updateSearchHistory(true);
+						}
+				});
+				if (typeof Config !== 'undefined' && Config.onkey) {
+						['videoSearch.history.enable', 'videoSearch.history.max'].forEach(key => Config.onkey(key, () => this._updateSearchHistory(true)));
+				}
+		}
+		_searchHistoryItems() {
+				return VideoSearchForm.loadSearchHistory().slice(0, VideoSearchForm.historyMax());
+		}
+		_updateSearchHistory(force = false) {
+				const box = this._historyBox;
+				if (!box) {
+						return;
+				}
+				const items = !this.word && !this._historyDismissed && VideoSearchForm.historyEnabled() ?
+						this._searchHistoryItems() : [];
+				const visible = items.length > 0;
+				const wasOpen = box.classList.contains('is-open');
+				if (!visible) {
+						box.classList.remove('is-open');
+						this._historyIndex = -1;
+						return;
+				}
+				const key = JSON.stringify(items.map(item => [item.word, item.mode, item.locked]));
+				if (force || !wasOpen || box.dataset.key !== key) {
+						box.dataset.key = key;
+						this._renderSearchHistory(items);
+				}
+				if (this._historyIndex >= items.length) {
+						this._historyIndex = items.length - 1;
+				}
+				this._updateSearchHistorySelection();
+				box.classList.add('is-open');
+		}
+		_renderSearchHistory(items) {
+				const list = this._historyList;
+				list.textContent = '';
+				items.forEach((item, i) => {
+						const li = document.createElement('li');
+						li.className = 'searchHistory-item' + (item.locked ? ' is-locked' : '');
+						li.dataset.word = item.word;
+						li.setAttribute('role', 'option');
+						li.style.setProperty('--tag-delay', `${Math.min(i, 10) * 20}ms`);
+						const lock = document.createElement('button');
+						lock.type = 'button';
+						lock.className = 'searchHistory-lock';
+						lock.title = item.locked ? 'ロックを外す' : 'ロックする（上に固定して、自動では消えません）';
+						lock.setAttribute('aria-pressed', item.locked ? 'true' : 'false');
+						lock.innerHTML = item.locked ?
+								'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' :
+								'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.8" y="7.8" width="8.4" height="6.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7.5V5a3 3 0 0 1 5.8-1.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+						const word = document.createElement('span');
+						word.className = 'searchHistory-word';
+						word.textContent = item.word;
+						li.append(lock, word);
+						if (item.mode === 'tag') {
+								const mode = document.createElement('span');
+								mode.className = 'searchHistory-mode';
+								mode.textContent = 'タグ';
+								li.append(mode);
+						}
+						if (!item.locked) {
+								const remove = document.createElement('button');
+								remove.type = 'button';
+								remove.className = 'searchHistory-remove';
+								remove.title = '履歴から消す';
+								remove.textContent = '✖';
+								li.append(remove);
+						}
+						list.append(li);
+				});
+		}
+		_updateSearchHistorySelection() {
+				const items = Array.from(this._historyList?.children || []);
+				items.forEach((li, i) => li.classList.toggle('is-selected', i === this._historyIndex));
+				const selected = items[this._historyIndex];
+				selected?.scrollIntoView?.({ block: 'nearest' });
+		}
+		_onSearchHistoryKeyDown(e) {
+				const box = this._historyBox;
+				if (!box || this.word) {
+						return false;
+				}
+				if (!box.classList.contains('is-open')) {
+						if (e.key === 'ArrowDown' && this._historyDismissed) {
+								e.preventDefault();
+								e.stopPropagation();
+								this._historyDismissed = false;
+								this._updateSearchHistory(true);
+								return true;
+						}
+						return false;
+				}
+				const items = Array.from(this._historyList.children);
+				const selected = items[this._historyIndex];
+				switch (e.key) {
+						case 'ArrowDown':
+						case 'ArrowUp': {
+								e.preventDefault();
+								e.stopPropagation();
+								const delta = e.key === 'ArrowDown' ? 1 : -1;
+								const index = this._historyIndex < 0 ? (delta > 0 ? 0 : items.length - 1) :
+										(this._historyIndex + delta + items.length) % items.length;
+								this._historyIndex = index;
+								this._updateSearchHistorySelection();
+								return true;
+						}
+						case 'Enter':
+								if (!selected) {
+										return false;
+								}
+								e.preventDefault();
+								e.stopPropagation();
+								this._applySearchHistory(selected.dataset.word);
+								return true;
+						case 'Delete':
+								if (!selected || selected.classList.contains('is-locked')) {
+										return !!selected;
+								}
+								e.preventDefault();
+								e.stopPropagation();
+								this._removeSearchHistoryWord(selected.dataset.word);
+								return true;
+						case 'Escape':
+								e.preventDefault();
+								e.stopPropagation();
+								this._historyDismissed = true;
+								this._updateSearchHistory();
+								return true;
+				}
+				return false;
+		}
+		_removeSearchHistoryWord(word) {
+				VideoSearchForm.saveSearchHistory(VideoSearchForm.removeSearchHistory(VideoSearchForm.loadSearchHistory(), word));
+				this._updateSearchHistory(true);
+		}
+		_currentSearchCondition() {
+				const form = this._form;
+				return {
+						mode: this.searchType === 'keyword' ? 'keyword' : 'tag',
+						sort: this._composeSortValue(),
+						f_range: String(form['f_range'].value || '0'),
+						l_range: String(form['l_range'].value || '0'),
+						genre: form['genre'].value || 'all',
+						selectContentType: form.elements?.namedItem('selectContentType')?.value === 'short' ? 'short' : 'long'
+				};
+		}
+		_recordSearchHistory(word, isVideoId) {
+				if (!VideoSearchForm.historyEnabled() || (isVideoId && VideoSearchForm.historySkipsVideoId())) {
+						return;
+				}
+				const entry = Object.assign({ word }, this._currentSearchCondition());
+				VideoSearchForm.saveSearchHistory(VideoSearchForm.addSearchHistory(VideoSearchForm.loadSearchHistory(), entry, { max: VideoSearchForm.historyMax() }));
+		}
+		_applySearchHistory(word) {
+				const entry = VideoSearchForm.loadSearchHistory().find(item => item.word === word);
+				if (!entry) {
+						return;
+				}
+				const form = this._form, config = this._config;
+				const setSelect = (name, value, fallback) => {
+						const elm = form.elements.namedItem(name);
+						if (!elm) {
+								return;
+						}
+						elm.value = value;
+						if (elm.value !== value) {
+								elm.value = fallback;
+						}
+						config.props[name] = elm.value;
+				};
+				form['mode'].value = entry.mode;
+				config.props.mode = entry.mode;
+				this._applySortValue(entry.sort);
+				config.props.sort = this._composeSortValue();
+				setSelect('f_range', entry.f_range, '0');
+				setSelect('l_range', entry.l_range, '0');
+				setSelect('genre', entry.genre, 'all');
+				const contentType = form.elements.namedItem('selectContentType');
+				if (contentType) {
+						contentType.value = entry.selectContentType;
+						config.props.selectContentType = entry.selectContentType;
+				}
+				this._syncContentTypeControls();
+				this._historyIndex = -1;
+				this._word.value = entry.word;
+				config.props.word = entry.word;
+				this._videoIdDismissedKey = this._videoIdKeyOf(entry.word);
+				this._updateVideoIdPreview();
+				this.submit();
 		}
 		_hasFocus() {
 				return !!document.activeElement?.closest('#zenzaVideoSearchPanel');
@@ -84385,6 +84806,145 @@ VideoSearchForm.__css__ = (`
 			}
 			.zenzaVideoSearchPanel .searchVideoIdResult:not(.is-multi) .multiOnly {
 				display: none;
+			}
+			/* Task1153: 検索履歴（入力欄が空の時だけ出す）。開閉は検索予測の枠と同じ動き。 */
+			.zenzaVideoSearchPanel .searchHistory {
+				display: grid;
+				grid-template-rows: 0fr;
+				opacity: 0;
+				transform: translateY(-6px);
+				margin: 0 4px;
+				transition:
+					grid-template-rows 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+					opacity 0.22s ease,
+					transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+					margin 0.32s ease;
+				pointer-events: none;
+				box-sizing: border-box;
+			}
+			.zenzaVideoSearchPanel:focus-within .searchHistory.is-open {
+				grid-template-rows: 1fr;
+				opacity: 1;
+				transform: none;
+				margin: 6px 4px 4px;
+				pointer-events: auto;
+			}
+			.zenzaVideoSearchPanel .searchHistory-inner {
+				overflow: hidden;
+				min-height: 0;
+			}
+			.zenzaVideoSearchPanel .searchHistory-head {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 8px;
+				padding: 0 2px 4px;
+				font-size: 11px;
+				color: var(--zt-text-2, #999);
+				white-space: nowrap;
+			}
+			.zenzaVideoSearchPanel .searchHistory-label {
+				color: var(--zt-accent, #ffb74d);
+				font-weight: bold;
+				letter-spacing: 0.05em;
+			}
+			.zenzaVideoSearchPanel .searchHistory-hint {
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.zenzaVideoSearchPanel .searchHistory-list {
+				list-style: none;
+				margin: 0;
+				padding: 3px 0;
+				border-radius: 8px;
+				background: var(--zt-overlay-dark, rgba(30, 30, 30, 0.95));
+				border: 1px solid var(--zt-border, #555);
+				max-height: 320px;
+				overflow-y: auto;
+				overscroll-behavior: contain;
+			}
+			.zenzaVideoSearchPanel .searchHistory-item {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				padding: 3px 6px;
+				color: var(--zt-text-1, #ccc);
+				font-size: 13px;
+				line-height: 1.4;
+				cursor: pointer;
+				white-space: nowrap;
+				animation: zenzaVideoTagIn 0.25s ease both;
+				animation-delay: var(--tag-delay, 0ms);
+				transition: background 0.12s ease, color 0.12s ease;
+			}
+			.zenzaVideoSearchPanel .searchHistory-item:hover,
+			.zenzaVideoSearchPanel .searchHistory-item.is-selected {
+				background: var(--zt-surface-3, #555);
+				color: var(--zt-text-0, #fff);
+			}
+			.zenzaVideoSearchPanel .searchHistory-lock,
+			.zenzaVideoSearchPanel .searchHistory-remove {
+				flex: 0 0 auto;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 20px;
+				height: 20px;
+				padding: 0;
+				border: 0;
+				border-radius: 4px;
+				background: transparent;
+				color: var(--zt-text-inverse, #777);
+				cursor: pointer;
+				font-size: 11px;
+			}
+			.zenzaVideoSearchPanel .searchHistory-lock svg {
+				width: 13px;
+				height: 13px;
+			}
+			.zenzaVideoSearchPanel .searchHistory-lock:hover,
+			.zenzaVideoSearchPanel .searchHistory-remove:hover {
+				background: var(--zt-surface-2, #333);
+				color: var(--zt-text-0, #fff);
+			}
+			.zenzaVideoSearchPanel .searchHistory-item.is-locked .searchHistory-lock {
+				color: var(--zt-accent, #ffd23f);
+			}
+			.zenzaVideoSearchPanel .searchHistory-word {
+				min-width: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.zenzaVideoSearchPanel .searchHistory-mode {
+				flex: 0 0 auto;
+				padding: 0 5px;
+				border-radius: 6px;
+				border: 1px solid var(--zt-info, #4fc3f7);
+				color: var(--zt-info, #4fc3f7);
+				font-size: 10px;
+				line-height: 14px;
+			}
+			.zenzaVideoSearchPanel .searchHistory-remove {
+				margin-left: auto;
+				opacity: 0;
+			}
+			.zenzaVideoSearchPanel .searchHistory-item:hover .searchHistory-remove,
+			.zenzaVideoSearchPanel .searchHistory-item.is-selected .searchHistory-remove {
+				opacity: 1;
+			}
+			.zenzaVideoSearchPanel .searchHistory-clear {
+				display: block;
+				margin: 4px 2px 0 auto;
+				padding: 2px 6px;
+				border: 0;
+				background: transparent;
+				color: var(--zt-text-2, #999);
+				font-size: 11px;
+				cursor: pointer;
+			}
+			.zenzaVideoSearchPanel .searchHistory-clear:hover {
+				color: var(--zt-text-0, #fff);
+				text-decoration: underline;
 			}
 			/* Task 072: タグ予測の表示方式 A(merged) / B(side) / C(delayed) */
 			.zenzaVideoSearchPanel .searchVideoIdResult-body {
@@ -85073,6 +85633,16 @@ VideoSearchForm.__tpl__ = (`
 								<div class="searchVideoIdResult-list"></div>
 							</div>
 						</div>
+					</div>
+				</div>
+				<div class="searchHistory">
+					<div class="searchHistory-inner">
+						<div class="searchHistory-head">
+							<span class="searchHistory-label">検索履歴</span>
+							<span class="searchHistory-hint" title="Enter: 選んだ履歴で検索　↑↓: 選択　Delete: 選んだ履歴を消す　Esc: 閉じる">Enter 検索・↑↓ 選択・Delete 消す</span>
+						</div>
+						<ul class="searchHistory-list" role="listbox"></ul>
+						<button type="button" class="searchHistory-clear">ロック以外の履歴をすべて消す</button>
 					</div>
 				</div>
 				<div class="searchInputFoot focusOnly">
@@ -96551,7 +97121,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.512-task1149",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.516-task1153",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

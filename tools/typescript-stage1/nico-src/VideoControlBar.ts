@@ -1770,9 +1770,10 @@ util.addStyle(`
     overflow-wrap: anywhere;
     font-weight: bold;
   }
-  .videoControlBar .videoPreviewPop.is-empty .videoPreviewPop-title {
-    font-weight: normal;
-    color: var(--zt-text-2, #bbb);
+  /* Task1151: 前後の動画が無い時はボタンをグレーにしているので、「ありません」のふきだしは出さない
+     （ボタンの説明だけ出す）。 */
+  .videoControlBar .videoPreviewPop.is-empty {
+    display: none;
   }
   .videoControlBar .videoPreviewPop-arrow {
     position: absolute;

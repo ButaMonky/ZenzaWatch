@@ -412,6 +412,10 @@ const Config = (() => {
     'search.limit': 1000,
     // Task1143: 検索欄に入れた動画IDのカードを一度に出す最大数（1〜20）
     'videoSearch.maxVideoIdCards': 5,
+    // Task1153: 簡易検索の検索履歴（使う・一度に出す数＝覚える数 1〜30・動画IDだけの検索は残さない）
+    'videoSearch.history.enable': true,
+    'videoSearch.history.max': 10,
+    'videoSearch.history.skipVideoId': true,
 
     //タッチパネルがある場合は null ない場合は undefined になるらしい
     //うちのデスクトップは無いのに null だが…
@@ -700,6 +704,8 @@ const Config = (() => {
         if (key === 'playlist.prefetchAhead.pacingMs') { return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 10000; }
         if (key === 'search.limit') { return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5000; }
         if (key === 'videoSearch.maxVideoIdCards') { return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 20; }
+        if (key === 'videoSearch.history.max') { return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 30; }
+        if (key === 'videoSearch.history.enable' || key === 'videoSearch.history.skipVideoId') { return typeof value === 'boolean'; }
         if (key === 'playlist.nextNotice.seconds') { return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 60; }
         if (['volume', 'speakLarkVolume', 'commentLayerOpacity',
           'commentLayer.easyCommentOpacity', 'commentLayer.aiCommentOpacity'].includes(key)) {

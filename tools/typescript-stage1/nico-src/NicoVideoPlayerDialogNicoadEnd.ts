@@ -259,7 +259,7 @@ const NicoVideoPlayerDialogNicoadEnd = {
     this._neighbourKey = key;
     // Task1148: ボタンの説明（.tooltip）は上級者設定のショートカットキーの表示に任せ、動画は別の
     // ふきだし（.videoPreviewPop）に出す。以前は説明の文字を動画で上書きしてキーの表示が消えていた。
-    const fill = (selector: string, item: {title: string; thumbnail: string} | null, empty: string) => {
+    const fill = (selector: string, item: {title: string; thumbnail: string} | null) => {
       const button = root.querySelector(`.controlButton${selector}`) as HTMLElement | null;
       if (!button) { return; }
       let pop = button.querySelector(':scope > .videoPreviewPop') as HTMLElement | null;
@@ -284,13 +284,14 @@ const NicoVideoPlayerDialogNicoadEnd = {
         thumb.hidden = true;
       }
       pop.classList.toggle('is-empty', !item);
-      (pop.querySelector('.videoPreviewPop-title') as HTMLElement).textContent = item ? item.title : empty;
+      (pop.querySelector('.videoPreviewPop-title') as HTMLElement).textContent = item ? item.title : '';
       button.classList.add('has-videoPreview');
     };
-    fill('.prevVideo', prev, 'プレイリストに前の動画はありません');
-    fill('.nextVideo', next, 'プレイリストに次の動画はありません');
-    fill('.seriesPrevVideo', seriesPrev && {title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev)}, 'シリーズの前の動画はありません');
-    fill('.seriesNextVideo', seriesNext && {title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext)}, 'シリーズの次の動画はありません');
+    // Task1151: 前後の動画が無い時はボタンがグレーになるので、ふきだしは出さない（is-empty）。
+    fill('.prevVideo', prev);
+    fill('.nextVideo', next);
+    fill('.seriesPrevVideo', seriesPrev && {title: String(seriesPrev.title || seriesPrev.id), thumbnail: thumbOf(seriesPrev)});
+    fill('.seriesNextVideo', seriesNext && {title: String(seriesNext.title || seriesNext.id), thumbnail: thumbOf(seriesNext)});
   },
 };
 

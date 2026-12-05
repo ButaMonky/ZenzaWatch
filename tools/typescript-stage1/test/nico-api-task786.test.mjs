@@ -45,7 +45,8 @@ const state=t=>[t.currentTime,t.duration,t.playbackRate,t.paused,t.timestamp,t.i
 
 test('MediaTimeline: attach, events, timer correction, raf loop, detach', async()=>{
   for(const animate of [true,false]){
-    await compare('MediaTimeline','MediaTimeline',()=>timelineWorld({animate}),async(MT,w)=>{
+    // Task1170: 毎フレームの rAF は共有メモリが使える時だけ回すようにしたので、同等性は共有メモリありの世界で比べる
+    await compare('MediaTimeline','MediaTimeline',()=>timelineWorld({animate,sharable:true}),async(MT,w)=>{
       const t=new MT({media:w.media,interval:100});
       const r=[state(t)];
       w.media.paused=false;w.media.l.get('play')();
@@ -71,6 +72,18 @@ test('MediaTimeline: attach, events, timer correction, raf loop, detach', async(
       return r;
     },'animate='+animate);
   }
+});
+
+test('Task1170: MediaTimeline は共有メモリが使えない時、再生しても rAF を回さない', async()=>{
+  const [, runtime]=pair('MediaTimeline');
+  const w=timelineWorld({animate:true,sharable:false});
+  const MT=loadLegacy(runtime,'MediaTimeline',w.globals);
+  const t=new MT({media:w.media,interval:100});
+  w.media.paused=false;w.media.l.get('play')();
+  await flush();
+  assert.equal(w.rafs.size,0);
+  assert.equal(w.log.some(e=>e[0]==='raf'),false);
+  t.detach();
 });
 
 test('MediaTimeline: register/get share one instance per name; SharedArrayBuffer path', async()=>{

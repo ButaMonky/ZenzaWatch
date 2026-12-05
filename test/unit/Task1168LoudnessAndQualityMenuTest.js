@@ -108,9 +108,10 @@ describe('Task1168 音量を自動でそろえる', () => {
     assert.match(read('src/VideoInfo.js'), /get integratedLoudness\(\)/);
     assert.match(read('src/NicoVideoPlayerDialog.js'), /integratedLoudness: videoInfo\.integratedLoudness/);
   });
-  it('「画」メニューは 音 → 画質 → サーバー → 今の再生 の順', () => {
+  it('「画」メニューは 音 → 画質・動画サーバー → 今の再生 の順', () => {
     const s = read('src/VideoControlBar.js');
-    const order = ['zwqm-audio', 'zwqm-quality', 'zwqm-server', 'zwqm-info'].map(c => s.indexOf(`class="zwqm-sec ${c}"`));
+    // Task1170: 画質と動画サーバーは1つの段にまとめた
+    const order = ['zwqm-audio', 'zwqm-quality', 'zwqm-info'].map(c => s.indexOf(`class="zwqm-sec ${c}"`));
     assert.ok(order.every(i => i > 0), JSON.stringify(order));
     assert.deepStrictEqual([...order].sort((a, b) => a - b), order);
     assert.match(s, /data-command="update-audio\.autoAdjustMode" data-param="up" title="[^"]+">上げるだけ</);
@@ -123,9 +124,10 @@ describe('Task1169 音量のスライダー・百の印・NGパネルの大き�
     const s = read('src/NicoVideoPlayer.js');
     assert.match(s, /if \(prev !== vol && Math\.abs\(this\._video\.volume - prevMedia\) < 0\.0001\) \{\s*this\.emit\('volumeChange', this\.volume, this\.muted\);/);
   });
-  it('「百」は文字ではなく SVG のマスクで描く', () => {
+  it('「百」は文字のまま（Task1170 で SVG をやめて Task1167 の中央寄せの文字に戻した）', () => {
     const s = read('src/TagListView.js');
-    assert.match(s, /\.has-nicodic \.toggle::after \{\s*content: '';[\s\S]*?mask: url\("data:image\/svg\+xml,/);
+    assert.match(s, /\.has-nicodic \.toggle::after \{\s*content: '百';\s*\}/);
+    assert.ok(!/mask: url\("data:image\/svg\+xml/.test(s));
   });
   it('NGパネルは初め画面のほぼ全体。前の版で覚えた大きさは使わない。画面いっぱいのボタン', () => {
     const s = read('packages/ng-rules/src/NgPanel.ts');

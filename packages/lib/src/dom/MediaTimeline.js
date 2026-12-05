@@ -195,7 +195,10 @@ class MediaTimeline {
         }
         else {
             this.anime.play();
-            if (!this.raf) {
+            // Task1170: 毎フレームの時刻の書き込みは、別スレッド（ストーリーボードの描画）と共有メモリで読む時だけ要る。
+            // SharedArrayBuffer が使えない普段のページでは誰も読まないのに毎フレーム動いて、
+            // コメントのアニメーションまでメインスレッドで毎フレーム計算させていたので、その時は回さない。
+            if (!this.raf && MediaTimeline.isSharable) {
                 this.raf = requestAnimationFrame(this.onRaf);
             }
         }

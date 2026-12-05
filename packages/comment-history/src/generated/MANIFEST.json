@@ -4,13 +4,13 @@
   "files": [
     {
       "path": "ZenzaCommentHistoryCore.generated.js",
-      "sha256": "9f73dcad66d306b1c54a0a0fadb1bfa1dfe458abb03939a232dc88df9f4ee7d0",
-      "bytes": 110006
+      "sha256": "054e427253431b66970667f3eb4c61f8682ecb4f7ac4a2009fd8ef717a9d0ad8",
+      "bytes": 110249
     },
     {
       "path": "ZenzaCommentHistorySettings.generated.js",
-      "sha256": "2fbdf669c13da0254064ff47b7eeffe91b55c2e459a428c41797bf7892425c28",
-      "bytes": 98981
+      "sha256": "01a75a8db9291ceb0eb83a9019ebd8727f45fa7c3d846f80845e288a4744b9c6",
+      "bytes": 430
     },
     {
       "path": "package.json",

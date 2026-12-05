@@ -1654,6 +1654,11 @@ HISTORY_PRESETS: modules[10].HISTORY_PRESETS,
 APPLIED_PRESETS: modules[10].APPLIED_PRESETS,
 HISTORY_PREFERENCE_DEFAULTS: modules[10].HISTORY_PREFERENCE_DEFAULTS,
 createBrowserHistoryPreferences: modules[10].createBrowserHistoryPreferences,
+SETTINGS_SCHEMA: modules[1].SETTINGS_SCHEMA,
+DEFAULT_SETTINGS: modules[1].DEFAULT_SETTINGS,
+normalizeSettings: modules[1].normalizeSettings,
+SettingsStore: modules[1].SettingsStore,
+ZenzaSettingsRepository: modules[9].ZenzaSettingsRepository,
 });
 })();
 //===END===

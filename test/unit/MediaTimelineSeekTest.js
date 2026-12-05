@@ -125,12 +125,21 @@ describe('MediaTimeline の短いシーク（ZW-022）', function() {
   it('detach で予約中の rAF を取り消し、取り消し前に動いた rAF も例外にならない', function() {
     const s = subject();
     const t = new s.MT({media: s.media});
+    s.MT.isSharable = true; // Task1170: rAF は共有メモリが使える時だけ回す（作った後に切り替える）
     t.paused = false;
     const pending = [...s.rafs.values()];
     assert.ok(pending.length > 0 || t.raf, 'rAF が予約されている');
     t.detach();
     assert.equal(s.rafs.size, 0, '予約中の rAF が残っていない');
     assert.doesNotThrow(() => pending.forEach(f => f()));
+  });
+  it('Task1170: 共有メモリが使えない時は、再生中でも毎フレームの rAF を回さない', function() {
+    const s = subject();
+    s.MT.isSharable = false;
+    const t = new s.MT({media: s.media});
+    t.paused = false;
+    assert.equal(s.rafs.size, 0);
+    assert.ok(!t.raf);
   });
   it('AUD #270: detach before first attach and repeated detach are safe no-ops', function() {
     const s = subject();

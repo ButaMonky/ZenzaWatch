@@ -254,6 +254,7 @@ class VideoControlBar extends Emitter {
         $vol.on('input', (e) => util.dispatchCommand(e.target, 'volume', e.target.value));
         setVolumeBar(this._playerConfig.props.volume);
         this._playerConfig.onkey('volume', setVolumeBar);
+        this._playerConfig.onkey('enableStoryboardBar', () => this._updateSmoothTimer());
     }
     _initializeVideoServerTypeSelectMenu() {
         const config = this._playerConfig;
@@ -628,13 +629,41 @@ class VideoControlBar extends Emitter {
     _onPlayerProgress(range, currentTime) {
         this.setBufferedRange(range, currentTime);
     }
+    /*
+     * Task1170: 以前はプレイヤーを開いている間ずっと、毎フレーム（requestAnimationFrame）時刻を読んでいた。
+     * 毎フレームの処理があると、Chrome は流れるコメントのアニメーションも毎フレーム
+     * メインスレッドで計算し直すことになり（スタイルの再計算・レイヤーの送り直し）、再生中のCPUが大きく増えていた。
+     * 時刻の表示は 0.1 秒ごと（以前も6フレームに1回）で足りるので、普段はタイマーで更新する。
+     * シークバーの下の帯（ストーリーボード）を開いている時だけ、滑らかに動かすため毎フレームにする。
+     */
     _startTimer() {
         this._timerCount = 0;
-        this._raf = this._raf || new RequestAnimationFrame(this._onTimer.bind(this));
-        this._raf.enable();
+        this._stopTimer();
+        this._tickTimer = window.setInterval(() => this._onTick(), 100);
+        this._updateSmoothTimer();
     }
     _stopTimer() {
         this._raf && this._raf.disable();
+        if (this._tickTimer) {
+            window.clearInterval(this._tickTimer);
+            this._tickTimer = null;
+        }
+    }
+    _updateSmoothTimer() {
+        const smooth = !!this._tickTimer && this._playerConfig?.props?.enableStoryboardBar === true;
+        if (!smooth) {
+            this._raf && this._raf.disable();
+            return;
+        }
+        this._raf = this._raf || new RequestAnimationFrame(this._onTimer.bind(this));
+        this._raf.enable();
+    }
+    _onTick() {
+        const currentTime = this.state.isWheelSeeking ? this._wheelSeeker.currentTime : this.player.currentTime;
+        this.currentTime = currentTime;
+        if (!this._raf || !this._raf._enable) {
+            this.storyboard.currentTime = currentTime;
+        }
     }
     _onSeekRangeInput(e) {
         // The native range value owns dragging and keyboard input; clientX is not required.
@@ -768,13 +797,10 @@ class VideoControlBar extends Emitter {
         util.$(window).off('blur.ZenzaWatchSeekBar');
     }
     _onTimer() {
-        this._timerCount++;
+        // Task1170: ストーリーボードの帯を開いている時だけ毎フレーム動く（時刻の表示は _onTick）
         const player = this.player;
         const currentTime = this.state.isWheelSeeking ?
             this._wheelSeeker.currentTime : player.currentTime;
-        if (this._timerCount % 6 === 0) {
-            this.currentTime = currentTime;
-        }
         this.storyboard.currentTime = currentTime;
     }
     _onLoadVideoInfo(videoInfo) {
@@ -2178,6 +2204,11 @@ startup.add('VideoControlBar:style', () => {
   .zwQualityMenu .zwqm-chip.selected { pointer-events: none; }
   .zwQualityMenu .zwqm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
   .zwQualityMenu .zwqm-chips .zwqm-chip { font-size: 12px; padding: 1px 9px; }
+  /* Task1170: 1行目は 自動｜新システム 旧システム、2行目に個別の画質を一列に並べる */
+  .zwQualityMenu .zwqm-qrow { align-items: center; }
+  .zwQualityMenu .zwqm-autoSlot { display: inline-flex; }
+  .zwQualityMenu .zwqm-servers { display: inline-flex; gap: 4px; margin-left: auto; }
+  .zwQualityMenu .zwqm-quality .zwqm-chips:not(.zwqm-qrow) { flex-wrap: nowrap; }
   .zwQualityMenu .zwqm-row {
     display: grid; grid-template-columns: 6.2em 1fr 4.6em; align-items: center; gap: 6px;
     margin: 4px 0; font-size: 12px;
@@ -2636,9 +2667,16 @@ VideoControlBar.__tpl__ = (`
                 <label class="zwqm-row" title="音量を100%より大きくします（最大300%）。&#10;すべての動画に効き、保存されます。自動でそろえた後に、さらにこの倍率を掛けます。&#10;100%＝そのまま、200%＝約+6dB、300%＝約+9.5dB。&#10;右クリック・ダブルクリックで100%に戻ります。新システム（HLS）の再生だけで効きます。"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>
               </section>
               <section class="zwqm-sec zwqm-quality">
-                <div class="zwqm-head"><span class="zwqm-title">画質</span><span class="currentVideoQuality"></span></div>
+                <div class="zwqm-head"><span class="zwqm-title">画質・動画サーバー</span><span class="currentVideoQuality"></span></div>
+                <div class="zwqm-chips zwqm-qrow">
+                  <span class="domandVideoQuality zwqm-autoSlot"><button type="button" class="zwqm-chip select-domand-auto" data-command="update-domandVideoQuality" data-param="auto">自動</button></span>
+                  <span class="dmcVideoQuality zwqm-autoSlot"><button type="button" class="zwqm-chip select-dmc-auto" data-command="update-dmcVideoQuality" data-param="auto">自動</button></span>
+                  <span class="zwqm-servers">
+                    <button type="button" class="zwqm-chip serverType select-server-domand" data-command="update-videoServerType" data-param="domand">新システム</button>
+                    <button type="button" class="zwqm-chip serverType select-server-dmc" data-command="update-videoServerType" data-param="dmc">旧システム</button>
+                  </span>
+                </div>
                 <div class="zwqm-chips domandVideoQuality">
-                  <button type="button" class="zwqm-chip select-domand-auto"  data-command="update-domandVideoQuality" data-param="auto">自動</button>
                   <button type="button" class="zwqm-chip select-domand-1080p" data-command="update-domandVideoQuality" data-param="1080p">1080p</button>
                   <button type="button" class="zwqm-chip select-domand-720p"  data-command="update-domandVideoQuality" data-param="720p">720p</button>
                   <button type="button" class="zwqm-chip select-domand-480p"  data-command="update-domandVideoQuality" data-param="480p">480p</button>
@@ -2646,18 +2684,10 @@ VideoControlBar.__tpl__ = (`
                   <button type="button" class="zwqm-chip select-domand-144p"  data-command="update-domandVideoQuality" data-param="144p">144p</button>
                 </div>
                 <div class="zwqm-chips dmcVideoQuality">
-                  <button type="button" class="zwqm-chip select-dmc-auto"     data-command="update-dmcVideoQuality" data-param="auto">自動</button>
                   <button type="button" class="zwqm-chip select-dmc-veryhigh" data-command="update-dmcVideoQuality" data-param="veryhigh">超(1080)</button>
                   <button type="button" class="zwqm-chip select-dmc-high"     data-command="update-dmcVideoQuality" data-param="high">高(720)</button>
                   <button type="button" class="zwqm-chip select-dmc-mid"      data-command="update-dmcVideoQuality" data-param="mid">中(480)</button>
                   <button type="button" class="zwqm-chip select-dmc-low"      data-command="update-dmcVideoQuality" data-param="low">低(360)</button>
-                </div>
-              </section>
-              <section class="zwqm-sec zwqm-server">
-                <div class="zwqm-head"><span class="zwqm-title">動画サーバー</span></div>
-                <div class="zwqm-chips">
-                  <button type="button" class="zwqm-chip serverType select-server-domand" data-command="update-videoServerType" data-param="domand">新システム</button>
-                  <button type="button" class="zwqm-chip serverType select-server-dmc" data-command="update-videoServerType" data-param="dmc">旧システム</button>
                 </div>
               </section>
               <section class="zwqm-sec zwqm-info">

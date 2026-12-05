@@ -56,6 +56,18 @@ declare class NicoCommentCss3PlayerView extends Emitter {
     clear(): void;
     refresh(): void;
     _updateInviewElements(): void;
+    /** Task1170: これより早く始まる予定なら今入れてしまう（秒）。タイマーの遅れを吸収する */
+    static get START_EARLY(): number;
+    /** Task1170: cssText の animation-delay（秒、再生速度で割った実時間）。読めない時は 0 */
+    static startDelayOf(cssText: any): number;
+    _buildChatElement(nicoChat: any, cssText: any, doc: any): HTMLSpanElement;
+    /** 待たせているコメントのうち、始まる時刻になったものを作って dom / subDom へ入れる */
+    _takeDueStarts(ct: any, dom: any, subDom: any): void;
+    /** 今の動画の時刻の見込み（_currentTime は 0.1 秒ごとにしか来ないので、最後に進んだ時からの経過を足す） */
+    _estimatedMediaTime(): any;
+    /** 一番早く始まるコメントの時刻にタイマーを1つだけ掛ける（フレームごとの処理はしない） */
+    _schedulePendingStart(): void;
+    _flushPendingStart(): void;
     /**
      * 寿命の終わったコメントを全ての管理表から外し、DOMを削除予約する。
      * 見送ったコメントも寿命が終われば表から外す（同じ寿命の間は再判定しない）。

@@ -279,9 +279,8 @@ function playbackHarness(options: Partial<Measurement> = {}) {
     emit: (event: string) => emitted.push(event)
   });
   h.bar.state.isWheelSeeking = false;
-  const playbackTick = () => {
-    for (let frame = 0; frame < 6; frame++) { h.bar._onTimer(); }
-  };
+  // Task1170: 時刻の表示は 0.1 秒ごとのタイマー（_onTick）で更新する（以前は rAF の6フレームに1回）
+  const playbackTick = () => { h.bar._onTick(); };
   return {...h, marker, labels, emitted, playbackTick};
 }
 

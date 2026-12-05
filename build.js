@@ -462,6 +462,9 @@ function checkHistoryGeneration() {
     if (!name.endsWith('.js')) { continue; }
     const text = fs.readFileSync(file, 'utf8');
     const sources = Array.from(text.matchAll(/^\/\/ ([a-z][a-z0-9-]*\.mjs) sha256=([a-f0-9]{64})$/gm));
+    // Task1170: Settings は Core の別名だけのファイル（元の .mjs を持たない）。中身が別名だけであることを確かめる
+    if (!sources.length && /^\/\/ ZenzaCommentHistorySettings is an alias of ZenzaCommentHistoryCore\b/m.test(text) &&
+        /^const ZenzaCommentHistorySettings = ZenzaCommentHistoryCore;$/m.test(text)) { continue; }
     if (!sources.length) { fail(name + ' input hashes'); }
     for (const [, source, expected] of sources) {
       const input = path.join(root, source);

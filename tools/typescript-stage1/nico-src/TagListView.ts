@@ -1183,15 +1183,9 @@ class TagItemMenu extends HTMLElement {
           font-size: 0.8em;
           font-weight: bolder;
         }
-        /* Keep the existing font and styling, changing only the article-present glyph.
-           Task1169: 「百」は文字だと、フォント（Windows の游ゴシック・メイリオ等）の上下の余白の違いで
-           四角の中で上下・左右にずれて見えた。図形（SVG）で描いて、どの環境でも四角の真ん中に置く。 */
+        /* Keep the existing font and styling, changing only the article-present glyph. */
         .has-nicodic .toggle::after {
-          content: '';
-          inset: 2px;
-          background: currentColor;
-          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2.4' width='12' height='1.7'/%3E%3Cpath d='M7.4 4.1h1.9L8.3 5.9H6.6z'/%3E%3Cpath d='M3.6 5.9h8.8v8.2H3.6zM5.3 7.5v1.9h5.4V7.5zM5.3 11v1.5h5.4V11z' fill-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2.4' width='12' height='1.7'/%3E%3Cpath d='M7.4 4.1h1.9L8.3 5.9H6.6z'/%3E%3Cpath d='M3.6 5.9h8.8v8.2H3.6zM5.3 7.5v1.9h5.4V7.5zM5.3 11v1.5h5.4V11z' fill-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+          content: '百';
         }
         /* Task1157: ロックされたタグは四角を黄色で縁取る（Task1152 は見えない予備の画像に付けていて、効いていなかった）。
            Task1164: 太すぎたので、四角の大きさは変えずに一番外側の1pxだけを黄色にする（外へはみ出さない） */

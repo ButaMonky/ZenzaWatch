@@ -93,7 +93,8 @@ module.exports=function adaptRuntime(base) {
   return boot(monkey, PRODUCT, START_PAGE_QUERY, !externalTrial);`);
  once('const hoverMenu = global.debug.hoverMenu = new HoverMenu({ playerConfig: Config });',
  'const hoverMenu = externalTrial ? {setPlayer() {}} : (global.debug.hoverMenu = new HoverMenu({ playerConfig: Config }));');
- if(body.split('new this.win.MutationObserver(()=>this._listen())').length!==3)throw Error('Comment observer count changed');
+ // Task1170: コメント履歴の部品が1回だけ入るようになった（以前は Settings と Core の2回）
+ if(body.split('new this.win.MutationObserver(()=>this._listen())').length!==2)throw Error('Comment observer count changed');
  body=body.replaceAll('new this.win.MutationObserver(()=>this._listen())','new this.win.MutationObserver(records=>{if(!externalTrial || frameTopologyChanged(records))this._listen();})');
  once("replaceRedirectLinks().catch(() => console.warn('Legacy redirect-link enhancement unavailable'));","if(!externalTrial) replaceRedirectLinks().catch(() => console.warn('Legacy redirect-link enhancement unavailable'));");
  once('initializeLastSession(dialog);','if(externalTrial) PlayerSession.init(sessionStorage); else initializeLastSession(dialog);');

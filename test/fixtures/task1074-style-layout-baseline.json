@@ -4,8 +4,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30005,
-    "hash": "d2e59c14"
+    "len": 30885,
+    "hash": "9ff7b47b"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -94,8 +94,8 @@
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 949,
-    "hash": "b478b143"
+    "len": 1982,
+    "hash": "98086620"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -317,8 +317,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    },
@@ -350,8 +350,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    }
@@ -363,8 +363,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30005,
-    "hash": "d2e59c14"
+    "len": 30885,
+    "hash": "9ff7b47b"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -453,8 +453,8 @@
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 949,
-    "hash": "b478b143"
+    "len": 1982,
+    "hash": "98086620"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -706,8 +706,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    },
@@ -750,8 +750,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    },
@@ -857,8 +857,10 @@
   "div.volumeControl|794|780|64|12|block|relative|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.controlButton.nextVideo.playControl|858|770|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|864|770|19|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.3|visible|0px|0px|none|none",
-  "div.controlItemContainer.right|1065|770|215|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.scalingUI|1065|770|215|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.controlItemContainer.right|1030|770|250|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.scalingUI|1030|770|250|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.controlButton.ngMenuButton|1030|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButtonInner|1038|773|17|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|700|1|visible|0px|0px|none|none",
   "button.commentHistorySwitch.controlButton|1065|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|1068|775|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.controlButton.screenFilterSwitch|1100|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
@@ -898,8 +900,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30005,
-    "hash": "d2e59c14"
+    "len": 30885,
+    "hash": "9ff7b47b"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -988,8 +990,8 @@
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 949,
-    "hash": "b478b143"
+    "len": 1982,
+    "hash": "98086620"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -1211,8 +1213,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    },
@@ -1244,8 +1246,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    }
@@ -1257,8 +1259,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30005,
-    "hash": "d2e59c14"
+    "len": 30885,
+    "hash": "9ff7b47b"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1347,8 +1349,8 @@
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 949,
-    "hash": "b478b143"
+    "len": 1982,
+    "hash": "98086620"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -1600,8 +1602,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    },
@@ -1644,8 +1646,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9538,
-      "hash": "5aeb2d8b"
+      "len": 9630,
+      "hash": "ba6b8b1e"
      }
     ]
    },
@@ -1751,8 +1753,10 @@
   "div.volumeControl|604|540|64|12|block|relative|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.controlButton.nextVideo.playControl|668|530|32|32|block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|674|530|19|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|23px|400|0.3|visible|0px|0px|none|none",
-  "div.controlItemContainer.right|685|530|215|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.scalingUI|685|530|215|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.controlItemContainer.right|650|530|250|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.scalingUI|650|530|250|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.controlButton.ngMenuButton|650|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButtonInner|658|533|17|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|700|1|visible|0px|0px|none|none",
   "button.commentHistorySwitch.controlButton|685|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|688|535|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.controlButton.screenFilterSwitch|720|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",

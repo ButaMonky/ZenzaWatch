@@ -25,7 +25,7 @@
 // @exclude     *://dic.nicovideo.jp/p/*
 // @exclude     *://ext.nicovideo.jp/thumb/*
 // @exclude     *://ext.nicovideo.jp/thumb_channel/*
-// @version     0.5.105-task1147
+// @version     0.5.106-task1161
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
@@ -35,7 +35,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // ==/UserScript==
-// build: 2026-12-01 12:39Z e0245ef1
+// build: 2026-12-05 08:20Z 7f6b1810
 /* eslint-disable */
 
 const AntiPrototypeJs = function () {
@@ -2969,7 +2969,7 @@ const nicoUtil = {
 				const large = nicoUtil.hasLargeThumbnail(videoId) ? '.L' : '';
 				return fileId >= 35374758 ?
 						`https://nicovideo.cdn.nimg.jp/thumbnails/${fileId}/${fileId}.L` :
-						`https://tn.smilevideo.jp/smile?i=${fileId}.${large}`;
+						`https://nicovideo.cdn.nimg.jp/thumbnails/${fileId}/${fileId}${large}`;
 		},
 		getWatchId: (url) => {
 				try {
@@ -7856,7 +7856,7 @@ const MylistApiLoader = (() => {
     };
 
     const init = async () => {
-      window.console.log('%cMylistPocket 0.5.105-task1147', 'background: #ccf;');
+      window.console.log('%cMylistPocket 0.5.106-task1161', 'background: #ccf;');
       await config.promise('restore');
       window.addEventListener('click', openPocketLinkInNewTab, true);
       initDom();

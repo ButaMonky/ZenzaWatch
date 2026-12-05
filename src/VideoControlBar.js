@@ -205,6 +205,7 @@ class VideoControlBar extends Emitter {
             }
             this._onSeekBarMouseDown(e);
         });
+        this._initNgMenuButton();
         global.emitter.on('hideHover', () => {
             this._hideMenu();
             this._commentPreview.hide();
@@ -811,6 +812,42 @@ class VideoControlBar extends Emitter {
         this._bufferStart = 0;
         this._bufferEnd = 0;
         cssUtil.setProps([this._bufferRange, '--buffer-range-scale', 0]);
+    }
+    /**
+     * Task1159: 右下の NG ボタンの状態（黄色・線で消す・説明）。
+     * Task1160: ボタンを押すと NGモードのパネルを開くようにしたので、メニューの中身（html）は使わない（あれば入れる）。
+     */
+    updateNgMenu(html, state) {
+        const [view] = this._$view;
+        const button = view?.querySelector('.ngMenuButton');
+        if (!button) {
+            return;
+        }
+        const menu = button.querySelector('.ngSelectMenu');
+        if (menu) {
+            menu.innerHTML = html;
+        }
+        const preset = state?.presets?.find((p) => p.id === state.effectivePresetId);
+        button.classList.toggle('is-ngOff', !state?.enabled || !!state?.temporaryOff);
+        button.classList.toggle('is-ngPreset', !!state && state.effectivePresetId !== 'normal');
+        const tooltip = button.querySelector('.tooltip');
+        if (tooltip) {
+            tooltip.textContent = state?.temporaryOff ? 'NG：一時的に全部切っています（右クリックで戻す）' :
+                `NGモードを開く（プリセット：${preset ? preset.name : '通常'}・右クリックで一時的に全部切る）`;
+        }
+    }
+    _initNgMenuButton() {
+        const [view] = this._$view;
+        const button = view?.querySelector('.ngMenuButton');
+        if (!button || button.dataset.ngReady) {
+            return;
+        }
+        button.dataset.ngReady = '1';
+        button.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            util.dispatchCommand(button, 'ng-toggleTemporaryOff');
+        });
     }
     _hideMenu() {
         document.body.focus();
@@ -1485,6 +1522,48 @@ startup.add('VideoControlBar:style', () => {
   }
   .screenModeMenu:focus-within .tooltip {
     display: none;
+  }
+
+  /* Task1159: 右下の NG ボタンとメニュー */
+  .ngMenuButton .controlButtonInner {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: -0.5px;
+  }
+  .ngMenuButton.is-ngPreset .controlButtonInner {
+    color: var(--zt-accent, #ffd23f);
+  }
+  .ngMenuButton.is-ngOff .controlButtonInner {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+  .ngSelectMenu {
+    width: 230px;
+    padding: 4px 6px;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: normal;
+    text-align: left;
+  }
+  .ngSelectMenu ul.ngMenu-levels {
+    display: flex;
+    gap: 2px;
+  }
+  .ngSelectMenu ul.ngMenu-levels li {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 2px 0 !important;
+  }
+  .ngSelectMenu li small {
+    margin-left: 4px;
+    color: var(--zt-text-2, #bbb);
+  }
+  .ngSelectMenu li.selected > span {
+    color: var(--zt-accent, #ffd23f);
+  }
+  .ngSelectMenu .ngMenu-count {
+    margin: 4px 2px;
+    color: var(--zt-text-2, #bbb);
   }
 
   .screenModeSelectMenu {
@@ -2314,6 +2393,11 @@ VideoControlBar.__tpl__ = (`
       <div class="controlItemContainer right">
 
         <div class="scalingUI">
+
+          <div class="ngMenuButton controlButton" data-command="ng-togglePanel">
+            <div class="controlButtonInner" aria-hidden="true">NG</div>
+            <div class="tooltip">NGモードを開く（右クリックで一時的に全部切る）</div>
+          </div>
 
           <button type="button" class="commentHistorySwitch controlButton" data-command="toggle-commentHistoryPanel" aria-label="コメント増量" aria-expanded="false">
             <span class="controlButtonInner">${ZenzaCommentHistoryCore.HISTORY_ICON}</span>

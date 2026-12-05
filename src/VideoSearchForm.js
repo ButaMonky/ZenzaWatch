@@ -82,10 +82,10 @@ class VideoSearchForm extends Emitter {
         this._applySortValue(config.props.sort);
         form['f_range'].value = `${config.props.f_range || 0}`;
         form['l_range'].value = `${config.props.l_range || 0}`;
-        form['selectContentType'].value = config.props.selectContentType === 'short' ? 'short' : 'long';
+        this._setContentType(config.props.selectContentType);
         this._syncContentTypeControls();
         config.on?.('selectContentType', (value) => {
-            form['selectContentType'].value = value === 'short' ? 'short' : 'long';
+            this._setContentType(value);
             this._syncContentTypeControls();
             this._refreshWordCountsAfterFilterChange();
         });
@@ -104,6 +104,23 @@ class VideoSearchForm extends Emitter {
         this._view.addEventListener('paste', (e) => e.stopPropagation());
         const submit = _.debounce(this.submit.bind(this), 500);
         Array.from(view.querySelectorAll('input, select')).forEach(item => {
+            // Task1155: 「動画」「ショート」は両方選べるチェックボックス。どちらも外すことはできない。
+            if (item.classList?.contains('searchContentType')) {
+                item.addEventListener('change', () => {
+                    this._word.focus();
+                    const boxes = this._contentTypeBoxes();
+                    if (!boxes.some(box => box.checked)) {
+                        item.checked = true;
+                        domEvent.dispatchCommand(this._view, 'notify', '「動画」と「ショート」のどちらかは選んでください');
+                        return;
+                    }
+                    config.props.selectContentType = this.contentType;
+                    this._syncContentTypeControls();
+                    this._refreshWordCountsAfterFilterChange();
+                    // Task1039: 検索対象の切り替えだけでは検索しない（検索ボタンか Enter で検索する）
+                });
+                return;
+            }
             if (item.type === 'checkbox') {
                 item.addEventListener('change', () => {
                     this._word.focus();
@@ -162,7 +179,12 @@ class VideoSearchForm extends Emitter {
             this._word.focus();
             this._refreshWordCountsAfterFilterChange();
         });
-        global.emitter.on('searchVideo', ({ word }) => {
+        global.emitter.on('searchVideo', ({ word, option }) => {
+            // Task1155: 履歴は「実際に検索できた時」に残す。検索欄（ボタン・Enter・候補・並べ替えの変更）だけでなく、
+            // タグを押した時の検索もここに来る。検索方法はその検索のもの（タグを押した時は常にタグ）。
+            if (typeof word === 'string' && word) {
+                this._recordSearchHistory(word, VideoSearchForm.parseVideoIdInput(word).ids.length > 0, option?.searchType === 'keyword' ? 'keyword' : (option?.searchType === 'tag' ? 'tag' : undefined));
+            }
             form['word'].value = word;
             // Task 073: 検索が実行された語は、次に入力を変えるまで予測枠を出さない
             // （タグのクリック等で検索した時に、裏で予測や件数の問い合わせが走らないように）
@@ -1057,6 +1079,11 @@ class VideoSearchForm extends Emitter {
     // nvapi /v2/search/video で件数だけ取る（本家の検索と同じ条件: 人気順・sensitiveContents=mask）
     // Task 073: 期間・長さ・ジャンルの絞り込み(filters)も、実際の検索と同じ組み立て方(buildQuery)で反映する
     static async fetchWordCount(word, mode, filters = {}) {
+        // Task1155: 動画とショートの両方を選んでいる時は、それぞれの件数を足す
+        if (filters?.selectContentType === 'both') {
+            const [long = 0, short = 0] = await Promise.all(['long', 'short'].map(type => VideoSearchForm.fetchWordCount(word, mode, Object.assign({}, filters, { selectContentType: type }))));
+            return long + short;
+        }
         const nvapi = NicoSearchApiV2Loader && NicoSearchApiV2Loader.nvapi;
         const params = Object.assign({}, filters, { searchType: mode === 'tag' ? 'tag' : 'keyword' });
         const base = nvapi ? nvapi.buildQuery(word, params) : {
@@ -1183,7 +1210,6 @@ class VideoSearchForm extends Emitter {
         if (parsed.ids.length && !parsed.bare) {
             return;
         }
-        this._recordSearchHistory(word, parsed.ids.length > 0);
         domEvent.dispatchCommand(this._view, 'playlistSetSearchVideo', {
             word,
             option: Object.assign({
@@ -1236,7 +1262,7 @@ class VideoSearchForm extends Emitter {
                 f_range: String(item.f_range ?? '0'),
                 l_range: String(item.l_range ?? '0'),
                 genre: typeof item.genre === 'string' && item.genre ? item.genre : 'all',
-                selectContentType: item.selectContentType === 'short' ? 'short' : 'long',
+                selectContentType: ['short', 'both'].includes(item.selectContentType) ? item.selectContentType : 'long',
                 at: Number.isFinite(item.at) ? item.at : 0,
                 locked: item.locked === true,
                 lockedAt: Number.isFinite(item.lockedAt) ? item.lockedAt : 0
@@ -1257,7 +1283,9 @@ class VideoSearchForm extends Emitter {
         }
         const current = items.find(item => item.word === word);
         const next = items.filter(item => item.word !== word);
-        const record = Object.assign({}, current || { locked: false, lockedAt: 0 }, entry, { word, at: now }, current ? { locked: current.locked, lockedAt: current.lockedAt } : {});
+        // 同じ時刻に続けて検索しても、後の検索が必ず上に来るようにする
+        const at = Math.max(now, ...items.map(item => Number(item.at) + 1 || 0));
+        const record = Object.assign({}, current || { locked: false, lockedAt: 0 }, entry, { word, at }, current ? { locked: current.locked, lockedAt: current.lockedAt } : {});
         next.push(record);
         const locked = next.filter(item => item.locked);
         const room = Math.max(0, max - locked.length);
@@ -1483,14 +1511,14 @@ class VideoSearchForm extends Emitter {
             f_range: String(form['f_range'].value || '0'),
             l_range: String(form['l_range'].value || '0'),
             genre: form['genre'].value || 'all',
-            selectContentType: form.elements?.namedItem('selectContentType')?.value === 'short' ? 'short' : 'long'
+            selectContentType: this.contentType
         };
     }
-    _recordSearchHistory(word, isVideoId) {
+    _recordSearchHistory(word, isVideoId, mode) {
         if (!VideoSearchForm.historyEnabled() || (isVideoId && VideoSearchForm.historySkipsVideoId())) {
             return;
         }
-        const entry = Object.assign({ word }, this._currentSearchCondition());
+        const entry = Object.assign({ word }, this._currentSearchCondition(), mode ? { mode } : {});
         VideoSearchForm.saveSearchHistory(VideoSearchForm.addSearchHistory(VideoSearchForm.loadSearchHistory(), entry, { max: VideoSearchForm.historyMax() }));
     }
     /** 履歴の語と、その時の検索方法・並べ替え・絞り込みを元に戻して検索する */
@@ -1518,11 +1546,8 @@ class VideoSearchForm extends Emitter {
         setSelect('f_range', entry.f_range, '0');
         setSelect('l_range', entry.l_range, '0');
         setSelect('genre', entry.genre, 'all');
-        const contentType = form.elements.namedItem('selectContentType');
-        if (contentType) {
-            contentType.value = entry.selectContentType;
-            config.props.selectContentType = entry.selectContentType;
-        }
+        this._setContentType(entry.selectContentType);
+        config.props.selectContentType = this.contentType;
         this._syncContentTypeControls();
         this._historyIndex = -1;
         this._word.value = entry.word;
@@ -1614,19 +1639,33 @@ class VideoSearchForm extends Emitter {
         const key = this._sortKey.value;
         this._sortOrder.disabled = key === 'playlist' || VideoSearchForm.UNORDERABLE.includes(key);
     }
+    /** Task1155: 検索対象。'long'（動画）／'short'（ショート）／'both'（両方） */
+    _contentTypeBoxes() {
+        return Array.from(this._form?.querySelectorAll?.('.searchContentType') || []);
+    }
+    get contentType() {
+        const checked = this._contentTypeBoxes().filter(box => box.checked).map(box => box.dataset.contentType);
+        return checked.length > 1 ? 'both' : (checked[0] === 'short' ? 'short' : 'long');
+    }
+    _setContentType(value) {
+        const type = ['short', 'both'].includes(value) ? value : 'long';
+        this._contentTypeBoxes().forEach(box => {
+            box.checked = type === 'both' || box.dataset.contentType === type;
+        });
+    }
     _syncContentTypeControls() {
         const input = this._ownerOnlyInput;
         if (!input) {
             return;
         }
-        const shorts = this._form.elements.namedItem('selectContentType')?.value === 'short';
+        const shorts = this.contentType !== 'long';
         input.disabled = shorts;
         input.closest('label')?.setAttribute('title', shorts ?
-            'ショート検索では投稿者による絞り込みは利用できません。通常動画に戻すと利用できます。' : '');
+            'ショートを含む検索では投稿者による絞り込みは利用できません。「動画」だけにすると利用できます。' : '');
     }
     get filterOptions() {
         const form = this._form;
-        const result = { selectContentType: form.elements?.namedItem('selectContentType')?.value === 'short' ? 'short' : 'long' };
+        const result = { selectContentType: this.contentType };
         const fRange = form['f_range'].value * 1;
         const lRange = form['l_range'].value * 1;
         const genre = form['genre'].value;
@@ -2652,8 +2691,8 @@ VideoSearchForm.__tpl__ = (`
             <label class="searchModeLabel"><input type="radio" name="mode" class="searchMode" value="tag" id="zenzaVideoSearch-tag" checked><span>タグ</span></label>
           </div>
           <div class="searchModeRow searchContentRow" role="group" aria-label="検索対象">
-            <label class="searchModeLabel"><input type="radio" name="selectContentType" class="searchContentType" value="long" checked><span>動画</span></label>
-            <label class="searchModeLabel"><input type="radio" name="selectContentType" class="searchContentType" value="short"><span>ショート</span></label>
+            <label class="searchModeLabel" title="通常の動画を検索します（ショートと両方選べます）"><input type="checkbox" class="searchContentType" data-content-type="long" checked><span>動画</span></label>
+            <label class="searchModeLabel" title="ショート動画を検索します（動画と両方選べます）"><input type="checkbox" class="searchContentType" data-content-type="short"><span>ショート</span></label>
           </div>
         </div>
 

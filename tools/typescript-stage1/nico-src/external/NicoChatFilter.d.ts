@@ -10,6 +10,7 @@ export interface NicoChatFilterOptions {
     wordRegFilter?: string;
     wordRegFilterFlags?: string;
     compositeRules?: unknown;
+    useEngineV2?: boolean;
     enableFilter?: boolean;
     fork0?: boolean;
     fork1?: boolean;
@@ -130,11 +131,50 @@ declare class NicoChatFilter extends Emitter {
     displayRevision: number;
     _compositeRevision: number | undefined;
     _compositeLegacy: ((chat: NicoFilterEvaluatedChat) => boolean) | undefined;
+    _compositeV2: unknown;
+    _useEngineV2: boolean;
+    _presetRules: {
+        rules: unknown[];
+        lists: unknown[];
+    } | null;
+    _presetRulesKey: string | undefined;
+    _compositeVideo: Record<string, unknown> | null;
+    _compositeDuration: number | null;
     constructor(params: NicoChatFilterOptions);
     get hasActiveCompositeRules(): boolean;
     get compositeRevision(): number;
     get compositeRules(): any;
     set compositeRules(value: any);
+    get useEngineV2(): boolean;
+    set useEngineV2(value: boolean);
+    /** Task1159: プリセットのルール（v2 の形）。null なら上級者設定の複合NG（v1）を v2 に移して使う */
+    setPresetRules(rules: unknown[] | null, lists?: unknown[]): void;
+    get presetRules(): {
+        rules: unknown[];
+        lists: unknown[];
+    } | null;
+    /** Task1160: 動画の条件（タグ・チャンネル・ジャンル・タイトル・投稿日時）と長さ。複合NG v2 の「動画の条件」「終わりまでの秒数」に使う */
+    setVideoContext(video: Record<string, unknown> | null, duration?: unknown): void;
+    /** Task1160: NGモードの画面（packages/ng-rules の NgPanel）に渡す、今の判定の材料 */
+    panelContext(): {
+        chats: NicoFilterSourceChat[];
+        videoId: string;
+        baselines: WeakMap<NicoFilterSourceChat, NicoCompositeDisplayState>;
+        video: Record<string, unknown> | null;
+        duration: number | null;
+        enabled: boolean;
+        legacyPredicate: (chat: NicoFilterEvaluatedChat) => boolean;
+        sharedPredicate: (chat: NicoFilterEvaluatedChat) => boolean;
+        legacyReason: (chat: NicoFilterEvaluatedChat) => string | null;
+    };
+    /** Task1160: プリセットの外の一覧のどれで隠れたか（NGモードの理由の表示用） */
+    _legacyReasonFunc(): (chat: NicoFilterEvaluatedChat) => string | null;
+    _usesV2(): boolean;
+    _compositeHasAuthors(): boolean;
+    /** Task1159: 今の動画で隠れているコメントの数（複合NGの計算をしていない時は null） */
+    get hiddenCount(): number | null;
+    _compositeV2Program(): unknown;
+    _project(chats: NicoFilterSourceChat[], legacy: ((chat: NicoFilterEvaluatedChat) => boolean) | undefined, seed?: Map<string, unknown> | null): NicoCompositeProjectionOutput;
     _invalidateComposite(): void;
     _compositeKey(chat: NicoFilterSourceChat): NicoCompositeAuthorKey;
     _registerCompositeAuthor(chat: NicoFilterSourceChat): NicoCompositeAuthorKey;
@@ -211,8 +251,8 @@ declare class NicoChatFilter extends Emitter {
     get commandFilterList(): string | string[];
     set sharedNgLevel(level: string);
     get sharedNgLevel(): string;
-    getFilterFunc(): (chat: NicoFilterEvaluatedChat) => boolean;
-    _getNgFilterFunc(): (chat: NicoFilterEvaluatedChat) => boolean;
+    getFilterFunc(skipShared?: boolean): (chat: NicoFilterEvaluatedChat) => boolean;
+    _getNgFilterFunc(skipShared?: boolean): (chat: NicoFilterEvaluatedChat) => boolean;
     applyFilter(nicoChatArray: NicoFilterEvaluatedChat[], prepared?: Map<NicoFilterSourceChat, NicoCompositeDisplayState> | false): NicoFilterEvaluatedChat[];
     isSafe(nicoChat: NicoFilterEvaluatedChat): boolean;
     _buildFilterReg(filterList: string[]): RegExp | null;

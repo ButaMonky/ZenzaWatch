@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.516-task1153
+// @version        2.7.524-task1162
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-01 17:15Z 22fb1832
+// build: 2026-12-05 08:53Z 3c85a1bd
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2088,7 +2088,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -3697,7 +3697,11 @@ class ModernAdvancedSettingsModel {
 										}],
 								['commentLayerOpacity', 'コメントの透明度', slider(0, 1)],
 								['commentLayer.easyCommentOpacity', 'かんたんコメントの透明度', slider(0, 1)],
-								['commentLayer.aiCommentOpacity', 'AIコメントの透明度', slider(0, 1)]
+								['commentLayer.aiCommentOpacity', 'AIコメントの透明度', slider(0, 1)],
+								['commentLayer.mineBorder', '自分のコメントに枠を付ける', { type: 'boolean',
+												description: 'オンにすると、自分が書いたコメントを黄色い枠で囲んで流します（初期値）。オフにすると枠を付けず、ほかのコメントと同じ見た目で流します。' }],
+								['commentLayer.nicoruBorder', 'ニコったコメントに枠を付ける', { type: 'boolean',
+												description: 'オンにすると、自分がニコったコメントを橙の枠で囲んで流します（初期値）。オフにすると枠を付けません。' }]
 						]),
 						...group('コメント表示', 'コメント一覧', [
 								['enableCommentPanel', 'コメント一覧を表示'],
@@ -3762,7 +3766,12 @@ class ModernAdvancedSettingsModel {
 						]),
 						...group('NG・表示対象', '複合NGルール（上級者向け）', [
 								['ngComposite.rules', '複合NG・置換ルール', { type: 'composite-ng',
-												description: '複数の条件をAND/OR/NOTで組み合わせ、コメントの非表示・置換・装飾解除などを設定します。詳細説明は画面内で開けます。' }]
+												description: '複数の条件をAND/OR/NOTで組み合わせ、コメントの非表示・置換・装飾解除などを設定します。詳細説明は画面内で開けます。' }],
+								['ngComposite.presetTags', 'タグでNGのプリセットを自動で切り替える', { type: 'textarea',
+												description: '動画のタグに合わせて、右下の NG ボタンのプリセットを自動で切り替えます。1行に「プリセット名: タグ タグ」と書きます（例：「ネタバレ防止: ゲーム 実況プレイ動画」）。上の行ほど優先します。プリセット名は 通常・静かに見る・ネタバレ防止・職人コメントを残す です。自分で選んだプリセットと同じ時は切り替えません。' }],
+								['ngComposite.engineV2', '新しいNGの計算を使う（試験中）', {
+												description: '複合NGの判定を、作り直し中の新しい計算（v2）で行います。ルールはそのままで、今までと同じ結果になるかを確かめるための設定です。新しい計算では「守る→隠す→見た目を変える」の順に判定するため、「置き換えたあとの文で隠す」ような組み合わせは、置き換える前の文で判定されます。おかしいと思ったらオフに戻してください。'
+										}]
 						]),
 						...group('NG・表示対象', 'コメント種別', [
 								['filter.fork0', '通常コメントを表示'],
@@ -3893,8 +3902,8 @@ class ModernAdvancedSettingsModel {
 						]),
 						...group('プレイリスト・検索', '検索', [
 								['videoSearch.selectContentType', '検索対象', {
-												...select([['long', '通常動画'], ['short', 'ショート']]),
-												description: '検索欄の「検索対象」と共通の設定です。ショートではニコニコのショート動画だけを検索します。短い通常動画を検索する設定ではありません。ショート検索では「再生中の動画の投稿者の動画のみ」は利用できません。'
+												...select([['long', '通常動画'], ['short', 'ショート'], ['both', '通常動画とショート']]),
+												description: '検索欄の「動画」「ショート」と共通の設定です。ショートではニコニコのショート動画だけを検索します。短い通常動画を検索する設定ではありません。両方を選ぶと、それぞれ検索して合わせます。ショートを含む検索では「再生中の動画の投稿者の動画のみ」は利用できません。'
 										}],
 								['videoSearch.wordCountMode', '検索候補のヒット件数を取得するタイミング', {
 												...select([
@@ -4055,7 +4064,7 @@ class ModernAdvancedSettingsModel {
 				}
 				if (key.startsWith('filter.') || ['wordFilter', 'wordRegFilter',
 						'wordRegFilterFlags', 'userIdFilter', 'userIdWhitelist', 'commandFilter', 'sharedNgLevel',
-						'removeNgMatchedUser', 'ngComposite.rules'].includes(key)) {
+						'removeNgMatchedUser', 'ngComposite.rules', 'ngComposite.engineV2', 'ngComposite.presetTags'].includes(key)) {
 						return 'enableFilter';
 				}
 				const direct = {
@@ -14256,10 +14265,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.516-task1153';
+    var VER = '2.7.524-task1162';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-01 17:15Z 22fb1832';
+    var BUILD = '2026-12-05 08:53Z 3c85a1bd';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -15297,6 +15306,15 @@ const SHORTCUT_ACTIONS = [
 		{ id: 'SERIES_PREV', category: 'シリーズ', label: 'シリーズの前の動画へ',
 				description: '今の動画のシリーズの前の動画を開きます。プレイリストや別のタブに左右されません。',
 				defaultKey: 0, command: 'playSeriesPrevious' },
+		{ id: 'NG_PRESET_NEXT', category: 'コメント', label: 'NGのプリセットを次へ切り替え',
+				description: 'NGのプリセットを、順番に切り替えます。',
+				defaultKey: 0, command: 'ng-presetNext' },
+		{ id: 'NG_PANEL_TOGGLE', category: 'コメント', label: 'NGモードを開く／閉じる',
+				description: '右下の NG ボタンと同じく、コメントの一覧を見ながら NG を設定するパネルを開きます。',
+				defaultKey: 0, command: 'ng-togglePanel' },
+		{ id: 'NG_TEMPORARY_OFF', category: 'コメント', label: 'NGを一時的に全部切る／戻す',
+				description: 'NGワード・NG共有・複合NGを、この動画の間だけ全部切ります。もう一度押すと戻します。',
+				defaultKey: 0, command: 'ng-toggleTemporaryOff' },
 		{ id: 'TOGGLE_LIKE', category: '再生', label: 'いいね！ ON/OFF',
 				defaultKey: 0, command: 'toggle-like' },
 		{ id: 'PLAYLIST_SHUFFLE', category: 'プレイリスト', label: 'プレイリストをシャッフル',
@@ -18426,6 +18444,10 @@ const Config = (() => {
 				commandFilter: '',
 				removeNgMatchedUser: false, // NGにマッチしたユーザーのコメント全部消す
 				'ngComposite.rules': [], // 上級者向け複合NG・置換（初期状態は既存挙動のまま）
+				'ngComposite.engineV2': false,
+				'ngComposite.store': null,
+				'ngComposite.history': [],
+				'ngComposite.presetTags': '',
 				'filter.fork0': true, // 通常コメント
 				'filter.fork1': true, // 投稿者コメント
 				'filter.fork2': true, // かんたんコメント
@@ -18494,6 +18516,8 @@ const Config = (() => {
 				'commentLayer.enableSlotLayoutEmulation': false,
 				'commentLayer.maxDisplayComment': CommentDisplayBudget.DEFAULT,
 				'commentLayer.protectCA': true,
+				'commentLayer.mineBorder': true, // Task1161: 自分のコメントに黄色い枠を付ける（大百科 2641）
+				'commentLayer.nicoruBorder': true, // Task1162: ニコったコメントに橙の枠を付ける
 				'commentLayer.motionFrameRate': 'auto',
 				'commentLayer.denseFrameRate': '30',
 				'commentLayer.ownerCommentShadowColor': '#008800', // 投稿者コメントの影の色
@@ -18691,8 +18715,12 @@ const Config = (() => {
 				Object.defineProperty(data, 'setItem', { value: (key, value) => { data[key] = String(value); } });
 				return data;
 		};
+		const NG_LIST_KEYS = ['wordFilter', 'userIdFilter', 'commandFilter'];
 		const config = DataStorage.create(DEFAULT_CONFIG, {
 				normalizeImport: (key, value) => {
+						if (NG_LIST_KEYS.includes(key) && Array.isArray(value) && value.every(item => typeof item === 'string')) {
+								return value.join('\n');
+						}
 						if (['videoSearch.f_range', 'videoSearch.l_range'].includes(key) &&
 								typeof value === 'string' && /^[0-9]+$/.test(value)) {
 								return Number(value);
@@ -18756,6 +18784,21 @@ const Config = (() => {
 						if (key.startsWith('sceneSearch.')) {
 								return false;
 						}
+						if (key === 'ngComposite.engineV2') {
+								return typeof value === 'boolean';
+						}
+						if (key === 'ngComposite.store') {
+								const v = value;
+								return v === null || (!!v && typeof v === 'object' && !Array.isArray(v) && v.version === 1 &&
+										Array.isArray(v.presets) && Array.isArray(v.rules) && Array.isArray(v.lists) && typeof v.activePresetId === 'string' &&
+										JSON.stringify(v).length <= 262144);
+						}
+						if (key === 'ngComposite.history') {
+								return Array.isArray(value) && value.length <= 10;
+						}
+						if (key === 'ngComposite.presetTags') {
+								return typeof value === 'string' && value.length <= 4000;
+						}
 						if (key === 'ngComposite.rules') {
 								return typeof NgCompositeRules !== 'undefined' ? NgCompositeRules.validate(value) :
 										Array.isArray(value) && value.length === 0;
@@ -18813,7 +18856,7 @@ const Config = (() => {
 								'videoInfo.ownerVideoKindsStyle': ['row', 'stack', 'square', 'shape', 'below', 'off'],
 								'videoSearch.videoIdSuggestMode': ['merged', 'side', 'delayed'],
 								'videoSearch.wordCountMode': ['on-demand', 'auto', 'off'],
-								'videoSearch.selectContentType': ['long', 'short'],
+								'videoSearch.selectContentType': ['long', 'short', 'both'],
 								'playlist.prefetchAhead.notify': ['off', 'journal', 'popup'],
 								'playlist.prefetchAhead.order': ['playlist,related,description', 'playlist,description,related',
 										'related,playlist,description', 'related,description,playlist',
@@ -18829,7 +18872,7 @@ const Config = (() => {
 						if (key === CommentDisplayBudget.CONFIG_KEY) {
 								return CommentDisplayBudget.isValidLimit(value);
 						}
-						if (key === 'commentLayer.protectCA') {
+						if (key === 'commentLayer.protectCA' || key === 'commentLayer.mineBorder' || key === 'commentLayer.nicoruBorder') {
 								return typeof value === 'boolean';
 						}
 						if (key === 'playlist.maxItems') {
@@ -18973,8 +19016,22 @@ const Config = (() => {
 								data[key] = this.getValue(key);
 						}
 				}
+				for (const key of NG_LIST_KEYS) {
+						if (Array.isArray(data[key])) {
+								data[key] = data[key].map(String).join('\n');
+						}
+				}
 				return data;
 		};
+		for (const key of NG_LIST_KEYS) {
+				const value = typeof config.getValue === 'function' ? config.getValue(key) : undefined;
+				if (Array.isArray(value)) {
+						try {
+								config.setValue(key, value.map(String).join('\n'));
+						}
+						catch (_) { /* 読み込み時は失敗しても続ける */ }
+				}
+		}
 		return config;
 })();
 Config.exportConfig = () => Config.export();
@@ -21462,7 +21519,7 @@ const nicoUtil = {
 				const large = nicoUtil.hasLargeThumbnail(videoId) ? '.L' : '';
 				return fileId >= 35374758 ?
 						`https://nicovideo.cdn.nimg.jp/thumbnails/${fileId}/${fileId}.L` :
-						`https://tn.smilevideo.jp/smile?i=${fileId}.${large}`;
+						`https://nicovideo.cdn.nimg.jp/thumbnails/${fileId}/${fileId}${large}`;
 		},
 		getWatchId: (url) => {
 				try {
@@ -33055,6 +33112,16 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
 				static cacheStorage;
 				static CACHE_EXPIRE_TIME = 24 * 60 * 60 * 1000;
 				static async search(word, params) {
+						{
+								const p = ((word && word.searchWord) ? word : params);
+								if (p?.selectContentType === 'both') {
+										return NicoSearchApiV2Loader.searchBoth(type => {
+												const typed = Object.assign({}, p, { selectContentType: type });
+												return (word && word.searchWord) ?
+														NicoSearchApiV2Loader.search(typed) : NicoSearchApiV2Loader.search(word, typed);
+										}, p, 100);
+								}
+						}
 						const searchWord = (word && word.searchWord) ? word.searchWord : word;
 						const searchParams = (word && word.searchWord) ? word : (params || {});
 						if (searchParams.selectContentType === 'short') {
@@ -33142,6 +33209,9 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
 				}
 				static async searchMore(word, params, maxLimit = 300, isCurrent) {
 						ensureCurrent(isCurrent);
+						if (params?.selectContentType === 'both') {
+								return NicoSearchApiV2Loader.searchBoth(type => NicoSearchApiV2Loader.searchMore(word, Object.assign({}, params, { selectContentType: type }), maxLimit, isCurrent), params, maxLimit, isCurrent);
+						}
 						if (params?.selectContentType === 'short') {
 								if (!NicoSearchNvapi.canHandle(params)) {
 										throw new Error('ショート検索では投稿者・コメント数による絞り込みは利用できません');
@@ -33179,6 +33249,73 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
 								result.unappliedConditions = unapplied;
 						}
 						return result;
+				}
+				static async searchBoth(run, params = {}, maxLimit = 300, isCurrent) {
+						const long = await run('long');
+						ensureCurrent(isCurrent);
+						let short = null;
+						try {
+								short = await run('short');
+						}
+						catch (e) {
+								if (e === SEARCH_SUPERSEDED) {
+										throw e;
+								}
+								window.console.warn('ショートの検索に失敗したため、通常動画だけにします', e);
+						}
+						ensureCurrent(isCurrent);
+						const limit = Math.max(1, parseInt(maxLimit, 10) || 300);
+						const longList = (long && long.list) || [];
+						const shortList = (short && short.list) || [];
+						const FIELD = { f: 'first_retrieve', registeredAt: 'first_retrieve', v: 'view_counter', viewCount: 'view_counter',
+								r: 'num_res', commentCount: 'num_res', m: 'mylist_counter', mylistCount: 'mylist_counter',
+								likeCount: 'like_counter', l: 'length_seconds', duration: 'length_seconds' };
+						const field = FIELD[String(params.sort || '')];
+						const desc = !(params.order === 'a' || params.order === 'asc');
+						const valueOf = (item) => {
+								const v = item?.[field];
+								if (field === 'first_retrieve') {
+										const t = Date.parse(String(v || ''));
+										return Number.isFinite(t) ? t : 0;
+								}
+								const n = Number(v);
+								return Number.isFinite(n) ? n : 0;
+						};
+						const seen = new Set();
+						const merged = [];
+						const push = (item) => {
+								const id = String(item?.id || '');
+								if (!id || seen.has(id)) {
+										return;
+								}
+								seen.add(id);
+								merged.push(item);
+						};
+						if (field) {
+								longList.concat(shortList).map((item, index) => ({ item, index }))
+										.sort((a, b) => (desc ? valueOf(b.item) - valueOf(a.item) : valueOf(a.item) - valueOf(b.item)) || a.index - b.index)
+										.forEach(({ item }) => push(item));
+						}
+						else {
+								for (let i = 0; i < Math.max(longList.length, shortList.length); i++) {
+										if (i < longList.length) {
+												push(longList[i]);
+										}
+										if (i < shortList.length) {
+												push(shortList[i]);
+										}
+								}
+						}
+						const unapplied = new Set(((long && long.unappliedConditions) || []).filter((key) => key !== 'selectContentType'));
+						if (!short) {
+								unapplied.add('selectContentType');
+						}
+						return Object.assign({}, long, {
+								count: Number(long?.count || 0) + Number(short?.count || 0),
+								list: merged.slice(0, limit),
+								engine: short ? 'both' : long?.engine,
+								unappliedConditions: Array.from(unapplied)
+						});
 				}
 				static async searchByOwner(word, params = {}, maxLimit = 300, isCurrent) {
 						ensureCurrent(isCurrent);
@@ -41019,6 +41156,7 @@ class NicoVideoPlayer extends Emitter {
 								userIdWhitelist: conf.props.userIdWhitelist,
 								commandFilter: conf.props.commandFilter,
 								compositeRules: conf.props['ngComposite.rules'],
+								useEngineV2: conf.props['ngComposite.engineV2'] === true,
 								removeNgMatchedUser: conf.props.removeNgMatchedUser,
 								fork0: conf.props['filter.fork0'],
 								fork1: conf.props['filter.fork1'],
@@ -45582,6 +45720,7 @@ class VideoControlBar extends Emitter {
 						}
 						this._onSeekBarMouseDown(e);
 				});
+				this._initNgMenuButton();
 				global.emitter.on('hideHover', () => {
 						this._hideMenu();
 						this._commentPreview.hide();
@@ -46162,6 +46301,38 @@ class VideoControlBar extends Emitter {
 				this._bufferStart = 0;
 				this._bufferEnd = 0;
 				cssUtil.setProps([this._bufferRange, '--buffer-range-scale', 0]);
+		}
+		updateNgMenu(html, state) {
+				const [view] = this._$view;
+				const button = view?.querySelector('.ngMenuButton');
+				if (!button) {
+						return;
+				}
+				const menu = button.querySelector('.ngSelectMenu');
+				if (menu) {
+						menu.innerHTML = html;
+				}
+				const preset = state?.presets?.find((p) => p.id === state.effectivePresetId);
+				button.classList.toggle('is-ngOff', !state?.enabled || !!state?.temporaryOff);
+				button.classList.toggle('is-ngPreset', !!state && state.effectivePresetId !== 'normal');
+				const tooltip = button.querySelector('.tooltip');
+				if (tooltip) {
+						tooltip.textContent = state?.temporaryOff ? 'NG：一時的に全部切っています（右クリックで戻す）' :
+								`NGモードを開く（プリセット：${preset ? preset.name : '通常'}・右クリックで一時的に全部切る）`;
+				}
+		}
+		_initNgMenuButton() {
+				const [view] = this._$view;
+				const button = view?.querySelector('.ngMenuButton');
+				if (!button || button.dataset.ngReady) {
+						return;
+				}
+				button.dataset.ngReady = '1';
+				button.addEventListener('contextmenu', (e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						util.dispatchCommand(button, 'ng-toggleTemporaryOff');
+				});
 		}
 		_hideMenu() {
 				document.body.focus();
@@ -46786,6 +46957,47 @@ startup.add('VideoControlBar:style', () => {
 	}
 	.screenModeMenu:focus-within .tooltip {
 		display: none;
+	}
+	/* Task1159: 右下の NG ボタンとメニュー */
+	.ngMenuButton .controlButtonInner {
+		font-size: 12px;
+		font-weight: bold;
+		letter-spacing: -0.5px;
+	}
+	.ngMenuButton.is-ngPreset .controlButtonInner {
+		color: var(--zt-accent, #ffd23f);
+	}
+	.ngMenuButton.is-ngOff .controlButtonInner {
+		opacity: 0.45;
+		text-decoration: line-through;
+	}
+	.ngSelectMenu {
+		width: 230px;
+		padding: 4px 6px;
+		font-size: 12px;
+		line-height: 16px;
+		white-space: normal;
+		text-align: left;
+	}
+	.ngSelectMenu ul.ngMenu-levels {
+		display: flex;
+		gap: 2px;
+	}
+	.ngSelectMenu ul.ngMenu-levels li {
+		flex: 1 1 0;
+		text-align: center;
+		padding: 2px 0 !important;
+	}
+	.ngSelectMenu li small {
+		margin-left: 4px;
+		color: var(--zt-text-2, #bbb);
+	}
+	.ngSelectMenu li.selected > span {
+		color: var(--zt-accent, #ffd23f);
+	}
+	.ngSelectMenu .ngMenu-count {
+		margin: 4px 2px;
+		color: var(--zt-text-2, #bbb);
 	}
 	.screenModeSelectMenu {
 		width: 148px;
@@ -47542,6 +47754,10 @@ VideoControlBar.__tpl__ = (`
 			</div>
 			<div class="controlItemContainer right">
 				<div class="scalingUI">
+					<div class="ngMenuButton controlButton" data-command="ng-togglePanel">
+						<div class="controlButtonInner" aria-hidden="true">NG</div>
+						<div class="tooltip">NGモードを開く（右クリックで一時的に全部切る）</div>
+					</div>
 					<button type="button" class="commentHistorySwitch controlButton" data-command="toggle-commentHistoryPanel" aria-label="コメント増量" aria-expanded="false">
 						<span class="controlButtonInner">${ZenzaCommentHistoryCore.HISTORY_ICON}</span>
 						<span class="tooltip">コメント増量</span>
@@ -50850,6 +51066,740 @@ class NicoChatCss3View {
 	}
 }
 // already required
+const NG_V2_COLORS = Object.freeze({
+		white: '#FFFFFF', red: '#FF0000', pink: '#FF8080', orange: '#FFC000',
+		yellow: '#FFFF00', green: '#00FF00', cyan: '#00FFFF', blue: '#0000FF',
+		purple: '#C000FF', black: '#000000', white2: '#CCCC99',
+		niconicowhite: '#CCCC99', red2: '#CC0033', truered: '#CC0033',
+		pink2: '#FF33CC', orange2: '#FF6600', passionorange: '#FF6600',
+		yellow2: '#999900', madyellow: '#999900', green2: '#00CC66',
+		elementalgreen: '#00CC66', cyan2: '#00CCCC', blue2: '#3399FF',
+		marineblue: '#3399FF', purple2: '#6633CC', nobleviolet: '#6633CC',
+		black2: '#666666'
+});
+class NgRulesV2 {
+		static setRegexSafety(fn) { NgRulesV2._regexSafety = typeof fn === 'function' ? fn : null; }
+		static isSafeRegex(pattern, flags = 'i') {
+				const fn = NgRulesV2._regexSafety;
+				try {
+						return !!fn && fn(pattern, flags);
+				}
+				catch (_) {
+						return false;
+				}
+		}
+		static get COLORS() { return NG_V2_COLORS; }
+		static get MAX_REGEX_INPUT() { return 2048; }
+		static validFlags(flags) {
+				return typeof flags === 'string' && /^[imsu]*$/.test(flags) && new Set(flags).size === flags.length;
+		}
+		static color(value) {
+				if (typeof value !== 'string') {
+						return null;
+				}
+				const key = value.toLowerCase();
+				if (Object.prototype.hasOwnProperty.call(NG_V2_COLORS, key)) {
+						return NG_V2_COLORS[key];
+				}
+				return /^#[0-9a-f]{6}$/i.test(value) ? value.toUpperCase() : null;
+		}
+		static number(value) {
+				if (typeof value === 'number') {
+						return Number.isFinite(value) ? value : null;
+				}
+				if (typeof value === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) {
+						const n = Number(value);
+						return Number.isFinite(n) ? n : null;
+				}
+				return null;
+		}
+		static commandColor(cmd, base) {
+				let value = NgRulesV2.color(base) || '#FFFFFF';
+				for (const token of String(cmd || '').toLowerCase().split(/\s+/)) {
+						if (Object.prototype.hasOwnProperty.call(NG_V2_COLORS, token)) {
+								value = NG_V2_COLORS[token];
+						}
+						else if (/^#[a-f0-9]{6}$/i.test(token)) {
+								value = token.toUpperCase();
+						}
+				}
+				return value;
+		}
+		static nicoru(s) {
+				if (s.nicoruKnown === false || s.nicoru === null || s.nicoru === undefined) {
+						return null;
+				}
+				const value = NgRulesV2.number(s.nicoru);
+				return value !== null && value >= 0 ? value : null;
+		}
+		static get VERSION() { return 2; }
+		static get KINDS() { return ['protect', 'hide', 'change']; }
+		static get NUMBER_FIELDS() {
+				return ['nicoru', 'score', 'time', 'timeFromEnd', 'length', 'lines', 'repeat', 'postedDays', 'videoDay',
+						'sameText', 'userComments', 'density'];
+		}
+		static get BOOL_FIELDS() { return ['anonymous', 'ca', 'mine', 'premium', 'decorated', 'nicoruKnown']; }
+		static get TEXT_FIELDS() {
+				return ['text', 'cmd', 'color', 'size', 'position', 'font', 'user', 'fork', 'videoTag', 'videoChannel', 'videoGenre', 'videoTitle'];
+		}
+		static get FIELDS() { return [...NgRulesV2.TEXT_FIELDS, ...NgRulesV2.NUMBER_FIELDS, ...NgRulesV2.BOOL_FIELDS]; }
+		static get TEXT_OPS() { return ['contains', 'equals', 'notEquals', 'starts', 'ends', 'regex', 'list']; }
+		static get NUMBER_OPS() { return ['gte', 'lte', 'equals']; }
+		static get EFFECTS() { return ['size', 'color', 'opacity', 'stripCommands', 'replace', 'mask', 'truncate', 'removeNewlines']; }
+		static get LIMITS() {
+				return Object.freeze({ rules: 200, conditions: 100, depth: 4, lists: 50, listEntries: 2000, value: 1000, effects: 10 });
+		}
+		static get DECORATION_COMMANDS() { return ['full', 'ender', 'patissier', 'mincho', 'gothic', 'defont', 'live', 'invisible']; }
+		static fromV1(rules) {
+				if (!Array.isArray(rules)) {
+						return null;
+				}
+				const v1 = JSON.parse(JSON.stringify(rules));
+				const cond = (node) => {
+						if (node.kind === 'group') {
+								return { id: node.id, mode: node.mode === 'any' ? 'any' : 'all', nodes: node.nodes.map(cond) };
+						}
+						const out = { id: node.id, field: node.field, op: node.cmp, value: String(node.value), not: !!node.not };
+						if (node.field === 'regex') {
+								out.field = 'text';
+								out.op = 'regex';
+						}
+						if (node.field === 'vpos') {
+								out.field = 'time';
+						}
+						if (node.field === 'video') {
+								out.field = 'videoId';
+						}
+						return out;
+				};
+				const ordered = v1.filter(r => r.phase === 'before').concat(v1.filter(r => r.phase !== 'before'));
+				return ordered.map(r => {
+						let when = cond(r.conditions);
+						if (r.scope && r.scope !== 'any') {
+								when = { id: r.id + ':scope', mode: 'all', nodes: [{ id: r.id + ':fork', field: 'fork', op: 'equals', value: r.scope }, when] };
+						}
+						const rule = { id: r.id, name: r.name, enabled: r.enabled, kind: 'hide', when };
+						if (r.exemptNicoru) {
+								const nodes = [{ id: r.id + ':nicoru', field: 'nicoru', op: 'gte', value: String(r.nicoruMin) }];
+								if (r.unknownPolicy === 'skip') {
+										nodes.push({ id: r.id + ':unknown', field: 'nicoruKnown', op: 'equals', value: 'false' });
+								}
+								rule.unless = { id: r.id + ':unless', mode: 'any', nodes };
+						}
+						if (r.action === 'hideAuthor') {
+								rule.hideAuthor = true;
+								rule.keepUnlessOnAuthorHide = !!r.keepProtectedOnAuthorHide;
+						}
+						else if (r.action !== 'hide') {
+								rule.kind = 'change';
+								const e = [];
+								if (r.action === 'replace') {
+										e.push({ type: 'replace', pattern: r.pattern, replacement: r.replacement, regex: !!r.regexReplace, flags: r.flags });
+								}
+								if (r.action === 'strip') {
+										e.push({ type: 'stripCommands', commands: r.strip.slice() });
+								}
+								if (r.action === 'normalize') {
+										if (r.normalizeSize !== 'keep') {
+												e.push({ type: 'size', to: r.normalizeSize });
+										}
+										if (r.normalizeColor !== 'keep') {
+												e.push({ type: 'color', to: r.normalizeColor });
+										}
+								}
+								if (r.action === 'dim') {
+										e.push({ type: 'opacity', percent: r.dim });
+								}
+								if (r.action === 'mask') {
+										e.push({ type: 'mask', text: r.mask });
+								}
+								rule.effects = e;
+						}
+						return rule;
+				});
+		}
+		static ruleError(rule, lists = []) {
+				const L = NgRulesV2.LIMITS;
+				const r = rule;
+				if (!r || typeof r !== 'object') {
+						return 'ルールの形が正しくありません';
+				}
+				if (typeof r.id !== 'string' || !r.id || r.id.length > 80) {
+						return 'ルールの識別子が正しくありません';
+				}
+				if (typeof r.name !== 'string' || r.name.length > 90) {
+						return 'ルールの名前が長すぎます';
+				}
+				if (typeof r.enabled !== 'boolean') {
+						return 'オン・オフの値が正しくありません';
+				}
+				if (!NgRulesV2.KINDS.includes(r.kind)) {
+						return '動き（守る・隠す・見た目）が正しくありません';
+				}
+				if (r.expiresAt != null && !Number.isFinite(r.expiresAt)) {
+						return '有効期限が正しくありません';
+				}
+				let count = 0, error = null;
+				const listNames = new Set(lists.map(l => l.name));
+				const walk = (node, depth) => {
+						if (error) {
+								return false;
+						}
+						if (!node || typeof node !== 'object') {
+								error = '条件の形が正しくありません';
+								return false;
+						}
+						if (Array.isArray(node.nodes)) {
+								if (!['all', 'any', 'none'].includes(node.mode)) {
+										error = 'まとまりの種類が正しくありません';
+										return false;
+								}
+								if (depth >= L.depth) {
+										error = `まとまりの入れ子は${L.depth}段までです`;
+										return false;
+								}
+								if (!node.nodes.length) {
+										error = '空のまとまりがあります';
+										return false;
+								}
+								return node.nodes.every((n) => walk(n, depth + 1));
+						}
+						if (++count > L.conditions) {
+								error = `条件は1つのルールに${L.conditions}個までです`;
+								return false;
+						}
+						const e = NgRulesV2.condError(node, listNames);
+						if (e) {
+								error = e;
+								return false;
+						}
+						return true;
+				};
+				if (!r.when || !Array.isArray(r.when.nodes)) {
+						return '条件がありません';
+				}
+				walk(r.when, 0);
+				if (!error && r.unless) {
+						walk(r.unless, 0);
+				}
+				if (error) {
+						return error;
+				}
+				if (r.kind === 'change') {
+						if (!Array.isArray(r.effects) || !r.effects.length) {
+								return '見た目の効果がありません';
+						}
+						if (r.effects.length > L.effects) {
+								return `効果は${L.effects}個までです`;
+						}
+						for (const effect of r.effects) {
+								const e = NgRulesV2.effectError(effect);
+								if (e) {
+										return e;
+								}
+						}
+				}
+				return null;
+		}
+		static condError(node, listNames = new Set()) {
+				const { field, op } = node;
+				const value = typeof node.value === 'string' ? node.value : '';
+				if (!NgRulesV2.FIELDS.includes(field) && field !== 'videoId') {
+						return `「${field}」という条件はありません`;
+				}
+				if (!value.trim() || value.length > NgRulesV2.LIMITS.value) {
+						return '条件の値が空か、長すぎます';
+				}
+				if (NgRulesV2.NUMBER_FIELDS.includes(field)) {
+						if (!NgRulesV2.NUMBER_OPS.includes(op)) {
+								return '数の条件は「以上・以下・同じ」だけです';
+						}
+						if (NgRulesV2.number(value) === null) {
+								return '数を入れてください';
+						}
+						if (field === 'density' && !(Number(node.window) > 0 && Number(node.window) <= 60)) {
+								return '混み具合の秒数は1〜60秒です';
+						}
+						return null;
+				}
+				if (NgRulesV2.BOOL_FIELDS.includes(field)) {
+						return op === 'equals' && ['true', 'false'].includes(value) ? null : 'はい・いいえの条件の値が正しくありません';
+				}
+				if (!NgRulesV2.TEXT_OPS.includes(op)) {
+						return '文字の条件の比べ方が正しくありません';
+				}
+				if (op === 'list' && !listNames.has(value)) {
+						return `ことば集「${value}」がありません`;
+				}
+				if (op === 'regex') {
+						return NgRulesV2.regexError(value, node.flags || 'i', listNames);
+				}
+				return null;
+		}
+		static effectError(effect) {
+				const e = effect;
+				if (!e || !NgRulesV2.EFFECTS.includes(e.type)) {
+						return '見た目の効果の種類が正しくありません';
+				}
+				if (e.type === 'size' && !['medium', 'big', 'small'].includes(e.to)) {
+						return '大きさの値が正しくありません';
+				}
+				if (e.type === 'color' && !NgRulesV2.color(e.to)) {
+						return '色の値が正しくありません';
+				}
+				if (e.type === 'opacity' && !(Number.isFinite(e.percent) && e.percent >= 5 && e.percent <= 100)) {
+						return '濃さは5〜100%です';
+				}
+				if (e.type === 'stripCommands' && !(Array.isArray(e.commands) && e.commands.length && e.commands.every((c) => typeof c === 'string' && c.length <= 40))) {
+						return '外すコマンドが正しくありません';
+				}
+				if (e.type === 'replace') {
+						if (typeof e.pattern !== 'string' || !e.pattern || e.pattern.length > 160) {
+								return '置き換える文字が空か、長すぎます';
+						}
+						if (typeof e.replacement !== 'string' || e.replacement.length > 800) {
+								return '置き換え後の文字が長すぎます';
+						}
+						if (e.regex) {
+								return NgRulesV2.regexError(e.pattern, e.flags || 'g');
+						}
+				}
+				if (e.type === 'mask' && !(typeof e.text === 'string' && e.text.length <= 800)) {
+						return '伏せ字の文字が長すぎます';
+				}
+				if (e.type === 'truncate' && !(Number.isInteger(e.length) && e.length >= 1 && e.length <= 500)) {
+						return '切る文字数は1〜500です';
+				}
+				return null;
+		}
+		static regexError(pattern, flags = 'i', listNames = new Set()) {
+				if (!NgRulesV2.validFlags(flags.replace('g', ''))) {
+						return 'フラグは i・u・s・m だけです';
+				}
+				const names = [...pattern.matchAll(/\{([^{}\d,][^{}]*)\}/g)].map(m => m[1]);
+				for (const name of names) {
+						if (!listNames.has(name)) {
+								return `ことば集「${name}」がありません`;
+						}
+				}
+				const template = pattern.replace(/\{([^{}\d,][^{}]*)\}/g, '(?:x|xy)');
+				try {
+						new RegExp(template, flags.replace('g', ''));
+				}
+				catch (e) {
+						return '正規表現の書き方に誤りがあります（' + String(e.message || e).replace(/^Invalid regular expression: /, '') + '）';
+				}
+				if (!NgRulesV2.isSafeRegex(template, flags.replace(/[gsm]/g, '') || 'i')) {
+						return 'この正規表現は時間がかかりすぎるおそれがあるため、今は使えません（繰り返しの中の繰り返しなど）';
+				}
+				return null;
+		}
+		static escape(s) { return s.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&'); }
+		static listSource(list) {
+				const parts = (list?.entries || []).map(line => String(line).trim()).filter(Boolean).map(line => {
+						const m = /^\/(.+)\/$/.exec(line);
+						return m && NgRulesV2.isSafeRegex(m[1], 'i') ? `(?:${m[1]})` : NgRulesV2.escape(line);
+				});
+				return parts.length ? parts.join('|') : '(?!)';
+		}
+		static compile(rules, lists = [], options = {}) {
+				const now = options.now ?? Date.now();
+				const errors = [];
+				const byName = new Map(lists.map(l => [l.name, l]));
+				const regexCache = new Map();
+				const regexOf = (source, flags) => {
+						const key = source + '\u0000' + flags;
+						let re = regexCache.get(key);
+						if (!re) {
+								re = new RegExp(source, flags);
+								regexCache.set(key, re);
+						}
+						return re;
+				};
+				const expand = (pattern) => pattern.replace(/\{([^{}\d,][^{}]*)\}/g, (_, name) => `(?:${NgRulesV2.listSource(byName.get(name))})`);
+				const list = Array.isArray(rules) ? rules.slice(0, NgRulesV2.LIMITS.rules) : [];
+				const active = [];
+				const needs = { sameText: false, userComments: false, density: new Set() };
+				for (const rule of list) {
+						const message = NgRulesV2.ruleError(rule, lists);
+						if (message) {
+								errors.push({ ruleId: String(rule?.id ?? ''), message });
+								continue;
+						}
+						if (!rule.enabled) {
+								continue;
+						}
+						if (rule.expiresAt != null && rule.expiresAt <= now) {
+								continue;
+						}
+						const prep = (node) => {
+								if (Array.isArray(node.nodes)) {
+										return { mode: node.mode, nodes: node.nodes.map(prep) };
+								}
+								const c = { ...node };
+								if (c.op === 'regex') {
+										c.re = regexOf(expand(c.value), (c.flags || 'i').replace('g', ''));
+								}
+								if (c.op === 'list') {
+										c.re = regexOf(NgRulesV2.listSource(byName.get(c.value)), 'i');
+								}
+								if (NgRulesV2.NUMBER_FIELDS.includes(c.field)) {
+										c.num = NgRulesV2.number(c.value);
+								}
+								if (c.field === 'sameText') {
+										needs.sameText = true;
+								}
+								if (c.field === 'userComments') {
+										needs.userComments = true;
+								}
+								if (c.field === 'density') {
+										needs.density.add(Number(c.window));
+								}
+								return c;
+						};
+						const effects = (rule.effects || []).map((e) => e.type === 'replace' && e.regex ?
+								{ ...e, re: regexOf(expand(e.pattern), (e.flags || 'g').includes('g') ? (e.flags || 'g') : (e.flags || '') + 'g') } : { ...e });
+						active.push({ ...rule, when: prep(rule.when), unless: rule.unless ? prep(rule.unless) : null, effects });
+				}
+				return Object.freeze({
+						version: 2,
+						rules: active,
+						protect: active.filter(r => r.kind === 'protect'),
+						hide: active.filter(r => r.kind === 'hide'),
+						change: active.filter(r => r.kind === 'change'),
+						hasAuthors: active.some(r => r.kind === 'hide' && r.hideAuthor),
+						needs, errors
+				});
+		}
+		static stateOf(chat, videoId = '') {
+				const p = chat.props || chat;
+				return {
+						text: String(chat.text || ''), cmd: String(chat.cmd || ''), color: chat.color || '#FFFFFF',
+						size: chat.size || 'medium', type: chat.type || 'naka',
+						opacity: Number.isFinite(chat.opacity) ? chat.opacity : 1,
+						nicoru: chat.nicoru, nicoruKnown: chat.nicoruKnown !== undefined ? chat.nicoruKnown : p.nicoruKnown,
+						userId: chat.userId || '', fork: chat.fork, score: chat.score, vpos: chat.vpos,
+						videoId: videoId || '', threadLabel: chat.threadLabel, isCA: !!chat.isCA,
+						date: Number(chat.date) || 0, isMine: !!chat.isMine,
+						isPremium: chat.isPremium === undefined ? null : !!chat.isPremium
+				};
+		}
+		static commandTokens(cmd) { return String(cmd || '').toLowerCase().split(/\s+/).filter(Boolean); }
+		static aggregate(rows, needs) {
+				const sameText = new Map(), userComments = new Map();
+				if (needs.sameText) {
+						for (const s of rows) {
+								sameText.set(s.text, (sameText.get(s.text) || 0) + 1);
+						}
+				}
+				if (needs.userComments) {
+						for (const s of rows) {
+								if (s.userId) {
+										userComments.set(s.userId, (userComments.get(s.userId) || 0) + 1);
+								}
+						}
+				}
+				const density = new Map();
+				if (needs.density.size) {
+						const times = rows.map(s => ({ s, t: Number(s.vpos) / 100 })).filter(x => Number.isFinite(x.t)).sort((a, b) => a.t - b.t);
+						for (const w of needs.density) {
+								const counts = new Map();
+								let lo = 0, hi = 0;
+								for (let i = 0; i < times.length; i++) {
+										while (times[lo].t < times[i].t - w) {
+												lo++;
+										}
+										while (hi + 1 < times.length && times[hi + 1].t <= times[i].t + w) {
+												hi++;
+										}
+										counts.set(times[i].s, hi - lo + 1);
+								}
+								density.set(w, counts);
+						}
+				}
+				return { sameText, userComments, density };
+		}
+		static fieldValue(c, s, ctx) {
+				const tokens = () => NgRulesV2.commandTokens(s.cmd);
+				switch (c.field) {
+						case 'text': return s.text;
+						case 'cmd': return s.cmd;
+						case 'color': return NgRulesV2.commandColor(s.cmd, s.color);
+						case 'size': return s.size;
+						case 'position': return s.type;
+						case 'font': return tokens().find(t => ['mincho', 'gothic', 'defont'].includes(t)) || 'defont';
+						case 'user': return s.userId;
+						case 'fork': return { 0: 'normal', 1: 'owner', 2: 'easy' }[s.fork] || 'other';
+						case 'videoId': return s.videoId;
+						case 'videoTag': return ctx.video?.tags || [];
+						case 'videoChannel': return ctx.video?.channelId ?? null;
+						case 'videoGenre': return ctx.video?.genre ?? null;
+						case 'videoTitle': return ctx.video?.title ?? null;
+						case 'nicoru': return NgRulesV2.nicoru(s);
+						case 'nicoruKnown': return NgRulesV2.nicoru(s) !== null;
+						case 'score': return s.score;
+						case 'time': {
+								const n = NgRulesV2.number(s.vpos);
+								return n === null ? null : n / 100;
+						}
+						case 'timeFromEnd': {
+								const n = NgRulesV2.number(s.vpos), d = Number(ctx.duration);
+								return n === null || !(d > 0) ? null : d - n / 100;
+						}
+						case 'length': return [...String(s.text)].length;
+						case 'lines': return String(s.text).split('\n').length;
+						case 'repeat': {
+								let best = 0, run = 0, prev = '';
+								for (const ch of String(s.text)) {
+										run = ch === prev ? run + 1 : 1;
+										prev = ch;
+										if (run > best) {
+												best = run;
+										}
+								}
+								return best;
+						}
+						case 'postedDays': return s.date > 0 ? (ctx.now / 1000 - s.date) / 86400 : null;
+						case 'videoDay': return s.date > 0 && ctx.video?.postedAt ? (s.date * 1000 - ctx.video.postedAt) / 86400000 : null;
+						case 'sameText': return ctx.agg.sameText.get(s.text) || 0;
+						case 'userComments': return s.userId ? ctx.agg.userComments.get(s.userId) || 0 : null;
+						case 'density': return ctx.agg.density.get(Number(c.window))?.get(s) ?? null;
+						case 'anonymous': return tokens().includes('184');
+						case 'ca': return s.isCA;
+						case 'mine': return s.isMine;
+						case 'premium': return s.isPremium;
+						case 'decorated': return tokens().some(t => NgRulesV2.DECORATION_COMMANDS.includes(t));
+				}
+				return null;
+		}
+		static matchCond(c, s, ctx) {
+				const actual = NgRulesV2.fieldValue(c, s, ctx);
+				if (actual === null || actual === undefined) {
+						return false;
+				} // 分からない時は、否定しても当たらない
+				let matched;
+				if (NgRulesV2.NUMBER_FIELDS.includes(c.field)) {
+						const a = Number(actual), b = c.num;
+						if (!Number.isFinite(a) || b === null) {
+								return false;
+						}
+						matched = c.op === 'gte' ? a >= b : c.op === 'lte' ? a <= b : a === b;
+				}
+				else if (NgRulesV2.BOOL_FIELDS.includes(c.field)) {
+						matched = String(!!actual) === c.value;
+				}
+				else if (Array.isArray(actual)) {
+						matched = actual.some(v => NgRulesV2.matchText(c, String(v), s));
+				}
+				else {
+						matched = NgRulesV2.matchText(c, String(actual), s);
+				}
+				return c.not ? !matched : matched;
+		}
+		static matchText(c, a, s) {
+				const b = c.field === 'color' ? NgRulesV2.color(c.value) || c.value : c.value;
+				if (c.re) {
+						if (a.length > NgRulesV2.MAX_REGEX_INPUT) {
+								return false;
+						}
+						c.re.lastIndex = 0;
+						return c.re.test(a);
+				}
+				if (c.field === 'cmd' && c.op === 'contains') {
+						const tokens = NgRulesV2.commandTokens(a), wanted = NgRulesV2.commandTokens(b);
+						return wanted.some(w => tokens.includes(w));
+				}
+				switch (c.op) {
+						case 'contains': return a.includes(b);
+						case 'starts': return a.startsWith(b);
+						case 'ends': return a.endsWith(b);
+						case 'notEquals': return a !== b;
+						default: return a === b;
+				}
+		}
+		static matchGroup(g, s, ctx) {
+				const test = (n) => Array.isArray(n.nodes) ? NgRulesV2.matchGroup(n, s, ctx) : NgRulesV2.matchCond(n, s, ctx);
+				if (g.mode === 'any') {
+						return g.nodes.some(test);
+				}
+				if (g.mode === 'none') {
+						return !g.nodes.some(test);
+				}
+				return g.nodes.every(test);
+		}
+		static ruleMatches(r, s, ctx) {
+				return NgRulesV2.matchGroup(r.when, s, ctx) && !(r.unless && NgRulesV2.matchGroup(r.unless, s, ctx));
+		}
+		static isColorToken(t) { return Object.prototype.hasOwnProperty.call(NG_V2_COLORS, t.toLowerCase()) || /^#[a-f\d]{6}$/i.test(t); }
+		static rewriteCommands(s, edit, colorChanged, sizeChanged) {
+				const tokens = edit(String(s.cmd || '').split(/\s+/).filter(Boolean));
+				s.cmd = tokens.join(' ');
+				if (colorChanged) {
+						s.color = NgRulesV2.commandColor(s.cmd, '#FFFFFF');
+				}
+				if (sizeChanged) {
+						const lower = tokens.map(t => t.toLowerCase());
+						s.size = lower.includes('big') ? 'big' : lower.includes('small') ? 'small' : 'medium';
+				}
+		}
+		static applyEffect(e, s) {
+				switch (e.type) {
+						case 'size':
+								NgRulesV2.rewriteCommands(s, t => {
+										const rest = t.filter(x => !['big', 'small'].includes(x.toLowerCase()));
+										return e.to === 'medium' ? rest : rest.concat(e.to);
+								}, false, true);
+								break;
+						case 'color': {
+								const white = String(NgRulesV2.color(e.to)) === '#FFFFFF';
+								NgRulesV2.rewriteCommands(s, t => {
+										const rest = t.filter(x => !NgRulesV2.isColorToken(x));
+										return white ? rest : rest.concat(e.to);
+								}, true, false);
+								break;
+						}
+						case 'opacity':
+								s.opacity *= e.percent / 100;
+								break;
+						case 'stripCommands': {
+								const excluded = new Set(e.commands.map(v => v.toLowerCase()));
+								const removed = String(s.cmd || '').split(/\s+/).filter(v => excluded.has(v.toLowerCase()));
+								if (!removed.length) {
+										break;
+								}
+								NgRulesV2.rewriteCommands(s, t => t.filter(v => !excluded.has(v.toLowerCase())), removed.some(t => NgRulesV2.isColorToken(t)), removed.some(t => ['big', 'small'].includes(t.toLowerCase())));
+								break;
+						}
+						case 'mask':
+								s.text = e.text;
+								break;
+						case 'truncate': {
+								const chars = [...String(s.text)];
+								if (chars.length > e.length) {
+										s.text = chars.slice(0, e.length).join('') + '…';
+								}
+								break;
+						}
+						case 'removeNewlines':
+								s.text = String(s.text).replace(/\s*\n\s*/g, ' ');
+								break;
+						case 'replace': {
+								if (String(s.text).length > 8192) {
+										break;
+								}
+								let next;
+								if (e.re) {
+										e.re.lastIndex = 0;
+										next = String(s.text).replace(e.re, e.replacement);
+										e.re.lastIndex = 0;
+								}
+								else {
+										next = String(s.text).split(e.pattern).join(e.replacement);
+								}
+								if (next.length <= 8192) {
+										s.text = next;
+								}
+								break;
+						}
+				}
+		}
+		static evaluate(chats, program, options = {}) {
+				if (!program || !program.rules.length) {
+						return null;
+				}
+				const { legacyPredicate = () => true, sharedPredicate = null, videoId = '', baselines = null, seedBans = null, video = null, duration = null, now = Date.now() } = options;
+				const rows = chats.map(chat => {
+						const live = NgRulesV2.stateOf(chat, videoId), old = baselines?.get(chat);
+						if (old) {
+								for (const key of ['text', 'cmd', 'color', 'size', 'opacity']) {
+										live[key] = old[key];
+								}
+						}
+						return Object.assign(live, { hidden: false, visible: true, legacyRejected: false, stopped: false,
+								protectedBy: null, protectAppearance: false, hiddenBy: null, changedBy: [] });
+				});
+				const ctx = { agg: NgRulesV2.aggregate(rows, program.needs), video, duration, now };
+				const hits = new Map();
+				const hit = (r) => hits.set(r.id, (hits.get(r.id) || 0) + 1);
+				for (const s of rows) {
+						s.legacyRejected = !legacyPredicate(s);
+				}
+				for (const r of program.protect) {
+						for (const s of rows) {
+								if (s.legacyRejected || !NgRulesV2.ruleMatches(r, s, ctx)) {
+										continue;
+								}
+								if (!s.protectedBy) {
+										s.protectedBy = r.id;
+								}
+								if (r.protectAppearance) {
+										s.protectAppearance = true;
+								}
+								hit(r);
+						}
+				}
+				if (typeof sharedPredicate === 'function') {
+						for (const s of rows) {
+								if (!s.legacyRejected && !s.protectedBy && !sharedPredicate(s)) {
+										s.legacyRejected = true;
+										s.sharedRejected = true;
+								}
+						}
+				}
+				const authorMatches = new Map();
+				for (const r of program.hide) {
+						const eligible = (s) => !s.hidden && !s.legacyRejected && !s.protectedBy;
+						if (r.hideAuthor) {
+								const ids = new Set(seedBans?.get(r.id) || []);
+								for (const s of rows) {
+										if (eligible(s) && s.userId && NgRulesV2.ruleMatches(r, s, ctx)) {
+												ids.add(s.userId);
+										}
+								}
+								authorMatches.set(r.id, ids);
+								for (const s of rows) {
+										if (!eligible(s) || !s.userId || !ids.has(s.userId)) {
+												continue;
+										}
+										if (r.keepUnlessOnAuthorHide && r.unless && NgRulesV2.matchGroup(r.unless, s, ctx)) {
+												continue;
+										}
+										s.hidden = true;
+										s.hiddenBy = r.id;
+										hit(r);
+								}
+								continue;
+						}
+						for (const s of rows) {
+								if (!eligible(s) || !NgRulesV2.ruleMatches(r, s, ctx)) {
+										continue;
+								}
+								s.hidden = true;
+								s.hiddenBy = r.id;
+								hit(r);
+						}
+				}
+				for (const r of program.change) {
+						for (const s of rows) {
+								if (s.hidden || s.legacyRejected || s.protectAppearance || !NgRulesV2.ruleMatches(r, s, ctx)) {
+										continue;
+								}
+								for (const e of r.effects) {
+										NgRulesV2.applyEffect(e, s);
+								}
+								s.changedBy.push(r.id);
+								hit(r);
+						}
+				}
+				const results = new Map();
+				rows.forEach((s, i) => {
+						s.visible = !s.hidden && !s.legacyRejected;
+						s.stopped = s.hidden;
+						results.set(chats[i], s);
+				});
+				return { results, authorMatches, hits, errors: program.errors };
+		}
+}
 class NicoChatFilter extends Emitter {
 	constructor(params) {
 		super();
@@ -50891,18 +51841,96 @@ class NicoChatFilter extends Emitter {
 		this.setWordRegFilter(params.wordRegFilter || '', params.wordRegFilterFlags);
 		this._compositeProgram=typeof NgCompositeRules==='undefined'?null:NgCompositeRules.compile(params.compositeRules||[]);
 		this._compositeRules=this._compositeProgram?.rules||[];
+		this._compositeV2=null;this._useEngineV2=params.useEngineV2===true;this._presetRules=null;
+		this._compositeVideo=null;this._compositeDuration=null;
 		this._compositePool=new Set();this._compositeVideoId='';
 		this._compositeBaselines=new WeakMap();this._compositeLast=new WeakMap();
 		this._compositeAuthors=new Map();this._compositeAuthorKeys=new WeakMap();
 		this._compositeBans=new Map();this._compositeProjection=null;
 		this._compositeDirty=true;this._compositeApplied=false;this._compositeWriting=false;
 	}
-	get hasActiveCompositeRules(){return this._enable&&!!this._compositeProgram?.active.length;}
+	get hasActiveCompositeRules(){return this._enable&&(!!this._compositeProgram?.active.length||!!this._presetRules?.rules?.length);}
 	get compositeRevision(){return this._compositeRevision||0;}
 	get compositeRules(){return JSON.parse(JSON.stringify(this._compositeRules));}
 	set compositeRules(value){
 		const program=NgCompositeRules.compile(value);if(!program)return;
-		this._compositeProgram=program;this._compositeRules=program.rules;this.refresh();
+		this._compositeProgram=program;this._compositeRules=program.rules;this._compositeV2=null;this.refresh();
+	}
+	get useEngineV2(){return this._useEngineV2===true;}
+	set useEngineV2(value){
+		const next=value===true;if(this._useEngineV2===next)return;
+		this._useEngineV2=next;this._compositeV2=null;this.refresh();
+	}
+	setPresetRules(rules,lists=[]) {
+		const next=Array.isArray(rules)?{rules,lists:Array.isArray(lists)?lists:[]}:null;
+		const key=next?JSON.stringify(next):'';
+		if(key===(this._presetRulesKey||''))return;
+		this._presetRules=next;this._presetRulesKey=key;
+		this._compositeV2=null;this.refresh();
+	}
+	get presetRules(){return this._presetRules;}
+	setVideoContext(video,duration=null) {
+		this._compositeVideo=video&&typeof video==='object'?video:null;
+		this._compositeDuration=Number(duration)>0?Number(duration):null;
+		this._invalidateComposite();
+		if(this.hasActiveCompositeRules||this._compositeApplied)this.refresh();
+	}
+	panelContext() {
+		const threshold=NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
+		return {chats:[...this._compositePool],videoId:this._compositeVideoId,baselines:this._compositeBaselines,
+			video:this._compositeVideo||null,duration:this._compositeDuration||null,enabled:this._enable,
+			legacyPredicate:this.getFilterFunc(true),
+			sharedPredicate:(chat)=>!this._enable||chat.fork===1||this._isWhiteUser(chat)||!(chat.score<=threshold),
+			legacyReason:this._legacyReasonFunc()};
+	}
+	_legacyReasonFunc() {
+		if(!this._enable)return ()=>null;
+		if(!this._wordReg)this._wordReg=this._buildFilterReg(this._wordFilterList);
+		if(!this._commandReg)this._commandReg=this._buildFilterReg(this._commandFilterList);
+		const wordReg=this._wordReg,wordRegReg=this._wordRegReg,commandReg=this._commandReg;
+		const users=new Set(this._userIdFilterList);
+		return (chat)=>{
+			if(chat.fork===1||this._isWhiteUser(chat))return null;
+			const text=String(chat.text||'');let m=wordReg?wordReg.exec(text):null;
+			if(m)return 'NGワード「'+m[1]+'」';
+			if(wordRegReg){wordRegReg.lastIndex=0;if(wordRegReg.test(text))return 'NG正規表現';}
+			if(users.has(chat.userId))return 'NGユーザー';
+			m=commandReg?commandReg.exec(String(chat.cmd||'')):null;
+			if(m)return 'NGコマンド「'+m[1]+'」';
+			return null;
+		};
+	}
+	_usesV2() {return (this._useEngineV2||!!this._presetRules)&&typeof NgRulesV2!=='undefined';}
+	_compositeHasAuthors() {
+		if(this._usesV2()){const program=this._compositeV2Program();if(program)return !!program.hasAuthors;}
+		return !!this._compositeProgram?.hasAuthors;
+	}
+	get hiddenCount() {
+		const p=this._compositeProjection;if(!(p instanceof Map))return null;
+		let n=0;for(const state of p.values())if(!state.visible)n++;return n;
+	}
+	_compositeV2Program() {
+		if(!this._compositeV2&&typeof NgRulesV2!=='undefined'&&(this._compositeProgram||this._presetRules)){
+			NgRulesV2.setRegexSafety((pattern,flags)=>NgCompositeRules.isSafeRegex(pattern,flags));
+			const program=this._presetRules?NgRulesV2.compile(this._presetRules.rules,this._presetRules.lists):
+				NgRulesV2.compile(NgRulesV2.fromV1(this._compositeProgram.rules)||[]);
+			if(program.errors.length)window.console.warn('[NgRulesV2] 使えないルールがあります',program.errors);
+			this._compositeV2=program;
+		}
+		return this._compositeV2;
+	}
+	_project(chats,legacy,seed=null) {
+		if(this._usesV2()){
+			const program=this._compositeV2Program();
+			const threshold=NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
+			const output=program&&NgRulesV2.evaluate(chats,program,{legacyPredicate:this.getFilterFunc(true),
+				sharedPredicate:chat=>!this._enable||chat.fork===1||this._isWhiteUser(chat)||!(chat.score<=threshold),
+				videoId:this._compositeVideoId,baselines:this._compositeBaselines,seedBans:seed,
+				video:this._compositeVideo||null,duration:this._compositeDuration||null});
+			if(output)return output;
+		}
+		return NgCompositeRules.projectWithMeta(chats,this._compositeProgram,legacy,this._compositeVideoId,
+			this._compositeBaselines,seed);
 	}
 	_invalidateComposite(){
 		this._compositeDirty=true;this._compositeProjection=null;
@@ -50925,6 +51953,7 @@ class NicoChatFilter extends Emitter {
 		this._compositeAuthors.clear();this._compositeBans.clear();
 		this._invalidateComposite();
 		if(this.hasActiveCompositeRules||this._compositeApplied)this.refresh();
+		this.emit('poolChange'); // Task1160: NGモードの一覧を作り直す
 	}
 	recordCompositeEdit(chat,key,value){
 		if(this._compositeWriting)return;
@@ -50956,11 +51985,10 @@ class NicoChatFilter extends Emitter {
 			this._compositeApplied=false;return this._compositeProjection=false;
 		}
 		for(const c of this._compositePool){
-			this._baselineComposite(c);if(this._compositeProgram.hasAuthors)this._registerCompositeAuthor(c);
+			this._baselineComposite(c);if(this._compositeHasAuthors())this._registerCompositeAuthor(c);
 		}
 		this._compositeLegacy=this.getFilterFunc();
-		const output=prepared || NgCompositeRules.projectWithMeta([...this._compositePool],this._compositeProgram,
-			this._compositeLegacy,this._compositeVideoId,this._compositeBaselines);
+		const output=prepared || this._project([...this._compositePool],this._compositeLegacy);
 		this._compositeProjection=output.results;this._compositeApplied=true;
 		for(const [c,state] of output.results)this._applyCompositeState(c,state);
 		for(const key of this._compositeAuthors.keys())this._compositeBans.set(key,this._bansFor(key,output.authorMatches));
@@ -50978,8 +52006,7 @@ class NicoChatFilter extends Emitter {
 	_reprojectCompositeAuthor(key,changed){
 		const members=this._compositeAuthors.get(key);
 		if(!members?.size){this._compositeAuthors.delete(key);this._compositeBans.delete(key);return;}
-		const output=NgCompositeRules.projectWithMeta([...members],this._compositeProgram,
-			this._compositeLegacy,this._compositeVideoId,this._compositeBaselines);
+		const output=this._project([...members],this._compositeLegacy);
 		this._compositeBans.set(key,this._bansFor(key,output.authorMatches));this._storeComposite(output,changed);
 	}
 	_notifyCompositeGroups(changed){
@@ -50991,17 +52018,16 @@ class NicoChatFilter extends Emitter {
 	addCompositeChat(chat){
 		const changed=new Set();
 		if(this._compositePool.has(chat)){this._ensureComposite();return changed;}
-		this._compositePool.add(chat);
+		this._compositePool.add(chat);this.emit('poolChange');
 		if(!this.hasActiveCompositeRules){this._ensureComposite();return changed;}
 		if(this._compositeDirty){this._ensureComposite();return changed;}
 		this._baselineComposite(chat);
-		const key=this._compositeProgram.hasAuthors?this._registerCompositeAuthor(chat):null;
+		const key=this._compositeHasAuthors()?this._registerCompositeAuthor(chat):null;
 		const prior=this._compositeBans.get(key)||new Set(),seed=new Map();
 		for(const id of prior)seed.set(id,new Set([key]));
-		const output=NgCompositeRules.projectWithMeta([chat],this._compositeProgram,
-			this._compositeLegacy,this._compositeVideoId,this._compositeBaselines,seed);
+		const output=this._project([chat],this._compositeLegacy,seed);
 		const next=this._bansFor(key,output.authorMatches);
-		if(this._compositeProgram.hasAuthors&&(next.size!==prior.size||[...next].some(id=>!prior.has(id)))){
+		if(this._compositeHasAuthors()&&(next.size!==prior.size||[...next].some(id=>!prior.has(id)))){
 			this._reprojectCompositeAuthor(key,changed);
 		}else this._storeComposite(output,changed);
 		this._notifyCompositeGroups(changed);return changed;
@@ -51013,28 +52039,26 @@ class NicoChatFilter extends Emitter {
 		this._compositeAuthors.get(key)?.delete(chat);
 		this._applyCompositeState(chat,null);
 		this._compositeBaselines.delete(chat);this._compositeLast.delete(chat);this._compositeAuthorKeys.delete(chat);
-		if(this.hasActiveCompositeRules&&this._compositeProgram.hasAuthors)this._reprojectCompositeAuthor(key,changed);
+		if(this.hasActiveCompositeRules&&this._compositeHasAuthors())this._reprojectCompositeAuthor(key,changed);
 		this._notifyCompositeGroups(changed);return changed;
 	}
 	updateCompositeChat(chat){
 		const changed=new Set();if(!this._compositePool.has(chat)||this._compositeWriting)return changed;
 		this._captureCompositeEdit(chat);this._ensureComposite();
 		if(!this.hasActiveCompositeRules)return changed;
-		if(this._compositeProgram.hasAuthors){
+		if(this._compositeHasAuthors()){
 			const old=this._compositeAuthorKeys.get(chat),key=this._compositeKey(chat);
 			if(old!==key){this._compositeAuthors.get(old)?.delete(chat);this._registerCompositeAuthor(chat);this._reprojectCompositeAuthor(old,changed);}
 			this._reprojectCompositeAuthor(key,changed);
 		}else{
-			const output=NgCompositeRules.projectWithMeta([chat],this._compositeProgram,
-				this._compositeLegacy,this._compositeVideoId,this._compositeBaselines);
+			const output=this._project([chat],this._compositeLegacy);
 			this._storeComposite(output,changed);
 		}
 		this._notifyCompositeGroups(changed);return changed;
 	}
 	prepareHistoryPool(chats) {
 		const legacy = this.getFilterFunc();
-		const output = this.hasActiveCompositeRules ? NgCompositeRules.projectWithMeta(
-			chats, this._compositeProgram, legacy, this._compositeVideoId, this._compositeBaselines) : null;
+		const output = this.hasActiveCompositeRules ? this._project(chats,legacy) : null;
 		const displayChat = (chat) => {
 			const state = output?.results.get(chat) || (this._compositeApplied && this._compositeBaselines.get(chat));
 			if (!state || !chat.props || !['text','cmd','color','size','opacity'].some(k => chat[k] !== state[k])) return chat;
@@ -51327,17 +52351,17 @@ class NicoChatFilter extends Emitter {
 	get sharedNgLevel() {
 		return this._sharedNgLevel;
 	}
-	getFilterFunc() {
-		const ng = this._getNgFilterFunc();
+	getFilterFunc(skipShared=false) {
+		const ng = this._getNgFilterFunc(skipShared);
 		if (!this._enable || !this._userIdWhitelist.length) { return ng; }
 		const white = new Set(this._userIdWhitelist);
 		return nicoChat => white.has(String(nicoChat.userId)) || ng(nicoChat);
 	}
-	_getNgFilterFunc() {
+	_getNgFilterFunc(skipShared=false) {
 		if (!this._enable) {
 			return () => true;
 		}
-		const threthold = NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
+		const threthold = skipShared ? -Infinity : NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
 		if (!this._wordReg) {
 			this._wordReg = this._buildFilterReg(this._wordFilterList);
 		}
@@ -52868,6 +53892,12 @@ class NicoCommentCss3PlayerView extends Emitter {
 			this._config.onkey('motionFrameRate', updateMotion);
 			this._config.onkey('denseFrameRate', updateMotion);
 			this._config.onkey('textShadowType', _.debounce(updateTextShadow, 100));
+			const updateMineBorder = v => ClassList(doc.body).toggle('is-noMineBorder', v === false);
+			updateMineBorder(this._config.props.mineBorder);
+			this._config.onkey('mineBorder', updateMineBorder);
+			const updateNicoruBorder = v => ClassList(doc.body).toggle('is-noNicoruBorder', v === false);
+			updateNicoruBorder(this._config.props.nicoruBorder);
+			this._config.onkey('nicoruBorder', updateNicoruBorder);
 			this._config.onkey('easyCommentOpacity',
 				_.debounce(
 					v => {
@@ -53631,6 +54661,19 @@ body.in-capture .commentLayer {
 }
 .nicoChat.mine {
 	border: 1px solid yellow;
+}
+/* Task1161・1162: 自分のコメント・ニコったコメントの枠を消す（両方に当たるコメントは、残す方の色にする） */
+.is-noMineBorder .nicoChat.mine:not(.nicotta) {
+	border-color: transparent;
+}
+.is-noNicoruBorder .nicoChat.nicotta {
+	border-color: transparent;
+}
+.is-noNicoruBorder .nicoChat.nicotta.mine {
+	border-color: yellow;
+}
+.is-noMineBorder.is-noNicoruBorder .nicoChat.mine {
+	border-color: transparent;
 }
 .nicoChat.nicotta {
 	border: 1px solid orange;
@@ -73142,7 +74185,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
 				let query = this._videoWatchOptions.query;
 				const selectedContentType = option.selectContentType;
 				option = Object.assign(option, query);
-				if (selectedContentType === 'long' || selectedContentType === 'short') {
+				if (selectedContentType === 'long' || selectedContentType === 'short' || selectedContentType === 'both') {
 						option.selectContentType = selectedContentType;
 				}
 				this._state.currentTab = 'playlist';
@@ -73452,7 +74495,2038 @@ const NicoVideoPlayerDialogPlaylistSources = {
 		},
 };
 // already required
+// already required
+class NgPresets {
+		static get VERSION() { return 1; }
+		static get V1_REF() { return '@v1'; }
+		static get SHARED_LEVELS() { return ['NONE', 'LOW', 'MID', 'HIGH', 'MAX']; }
+		static get SHARED_LABELS() { return { NONE: 'なし', LOW: '弱', MID: '中', HIGH: '強', MAX: '最強' }; }
+		static get MAX_HISTORY() { return 10; }
+		static builtinLists() {
+				return [{ id: 'builtin:spoiler-words', name: 'ネタバレ語', entries: [
+										'ネタバレ', '犯人', '黒幕', '正体', '伏線', '結末', '最終回', '二週目', '二周目', '2周目', '2週目', '２周目',
+										'このあと', 'この後', '死ぬ', '知ってる'
+								] }];
+		}
+		static builtinRules() {
+				const owner = (id) => ({ id: id + ':owner', mode: 'all', nodes: [{ field: 'fork', op: 'equals', value: 'owner' }] });
+				return [
+						{ id: 'builtin:quiet-calm', name: '大きい・色付きを普通に', enabled: true, kind: 'change',
+								when: { mode: 'any', nodes: [{ field: 'size', op: 'equals', value: 'big' }, { field: 'color', op: 'notEquals', value: '#FFFFFF' }] },
+								unless: owner('builtin:quiet-calm'), effects: [{ type: 'size', to: 'medium' }, { type: 'color', to: 'white' }] },
+						{ id: 'builtin:quiet-dim', name: '弾幕っぽいコメントを薄く', enabled: true, kind: 'change',
+								when: { mode: 'all', nodes: [{ field: 'repeat', op: 'gte', value: '5' }] },
+								unless: owner('builtin:quiet-dim'), effects: [{ type: 'opacity', percent: 50 }] },
+						{ id: 'builtin:quiet-easy', name: 'かんたんコメントを隠す', enabled: true, kind: 'hide',
+								when: { mode: 'all', nodes: [{ field: 'fork', op: 'equals', value: 'easy' }] } },
+						{ id: 'builtin:spoiler-hide', name: 'ネタバレ語を隠す', enabled: true, kind: 'hide',
+								when: { mode: 'all', nodes: [{ field: 'text', op: 'list', value: 'ネタバレ語' }] }, unless: owner('builtin:spoiler-hide') },
+						{ id: 'builtin:craft-decorated', name: '装飾のあるコメントを守る', enabled: true, kind: 'protect',
+								when: { mode: 'any', nodes: [{ field: 'decorated', op: 'equals', value: 'true' }, { field: 'ca', op: 'equals', value: 'true' },
+												{ field: 'position', op: 'notEquals', value: 'naka' }] } },
+						{ id: 'builtin:craft-nicoru', name: 'ニコる数が多いコメントを守る', enabled: true, kind: 'protect',
+								when: { mode: 'all', nodes: [{ field: 'nicoru', op: 'gte', value: '5' }] } },
+						{ id: 'builtin:craft-dim', name: '弾幕っぽいコメントは隠さず薄く', enabled: true, kind: 'change',
+								when: { mode: 'all', nodes: [{ field: 'repeat', op: 'gte', value: '5' }] },
+								unless: owner('builtin:craft-dim'), effects: [{ type: 'opacity', percent: 50 }] }
+				];
+		}
+		static builtinPresets() {
+				const ref = (...ids) => ids.map(ruleId => ({ ruleId, enabled: true }));
+				return [
+						{ id: 'normal', name: '通常', note: 'いつもの設定', sharedNgLevel: null, keepMine: true, refs: ref(NgPresets.V1_REF) },
+						{ id: 'quiet', name: '静かに見る', note: '大きい・色付きを普通に／弾幕を薄く／かんたんコメントを隠す', sharedNgLevel: 'MID', keepMine: true,
+								refs: ref('builtin:quiet-calm', 'builtin:quiet-dim', 'builtin:quiet-easy', NgPresets.V1_REF) },
+						{ id: 'spoiler', name: 'ネタバレ防止', note: '初見向けのことばを隠す', sharedNgLevel: null, keepMine: true,
+								refs: ref('builtin:spoiler-hide', NgPresets.V1_REF) },
+						{ id: 'craft', name: '職人コメントを残す', note: '装飾・ニコる数が多いコメントを守る', sharedNgLevel: 'LOW', keepMine: true,
+								refs: ref('builtin:craft-decorated', 'builtin:craft-nicoru', 'builtin:craft-dim', NgPresets.V1_REF) }
+				];
+		}
+		static createStore() {
+				return { version: NgPresets.VERSION, lists: NgPresets.builtinLists(), rules: NgPresets.builtinRules(),
+						presets: NgPresets.builtinPresets(), activePresetId: 'normal' };
+		}
+		static normalize(raw) {
+				const base = NgPresets.createStore();
+				const r = (raw && typeof raw === 'object' ? raw : {});
+				const L = NgRulesV2.LIMITS;
+				const lists = [];
+				const listIds = new Set(), listNames = new Set();
+				const pushList = (l) => {
+						if (!l || typeof l.id !== 'string' || !l.id || listIds.has(l.id) || typeof l.name !== 'string' || !l.name.trim() ||
+								listNames.has(l.name) || !Array.isArray(l.entries) || lists.length >= L.lists) {
+								return false;
+						}
+						listIds.add(l.id);
+						listNames.add(l.name);
+						lists.push({ id: l.id, name: l.name.slice(0, 40), entries: l.entries.map(String).slice(0, L.listEntries) });
+						return true;
+				};
+				const storedLists = (Array.isArray(r.lists) ? r.lists : []);
+				for (const b of base.lists) {
+						const stored = storedLists.find(l => l && l.id === b.id);
+						if (!(stored && pushList({ ...stored, name: b.name }))) {
+								pushList(b);
+						}
+				}
+				for (const l of storedLists) {
+						pushList(l);
+				}
+				const rules = [];
+				const ruleIds = new Set();
+				const storedRules = (Array.isArray(r.rules) ? r.rules : []);
+				const okRule = (x) => x && typeof x.id === 'string' && !ruleIds.has(x.id) && !NgRulesV2.ruleError(x, lists);
+				for (const b of base.rules) {
+						const stored = storedRules.find(x => x && x.id === b.id);
+						const rule = stored && okRule(stored) ? stored : b;
+						ruleIds.add(rule.id);
+						rules.push(rule);
+				}
+				for (const x of storedRules) {
+						if (rules.length >= L.rules) {
+								break;
+						}
+						if (okRule(x)) {
+								ruleIds.add(x.id);
+								rules.push(x);
+						}
+				}
+				ruleIds.add(NgPresets.V1_REF);
+				const presets = [];
+				const seen = new Set();
+				for (const p of (Array.isArray(r.presets) ? r.presets : [])) {
+						if (!p || typeof p.id !== 'string' || !p.id || seen.has(p.id) || typeof p.name !== 'string' || !p.name.trim()) {
+								continue;
+						}
+						if (presets.length >= 100) {
+								break;
+						}
+						seen.add(p.id);
+						const refSeen = new Set();
+						presets.push({
+								id: p.id, name: p.name.slice(0, 40), note: typeof p.note === 'string' ? p.note.slice(0, 200) : '',
+								sharedNgLevel: NgPresets.SHARED_LEVELS.includes(p.sharedNgLevel) ? p.sharedNgLevel : null,
+								keepMine: p.keepMine !== false,
+								refs: (Array.isArray(p.refs) ? p.refs : []).filter((x) => x && ruleIds.has(x.ruleId) && !refSeen.has(x.ruleId) && refSeen.add(x.ruleId))
+										.map((x) => ({ ruleId: x.ruleId, enabled: x.enabled !== false }))
+						});
+				}
+				for (const p of base.presets) {
+						if (!seen.has(p.id)) {
+								presets.push(p);
+						}
+				}
+				for (const p of presets) {
+						const b = base.presets.find(x => x.id === p.id);
+						if (b && !p.note) {
+								p.note = b.note;
+						}
+				}
+				const activePresetId = presets.some(p => p.id === r.activePresetId) ? r.activePresetId : 'normal';
+				return { version: NgPresets.VERSION, lists, rules, presets, activePresetId };
+		}
+		static newId(prefix = 'user') { return `${prefix}:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; }
+		static isBuiltin(id) { return typeof id === 'string' && id.startsWith('builtin:'); }
+		static isBuiltinPreset(id) { return NgPresets.builtinPresets().some(p => p.id === id); }
+		static clone(value) { return JSON.parse(JSON.stringify(value)); }
+		static _presets(store, presetId, edit) {
+				return { ...store, presets: store.presets.map(p => p.id === presetId ? edit(NgPresets.clone(p)) : p) };
+		}
+		static addRule(store, rule, presetId, index = 0) {
+				const next = { ...store, rules: store.rules.concat(NgPresets.clone(rule)) };
+				return NgPresets.addRef(next, presetId, rule.id, index);
+		}
+		static replaceRule(store, rule) {
+				return { ...store, rules: store.rules.map(r => r.id === rule.id ? NgPresets.clone(rule) : r) };
+		}
+		static removeRule(store, ruleId) {
+				if (NgPresets.isBuiltin(ruleId)) {
+						return store;
+				}
+				return { ...store, rules: store.rules.filter(r => r.id !== ruleId),
+						presets: store.presets.map(p => ({ ...p, refs: p.refs.filter(x => x.ruleId !== ruleId) })) };
+		}
+		static addRef(store, presetId, ruleId, index = 0) {
+				return NgPresets._presets(store, presetId, p => {
+						if (p.refs.some(x => x.ruleId === ruleId)) {
+								return p;
+						}
+						let at = index;
+						if (at < 0) {
+								at = p.refs.findIndex(x => x.ruleId === NgPresets.V1_REF);
+								if (at < 0) {
+										at = p.refs.length;
+								}
+						}
+						p.refs.splice(Math.min(Math.max(at, 0), p.refs.length), 0, { ruleId, enabled: true });
+						return p;
+				});
+		}
+		static removeRef(store, presetId, ruleId) {
+				return NgPresets._presets(store, presetId, p => ({ ...p, refs: p.refs.filter(x => x.ruleId !== ruleId) }));
+		}
+		static setRefEnabled(store, presetId, ruleId, enabled) {
+				return NgPresets._presets(store, presetId, p => ({ ...p, refs: p.refs.map(x => x.ruleId === ruleId ? { ...x, enabled: !!enabled } : x) }));
+		}
+		static moveRef(store, presetId, ruleId, delta) {
+				return NgPresets._presets(store, presetId, p => {
+						const i = p.refs.findIndex(x => x.ruleId === ruleId), j = i + delta;
+						if (i < 0 || j < 0 || j >= p.refs.length) {
+								return p;
+						}
+						const [item] = p.refs.splice(i, 1);
+						p.refs.splice(j, 0, item);
+						return p;
+				});
+		}
+		static updatePreset(store, presetId, patch) {
+				return NgPresets._presets(store, presetId, p => {
+						const out = { ...p };
+						if (typeof patch.name === 'string' && patch.name.trim()) {
+								out.name = patch.name.trim().slice(0, 40);
+						}
+						if (typeof patch.note === 'string') {
+								out.note = patch.note.slice(0, 200);
+						}
+						if ('sharedNgLevel' in patch) {
+								out.sharedNgLevel = NgPresets.SHARED_LEVELS.includes(patch.sharedNgLevel) ? patch.sharedNgLevel : null;
+						}
+						if (typeof patch.keepMine === 'boolean') {
+								out.keepMine = patch.keepMine;
+						}
+						return out;
+				});
+		}
+		static addPreset(store, name, fromPresetId) {
+				const from = store.presets.find(p => p.id === fromPresetId);
+				let label = String(name || '').trim().slice(0, 36) || '新しいプリセット';
+				const names = new Set(store.presets.map(p => p.name));
+				for (let n = 2; names.has(label); n++) {
+						label = `${String(name || '新しいプリセット').trim().slice(0, 33)} ${n}`;
+				}
+				const preset = from ? { ...NgPresets.clone(from), id: NgPresets.newId('preset'), name: label } :
+						{ id: NgPresets.newId('preset'), name: label, note: '', sharedNgLevel: null, keepMine: true, refs: [{ ruleId: NgPresets.V1_REF, enabled: true }] };
+				return { store: { ...store, presets: store.presets.concat(preset) }, preset };
+		}
+		static removePreset(store, presetId) {
+				if (NgPresets.isBuiltinPreset(presetId)) {
+						return store;
+				}
+				return { ...store, presets: store.presets.filter(p => p.id !== presetId),
+						activePresetId: store.activePresetId === presetId ? 'normal' : store.activePresetId };
+		}
+		static movePreset(store, presetId, delta) {
+				const list = store.presets.slice(), i = list.findIndex(p => p.id === presetId), j = i + delta;
+				if (i < 0 || j < 0 || j >= list.length) {
+						return store;
+				}
+				const [item] = list.splice(i, 1);
+				list.splice(j, 0, item);
+				return { ...store, presets: list };
+		}
+		static resetBuiltin(store, kind, id) {
+				if (kind === 'preset') {
+						const b = NgPresets.builtinPresets().find(p => p.id === id);
+						return b ? { ...store, presets: store.presets.map(p => p.id === id ? b : p) } : store;
+				}
+				if (kind === 'rule') {
+						const b = NgPresets.builtinRules().find(r => r.id === id);
+						return b ? NgPresets.replaceRule(store, b) : store;
+				}
+				const b = NgPresets.builtinLists().find(l => l.id === id);
+				return b ? { ...store, lists: store.lists.map(l => l.id === id ? b : l) } : store;
+		}
+		static upsertList(store, list) {
+				const entries = (Array.isArray(list.entries) ? list.entries : String(list.entries || '').split('\n'))
+						.map((x) => String(x).trim()).filter(Boolean).slice(0, NgRulesV2.LIMITS.listEntries);
+				if (store.lists.some(l => l.id === list.id)) {
+						return { ...store, lists: store.lists.map(l => l.id === list.id ? { ...l, entries } : l) };
+				}
+				const name = String(list.name || '').trim().slice(0, 40);
+				if (!name || /[{}]/.test(name) || store.lists.some(l => l.name === name)) {
+						return store;
+				}
+				return { ...store, lists: store.lists.concat({ id: list.id || NgPresets.newId('list'), name, entries }) };
+		}
+		static listUsers(store, name) {
+				const uses = (node) => !!node && (Array.isArray(node.nodes) ? node.nodes.some(uses) :
+						(node.op === 'list' && node.value === name) || (node.op === 'regex' && String(node.value).includes(`{${name}}`)));
+				return store.rules.filter(r => uses(r.when) || uses(r.unless) ||
+						(r.effects || []).some((e) => e.type === 'replace' && e.regex && String(e.pattern).includes(`{${name}}`))).map(r => r.name || r.id);
+		}
+		static removeList(store, listId) {
+				const list = store.lists.find(l => l.id === listId);
+				if (!list || NgPresets.isBuiltin(listId) || NgPresets.listUsers(store, list.name).length) {
+						return store;
+				}
+				return { ...store, lists: store.lists.filter(l => l.id !== listId) };
+		}
+		static needsV2(preset) {
+				return preset.id !== 'normal' || preset.refs.some(x => x.ruleId !== NgPresets.V1_REF && x.enabled) ||
+						!preset.refs.some(x => x.ruleId === NgPresets.V1_REF && x.enabled);
+		}
+		static isValidStore(value) {
+				if (value === null) {
+						return true;
+				}
+				const v = value;
+				return !!v && typeof v === 'object' && !Array.isArray(v) && v.version === NgPresets.VERSION &&
+						Array.isArray(v.presets) && Array.isArray(v.rules) && Array.isArray(v.lists) && typeof v.activePresetId === 'string' &&
+						JSON.stringify(v).length <= 262144;
+		}
+		static parseTagRules(text, presets) {
+				const byName = new Map(presets.map(p => [p.name, p.id]));
+				const out = [];
+				for (const line of String(text || '').split('\n')) {
+						const m = /^\s*([^:：]+?)\s*[:：]\s*(.+)$/.exec(line);
+						if (!m || !byName.has(m[1])) {
+								continue;
+						}
+						const tags = m[2].split(/[\s　]+/).map(t => t.trim()).filter(Boolean);
+						if (tags.length) {
+								out.push({ presetId: byName.get(m[1]), tags });
+						}
+				}
+				return out;
+		}
+		static pickByTags(tagRules, videoTags) {
+				const tags = new Set((videoTags || []).map(t => String(t).toLowerCase()));
+				for (const rule of tagRules) {
+						const tag = rule.tags.find(t => tags.has(t.toLowerCase()));
+						if (tag) {
+								return { presetId: rule.presetId, tag };
+						}
+				}
+				return null;
+		}
+		static rulesFor(store, presetId, v1Rules) {
+				const preset = store.presets.find(p => p.id === presetId) || store.presets[0];
+				const byId = new Map(store.rules.map(r => [r.id, r]));
+				const out = [];
+				if (preset.keepMine) {
+						out.push({ id: 'preset:keep-mine', name: '自分のコメントは常に出す', enabled: true, kind: 'protect',
+								when: { mode: 'all', nodes: [{ field: 'mine', op: 'equals', value: 'true' }] } });
+				}
+				for (const ref of preset.refs) {
+						if (!ref.enabled) {
+								continue;
+						}
+						if (ref.ruleId === NgPresets.V1_REF) {
+								out.push(...(NgRulesV2.fromV1(v1Rules) || []));
+								continue;
+						}
+						const rule = byId.get(ref.ruleId);
+						if (rule) {
+								out.push(rule);
+						}
+				}
+				return { preset, rules: out, lists: store.lists };
+		}
+		static pushHistory(history, store, now = Date.now()) {
+				const list = Array.isArray(history) ? history.slice() : [];
+				list.unshift({ at: now, store: JSON.parse(JSON.stringify(store)) });
+				return list.slice(0, NgPresets.MAX_HISTORY);
+		}
+}
+class NgPresetController {
+		constructor(host) {
+				this.host = host;
+				this.autoPresetId = null;
+				this.autoTag = null;
+				this.temporaryOff = false;
+				this._store = null;
+		}
+		get store() {
+				if (!this._store) {
+						this._store = NgPresets.normalize(this.host.getConfig('ngComposite.store'));
+				}
+				return this._store;
+		}
+		reloadStore() { this._store = null; return this.store; }
+		get historyCount() { const h = this.host.getConfig('ngComposite.history'); return Array.isArray(h) ? h.length : 0; }
+		undo() {
+				const history = this.host.getConfig('ngComposite.history');
+				if (!Array.isArray(history) || !history.length) {
+						return false;
+				}
+				const [last, ...rest] = history;
+				this.host.setConfig('ngComposite.history', rest);
+				this._store = NgPresets.normalize(last && last.store);
+				this.host.setConfig('ngComposite.store', this._store);
+				this.apply();
+				return true;
+		}
+		get activePreset() { return this.store.presets.find(p => p.id === this.store.activePresetId) || this.store.presets[0]; }
+		get effectivePreset() {
+				return (this.autoPresetId && this.store.presets.find(p => p.id === this.autoPresetId)) || this.activePreset;
+		}
+		saveStore(next, options = {}) {
+				if (options.history !== false) {
+						const prev = this.host.getConfig('ngComposite.store');
+						this.host.setConfig('ngComposite.history', NgPresets.pushHistory(this.host.getConfig('ngComposite.history'), NgPresets.normalize(prev)));
+				}
+				this._store = NgPresets.normalize(next);
+				this.host.setConfig('ngComposite.store', this._store);
+		}
+		setActive(presetId) {
+				if (!this.store.presets.some(p => p.id === presetId)) {
+						return false;
+				}
+				this.autoPresetId = null;
+				this.autoTag = null;
+				if (this.store.activePresetId !== presetId) {
+						this.saveStore({ ...this.store, activePresetId: presetId }, { history: false });
+				}
+				this.apply();
+				this.host.notify?.(`NGのプリセットを「${this.effectivePreset.name}」にしました`);
+				return true;
+		}
+		next() {
+				const list = this.store.presets, current = this.effectivePreset;
+				const index = list.findIndex(p => p.id === current.id);
+				return this.setActive(list[(index + 1) % list.length].id);
+		}
+		toggleTemporaryOff(value) {
+				this.temporaryOff = typeof value === 'boolean' ? value : !this.temporaryOff;
+				this.apply();
+				this.host.notify?.(this.temporaryOff ? 'NGを一時的に全部切りました（もう一度で戻します）' : 'NGを元に戻しました');
+		}
+		onVideo(videoTags) {
+				this.temporaryOff = false;
+				const picked = NgPresets.pickByTags(NgPresets.parseTagRules(this.host.getConfig('ngComposite.presetTags'), this.store.presets), videoTags);
+				const prev = this.autoPresetId;
+				this.autoPresetId = picked && picked.presetId !== this.store.activePresetId ? picked.presetId : null;
+				this.autoTag = this.autoPresetId ? picked.tag : null;
+				this.apply();
+				if (this.autoPresetId && this.autoPresetId !== prev) {
+						this.host.notify?.(`NGのプリセットを「${this.effectivePreset.name}」に切り替えました（タグ：${this.autoTag}）`);
+				}
+		}
+		apply() {
+				const preset = this.effectivePreset;
+				const useV2 = NgPresets.needsV2(preset) || this.host.getConfig('ngComposite.engineV2') === true;
+				const { rules, lists } = NgPresets.rulesFor(this.store, preset.id, this.host.getConfig('ngComposite.rules'));
+				const state = {
+						presetId: preset.id, presetName: preset.name, auto: !!this.autoPresetId, autoTag: this.autoTag,
+						temporaryOff: this.temporaryOff,
+						enabled: this.host.getConfig('enableFilter') !== false && !this.temporaryOff,
+						sharedNgLevel: preset.sharedNgLevel || this.host.getConfig('sharedNgLevel') || 'MID',
+						sharedFromPreset: !!preset.sharedNgLevel,
+						rules: useV2 ? rules : null, lists
+				};
+				this.host.applyFilter?.(state);
+				return state;
+		}
+		menuState(hiddenCount = null) {
+				const preset = this.effectivePreset;
+				return {
+						enabled: this.host.getConfig('enableFilter') !== false,
+						temporaryOff: this.temporaryOff,
+						sharedNgLevel: preset.sharedNgLevel || this.host.getConfig('sharedNgLevel') || 'MID',
+						sharedFromPreset: !!preset.sharedNgLevel,
+						presets: this.store.presets.map(p => ({ id: p.id, name: p.name, note: p.note || '' })),
+						activePresetId: this.store.activePresetId,
+						effectivePresetId: preset.id,
+						autoTag: this.autoPresetId ? this.autoTag : null,
+						hiddenCount
+				};
+		}
+}
+class NgMenu {
+		static escape(s) {
+				return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+		}
+		static html(state) {
+				const e = NgMenu.escape;
+				const levels = NgPresets.SHARED_LEVELS.map(level => `<li class="ngMenu-level${level === state.sharedNgLevel ? ' selected' : ''}" data-command="ng-sharedNgLevel" data-param="${level}"><span>${NgPresets.SHARED_LABELS[level]}</span></li>`).join('');
+				const presets = state.presets.map((p) => `<li class="ngMenu-preset${p.id === state.effectivePresetId ? ' selected' : ''}" data-command="ng-preset" data-param="${e(p.id)}" title="${e(p.note)}"><span>${e(p.name)}${p.id === state.effectivePresetId && state.autoTag ? `<small>（タグ：${e(state.autoTag)}）</small>` : ''}</span></li>`).join('');
+				return `
+			<div class="triangle"></div>
+			<p class="caption">コメントのNG</p>
+			<ul>
+				<li class="ngMenu-toggle${state.enabled ? ' selected' : ''}" data-command="ng-toggleEnable"><span>NGを使う：${state.enabled ? 'オン' : 'オフ'}</span></li>
+				<li class="ngMenu-temp${state.temporaryOff ? ' selected' : ''}" data-command="ng-toggleTemporaryOff" title="ボタンの右クリックでも切り替えられます。動画を開き直すと戻ります。"><span>一時的に全部切る${state.temporaryOff ? '：切っています' : ''}</span></li>
+			</ul>
+			<p class="caption">NG共有の強さ${state.sharedFromPreset ? '（プリセットで指定）' : ''}</p>
+			<ul class="ngMenu-levels">${levels}</ul>
+			<p class="caption">プリセット</p>
+			<ul class="ngMenu-presets">${presets}</ul>
+			${state.hiddenCount === null || state.hiddenCount === undefined ? '' : `<p class="ngMenu-count">今の動画で隠れているコメント：${Number(state.hiddenCount)}件</p>`}
+			<ul>
+				<li class="ngMenu-open" data-command="ng-openPanel"><span>NGモードを開く…</span></li>
+				<li class="ngMenu-open" data-command="openAdvancedSettings"><span>上級者設定を開く…</span></li>
+			</ul>`;
+		}
+}
+// already required
+// already required
+class NgPanelModel {
+		static get FIELD_LABELS() {
+				return {
+						text: '本文', cmd: 'コマンド', color: '色', size: '大きさ', position: '位置', font: 'フォント', user: 'ユーザーID',
+						fork: '種類', videoTag: '動画のタグ', videoChannel: 'チャンネル', videoGenre: 'ジャンル', videoTitle: '動画のタイトル',
+						videoId: '動画ID', nicoru: 'ニコる数', score: 'NGスコア', time: '時間（秒）', timeFromEnd: '終わりまでの秒数',
+						length: '文字数', lines: '行数', repeat: '同じ文字の連続', postedDays: '投稿からの日数', videoDay: '動画の投稿から何日後',
+						sameText: '同じ文の数', userComments: '同じ人のコメント数', density: '混み具合', anonymous: '184（匿名）',
+						ca: 'コメントアート', mine: '自分のコメント', premium: 'プレミアム会員', decorated: '装飾あり', nicoruKnown: 'ニコる数が分かる'
+				};
+		}
+		static get OP_LABELS() {
+				return { contains: 'を含む', equals: 'と同じ', notEquals: 'と違う', starts: 'で始まる', ends: 'で終わる',
+						regex: 'に当てはまる（正規表現）', list: 'のどれかを含む（ことば集）', gte: '以上', lte: '以下' };
+		}
+		static get KIND_LABELS() { return { protect: '守る', hide: '隠す', change: '見た目を変える' }; }
+		static get FORK_LABELS() { return { normal: '通常', owner: '投稿者', easy: 'かんたん', other: 'そのほか' }; }
+		static get SIZE_LABELS() { return { medium: '普通', big: '大きく', small: '小さく' }; }
+		static get REGEX_SNIPPETS() {
+				return [
+						{ label: '同じ文字が5回以上', pattern: '(.)\\1{4,}' }, { label: 'ｗ・草の連続', pattern: '[wｗ草]{3,}' },
+						{ label: '8の連続', pattern: '[8８]{4,}' }, { label: 'URLらしいもの', pattern: 'https?://|www\\.|\\.(?:com|jp|net)\\b' },
+						{ label: '数字だけ', pattern: '^[0-9０-９\\s]+$' }, { label: '記号だけ', pattern: '^[^\\p{L}\\p{N}]+$', flags: 'iu' },
+						{ label: '1文字だけ', pattern: '^.$', flags: 'iu' }, { label: 'カタカナだけ', pattern: '^[\\u30A0-\\u30FFー\\s]+$' },
+						{ label: '絵文字を含む', pattern: '\\p{Extended_Pictographic}', flags: 'iu' }
+				];
+		}
+		static escape(s) {
+				return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+		}
+		static short(s, n = 24) { const a = [...String(s ?? '').replace(/\s+/g, ' ')]; return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }
+		static formatTime(sec) {
+				const t = Math.max(0, Math.floor(Number(sec) || 0));
+				return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+		}
+		static fieldType(field) {
+				return NgRulesV2.NUMBER_FIELDS.includes(field) ? 'number' : NgRulesV2.BOOL_FIELDS.includes(field) ? 'bool' : 'text';
+		}
+		static describeCond(c) {
+				const label = NgPanelModel.FIELD_LABELS[c.field] || c.field;
+				const type = NgPanelModel.fieldType(c.field);
+				let out;
+				if (type === 'bool') {
+						out = c.value === 'true' ? label : `${label}ではない`;
+				}
+				else if (type === 'number') {
+						const v = c.field === 'density' ? `前後${c.window}秒に${c.value}件` : c.value;
+						out = c.op === 'equals' ? `${label}が${v}` : `${label}が${v}${NgPanelModel.OP_LABELS[c.op] || ''}`;
+				}
+				else {
+						let v = c.value;
+						if (c.field === 'fork') {
+								v = NgPanelModel.FORK_LABELS[v] || v;
+						}
+						if (c.field === 'size') {
+								v = { medium: '普通', big: '大', small: '小' }[v] || v;
+						}
+						if (c.op === 'regex') {
+								out = `${label}が /${NgPanelModel.short(v, 40)}/${(c.flags || 'i').replace('i', '') ? (c.flags || '') : ''} に当てはまる`;
+						}
+						else if (c.op === 'list') {
+								out = `${label}がことば集「${v}」のどれかを含む`;
+						}
+						else {
+								out = `${label}が「${NgPanelModel.short(v, 30)}」${NgPanelModel.OP_LABELS[c.op] || c.op}`;
+						}
+				}
+				return c.not ? `「${out}」ではない` : out;
+		}
+		static describeGroup(g, depth = 0) {
+				if (!g || !Array.isArray(g.nodes)) {
+						return '';
+				}
+				const parts = g.nodes.map((n) => Array.isArray(n.nodes) ? `（${NgPanelModel.describeGroup(n, depth + 1)}）` : NgPanelModel.describeCond(n));
+				if (g.mode === 'none') {
+						return `次のどれでもない：${parts.join('、')}`;
+				}
+				return parts.join(g.mode === 'any' ? ' または ' : ' かつ ');
+		}
+		static describeEffect(e) {
+				switch (e.type) {
+						case 'size': return `大きさを${NgPanelModel.SIZE_LABELS[e.to] || e.to}に`;
+						case 'color': return `色を${e.to}に`;
+						case 'opacity': return `${e.percent}%に薄く`;
+						case 'stripCommands': return `コマンド（${(e.commands || []).join(' ')}）を外す`;
+						case 'replace': return `「${NgPanelModel.short(e.pattern, 16)}」を「${NgPanelModel.short(e.replacement, 16)}」に置き換え${e.regex ? '（正規表現）' : ''}`;
+						case 'mask': return `「${NgPanelModel.short(e.text, 16)}」に伏せる`;
+						case 'truncate': return `${e.length}文字で切る`;
+						case 'removeNewlines': return '改行をなくす';
+				}
+				return String(e.type);
+		}
+		static describeRule(r) {
+				if (!r) {
+						return '';
+				}
+				let action = NgPanelModel.KIND_LABELS[r.kind] || r.kind;
+				if (r.kind === 'hide' && r.hideAuthor) {
+						action = 'その人のコメントを全部隠す';
+				}
+				if (r.kind === 'protect' && r.protectAppearance) {
+						action = '守る（見た目も変えない）';
+				}
+				if (r.kind === 'change') {
+						action = (r.effects || []).map(NgPanelModel.describeEffect).join('・') || action;
+				}
+				const unless = r.unless ? `、ただし ${NgPanelModel.describeGroup(r.unless)} は除く` : '';
+				return `${NgPanelModel.describeGroup(r.when)}${unless} → ${action}`;
+		}
+		static effectiveRules(controller, v1Rules, ctx) {
+				const store = controller.store, preset = controller.effectivePreset;
+				const { rules, lists } = NgPresets.rulesFor(store, preset.id, v1Rules);
+				const off = !ctx || ctx.enabled === false || controller.temporaryOff;
+				return { preset, rules: off ? [] : rules, lists, off };
+		}
+		static analyze(ctx, rules, lists, options = {}) {
+				const chats = ctx?.chats ? Array.from(ctx.chats) : [];
+				const program = rules.length ? NgRulesV2.compile(rules, lists, { now: options.now }) : null;
+				const out = program && program.rules.length ? NgRulesV2.evaluate(chats, program, {
+						legacyPredicate: ctx?.legacyPredicate, sharedPredicate: ctx?.sharedPredicate, videoId: ctx?.videoId,
+						baselines: ctx?.baselines, video: ctx?.video, duration: ctx?.duration, now: options.now
+				}) : null;
+				const names = new Map(rules.map(r => [r.id, r.name || '名前のないルール']));
+				const legacy = typeof ctx?.legacyPredicate === 'function' ? ctx.legacyPredicate : () => true;
+				const rows = chats.map((chat, index) => {
+						const old = ctx?.baselines?.get?.(chat);
+						let s = out?.results.get(chat);
+						if (!s) {
+								s = NgRulesV2.stateOf(chat, ctx?.videoId);
+								if (old) {
+										for (const key of ['text', 'cmd', 'color', 'size', 'opacity']) {
+												s[key] = old[key];
+										}
+								}
+								s.legacyRejected = !legacy(s);
+								if (!s.legacyRejected && typeof ctx?.sharedPredicate === 'function' && !ctx.sharedPredicate(s)) {
+										s.legacyRejected = true;
+										s.sharedRejected = true;
+								}
+								s.hidden = false;
+								s.visible = !s.legacyRejected;
+								s.changedBy = [];
+								s.protectedBy = null;
+						}
+						const baseText = old ? String(old.text) : String(chat.text ?? '');
+						const baseCmd = old ? String(old.cmd) : String(chat.cmd ?? '');
+						let status = 'shown', reason = '';
+						if (s.legacyRejected) {
+								status = 'legacy';
+								reason = s.sharedRejected ? `共有NG（スコア ${s.score}）` : (ctx?.legacyReason?.({ ...s, text: baseText, cmd: baseCmd }) || 'NGの一覧');
+						}
+						else if (s.hidden) {
+								status = 'hidden';
+								reason = names.get(s.hiddenBy) || '';
+						}
+						else if (s.changedBy?.length) {
+								status = 'changed';
+								reason = s.changedBy.map((id) => names.get(id) || id).join('・');
+								if (s.protectedBy) {
+										reason = `守る：${names.get(s.protectedBy) || ''}／${reason}`;
+								}
+						}
+						else if (s.protectedBy) {
+								status = 'protected';
+								reason = `守る：${names.get(s.protectedBy) || ''}`;
+						}
+						return { index, chat, time: (Number(chat.vpos) || 0) / 100, text: baseText, shown: String(s.text), cmd: baseCmd,
+								shownCmd: String(s.cmd), opacity: s.opacity, userId: String(chat.userId || ''), fork: chat.fork, score: chat.score,
+								nicoru: s.nicoru, status, reason, hiddenBy: s.hiddenBy || null, protectedBy: s.protectedBy || null,
+								changedBy: s.changedBy || [], visible: !!s.visible };
+				});
+				return { rows, hits: out?.hits || new Map(), errors: program?.errors || [], ruleNames: names };
+		}
+		static counts(rows) {
+				const c = { all: rows.length, shown: 0, hidden: 0, legacy: 0, protected: 0, changed: 0, shared: 0 };
+				for (const r of rows) {
+						if (r.visible) {
+								c.shown++;
+						}
+						else {
+								c.hidden++;
+						}
+						if (r.status === 'legacy') {
+								c.legacy++;
+								if (r.reason.startsWith('共有NG')) {
+										c.shared++;
+								}
+						}
+						if (r.protectedBy) {
+								c.protected++;
+						}
+						if (r.changedBy.length) {
+								c.changed++;
+						}
+				}
+				return c;
+		}
+		static filterRows(rows, opt = {}) {
+				const q = String(opt.query || '').trim().toLowerCase();
+				const now = Number(opt.time) || 0, near = opt.near ? Number(opt.nearSec) || 30 : 0;
+				return rows.filter(r => {
+						if (opt.mode === 'hidden' && r.visible) {
+								return false;
+						}
+						if (opt.mode === 'shown' && !r.visible) {
+								return false;
+						}
+						if (opt.mode === 'protected' && !r.protectedBy) {
+								return false;
+						}
+						if (opt.mode === 'changed' && !r.changedBy.length) {
+								return false;
+						}
+						if (near && Math.abs(r.time - now) > near) {
+								return false;
+						}
+						if (q && !r.text.toLowerCase().includes(q) && !r.userId.toLowerCase().includes(q) && !r.reason.toLowerCase().includes(q)) {
+								return false;
+						}
+						return true;
+				});
+		}
+		static similarKey(text) {
+				return String(text).normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/(.)\1{2,}/gu, '$1$1$1');
+		}
+		static groupSimilar(rows) {
+				const map = new Map();
+				for (const r of rows) {
+						const key = NgPanelModel.similarKey(r.text);
+						let g = map.get(key);
+						if (!g) {
+								g = { key, first: r, rows: [], hidden: 0 };
+								map.set(key, g);
+						}
+						g.rows.push(r);
+						if (!r.visible) {
+								g.hidden++;
+						}
+				}
+				return [...map.values()].sort((a, b) => b.rows.length - a.rows.length || a.first.index - b.first.index);
+		}
+		static maxRun(text) {
+				let best = 0, run = 0, prev = '';
+				for (const ch of String(text)) {
+						run = ch === prev ? run + 1 : 1;
+						prev = ch;
+						if (run > best) {
+								best = run;
+						}
+				}
+				return best;
+		}
+		static candidates(row, rows) {
+				const out = [];
+				const t = row.text, s = NgPanelModel.short;
+				if (t) {
+						out.push({ label: `本文が「${s(t, 14)}」と同じ`, conds: [{ field: 'text', op: 'equals', value: t }] });
+						out.push({ label: `本文に「${s(t, 14)}」を含む`, conds: [{ field: 'text', op: 'contains', value: t }] });
+				}
+				const run = NgPanelModel.maxRun(t);
+				if (run >= 4) {
+						out.push({ label: `同じ文字が${run}回以上続く`, conds: [{ field: 'repeat', op: 'gte', value: String(run) }] });
+				}
+				const same = rows.filter(r => r.text === t).length;
+				if (same >= 3) {
+						out.push({ label: `同じ文が${same}回以上ある文（どの文でも）`, conds: [{ field: 'sameText', op: 'gte', value: String(same) }] });
+				}
+				if (row.userId) {
+						const n = rows.filter(r => r.userId === row.userId).length;
+						out.push({ label: `このユーザー（${n}件）`, conds: [{ field: 'user', op: 'equals', value: row.userId }] });
+				}
+				for (const tok of NgRulesV2.commandTokens(row.cmd)) {
+						out.push(tok === '184' ? { label: '184（匿名）のコメント', conds: [{ field: 'anonymous', op: 'equals', value: 'true' }] } :
+								{ label: `コマンドに「${s(tok, 12)}」を含む`, conds: [{ field: 'cmd', op: 'contains', value: tok }] });
+				}
+				const a = Math.max(0, Math.floor(row.time - 5)), b = Math.ceil(row.time + 5);
+				out.push({ label: `${NgPanelModel.formatTime(a)}〜${NgPanelModel.formatTime(b)}の間`,
+						conds: [{ field: 'time', op: 'gte', value: String(a) }, { field: 'time', op: 'lte', value: String(b) }] });
+				const len = [...t].length;
+				if (len >= 20) {
+						out.push({ label: `${len}文字以上`, conds: [{ field: 'length', op: 'gte', value: String(len) }] });
+				}
+				const fork = { 1: 'owner', 2: 'easy' }[row.fork];
+				if (fork) {
+						out.push({ label: `種類が${NgPanelModel.FORK_LABELS[fork]}`, conds: [{ field: 'fork', op: 'equals', value: fork }] });
+				}
+				return out;
+		}
+		static diff(baseRows, trialRows) {
+				const d = { hide: 0, show: 0, change: 0, hideIndexes: new Set(), showIndexes: new Set() };
+				trialRows.forEach((t, i) => {
+						const b = baseRows[i];
+						if (!b) {
+								return;
+						}
+						if (b.visible && !t.visible) {
+								d.hide++;
+								d.hideIndexes.add(i);
+						}
+						else if (!b.visible && t.visible) {
+								d.show++;
+								d.showIndexes.add(i);
+						}
+						else if (t.visible && (b.shown !== t.shown || b.shownCmd !== t.shownCmd || b.opacity !== t.opacity)) {
+								d.change++;
+						}
+				});
+				return d;
+		}
+		static stats(analysis, rules) {
+				const rows = analysis.rows;
+				const c = NgPanelModel.counts(rows);
+				const legacy = new Map();
+				for (const r of rows) {
+						if (r.status !== 'legacy') {
+								continue;
+						}
+						const kind = r.reason.replace(/[「（].*$/, '');
+						legacy.set(kind, (legacy.get(kind) || 0) + 1);
+				}
+				const perRule = rules.filter(r => r.id !== 'preset:keep-mine' || analysis.hits.get(r.id))
+						.map(r => ({ id: r.id, name: r.name || r.id, kind: r.kind, hits: analysis.hits.get(r.id) || 0 }));
+				const topHidden = NgPanelModel.groupSimilar(rows.filter(r => !r.visible)).slice(0, 10)
+						.map(g => ({ text: g.first.text, count: g.rows.length }));
+				return { counts: c, legacy: [...legacy].sort((a, b) => b[1] - a[1]), perRule, zero: perRule.filter(r => !r.hits), topHidden };
+		}
+		static emptyBuilder() {
+				return { id: null, name: '', kind: 'hide', mode: 'all', conds: [], exceptOwner: true, hideAuthor: false, protectAppearance: false,
+						effects: { opacity: 50, useOpacity: true, size: false, color: false, mask: '', useMask: false, replace: { pattern: '', replacement: '', regex: false }, useReplace: false },
+						complex: null, enabled: true, expiresDays: '' };
+		}
+		static isOwnerUnless(g) {
+				return g && g.mode === 'all' && g.nodes?.length === 1 && g.nodes[0].field === 'fork' && g.nodes[0].op === 'equals' && g.nodes[0].value === 'owner' && !g.nodes[0].not;
+		}
+		static builderFromRule(rule) {
+				const b = NgPanelModel.emptyBuilder();
+				b.id = rule.id;
+				b.name = rule.name || '';
+				b.kind = rule.kind;
+				b.enabled = rule.enabled !== false;
+				b.hideAuthor = !!rule.hideAuthor;
+				b.protectAppearance = !!rule.protectAppearance;
+				const flat = rule.when && rule.when.mode !== 'none' && rule.when.nodes.every((n) => !Array.isArray(n.nodes));
+				const unlessOk = !rule.unless || NgPanelModel.isOwnerUnless(rule.unless);
+				b.exceptOwner = !!rule.unless && NgPanelModel.isOwnerUnless(rule.unless);
+				const effects = rule.effects || [];
+				const known = effects.every((e) => ['opacity', 'size', 'color', 'mask', 'replace'].includes(e.type)) &&
+						new Set(effects.map((e) => e.type)).size === effects.length;
+				if (flat && unlessOk) {
+						b.mode = rule.when.mode;
+						b.conds = rule.when.nodes.map((n) => ({ ...n }));
+				}
+				else {
+						b.complex = { when: rule.when, unless: rule.unless || null };
+				}
+				if (rule.kind === 'change') {
+						if (known) {
+								const f = b.effects;
+								f.useOpacity = false;
+								for (const e of effects) {
+										if (e.type === 'opacity') {
+												f.useOpacity = true;
+												f.opacity = e.percent;
+										}
+										if (e.type === 'size') {
+												f.size = e.to === 'medium';
+										}
+										if (e.type === 'color') {
+												f.color = String(NgRulesV2.color(e.to)) === '#FFFFFF';
+										}
+										if (e.type === 'mask') {
+												f.useMask = true;
+												f.mask = e.text;
+										}
+										if (e.type === 'replace') {
+												f.useReplace = true;
+												f.replace = { pattern: e.pattern, replacement: e.replacement, regex: !!e.regex, flags: e.flags };
+										}
+								}
+								if ((effects.some((e) => e.type === 'size') && !f.size) || (effects.some((e) => e.type === 'color') && !f.color)) {
+										b.rawEffects = effects;
+								}
+						}
+						else {
+								b.rawEffects = effects;
+						}
+				}
+				if (rule.expiresAt) {
+						b.expiresAt = rule.expiresAt;
+				}
+				return b;
+		}
+		static builderEffects(b) {
+				if (b.rawEffects) {
+						return b.rawEffects;
+				}
+				const f = b.effects, out = [];
+				if (f.useReplace && f.replace.pattern) {
+						out.push({ type: 'replace', pattern: f.replace.pattern, replacement: f.replace.replacement || '', regex: !!f.replace.regex, ...(f.replace.regex ? { flags: f.replace.flags || 'gi' } : {}) });
+				}
+				if (f.useMask) {
+						out.push({ type: 'mask', text: String(f.mask || '') });
+				}
+				if (f.size) {
+						out.push({ type: 'size', to: 'medium' });
+				}
+				if (f.color) {
+						out.push({ type: 'color', to: 'white' });
+				}
+				if (f.useOpacity) {
+						out.push({ type: 'opacity', percent: Math.min(100, Math.max(5, Number(f.opacity) || 50)) });
+				}
+				return out;
+		}
+		static ruleFromBuilder(b, now = Date.now()) {
+				const conds = b.conds.map((c, i) => {
+						const out = { id: `c${i}`, field: c.field, op: c.op, value: String(c.value ?? '') };
+						if (c.not) {
+								out.not = true;
+						}
+						if (c.op === 'regex') {
+								out.flags = c.flags ?? 'i';
+						}
+						if (c.field === 'density') {
+								out.window = Number(c.window) || 5;
+						}
+						return out;
+				});
+				const rule = { id: b.id || NgPresets.newId('rule'), name: String(b.name || '').trim() || '名前のないルール',
+						enabled: b.enabled !== false, kind: b.kind,
+						when: b.complex ? b.complex.when : { id: 'when', mode: b.mode === 'any' ? 'any' : 'all', nodes: conds } };
+				if (b.complex) {
+						if (b.complex.unless) {
+								rule.unless = b.complex.unless;
+						}
+				}
+				else if (b.exceptOwner) {
+						rule.unless = { id: 'unless', mode: 'all', nodes: [{ id: 'u0', field: 'fork', op: 'equals', value: 'owner' }] };
+				}
+				if (b.kind === 'hide' && b.hideAuthor) {
+						rule.hideAuthor = true;
+				}
+				if (b.kind === 'protect' && b.protectAppearance) {
+						rule.protectAppearance = true;
+				}
+				if (b.kind === 'change') {
+						rule.effects = NgPanelModel.builderEffects(b);
+				}
+				const days = Number(b.expiresDays);
+				if (days > 0) {
+						rule.expiresAt = now + days * 86400000;
+				}
+				else if (b.expiresAt && b.expiresDays === '') {
+						rule.expiresAt = b.expiresAt;
+				}
+				return rule;
+		}
+		static trialRules(rules, trial) {
+				const i = rules.findIndex(r => r.id === trial.id);
+				if (i >= 0) {
+						const out = rules.slice();
+						out[i] = trial;
+						return out;
+				}
+				const keep = rules[0]?.id === 'preset:keep-mine' ? 1 : 0;
+				return rules.slice(0, keep).concat(trial, rules.slice(keep));
+		}
+		static highlight(text, conds, lists) {
+				const e = NgPanelModel.escape;
+				const ranges = [];
+				for (const c of conds || []) {
+						if (c.field !== 'text' || c.not || !c.value) {
+								continue;
+						}
+						try {
+								let re = null;
+								if (c.op === 'regex') {
+										const byName = new Map(lists.map(l => [l.name, l]));
+										re = new RegExp(String(c.value).replace(/\{([^{}\d,][^{}]*)\}/g, (_, name) => `(?:${NgRulesV2.listSource(byName.get(name))})`), (c.flags ?? 'i').replace('g', '') + 'g');
+								}
+								else if (c.op === 'list') {
+										re = new RegExp(NgRulesV2.listSource(lists.find(l => l.name === c.value)), 'gi');
+								}
+								else if (['contains', 'equals', 'starts', 'ends'].includes(c.op)) {
+										re = new RegExp(NgRulesV2.escape(String(c.value)), 'g');
+								}
+								if (!re || text.length > NgRulesV2.MAX_REGEX_INPUT) {
+										continue;
+								}
+								let m, guard = 0;
+								while ((m = re.exec(text)) && guard++ < 50) {
+										if (!m[0].length) {
+												re.lastIndex++;
+												continue;
+										}
+										ranges.push([m.index, m.index + m[0].length]);
+								}
+						}
+						catch (_) { /* 書きかけの正規表現は印を付けない */ }
+				}
+				if (!ranges.length) {
+						return e(text);
+				}
+				ranges.sort((a, b) => a[0] - b[0]);
+				let out = '', pos = 0;
+				for (const [a, b] of ranges) {
+						if (b <= pos) {
+								continue;
+						}
+						const from = Math.max(a, pos);
+						out += e(text.slice(pos, from)) + '<mark>' + e(text.slice(from, b)) + '</mark>';
+						pos = b;
+				}
+				return out + e(text.slice(pos));
+		}
+}
+class NgPanel {
+		static get LIMIT() { return 300; }
+		constructor(host) {
+				this.host = host;
+				this.state = { tab: 'comments', mode: 'all', near: false, group: false, query: '', selected: null, limit: NgPanel.LIMIT,
+						builder: null, editPresetId: null, message: '' };
+				this.base = null;
+				this.trial = null;
+				this._dirty = true;
+				this._timer = null;
+				this._trialTimer = null;
+				this._nearTimer = null;
+				this._confirm = null;
+				this._drag = null;
+				this._pos = null;
+				const doc = document;
+				NgPanel.ensureStyle(doc);
+				const frame = this.frame = this.container = doc.createElement('div');
+				frame.className = 'zenzaNgPanelWindow';
+				frame.setAttribute('role', 'dialog');
+				frame.setAttribute('aria-label', 'NGモード');
+				frame.innerHTML = '<div class="ngw-title"><span class="ngw-handle" title="ここをつかんで動かせます">NGモード</span>' +
+						'<button type="button" class="ngw-close" title="閉じる（Esc）">×</button></div>';
+				const root = this.root = doc.createElement('div');
+				root.className = 'zenzaNgPanel';
+				frame.appendChild(root);
+				root.addEventListener('click', e => this._onClick(e));
+				root.addEventListener('change', e => this._onChange(e));
+				root.addEventListener('input', e => this._onInput(e));
+				frame.querySelector('.ngw-close').addEventListener('click', () => this.close());
+				for (const name of ['click', 'dblclick', 'mousedown', 'mouseup', 'wheel', 'contextmenu', 'keyup', 'keypress']) {
+						frame.addEventListener(name, e => e.stopPropagation());
+				}
+				frame.addEventListener('keydown', e => {
+						e.stopPropagation();
+						if (e.key === 'Escape') {
+								e.preventDefault();
+								this.close();
+						}
+				});
+				const handle = frame.querySelector('.ngw-handle');
+				handle.addEventListener('pointerdown', e => this._dragStart(e));
+				this._onFullscreen = () => { if (this.isOpen) {
+						this._attach();
+				} };
+				doc.addEventListener('fullscreenchange', this._onFullscreen);
+		}
+		get isOpen() { return !!this.frame.isConnected && this.frame.classList.contains('is-open'); }
+		get isVisible() { return this.isOpen; }
+		_attach() {
+				const doc = this.frame.ownerDocument;
+				const parent = doc.fullscreenElement || doc.body;
+				if (this.frame.parentNode !== parent) {
+						parent.appendChild(this.frame);
+				}
+				this._clampPosition();
+		}
+		open() {
+				this._attach();
+				this.frame.classList.add('is-open');
+				this.render();
+		}
+		close() {
+				this.frame.classList.remove('is-open');
+				this._syncNearTimer();
+		}
+		toggle() { this.isOpen ? this.close() : this.open(); }
+		_dragStart(e) {
+				if (e.button !== 0) {
+						return;
+				}
+				e.preventDefault();
+				const rect = this.frame.getBoundingClientRect();
+				this._drag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+				const move = (ev) => {
+						if (!this._drag) {
+								return;
+						}
+						this._pos = { left: ev.clientX - this._drag.dx, top: ev.clientY - this._drag.dy };
+						this._clampPosition();
+				};
+				const up = () => { this._drag = null; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+				window.addEventListener('pointermove', move);
+				window.addEventListener('pointerup', up);
+		}
+		_clampPosition() {
+				if (!this._pos) {
+						return;
+				}
+				const w = this.frame.offsetWidth || 440, h = this.frame.offsetHeight || 300;
+				const left = Math.min(Math.max(0, this._pos.left), Math.max(0, window.innerWidth - w));
+				const top = Math.min(Math.max(0, this._pos.top), Math.max(0, window.innerHeight - 40));
+				this._pos = { left, top };
+				Object.assign(this.frame.style, { left: left + 'px', top: top + 'px', right: 'auto', bottom: 'auto' });
+				if (top + h > window.innerHeight) {
+						this.frame.style.maxHeight = Math.max(160, window.innerHeight - top - 8) + 'px';
+				}
+		}
+		get controller() { return this.host.controller; }
+		get store() { return this.controller.store; }
+		refresh() {
+				this._dirty = true;
+				if (!this.isVisible) {
+						return;
+				}
+				if (this._timer) {
+						clearTimeout(this._timer);
+				}
+				this._timer = window.setTimeout(() => { this._timer = null; this.render(); }, 200);
+		}
+		destroy() {
+				this.frame.ownerDocument.removeEventListener('fullscreenchange', this._onFullscreen);
+				this.frame.remove();
+				if (this._nearTimer) {
+						clearInterval(this._nearTimer);
+				}
+		}
+		_compute() {
+				const ctx = this.host.context();
+				const eff = NgPanelModel.effectiveRules(this.controller, this.host.v1Rules(), ctx);
+				this.base = { ...NgPanelModel.analyze(ctx, eff.rules, eff.lists), ctx, eff };
+				this._dirty = false;
+				this._computeTrial();
+		}
+		_computeTrial() {
+				const b = this.state.builder;
+				if (!b || !this.base) {
+						this.trial = null;
+						return;
+				}
+				const rule = NgPanelModel.ruleFromBuilder(b);
+				const error = NgRulesV2.ruleError(rule, this.base.eff.lists);
+				if (error || this.base.eff.off) {
+						this.trial = { error: error || 'NGが切れているので、試せません', rule };
+						return;
+				}
+				const rules = NgPanelModel.trialRules(this.base.eff.rules, rule);
+				const a = NgPanelModel.analyze(this.base.ctx, rules, this.base.eff.lists);
+				this.trial = { ...a, rule, diff: NgPanelModel.diff(this.base.rows, a.rows), hitCount: a.hits.get(rule.id) || 0 };
+		}
+		get rows() { return (this.trial && !this.trial.error ? this.trial.rows : this.base?.rows) || []; }
+		render() {
+				if (this._dirty || !this.base) {
+						this._compute();
+				}
+				const e = NgPanelModel.escape, st = this.state, c = this.controller;
+				const preset = c.effectivePreset;
+				const off = this.base.eff.off;
+				const counts = NgPanelModel.counts(this.base.rows);
+				const tabs = [['comments', 'コメント'], ['rules', 'ルール'], ['lists', 'ことば集'], ['stats', '集計']]
+						.map(([id, label]) => `<button type="button" class="ngp-tab${st.tab === id ? ' is-active' : ''}" data-action="tab" data-param="${id}">${label}</button>`).join('');
+				const m = c.menuState ? c.menuState(null) : { enabled: true, temporaryOff: false, sharedNgLevel: 'MID', sharedFromPreset: false, presets: [], effectivePresetId: preset.id };
+				const levels = NgPresets.SHARED_LEVELS.map(l => `<option value="${l}"${l === m.sharedNgLevel ? ' selected' : ''}>${NgPresets.SHARED_LABELS[l]}</option>`).join('');
+				this.root.innerHTML = `
+			<div class="ngp-quick">
+				<button type="button" class="ngp-toggle${m.enabled ? ' is-on' : ''}" data-action="qEnable" title="NGを使うかどうか（いつもの設定）">NG：${m.enabled ? 'オン' : 'オフ'}</button>
+				<button type="button" class="ngp-toggle${m.temporaryOff ? ' is-warn' : ''}" data-action="qTemp" title="NGボタンの右クリックでも切り替えられます。動画を開き直すと戻ります。">${m.temporaryOff ? '一時的に切っています' : '一時的に全部切る'}</button>
+				<label title="${e(preset.note || '')}">プリセット <select data-action="qPreset">${m.presets.map((p) => `<option value="${e(p.id)}"${p.id === m.effectivePresetId ? ' selected' : ''}>${e(p.name)}</option>`).join('')}</select></label>
+				<label title="${m.sharedFromPreset ? 'プリセットで指定している強さです' : 'いつもの設定の強さです'}">NG共有 <select data-action="qShared">${levels}</select></label>
+			</div>
+			<div class="ngp-head">
+				${c.autoPresetId && c.autoTag ? `<span class="ngp-presetName">タグ「${e(c.autoTag)}」で自動で切り替えました</span>` : ''}
+				<span class="ngp-headCount">隠れる ${counts.hidden}／${counts.all}</span>
+				<button type="button" class="ngp-btn" data-action="undo" ${c.historyCount ? '' : 'disabled'} title="直前の保存の前に戻します（${c.historyCount}回分）">元に戻す</button>
+			</div>
+			${off ? `<p class="ngp-banner">${c.temporaryOff ? 'NGを一時的に全部切っています（右下のNGボタンの右クリックで戻せます）' : 'NGがオフです。一覧の数は「NGの一覧」だけの判定です'}</p>` : ''}
+			${this.base.errors.length ? `<p class="ngp-banner is-error">使えないルールがあります：${this.base.errors.map((x) => e(x.message)).join('、')}</p>` : ''}
+			${st.message ? `<p class="ngp-message">${e(st.message)}</p>` : ''}
+			<div class="ngp-tabs">${tabs}</div>
+			<div class="ngp-body">${this._renderTab()}</div>`;
+				this._syncNearTimer();
+		}
+		_renderTab() {
+				switch (this.state.tab) {
+						case 'rules': return this._renderRules();
+						case 'lists': return this._renderLists();
+						case 'stats': return this._renderStats();
+				}
+				return `<div class="ngp-builderBox">${this.state.builder ? this._renderBuilder() : ''}</div>
+			${this._renderToolbar()}<div class="ngp-listBox">${this._renderList()}</div>`;
+		}
+		_renderToolbar() {
+				const e = NgPanelModel.escape, st = this.state;
+				const c = NgPanelModel.counts(this.rows);
+				const modes = [['all', '全部', c.all], ['hidden', '隠れる', c.hidden], ['shown', '出る', c.shown], ['protected', '守る', c.protected], ['changed', '変わる', c.changed]];
+				return `<div class="ngp-toolbar">
+			<select data-action="mode">${modes.map(([id, label, n]) => `<option value="${id}"${st.mode === id ? ' selected' : ''}>${label}（${n}）</option>`).join('')}</select>
+			<label><input type="checkbox" data-action="near"${st.near ? ' checked' : ''}>今の前後30秒</label>
+			<label><input type="checkbox" data-action="group"${st.group ? ' checked' : ''}>似た文をまとめる</label>
+			<input type="search" class="ngp-query" data-action="query" placeholder="文・ID・理由で絞り込む" value="${e(st.query)}">
+			${st.builder ? '' : '<button type="button" class="ngp-btn" data-action="newRule">新しいルール</button>'}
+		</div>`;
+		}
+		_filteredRows() {
+				const st = this.state;
+				return NgPanelModel.filterRows(this.rows, { mode: st.mode, query: st.query, near: st.near, nearSec: 30, time: this.host.currentTime?.() || 0 });
+		}
+		_renderList() {
+				const e = NgPanelModel.escape, st = this.state;
+				if (!this.base.rows.length) {
+						return '<p class="ngp-empty">コメントがまだ読み込まれていません。</p>';
+				}
+				const rows = this._filteredRows();
+				const trial = this.trial && !this.trial.error ? this.trial : null;
+				const cls = (r) => `ngp-row is-${r.status}${trial?.diff.hideIndexes.has(r.index) ? ' is-trialHide' : ''}${trial?.diff.showIndexes.has(r.index) ? ' is-trialShow' : ''}${st.selected === r.index ? ' is-selected' : ''}`;
+				const items = [];
+				if (st.group) {
+						for (const g of NgPanelModel.groupSimilar(rows).slice(0, st.limit)) {
+								const r = g.first;
+								items.push(`<li class="${cls(r)}" data-index="${r.index}"><span class="ngp-count">×${g.rows.length}</span><span class="ngp-text">${e(r.text)}</span><span class="ngp-reason">${g.hidden ? `隠れる ${g.hidden}` : ''}</span></li>`);
+								if (st.selected === r.index) {
+										items.push(this._renderCandidates(r));
+								}
+						}
+				}
+				else {
+						for (const r of rows.slice(0, st.limit)) {
+								const text = r.status === 'changed' && r.shown !== r.text ? `${e(r.text)}<span class="ngp-arrow"> → ${e(r.shown)}</span>` : e(r.text);
+								items.push(`<li class="${cls(r)}" data-index="${r.index}"><span class="ngp-time" data-action="seek" title="この時間へ">${NgPanelModel.formatTime(r.time)}</span><span class="ngp-text">${text}</span><span class="ngp-reason" title="${e(r.reason)}">${e(r.reason)}</span></li>`);
+								if (st.selected === r.index) {
+										items.push(this._renderCandidates(r));
+								}
+						}
+				}
+				const total = st.group ? NgPanelModel.groupSimilar(rows).length : rows.length;
+				return `<ul class="ngp-list">${items.join('') || '<li class="ngp-empty">当てはまるコメントはありません</li>'}</ul>
+			${total > st.limit ? `<button type="button" class="ngp-btn ngp-more" data-action="more">さらに表示（残り${total - st.limit}件）</button>` : ''}`;
+		}
+		_renderCandidates(r) {
+				const e = NgPanelModel.escape;
+				const cands = NgPanelModel.candidates(r, this.base.rows);
+				const meta = [r.userId && `ID：${e(r.userId)}`, r.cmd && `コマンド：${e(r.cmd)}`, Number.isFinite(r.nicoru) && r.nicoru !== null && `ニコる：${r.nicoru}`,
+						Number.isFinite(r.score) && r.score < 0 && `NGスコア：${r.score}`].filter(Boolean).join('　');
+				return `<li class="ngp-cands" data-index="${r.index}">
+			${meta ? `<div class="ngp-meta">${meta}</div>` : ''}
+			<div class="ngp-candLabel">この条件でルールを作る：</div>
+			${cands.map((x, i) => `<button type="button" class="ngp-chip" data-action="cand" data-param="${i}">${e(x.label)}</button>`).join('')}
+		</li>`;
+		}
+		_fieldOptions(selected) {
+				const groups = [
+						['コメント', ['text', 'cmd', 'user', 'fork', 'color', 'size', 'position', 'font', 'length', 'lines', 'repeat', 'nicoru', 'score', 'anonymous', 'ca', 'decorated', 'mine', 'premium', 'nicoruKnown', 'postedDays']],
+						['時間', ['time', 'timeFromEnd', 'videoDay']],
+						['動画全体', ['sameText', 'userComments', 'density']],
+						['動画の条件', ['videoTag', 'videoChannel', 'videoGenre', 'videoTitle']]
+				];
+				const L = NgPanelModel.FIELD_LABELS;
+				return groups.map(([label, fields]) => `<optgroup label="${label}">${fields.map(f => `<option value="${f}"${f === selected ? ' selected' : ''}>${L[f]}</option>`).join('')}</optgroup>`).join('');
+		}
+		_opOptions(field, selected) {
+				const type = NgPanelModel.fieldType(field);
+				const ops = type === 'number' ? NgRulesV2.NUMBER_OPS : type === 'bool' ? ['equals'] : NgRulesV2.TEXT_OPS;
+				const label = (op) => type === 'number' && op === 'equals' ? 'ちょうど' : type === 'bool' ? '' : (NgPanelModel.OP_LABELS[op] || op);
+				return ops.map(op => `<option value="${op}"${op === selected ? ' selected' : ''}>${label(op)}</option>`).join('');
+		}
+		_valueInput(c, i) {
+				const e = NgPanelModel.escape, type = NgPanelModel.fieldType(c.field);
+				if (type === 'bool') {
+						return `<select data-action="cond" data-key="value" data-param="${i}"><option value="true"${c.value === 'true' ? ' selected' : ''}>はい</option><option value="false"${c.value === 'false' ? ' selected' : ''}>いいえ</option></select>`;
+				}
+				if (c.field === 'fork') {
+						return `<select data-action="cond" data-key="value" data-param="${i}">${Object.entries(NgPanelModel.FORK_LABELS).map(([k, v]) => `<option value="${k}"${c.value === k ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+				}
+				if (c.op === 'list') {
+						return `<select data-action="cond" data-key="value" data-param="${i}"><option value=""></option>${this.store.lists.map((l) => `<option value="${e(l.name)}"${c.value === l.name ? ' selected' : ''}>${e(l.name)}</option>`).join('')}</select>`;
+				}
+				const extra = c.op === 'regex' ? `<input class="ngp-flags" data-action="cond" data-key="flags" data-param="${i}" value="${e(c.flags ?? 'i')}" title="フラグ（i：大文字小文字を区別しない・u・s・m）" size="3">` :
+						c.field === 'density' ? `<input class="ngp-flags" type="number" min="1" max="60" data-action="cond" data-key="window" data-param="${i}" value="${e(c.window ?? 5)}" title="前後の秒数">秒に` : '';
+				return `${extra}<input class="ngp-value" ${type === 'number' ? 'type="number" step="any"' : ''} data-action="cond" data-key="value" data-param="${i}" value="${e(c.value ?? '')}" placeholder="${c.op === 'regex' ? '正規表現（{ことば集の名前} も使えます）' : ''}">`;
+		}
+		_renderBuilder() {
+				const e = NgPanelModel.escape, b = this.state.builder;
+				const kinds = ['hide', 'protect', 'change'].map(k => `<label><input type="radio" name="ngp-kind" data-action="b" data-key="kind" value="${k}"${b.kind === k ? ' checked' : ''}>${NgPanelModel.KIND_LABELS[k]}</label>`).join('');
+				const conds = b.complex ? `<p class="ngp-note">この画面では直せない形の条件です（入れ子のまとまりなど）。条件はそのまま保ちます：<br>${e(NgPanelModel.describeGroup(b.complex.when))}${b.complex.unless ? `、ただし ${e(NgPanelModel.describeGroup(b.complex.unless))} は除く` : ''}</p>` :
+						`${b.conds.map((c, i) => `<div class="ngp-cond">
+					<select data-action="cond" data-key="field" data-param="${i}">${this._fieldOptions(c.field)}</select>
+					${NgPanelModel.fieldType(c.field) === 'bool' ? '' : `<select data-action="cond" data-key="op" data-param="${i}">${this._opOptions(c.field, c.op)}</select>`}
+					${this._valueInput(c, i)}
+					<label title="当てはまらないものを選ぶ"><input type="checkbox" data-action="cond" data-key="not" data-param="${i}"${c.not ? ' checked' : ''}>逆</label>
+					<button type="button" class="ngp-x" data-action="removeCond" data-param="${i}" title="この条件を消す">×</button>
+				</div>`).join('') || '<p class="ngp-note">条件がありません。下のボタンか、一覧のコメントを押して候補から足してください。</p>'}
+				<div class="ngp-condTools">
+					<button type="button" class="ngp-btn" data-action="addCond">条件を足す</button>
+					<select data-action="snippet"><option value="">よく使う形（正規表現）…</option>${NgPanelModel.REGEX_SNIPPETS.map((s, i) => `<option value="${i}">${e(s.label)}</option>`).join('')}</select>
+					<label><input type="checkbox" data-action="b" data-key="exceptOwner"${b.exceptOwner ? ' checked' : ''}>投稿者のコメントは除く</label>
+				</div>`;
+				const f = b.effects;
+				const options = b.kind === 'hide' ? `<label><input type="checkbox" data-action="b" data-key="hideAuthor"${b.hideAuthor ? ' checked' : ''}>当てはまった人のコメントを全部隠す</label>` :
+						b.kind === 'protect' ? `<label><input type="checkbox" data-action="b" data-key="protectAppearance"${b.protectAppearance ? ' checked' : ''}>見た目の変更からも守る</label>` :
+								b.rawEffects ? `<p class="ngp-note">効果：${e(b.rawEffects.map(NgPanelModel.describeEffect).join('・'))}（この画面では直せない形なので、そのまま保ちます）</p>` :
+										`<div class="ngp-effects">
+						<label><input type="checkbox" data-action="eff" data-key="useOpacity"${f.useOpacity ? ' checked' : ''}>薄くする</label><input type="number" min="5" max="100" data-action="eff" data-key="opacity" value="${e(f.opacity)}" size="3">%
+						<label><input type="checkbox" data-action="eff" data-key="size"${f.size ? ' checked' : ''}>普通の大きさに</label>
+						<label><input type="checkbox" data-action="eff" data-key="color"${f.color ? ' checked' : ''}>白に</label><br>
+						<label><input type="checkbox" data-action="eff" data-key="useMask"${f.useMask ? ' checked' : ''}>伏せる：</label><input data-action="eff" data-key="mask" value="${e(f.mask)}" placeholder="（伏せ字）" size="8">
+						<br><label><input type="checkbox" data-action="eff" data-key="useReplace"${f.useReplace ? ' checked' : ''}>置き換え：</label><input data-action="eff" data-key="replace.pattern" value="${e(f.replace.pattern)}" placeholder="この文字を" size="8">→<input data-action="eff" data-key="replace.replacement" value="${e(f.replace.replacement)}" placeholder="この文字に（$1 も可）" size="8"><label><input type="checkbox" data-action="eff" data-key="replace.regex"${f.replace.regex ? ' checked' : ''}>正規表現</label>
+					</div>`;
+				return `<div class="ngp-builder">
+			<div class="ngp-builderHead"><b>${b.id ? 'ルールを直す' : '新しいルール'}</b><span class="ngp-note">保存するまでは試しです。一覧に結果が出ます。</span></div>
+			<div class="ngp-row2"><input class="ngp-name" data-action="b" data-key="name" value="${e(b.name)}" placeholder="ルールの名前"> ${kinds}</div>
+			${b.complex ? '' : `<div class="ngp-row2">条件：<select data-action="b" data-key="mode"><option value="all"${b.mode !== 'any' ? ' selected' : ''}>すべてに当てはまる</option><option value="any"${b.mode === 'any' ? ' selected' : ''}>どれかに当てはまる</option></select></div>`}
+			${conds}
+			<div class="ngp-row2">${options}</div>
+			<div class="ngp-row2"><label>期限：<input type="number" min="0" max="3650" data-action="b" data-key="expiresDays" value="${e(b.expiresDays)}" size="3" placeholder="なし">日で切る</label>${b.expiresAt ? `<span class="ngp-note">（今の期限：${new Date(b.expiresAt).toLocaleDateString()}）</span>` : ''}</div>
+			<div class="ngp-trialResult">${this._renderTrialResult()}</div>
+			<div class="ngp-row2 ngp-actions">
+				<button type="button" class="ngp-btn is-primary" data-action="saveRule">${b.id ? '直して保存' : 'ルール集に保存して、今のプリセットに入れる'}</button>
+				<button type="button" class="ngp-btn" data-action="cancelRule">やめる</button>
+			</div>
+		</div>`;
+		}
+		_renderTrialResult() {
+				const e = NgPanelModel.escape, t = this.trial;
+				if (!t) {
+						return '';
+				}
+				if (t.error) {
+						return `<p class="ngp-error">${e(t.error)}</p>`;
+				}
+				const d = t.diff, b = this.state.builder;
+				const verb = b.kind === 'protect' ? '守ります' : b.kind === 'change' ? '見た目を変えます' : '隠します';
+				const sample = t.rows.filter((r) => r.hiddenBy === t.rule.id || r.protectedBy === t.rule.id || r.changedBy.includes(t.rule.id)).slice(0, 20);
+				return `<p class="ngp-trialCount">この条件で <b>${t.hitCount}件</b> ${verb}（<span class="is-hide">＋${d.hide}件 隠れる</span>／<span class="is-show">−${d.show}件 出る</span>${d.change ? `／${d.change}件 見た目が変わる` : ''}）</p>
+			<p class="ngp-note">${e(NgPanelModel.describeRule(t.rule))}</p>
+			${sample.length ? `<ul class="ngp-sample">${sample.map((r) => `<li><span class="ngp-time">${NgPanelModel.formatTime(r.time)}</span>${NgPanelModel.highlight(r.text, b.complex ? [] : b.conds, this.base.eff.lists)}</li>`).join('')}</ul>` : ''}`;
+		}
+		_rulesById() { return new Map(this.store.rules.map((r) => [r.id, r])); }
+		_renderRules() {
+				const e = NgPanelModel.escape, c = this.controller, store = this.store;
+				const editId = store.presets.some((p) => p.id === this.state.editPresetId) ? this.state.editPresetId : c.effectivePreset.id;
+				const preset = store.presets.find((p) => p.id === editId);
+				const isEffective = editId === c.effectivePreset.id;
+				const hits = this.base.hits;
+				const byId = this._rulesById();
+				const v1 = NgRulesV2.fromV1(this.host.v1Rules()) || [];
+				const v1Hits = v1.reduce((n, r) => n + (hits.get(r.id) || 0), 0);
+				const count = (n) => isEffective ? `<span class="ngp-hits${n ? '' : ' is-zero'}" title="この動画で当てはまった数">${n}件</span>` : '';
+				const refs = preset.refs.map((ref, i) => {
+						const isV1 = ref.ruleId === NgPresets.V1_REF, rule = byId.get(ref.ruleId);
+						const name = isV1 ? '上級者設定の複合NG（今までのルール）' : rule?.name || ref.ruleId;
+						const desc = isV1 ? `${v1.length}個のルール` : NgPanelModel.describeRule(rule);
+						const kind = isV1 ? 'v1' : rule?.kind;
+						return `<li class="ngp-ruleItem${ref.enabled ? '' : ' is-off'}" data-rule="${e(ref.ruleId)}">
+				<input type="checkbox" data-action="refEnabled"${ref.enabled ? ' checked' : ''} title="このプリセットで使う">
+				<span class="ngp-kind is-${kind}">${isV1 ? '今まで' : NgPanelModel.KIND_LABELS[kind] || ''}</span>
+				<span class="ngp-ruleName" title="${e(desc)}">${e(name)}<small>${e(desc)}</small></span>
+				${count(isV1 ? v1Hits : hits.get(ref.ruleId) || 0)}
+				<span class="ngp-ruleBtns">
+					<button type="button" data-action="refUp" ${i ? '' : 'disabled'} title="上へ（先に評価）">↑</button><button type="button" data-action="refDown" ${i < preset.refs.length - 1 ? '' : 'disabled'} title="下へ">↓</button>
+					${isV1 ? '<button type="button" data-action="openAdvanced">直す</button>' : '<button type="button" data-action="editRule">直す</button>'}
+					<button type="button" data-action="refRemove" title="このプリセットから外す（ルール集には残ります）">外す</button>
+				</span></li>`;
+				}).join('');
+				const inPreset = new Set(preset.refs.map((r) => r.ruleId));
+				const library = store.rules.filter((r) => !inPreset.has(r.id)).map((r) => `<li class="ngp-ruleItem" data-rule="${e(r.id)}">
+				<span class="ngp-kind is-${r.kind}">${NgPanelModel.KIND_LABELS[r.kind]}</span>
+				<span class="ngp-ruleName">${e(r.name)}<small>${e(NgPanelModel.describeRule(r))}</small></span>
+				<span class="ngp-ruleBtns"><button type="button" data-action="refAdd">入れる</button><button type="button" data-action="editRule">直す</button>
+				${NgPresets.isBuiltin(r.id) ? '<button type="button" data-action="resetRule" title="最初の中身に戻す">初期化</button>' : `<button type="button" data-action="deleteRule">${this._confirm === 'rule:' + r.id ? '本当に消す' : '消す'}</button>`}</span></li>`).join('');
+				const levels = [['', 'いつもの設定'], ...NgPresets.SHARED_LEVELS.map(l => [l, NgPresets.SHARED_LABELS[l]])];
+				const builtin = NgPresets.isBuiltinPreset(editId);
+				return `<div class="ngp-presetBar">
+				<select data-action="editPreset">${store.presets.map((p) => `<option value="${e(p.id)}"${p.id === editId ? ' selected' : ''}>${p.id === c.effectivePreset.id ? '● ' : ''}${e(p.name)}</option>`).join('')}</select>
+				${isEffective ? '<span class="ngp-note">使っているプリセット</span>' : '<button type="button" class="ngp-btn" data-action="activatePreset">このプリセットにする</button>'}
+				<button type="button" class="ngp-btn" data-action="presetUp" title="上へ（タグで切り替える時、上ほど優先）">↑</button><button type="button" class="ngp-btn" data-action="presetDown">↓</button>
+			</div>
+			<div class="ngp-presetProps">
+				<label>名前 <input data-action="presetName" value="${e(preset.name)}" size="12"></label>
+				<label>NG共有の強さ <select data-action="presetShared">${levels.map(([v, l]) => `<option value="${v}"${(preset.sharedNgLevel || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+				<label><input type="checkbox" data-action="presetKeepMine"${preset.keepMine ? ' checked' : ''}>自分のコメントは常に出す</label>
+				<span class="ngp-presetBtns">
+					<button type="button" class="ngp-btn" data-action="copyPreset">写して新しいプリセット</button>
+					${builtin ? '<button type="button" class="ngp-btn" data-action="resetPreset" title="ルールの並びを最初の中身に戻す">初期化</button>' : `<button type="button" class="ngp-btn" data-action="deletePreset">${this._confirm === 'preset:' + editId ? '本当に消す' : 'プリセットを消す'}</button>`}
+				</span>
+			</div>
+			<p class="ngp-note">上のルールから順に評価します（段の順は 守る → 隠す → 見た目）。${isEffective ? '件数はこの動画で当てはまった数です。0件のルールには印を付けています。' : ''}</p>
+			<ol class="ngp-rules">${refs || '<li class="ngp-empty">ルールがありません</li>'}</ol>
+			<h4 class="ngp-h">ルール集（このプリセットに入っていないもの）</h4>
+			<ul class="ngp-rules">${library || '<li class="ngp-empty">ありません</li>'}</ul>
+			<p><button type="button" class="ngp-btn" data-action="newRule">新しいルール</button></p>`;
+		}
+		_renderLists() {
+				const e = NgPanelModel.escape, store = this.store;
+				const items = store.lists.map((l) => {
+						const users = NgPresets.listUsers(store, l.name);
+						return `<details class="ngp-listItem" data-list="${e(l.id)}"${this.state.openList === l.id ? ' open' : ''}>
+				<summary><b>${e(l.name)}</b>（${l.entries.length}語）${users.length ? `<small>使っているルール：${e(users.join('、'))}</small>` : ''}</summary>
+				<textarea rows="6" data-list-entries="${e(l.id)}">${e(l.entries.join('\n'))}</textarea>
+				<div><button type="button" class="ngp-btn is-primary" data-action="saveList">保存</button>
+				${NgPresets.isBuiltin(l.id) ? '<button type="button" class="ngp-btn" data-action="resetList">初期化</button>' :
+								users.length ? '<span class="ngp-note">ルールで使っている間は消せません</span>' : `<button type="button" class="ngp-btn" data-action="deleteList">${this._confirm === 'list:' + l.id ? '本当に消す' : '消す'}</button>`}</div>
+			</details>`;
+				}).join('');
+				return `<p class="ngp-note">1行に1つ。<code>/…/</code> と書いた行は正規表現です。ルールでは「ことば集のどれかを含む」か、正規表現の中の <code>{名前}</code> で使います。</p>
+			${items}
+			<div class="ngp-newList"><input data-action="newListName" placeholder="新しいことば集の名前" size="14"><button type="button" class="ngp-btn" data-action="addList">作る</button></div>`;
+		}
+		_renderStats() {
+				const e = NgPanelModel.escape;
+				const s = NgPanelModel.stats(this.base, this.base.eff.rules);
+				const c = s.counts;
+				const kind = (k) => NgPanelModel.KIND_LABELS[k] || '';
+				return `<dl class="ngp-stats">
+				<dt>読み込まれたコメント</dt><dd>${c.all}件</dd>
+				<dt>出る</dt><dd>${c.shown}件</dd>
+				<dt>隠れる</dt><dd>${c.hidden}件（NGの一覧 ${c.legacy - c.shared}・共有NG ${c.shared}・ルール ${c.hidden - c.legacy}）</dd>
+				<dt>守られた</dt><dd>${c.protected}件</dd>
+				<dt>見た目が変わった</dt><dd>${c.changed}件</dd>
+			</dl>
+			${s.legacy.length ? `<h4 class="ngp-h">NGの一覧の内訳</h4><ul class="ngp-statList">${s.legacy.map(([k, n]) => `<li>${e(k)}<span>${n}件</span></li>`).join('')}</ul>` : ''}
+			<h4 class="ngp-h">ルールごとの数</h4>
+			<ul class="ngp-statList">${s.perRule.map(r => `<li class="${r.hits ? '' : 'is-zero'}"><span class="ngp-kind is-${r.kind}">${kind(r.kind)}</span>${e(r.name)}<span>${r.hits}件</span></li>`).join('') || '<li class="ngp-empty">ルールがありません</li>'}</ul>
+			${s.zero.length ? `<p class="ngp-note">この動画で1件も当てはまらなかったルール：${s.zero.length}個</p>` : ''}
+			${s.topHidden.length ? `<h4 class="ngp-h">よく隠れた文</h4><ul class="ngp-statList">${s.topHidden.map(t => `<li>${e(NgPanelModel.short(t.text, 30))}<span>${t.count}件</span></li>`).join('')}</ul>` : ''}`;
+		}
+		_rerenderComments() {
+				const box = this.root.querySelector('.ngp-listBox'), tool = this.root.querySelector('.ngp-toolbar'), trial = this.root.querySelector('.ngp-trialResult');
+				if (box) {
+						box.innerHTML = this._renderList();
+				}
+				if (tool) {
+						tool.outerHTML = this._renderToolbar();
+				}
+				if (trial) {
+						trial.innerHTML = this._renderTrialResult();
+				}
+		}
+		_syncNearTimer() {
+				const want = this.state.near && this.state.tab === 'comments';
+				if (want && !this._nearTimer) {
+						this._nearTimer = window.setInterval(() => { if (this.isVisible && this.state.near) {
+								const box = this.root.querySelector('.ngp-listBox');
+								if (box) {
+										box.innerHTML = this._renderList();
+								}
+						} }, 2000);
+				}
+				else if (!want && this._nearTimer) {
+						clearInterval(this._nearTimer);
+						this._nearTimer = null;
+				}
+		}
+		_save(next, message) {
+				this.controller.saveStore(next);
+				this.controller.apply?.();
+				this.state.message = message;
+				this.host.notify?.(message);
+				this._dirty = true;
+				this.render();
+		}
+		_openBuilder(b) {
+				this.state.builder = b;
+				this.state.tab = 'comments';
+				this._computeTrial();
+				this.render();
+				this.root.querySelector('.ngp-name')?.focus?.();
+		}
+		_scheduleTrial() {
+				if (this._trialTimer) {
+						clearTimeout(this._trialTimer);
+				}
+				this._trialTimer = window.setTimeout(() => { this._trialTimer = null; this._computeTrial(); this._rerenderComments(); }, 250);
+		}
+		_ruleIdOf(target) { return target.closest('[data-rule]')?.dataset.rule || ''; }
+		_editPresetId() {
+				const id = this.state.editPresetId;
+				return this.store.presets.some((p) => p.id === id) ? id : this.controller.effectivePreset.id;
+		}
+		_twoStep(key) {
+				if (this._confirm === key) {
+						this._confirm = null;
+						return true;
+				}
+				this._confirm = key;
+				window.setTimeout(() => { if (this._confirm === key) {
+						this._confirm = null;
+						this.render();
+				} }, 3000);
+				this.render();
+				return false;
+		}
+		_onClick(ev) {
+				const target = ev.target;
+				const el = target.closest('[data-action]');
+				const row = target.closest('.ngp-row');
+				const action = el?.dataset.action || '';
+				const st = this.state;
+				if (el && el.tagName !== 'BUTTON' && el.tagName !== 'SPAN') {
+						return;
+				} // 入力欄は change / input で扱う
+				if (action !== 'seek' && !el && row) {
+						const index = Number(row.dataset.index);
+						st.selected = st.selected === index ? null : index;
+						const box = this.root.querySelector('.ngp-listBox');
+						if (box) {
+								box.innerHTML = this._renderList();
+						}
+						return;
+				}
+				if (!action) {
+						return;
+				}
+				st.message = '';
+				const store = this.store, presetId = this._editPresetId();
+				const ruleId = this._ruleIdOf(el);
+				switch (action) {
+						case 'qEnable':
+								this.host.command?.('ng-toggleEnable');
+								this._dirty = true;
+								this.render();
+								break;
+						case 'qTemp':
+								this.controller.toggleTemporaryOff();
+								this._dirty = true;
+								this.render();
+								break;
+						case 'tab':
+								st.tab = el.dataset.param;
+								this.render();
+								break;
+						case 'seek':
+								if (row) {
+										this.host.seek?.(this.base.rows[Number(row.dataset.index)]?.time || 0);
+								}
+								break;
+						case 'more':
+								st.limit += NgPanel.LIMIT;
+								this._rerenderComments();
+								break;
+						case 'undo':
+								if (this.controller.undo?.()) {
+										st.message = '直前の保存の前に戻しました';
+										this.host.notify?.(st.message);
+										this._dirty = true;
+										this.render();
+								}
+								break;
+						case 'cand': {
+								const r = this.base.rows[st.selected];
+								const cand = r && NgPanelModel.candidates(r, this.base.rows)[Number(el.dataset.param)];
+								if (!cand) {
+										break;
+								}
+								const b = st.builder || Object.assign(NgPanelModel.emptyBuilder(), { name: cand.label });
+								if (b.complex) {
+										break;
+								}
+								b.conds.push(...cand.conds.map((c) => ({ ...c })));
+								this._openBuilder(b);
+								break;
+						}
+						case 'newRule':
+								this._openBuilder(NgPanelModel.emptyBuilder());
+								break;
+						case 'addCond':
+								st.builder.conds.push({ field: 'text', op: 'contains', value: '' });
+								this._computeTrial();
+								this.render();
+								break;
+						case 'removeCond':
+								st.builder.conds.splice(Number(el.dataset.param), 1);
+								this._computeTrial();
+								this.render();
+								break;
+						case 'cancelRule':
+								st.builder = null;
+								this.trial = null;
+								this.render();
+								break;
+						case 'saveRule': {
+								const rule = NgPanelModel.ruleFromBuilder(st.builder);
+								const error = NgRulesV2.ruleError(rule, store.lists);
+								if (error) {
+										st.message = error;
+										this.render();
+										break;
+								}
+								const exists = store.rules.some((r) => r.id === rule.id);
+								const next = exists ? NgPresets.replaceRule(store, rule) : NgPresets.addRule(store, rule, this.controller.effectivePreset.id, 0);
+								st.builder = null;
+								this.trial = null;
+								this._save(next, exists ? `ルール「${rule.name}」を直しました` : `ルール「${rule.name}」を「${this.controller.effectivePreset.name}」に入れました`);
+								break;
+						}
+						case 'editRule': {
+								const rule = this._rulesById().get(ruleId);
+								if (rule) {
+										this._openBuilder(NgPanelModel.builderFromRule(rule));
+								}
+								break;
+						}
+						case 'openAdvanced':
+								this.host.openAdvancedSettings?.();
+								break;
+						case 'refUp':
+								this._save(NgPresets.moveRef(store, presetId, ruleId, -1), 'ルールの順番を変えました');
+								break;
+						case 'refDown':
+								this._save(NgPresets.moveRef(store, presetId, ruleId, 1), 'ルールの順番を変えました');
+								break;
+						case 'refRemove':
+								this._save(NgPresets.removeRef(store, presetId, ruleId), 'プリセットから外しました（ルール集には残っています）');
+								break;
+						case 'refAdd':
+								this._save(NgPresets.addRef(store, presetId, ruleId, 0), 'プリセットに入れました');
+								break;
+						case 'resetRule':
+								this._save(NgPresets.resetBuiltin(store, 'rule', ruleId), 'ルールを最初の中身に戻しました');
+								break;
+						case 'deleteRule':
+								if (this._twoStep('rule:' + ruleId)) {
+										this._save(NgPresets.removeRule(store, ruleId), 'ルールを消しました');
+								}
+								break;
+						case 'activatePreset':
+								this.controller.setActive(presetId);
+								this._dirty = true;
+								this.render();
+								break;
+						case 'presetUp':
+								this._save(NgPresets.movePreset(store, presetId, -1), 'プリセットの順番を変えました');
+								break;
+						case 'presetDown':
+								this._save(NgPresets.movePreset(store, presetId, 1), 'プリセットの順番を変えました');
+								break;
+						case 'copyPreset': {
+								const src = store.presets.find((p) => p.id === presetId);
+								const { store: next, preset } = NgPresets.addPreset(store, `${src?.name || ''}のコピー`, presetId);
+								st.editPresetId = preset.id;
+								this._save(next, `プリセット「${preset.name}」を作りました`);
+								break;
+						}
+						case 'resetPreset':
+								this._save(NgPresets.resetBuiltin(store, 'preset', presetId), 'プリセットを最初の中身に戻しました');
+								break;
+						case 'deletePreset':
+								if (this._twoStep('preset:' + presetId)) {
+										st.editPresetId = null;
+										this._save(NgPresets.removePreset(store, presetId), 'プリセットを消しました');
+								}
+								break;
+						case 'saveList': {
+								const id = el.closest('[data-list]').dataset.list;
+								const area = this.root.querySelector(`textarea[data-list-entries="${CSS.escape(id)}"]`);
+								st.openList = id;
+								this._save(NgPresets.upsertList(store, { id, entries: area.value }), 'ことば集を保存しました');
+								break;
+						}
+						case 'resetList': {
+								const id = el.closest('[data-list]').dataset.list;
+								this._save(NgPresets.resetBuiltin(store, 'list', id), 'ことば集を最初の中身に戻しました');
+								break;
+						}
+						case 'deleteList': {
+								const id = el.closest('[data-list]').dataset.list;
+								if (this._twoStep('list:' + id)) {
+										this._save(NgPresets.removeList(store, id), 'ことば集を消しました');
+								}
+								break;
+						}
+						case 'addList': {
+								const input = this.root.querySelector('[data-action="newListName"]');
+								const name = input.value.trim();
+								if (!name || /[{}]/.test(name) || store.lists.some((l) => l.name === name)) {
+										st.message = '名前が空か、{ } を含むか、同じ名前のことば集があります';
+										this.render();
+										break;
+								}
+								const id = NgPresets.newId('list');
+								st.openList = id;
+								this._save(NgPresets.upsertList(store, { id, name, entries: [] }), `ことば集「${name}」を作りました`);
+								break;
+						}
+				}
+		}
+		_onChange(ev) {
+				const el = ev.target;
+				const action = el.dataset.action, st = this.state, b = st.builder;
+				const store = this.store, presetId = this._editPresetId();
+				switch (action) {
+						case 'qPreset':
+								this.controller.setActive(el.value);
+								st.editPresetId = null;
+								this._dirty = true;
+								this.render();
+								break;
+						case 'qShared':
+								this.host.command?.('ng-sharedNgLevel', el.value);
+								this._dirty = true;
+								this.render();
+								break;
+						case 'mode':
+								st.mode = el.value;
+								st.limit = NgPanel.LIMIT;
+								this._rerenderComments();
+								break;
+						case 'near':
+								st.near = el.checked;
+								this._syncNearTimer();
+								this._rerenderComments();
+								break;
+						case 'group':
+								st.group = el.checked;
+								st.limit = NgPanel.LIMIT;
+								this._rerenderComments();
+								break;
+						case 'b':
+								if (el.type === 'checkbox') {
+										b[el.dataset.key] = el.checked;
+								}
+								else {
+										b[el.dataset.key] = el.value;
+								}
+								if (['kind', 'mode'].includes(el.dataset.key)) {
+										this._computeTrial();
+										this.render();
+								}
+								else {
+										this._scheduleTrial();
+								}
+								break;
+						case 'eff':
+								this._setEffect(el);
+								this._scheduleTrial();
+								break;
+						case 'cond': {
+								const c = b.conds[Number(el.dataset.param)], key = el.dataset.key;
+								c[key] = el.type === 'checkbox' ? el.checked : el.value;
+								if (key === 'field') {
+										const type = NgPanelModel.fieldType(c.value === undefined ? c.field : c.field);
+										c.op = type === 'number' ? 'gte' : type === 'bool' ? 'equals' : 'contains';
+										c.value = type === 'bool' ? 'true' : c.field === 'fork' ? 'owner' : '';
+										if (c.field === 'density') {
+												c.window = 5;
+										}
+										this._computeTrial();
+										this.render();
+								}
+								else if (key === 'op') {
+										if (c.op === 'list') {
+												c.value = store.lists[0]?.name || '';
+										}
+										this._computeTrial();
+										this.render();
+								}
+								else {
+										this._scheduleTrial();
+								}
+								break;
+						}
+						case 'snippet': {
+								const s = NgPanelModel.REGEX_SNIPPETS[Number(el.value)];
+								if (s) {
+										b.conds.push({ field: 'text', op: 'regex', value: s.pattern, flags: s.flags || 'i' });
+										this._computeTrial();
+										this.render();
+								}
+								break;
+						}
+						case 'refEnabled':
+								this._save(NgPresets.setRefEnabled(store, presetId, this._ruleIdOf(el), el.checked), el.checked ? 'ルールを使います' : 'ルールを止めました');
+								break;
+						case 'editPreset':
+								st.editPresetId = el.value;
+								this.render();
+								break;
+						case 'presetName':
+								if (el.value.trim()) {
+										this._save(NgPresets.updatePreset(store, presetId, { name: el.value }), 'プリセットの名前を変えました');
+								}
+								break;
+						case 'presetShared':
+								this._save(NgPresets.updatePreset(store, presetId, { sharedNgLevel: el.value || null }), 'NG共有の強さを変えました');
+								break;
+						case 'presetKeepMine':
+								this._save(NgPresets.updatePreset(store, presetId, { keepMine: el.checked }), '自分のコメントの扱いを変えました');
+								break;
+				}
+		}
+		_setEffect(el) {
+				const f = this.state.builder.effects, key = el.dataset.key;
+				const value = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
+				if (key.startsWith('replace.')) {
+						f.replace[key.slice(8)] = value;
+				}
+				else {
+						f[key] = value;
+				}
+		}
+		_onInput(ev) {
+				const el = ev.target, action = el.dataset.action;
+				if (action === 'query') {
+						this.state.query = el.value;
+						this.state.limit = NgPanel.LIMIT;
+						const box = this.root.querySelector('.ngp-listBox');
+						if (box) {
+								box.innerHTML = this._renderList();
+						}
+						return;
+				}
+				if (el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'radio') {
+						return;
+				}
+				const b = this.state.builder;
+				if (!b) {
+						return;
+				}
+				if (action === 'b') {
+						b[el.dataset.key] = el.value;
+						this._scheduleTrial();
+				}
+				if (action === 'eff') {
+						this._setEffect(el);
+						this._scheduleTrial();
+				}
+				if (action === 'cond' && !['field', 'op'].includes(el.dataset.key)) {
+						b.conds[Number(el.dataset.param)][el.dataset.key] = el.value;
+						this._scheduleTrial();
+				}
+		}
+		static ensureStyle(doc) {
+				if (!doc || doc.getElementById('zenzaNgPanelStyle')) {
+						return;
+				}
+				const style = doc.createElement('style');
+				style.id = 'zenzaNgPanelStyle';
+				style.textContent = NgPanel.CSS;
+				(doc.head || doc.documentElement).appendChild(style);
+		}
+		static get CSS() {
+				return `
+.zenzaNgPanelWindow{position:fixed;right:16px;bottom:72px;width:460px;max-width:calc(100vw - 32px);height:min(640px,calc(100vh - 110px));min-width:300px;min-height:200px;
+	z-index:6060000;display:none;flex-direction:column;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.2);
+	background:rgba(24,24,28,.94);box-shadow:0 4px 20px rgba(0,0,0,.6);resize:both;overflow:hidden;text-align:left;
+	font-family:'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;}
+.zenzaNgPanelWindow.is-open{display:flex;animation:zenzaNgPanelIn .18s ease-out both;}
+@keyframes zenzaNgPanelIn{from{opacity:0;transform:translate(8px,12px) scale(.96);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion: reduce){.zenzaNgPanelWindow.is-open{animation-duration:.01s;}}
+.zenzaNgPanelWindow .ngw-title{flex:none;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-bottom:1px solid rgba(255,255,255,.12);color:#ddd;font-size:12px;font-weight:bold;}
+.zenzaNgPanelWindow .ngw-handle{flex:1;cursor:move;user-select:none;}
+.zenzaNgPanelWindow .ngw-close{border:none;background:transparent;color:#ccc;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:3px;}
+.zenzaNgPanelWindow .ngw-close:hover{background:rgba(255,255,255,.12);color:#fff;}
+.zenzaNgPanel{box-sizing:border-box;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 8px 24px;font-size:12px;line-height:1.5;color:var(--zt-text,#ddd);}
+.zenzaNgPanel .ngp-quick{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-bottom:4px;}
+.zenzaNgPanel .ngp-toggle.is-on{border-color:#5fbf78;background:#2d6a3e;}
+.zenzaNgPanel .ngp-toggle.is-warn{border-color:var(--zt-accent,#ffd23f);color:var(--zt-accent,#ffd23f);}
+.zenzaNgPanel *{box-sizing:border-box;}
+.zenzaNgPanel button,.zenzaNgPanel input,.zenzaNgPanel select,.zenzaNgPanel textarea{font:inherit;color:var(--zt-text,#ddd);background:var(--zt-surface-3,#2a2a2a);border:1px solid var(--zt-border,#555);border-radius:3px;}
+.zenzaNgPanel button{cursor:pointer;padding:1px 6px;}
+.zenzaNgPanel button:disabled{opacity:.4;cursor:default;}
+.zenzaNgPanel button:not(:disabled):hover{border-color:var(--zt-accent,#ffd23f);}
+.zenzaNgPanel .ngp-btn.is-primary{background:var(--zt-accent,#ffd23f);color:#000;border-color:transparent;}
+.zenzaNgPanel .ngp-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;}
+.zenzaNgPanel .ngp-presetName b{color:var(--zt-accent,#ffd23f);}
+.zenzaNgPanel .ngp-headCount{margin-left:auto;opacity:.8;}
+.zenzaNgPanel .ngp-banner{margin:4px 0;padding:3px 6px;background:color-mix(in srgb,var(--zt-accent,#ffd23f) 18%,transparent);border-radius:3px;}
+.zenzaNgPanel .ngp-banner.is-error,.zenzaNgPanel .ngp-error{color:var(--zt-danger,#ff7a7a);}
+.zenzaNgPanel .ngp-message{margin:4px 0;color:var(--zt-accent,#ffd23f);}
+.zenzaNgPanel .ngp-tabs{display:flex;gap:2px;margin:4px 0 6px;border-bottom:1px solid var(--zt-border,#555);}
+.zenzaNgPanel .ngp-tab{border:none;border-radius:3px 3px 0 0;background:transparent;opacity:.7;}
+.zenzaNgPanel .ngp-tab.is-active{opacity:1;background:var(--zt-surface-3,#2a2a2a);box-shadow:inset 0 -2px var(--zt-accent,#ffd23f);}
+.zenzaNgPanel .ngp-toolbar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:4px 0;}
+.zenzaNgPanel .ngp-query{flex:1 1 120px;min-width:80px;}
+.zenzaNgPanel .ngp-list,.zenzaNgPanel .ngp-rules,.zenzaNgPanel .ngp-sample,.zenzaNgPanel .ngp-statList{list-style:none;margin:0;padding:0;}
+.zenzaNgPanel .ngp-row{display:flex;gap:6px;align-items:baseline;padding:2px 4px;border-bottom:1px solid color-mix(in srgb,var(--zt-border,#555) 50%,transparent);cursor:pointer;}
+.zenzaNgPanel .ngp-row:hover,.zenzaNgPanel .ngp-row.is-selected{background:color-mix(in srgb,var(--zt-accent,#ffd23f) 12%,transparent);}
+.zenzaNgPanel .ngp-time{flex:none;width:3.6em;text-align:right;opacity:.7;font-variant-numeric:tabular-nums;}
+.zenzaNgPanel .ngp-row .ngp-time:hover{text-decoration:underline;opacity:1;}
+.zenzaNgPanel .ngp-count{flex:none;width:3.6em;text-align:right;color:var(--zt-accent,#ffd23f);}
+.zenzaNgPanel .ngp-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.zenzaNgPanel .ngp-reason{flex:0 1 40%;min-width:0;font-size:11px;opacity:.75;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.zenzaNgPanel .ngp-row.is-legacy .ngp-text,.zenzaNgPanel .ngp-row.is-hidden .ngp-text{text-decoration:line-through;opacity:.55;}
+.zenzaNgPanel .ngp-row.is-protected .ngp-reason{color:#7fd7ff;opacity:1;}
+.zenzaNgPanel .ngp-row.is-changed .ngp-reason{color:#b6e388;opacity:1;}
+.zenzaNgPanel .ngp-row.is-trialHide{box-shadow:inset 3px 0 #ff7a7a;}
+.zenzaNgPanel .ngp-row.is-trialShow{box-shadow:inset 3px 0 #7fd7ff;}
+.zenzaNgPanel .ngp-arrow{opacity:.7;}
+.zenzaNgPanel .ngp-cands{padding:4px 6px 6px 4.4em;background:color-mix(in srgb,var(--zt-accent,#ffd23f) 7%,transparent);}
+.zenzaNgPanel .ngp-meta{opacity:.75;margin-bottom:2px;overflow-wrap:anywhere;}
+.zenzaNgPanel .ngp-chip{margin:2px 4px 2px 0;border-radius:10px;}
+.zenzaNgPanel .ngp-builder{border:1px solid var(--zt-accent,#ffd23f);border-radius:4px;padding:6px;margin-bottom:6px;}
+.zenzaNgPanel .ngp-builderHead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.zenzaNgPanel .ngp-row2{margin:4px 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;}
+.zenzaNgPanel .ngp-name{flex:1 1 140px;}
+.zenzaNgPanel .ngp-cond{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:3px 0;}
+.zenzaNgPanel .ngp-cond select{max-width:9em;}
+.zenzaNgPanel .ngp-value{flex:1 1 90px;min-width:60px;}
+.zenzaNgPanel .ngp-flags{width:3.4em;}
+.zenzaNgPanel .ngp-condTools{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:4px 0;}
+.zenzaNgPanel .ngp-effects input[type=number]{width:3.6em;}
+.zenzaNgPanel .ngp-note{opacity:.7;font-size:11px;margin:2px 0;}
+.zenzaNgPanel .ngp-trialCount .is-hide{color:#ff9a9a;}
+.zenzaNgPanel .ngp-trialCount .is-show{color:#7fd7ff;}
+.zenzaNgPanel .ngp-sample{max-height:12em;overflow:auto;border-top:1px dashed var(--zt-border,#555);}
+.zenzaNgPanel .ngp-sample li{display:flex;gap:6px;}
+.zenzaNgPanel mark{background:color-mix(in srgb,var(--zt-accent,#ffd23f) 55%,transparent);color:inherit;}
+.zenzaNgPanel .ngp-presetBar,.zenzaNgPanel .ngp-presetProps{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:4px 0;}
+.zenzaNgPanel .ngp-ruleItem{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--zt-border,#555) 50%,transparent);}
+.zenzaNgPanel .ngp-ruleItem.is-off .ngp-ruleName{opacity:.5;}
+.zenzaNgPanel .ngp-ruleName{flex:1 1 10em;min-width:0;}
+.zenzaNgPanel .ngp-ruleName small{display:block;opacity:.65;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.zenzaNgPanel .ngp-ruleBtns{flex:none;display:flex;gap:2px;margin-left:auto;}
+.zenzaNgPanel .ngp-kind{flex:none;font-size:10px;padding:0 4px;border-radius:3px;background:#555;color:#fff;}
+.zenzaNgPanel .ngp-kind.is-protect{background:#2b7fa6;}
+.zenzaNgPanel .ngp-kind.is-hide{background:#a63a3a;}
+.zenzaNgPanel .ngp-kind.is-change{background:#4f7f2b;}
+.zenzaNgPanel .ngp-hits{flex:none;font-size:11px;}
+.zenzaNgPanel .ngp-hits.is-zero,.zenzaNgPanel .ngp-statList .is-zero{opacity:.5;}
+.zenzaNgPanel .ngp-hits.is-zero::before{content:"○ ";}
+.zenzaNgPanel .ngp-h{margin:10px 0 4px;font-size:12px;}
+.zenzaNgPanel .ngp-listItem{margin:4px 0;}
+.zenzaNgPanel .ngp-listItem summary{cursor:pointer;}
+.zenzaNgPanel .ngp-listItem summary small{margin-left:6px;opacity:.65;}
+.zenzaNgPanel .ngp-listItem textarea{width:100%;margin:4px 0;}
+.zenzaNgPanel .ngp-stats{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0;}
+.zenzaNgPanel .ngp-stats dt{opacity:.75;}
+.zenzaNgPanel .ngp-stats dd{margin:0;}
+.zenzaNgPanel .ngp-statList li{display:flex;gap:6px;padding:1px 0;}
+.zenzaNgPanel .ngp-statList li>span:last-child{margin-left:auto;}
+.zenzaNgPanel .ngp-empty{opacity:.6;padding:6px 0;}
+.zenzaNgPanel .ngp-more{width:100%;margin-top:4px;}
+.zenzaNgPanel code{background:var(--zt-surface-3,#2a2a2a);padding:0 3px;}`;
+		}
+}
 const NicoVideoPlayerDialogComments = {
+		_initNgPresets() {
+				if (this._ngPresets || typeof NgPresetController === 'undefined') {
+						return;
+				}
+				const config = this._playerConfig;
+				this._ngPresets = new NgPresetController({
+						getConfig: (key) => config.props[key],
+						setConfig: (key, value) => { config.props[key] = value; },
+						applyFilter: (state) => this._applyNgPresetState(state),
+						notify: (text) => this.execCommand('notify', text)
+				});
+				this._ngPresets.apply();
+		},
+		_initNgPanel() {
+				if (this._ngPanel || typeof NgPanel === 'undefined' || !this._ngPresets) {
+						return this._ngPanel || null;
+				}
+				this._ngPanel = new NgPanel({
+						controller: this._ngPresets,
+						context: () => this._nicoVideoPlayer?.filter?.panelContext?.() ?? null,
+						v1Rules: () => this._playerConfig.props['ngComposite.rules'],
+						seek: (sec) => this.execCommand('seek', sec),
+						currentTime: () => this.currentTime,
+						notify: (text) => this.execCommand('notify', text),
+						openAdvancedSettings: () => this.execCommand('openAdvancedSettings'),
+						command: (name, param) => this._execNgCommand(name, param)
+				});
+				const filter = this._nicoVideoPlayer?.filter;
+				if (filter?.on) {
+						const refresh = () => this._ngPanel?.refresh();
+						filter.on('change', refresh);
+						filter.on('poolChange', refresh);
+				}
+				return this._ngPanel;
+		},
+		_applyNgVideoContext(videoInfo) {
+				const filter = this._nicoVideoPlayer?.filter;
+				if (!filter?.setVideoContext || !videoInfo) {
+						return;
+				}
+				const raw = videoInfo.postedAt;
+				const postedAt = typeof raw === 'number' ? raw : Date.parse(String(raw || '').replace(/\//g, '-').replace(' ', 'T'));
+				const genre = videoInfo.genre;
+				filter.setVideoContext({
+						tags: (videoInfo.tagList || []).map((t) => String(t?.tag ?? t?.name ?? t)),
+						title: String(videoInfo.title || ''),
+						channelId: videoInfo._videoDetail?.channelId ?? null,
+						genre: genre ? (genre.label || genre.key || null) : null,
+						postedAt: Number.isFinite(postedAt) ? postedAt : null
+				}, videoInfo.duration);
+		},
+		_applyNgPresetState(state) {
+				const filter = this._nicoVideoPlayer?.filter;
+				if (filter) {
+						filter.isEnable = state.enabled;
+						filter.sharedNgLevel = state.sharedNgLevel;
+						filter.setPresetRules?.(state.rules, state.lists);
+				}
+				this._refreshNgMenu();
+				this._ngPanel?.refresh();
+		},
+		_refreshNgMenu() {
+				const bar = this._view?.videoControlBar;
+				if (!this._ngPresets || !bar?.updateNgMenu || typeof NgMenu === 'undefined') {
+						return;
+				}
+				const filter = this._nicoVideoPlayer?.filter;
+				const state = this._ngPresets.menuState(filter?.hiddenCount ?? null);
+				bar.updateNgMenu(NgMenu.html(state), state);
+		},
+		_onNgConfigUpdate(key) {
+				if (!this._ngPresets) {
+						return;
+				}
+				if (key === 'ngComposite.store') {
+						this._ngPresets.reloadStore();
+				}
+				this._ngPresets.apply();
+		},
+		_execNgCommand(command, param) {
+				const ng = this._ngPresets;
+				if (!command.startsWith('ng-') || !ng) {
+						return false;
+				}
+				switch (command) {
+						case 'ng-preset':
+								ng.setActive(String(param));
+								break;
+						case 'ng-presetNext':
+								ng.next();
+								break;
+						case 'ng-toggleTemporaryOff':
+								ng.toggleTemporaryOff();
+								break;
+						case 'ng-toggleEnable':
+								this._playerConfig.props.enableFilter = !(this._playerConfig.props.enableFilter !== false);
+								this.execCommand('notify', this._playerConfig.props.enableFilter ? 'NGをオンにしました' : 'NGをオフにしました');
+								break;
+						case 'ng-sharedNgLevel': {
+								const preset = ng.effectivePreset;
+								if (preset.sharedNgLevel) {
+										ng.saveStore({ ...ng.store, presets: ng.store.presets.map((p) => p.id === preset.id ? { ...p, sharedNgLevel: String(param) } : p) });
+										ng.apply();
+								}
+								else {
+										this._playerConfig.props.sharedNgLevel = String(param);
+								}
+								break;
+						}
+						case 'ng-refreshMenu':
+								this._refreshNgMenu();
+								break;
+						case 'ng-openPanel':
+								this._initNgPanel()?.open();
+								break;
+						case 'ng-closePanel':
+								this._ngPanel?.close();
+								break;
+						case 'ng-togglePanel':
+								this._initNgPanel()?.toggle();
+								break;
+						default: return false;
+				}
+				return true;
+		},
 		_ensureCommentHistory() {
 				if (this._commentHistory) {
 						return this._commentHistory;
@@ -73497,11 +76571,14 @@ const NicoVideoPlayerDialogComments = {
 		},
 		_onCommentFilterChange(filter) {
 				const config = this._playerConfig;
-				config.props.enableFilter = filter.isEnable;
-				config.props.wordFilter = filter.wordFilterList;
-				config.props.userIdFilter = filter.userIdFilterList;
-				config.props.userIdWhitelist = (filter.userIdWhitelist || []).join('\n');
-				config.props.commandFilter = filter.commandFilterList;
+				if (!this._ngPresets?.temporaryOff) {
+						config.props.enableFilter = filter.isEnable;
+				}
+				const lines = (list) => Array.isArray(list) ? list.join('\n') : String(list ?? '');
+				config.props.wordFilter = lines(filter.wordFilterList);
+				config.props.userIdFilter = lines(filter.userIdFilterList);
+				config.props.userIdWhitelist = lines(filter.userIdWhitelist || []);
+				config.props.commandFilter = lines(filter.commandFilterList);
 				this.emit('commentFilterChange', filter);
 		},
 		_cancelCommentLoad() {
@@ -74542,6 +77619,9 @@ const NicoVideoPlayerDialogCommands = {
 						if (typeof command === 'string' && command.startsWith('sceneSearch-')) {
 								return this._view?.sceneSearchBinding?.handleShortcut(command) === true;
 						}
+						if (typeof command === 'string' && command.startsWith('ng-') && this._execNgCommand?.(command, param)) {
+								return true;
+						}
 						let v;
 						switch (command) {
 								case 'volume':
@@ -75265,6 +78345,7 @@ class NicoVideoPlayerDialog extends Emitter {
 				nicoVideoPlayer.on('volumeChange', this._onVolumeChange.bind(this));
 				nicoVideoPlayer.on('volumeChange', _.debounce(this._onVolumeChangeEnd.bind(this), 1500));
 				nicoVideoPlayer.on('command', this._onCommand.bind(this));
+				this._initNgPresets?.();
 				this.emitResolve('nicovideo-player-ready');
 				return nicoVideoPlayer;
 		}
@@ -75278,6 +78359,10 @@ class NicoVideoPlayerDialog extends Emitter {
 				}
 		}
 		_onPlayerConfigUpdate(key, value) {
+				if (['enableFilter', 'sharedNgLevel', 'ngComposite.rules', 'ngComposite.engineV2', 'ngComposite.store',
+						'ngComposite.presetTags'].includes(key)) {
+						queueMicrotask(() => this._onNgConfigUpdate?.(key));
+				}
 				if (key === 'playlist.prefetchAhead.showMark')
 						this._updatePrefetchMarks();
 				if (key === 'loop' || key === 'playlist.prefetchAhead.skipWhenLoop' ||
@@ -75325,6 +78410,9 @@ class NicoVideoPlayerDialog extends Emitter {
 								break;
 						case 'ngComposite.rules':
 								filter.compositeRules = value;
+								break;
+						case 'ngComposite.engineV2':
+								filter.useEngineV2 = value === true;
 								break;
 						case 'filter.fork0':
 						case 'filter.fork1':
@@ -75815,6 +78903,8 @@ class NicoVideoPlayerDialog extends Emitter {
 				this._state.videoInfo = videoInfo;
 				this.loadComment(videoInfo.msgInfo);
 				this.emit('loadVideoInfo', videoInfo);
+				this._ngPresets?.onVideo?.((videoInfo.tagList || []).map((t) => t?.tag ?? t?.name ?? t));
+				this._applyNgVideoContext?.(videoInfo);
 				this.emitResolve('firstVideoInitialized', this._watchId);
 				if (Fullscreen.now() || this._playerConfig.props.screenMode === 'wide') {
 						this.execCommand('notifyHtml', `<img src="${textUtil.escapeHtml(videoInfo.thumbnail)}" style="width: 96px;">` +
@@ -79855,13 +82945,13 @@ class TagListView extends BaseViewComponent {
 						}, ms);
 				});
 		}
-		_createDicIcon(text, hasDic) {
+		_createDicIcon(text, hasDic, isLocked) {
 				let href = `https://dic.nicovideo.jp/a/${encodeURIComponent(text)}`;
 				let src = hasDic ?
 						TagListView.DIC_ICON_EXISTS : TagListView.DIC_ICON_NONE;
 				let icon = `<img class="dicIcon" src="${src}">`;
 				let hasNicodic = hasDic ? 1 : 0;
-				return (`<zenza-tag-item-menu
+				return (`<zenza-tag-item-menu${isLocked ? ' data-locked="1"' : ''}
 				class="tagItemMenu"
 				data-text="${encodeURIComponent(text)}"
 				data-has-nicodic="${hasNicodic}"
@@ -79886,7 +82976,7 @@ class TagListView extends BaseViewComponent {
 		}
 		_createTag(tag) {
 				let tagName = tag.name;
-				let dic = this._createDicIcon(tagName, !!tag.isNicodicArticleExists);
+				let dic = this._createDicIcon(tagName, !!tag.isNicodicArticleExists, !!tag.isLocked);
 				let del = this._createDeleteButton(tagName);
 				let link = this._createLink(tagName);
 				let search = this._createSearch(tagName);
@@ -80130,7 +83220,8 @@ TagListView.__shadow__ = (`
 				height: 16px;
 				vertical-align: middle;
 			}
-			/* Task1152: ロックされたタグは大百科の四角に黄色い枠（A案）。赤（記事あり）・灰色（記事なし）の色は変えない。 */
+			/* Task1152: ロックされたタグは大百科の四角に黄色い枠（A案）。カスタム要素が使えない時の予備（img）。
+				実際に見えている四角は zenza-tag-item-menu のシャドウDOMの .toggle で、そちらは TagItemMenu の CSS で付ける（Task1157）。 */
 			.TagListView .tagItem.is-Locked .dicIcon {
 				outline: 2px solid var(--zt-accent, #ffd23f);
 				outline-offset: 1px;
@@ -80434,6 +83525,11 @@ class TagItemMenu extends HTMLElement {
 				/* Keep the existing font and styling, changing only the article-present glyph. */
 				.has-nicodic .toggle::after {
 					content: '百';
+				}
+				/* Task1157: ロックされたタグは四角に黄色い枠（Task1152 は見えない予備の画像に付けていて、効いていなかった） */
+				:host([data-locked]) .toggle {
+					outline: 2px solid var(--zt-accent, #ffd23f);
+					outline-offset: 1px;
 				}
 				.menu {
 					display: none;
@@ -82052,6 +85148,14 @@ startup.add('VideoInfoPanel:style-1', () => {
 	.zenzaWatchVideoInfoPanel:hover .tabSelectContainer {
 		display: flex;
 	}
+	/*
+	* Task1158: 全画面（とワイド・3D）の右のパネル。
+	* 以前は、マウスを離すとすぐ透明になる一方、引っ込む動きは1秒遅れていた。その間にマウスを動かすと
+	* （is-mouseMoving で枠と半透明が付き）開いた位置に枠だけが残って見えた。開く時も、先に見えてから1秒後に動いていた。
+	* 今は、閉じている間はパネル自体を透明な入れ物にして、右端に小さなつまみだけを出す。
+	* 開く時は少し待ってから動きと表示を一緒に、閉じる時は0.6秒待ってから一緒に戻す（途中で透明な枠が残らない）。
+	* 枠線の太さは変えない（開閉で大きさが1pxずれないように）。
+	*/
 	.zenzaWatchVideoInfoPanel {
 		top: 20%;
 		right: calc(32px - 320px);
@@ -82059,24 +85163,50 @@ startup.add('VideoInfoPanel:style-1', () => {
 		width: 320px;
 		height: 60%;
 		border: 1px solid transparent;
-		background: none;
-		opacity: 0;
+		background: transparent;
+		opacity: 1;
 		box-shadow: none;
-		transition: opacity 0.4s ease, transform 0.4s ease 1s;
-		will-change: opacity, transform;
+		transform: none;
+		transition: transform 0.25s ease 0.6s, background-color 0.2s ease 0.6s, box-shadow 0.2s ease 0.6s;
+		will-change: transform;
 	}
-	.is-mouseMoving  .zenzaWatchVideoInfoPanel {
-		border: 1px solid var(--zt-border, #888);
-		opacity: 0.5;
+	.zenzaWatchVideoInfoPanel > * {
+		opacity: 0;
+		transition: opacity 0.2s ease 0.6s;
+	}
+	.zenzaWatchVideoInfoPanel::before {
+		content: '';
+		position: absolute;
+		left: 13px;
+		top: 50%;
+		width: 5px;
+		height: 56px;
+		margin-top: -28px;
+		border-radius: 3px;
+		background: var(--zt-border, #888);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.3s ease;
+	}
+	.is-mouseMoving .zenzaWatchVideoInfoPanel::before {
+		opacity: 0.7;
 	}
 	.zenzaWatchVideoInfoPanel.is-slideOpen,
 	.zenzaWatchVideoInfoPanel:hover {
-		background: var(--zt-surface-2, #333);
+		background: color-mix(in srgb, var(--zt-surface-2, #333) 92%, transparent);
 		box-shadow: 4px 4px 4px var(--zt-shadow, #000);
-		border: none;
-		opacity: 0.9;
 		transform: translate3d(-288px, 0, 0);
-		transition: opacity 0.4s ease, transform 0.4s ease 1s;
+		transition: transform 0.25s ease 0.12s, background-color 0.15s ease 0.12s, box-shadow 0.15s ease 0.12s;
+	}
+	.zenzaWatchVideoInfoPanel.is-slideOpen > *,
+	.zenzaWatchVideoInfoPanel:hover > * {
+		opacity: 1;
+		transition: opacity 0.2s ease 0.12s;
+	}
+	.zenzaWatchVideoInfoPanel.is-slideOpen::before,
+	.zenzaWatchVideoInfoPanel:hover::before {
+		opacity: 0;
+		transition: opacity 0.1s ease;
 	}
 `, { className: 'screenMode for-full videoInfoPanel' });
 		css.addStyle(`
@@ -83125,10 +86255,10 @@ class VideoSearchForm extends Emitter {
 				this._applySortValue(config.props.sort);
 				form['f_range'].value = `${config.props.f_range || 0}`;
 				form['l_range'].value = `${config.props.l_range || 0}`;
-				form['selectContentType'].value = config.props.selectContentType === 'short' ? 'short' : 'long';
+				this._setContentType(config.props.selectContentType);
 				this._syncContentTypeControls();
 				config.on?.('selectContentType', (value) => {
-						form['selectContentType'].value = value === 'short' ? 'short' : 'long';
+						this._setContentType(value);
 						this._syncContentTypeControls();
 						this._refreshWordCountsAfterFilterChange();
 				});
@@ -83142,6 +86272,21 @@ class VideoSearchForm extends Emitter {
 				this._view.addEventListener('paste', (e) => e.stopPropagation());
 				const submit = _.debounce(this.submit.bind(this), 500);
 				Array.from(view.querySelectorAll('input, select')).forEach(item => {
+						if (item.classList?.contains('searchContentType')) {
+								item.addEventListener('change', () => {
+										this._word.focus();
+										const boxes = this._contentTypeBoxes();
+										if (!boxes.some(box => box.checked)) {
+												item.checked = true;
+												domEvent.dispatchCommand(this._view, 'notify', '「動画」と「ショート」のどちらかは選んでください');
+												return;
+										}
+										config.props.selectContentType = this.contentType;
+										this._syncContentTypeControls();
+										this._refreshWordCountsAfterFilterChange();
+								});
+								return;
+						}
 						if (item.type === 'checkbox') {
 								item.addEventListener('change', () => {
 										this._word.focus();
@@ -83197,7 +86342,10 @@ class VideoSearchForm extends Emitter {
 						this._word.focus();
 						this._refreshWordCountsAfterFilterChange();
 				});
-				global.emitter.on('searchVideo', ({ word }) => {
+				global.emitter.on('searchVideo', ({ word, option }) => {
+						if (typeof word === 'string' && word) {
+								this._recordSearchHistory(word, VideoSearchForm.parseVideoIdInput(word).ids.length > 0, option?.searchType === 'keyword' ? 'keyword' : (option?.searchType === 'tag' ? 'tag' : undefined));
+						}
 						form['word'].value = word;
 						this._videoIdDismissedKey = this._videoIdKeyOf(word);
 						this._updateVideoIdPreview();
@@ -84053,6 +87201,10 @@ class VideoSearchForm extends Emitter {
 				}, VideoSearchForm.WORD_COUNT_DELAY_MS);
 		}
 		static async fetchWordCount(word, mode, filters = {}) {
+				if (filters?.selectContentType === 'both') {
+						const [long = 0, short = 0] = await Promise.all(['long', 'short'].map(type => VideoSearchForm.fetchWordCount(word, mode, Object.assign({}, filters, { selectContentType: type }))));
+						return long + short;
+				}
 				const nvapi = NicoSearchApiV2Loader && NicoSearchApiV2Loader.nvapi;
 				const params = Object.assign({}, filters, { searchType: mode === 'tag' ? 'tag' : 'keyword' });
 				const base = nvapi ? nvapi.buildQuery(word, params) : {
@@ -84171,7 +87323,6 @@ class VideoSearchForm extends Emitter {
 				if (parsed.ids.length && !parsed.bare) {
 						return;
 				}
-				this._recordSearchHistory(word, parsed.ids.length > 0);
 				domEvent.dispatchCommand(this._view, 'playlistSetSearchVideo', {
 						word,
 						option: Object.assign({
@@ -84223,7 +87374,7 @@ class VideoSearchForm extends Emitter {
 								f_range: String(item.f_range ?? '0'),
 								l_range: String(item.l_range ?? '0'),
 								genre: typeof item.genre === 'string' && item.genre ? item.genre : 'all',
-								selectContentType: item.selectContentType === 'short' ? 'short' : 'long',
+								selectContentType: ['short', 'both'].includes(item.selectContentType) ? item.selectContentType : 'long',
 								at: Number.isFinite(item.at) ? item.at : 0,
 								locked: item.locked === true,
 								lockedAt: Number.isFinite(item.lockedAt) ? item.lockedAt : 0
@@ -84243,7 +87394,8 @@ class VideoSearchForm extends Emitter {
 				}
 				const current = items.find(item => item.word === word);
 				const next = items.filter(item => item.word !== word);
-				const record = Object.assign({}, current || { locked: false, lockedAt: 0 }, entry, { word, at: now }, current ? { locked: current.locked, lockedAt: current.lockedAt } : {});
+				const at = Math.max(now, ...items.map(item => Number(item.at) + 1 || 0));
+				const record = Object.assign({}, current || { locked: false, lockedAt: 0 }, entry, { word, at }, current ? { locked: current.locked, lockedAt: current.lockedAt } : {});
 				next.push(record);
 				const locked = next.filter(item => item.locked);
 				const room = Math.max(0, max - locked.length);
@@ -84469,14 +87621,14 @@ class VideoSearchForm extends Emitter {
 						f_range: String(form['f_range'].value || '0'),
 						l_range: String(form['l_range'].value || '0'),
 						genre: form['genre'].value || 'all',
-						selectContentType: form.elements?.namedItem('selectContentType')?.value === 'short' ? 'short' : 'long'
+						selectContentType: this.contentType
 				};
 		}
-		_recordSearchHistory(word, isVideoId) {
+		_recordSearchHistory(word, isVideoId, mode) {
 				if (!VideoSearchForm.historyEnabled() || (isVideoId && VideoSearchForm.historySkipsVideoId())) {
 						return;
 				}
-				const entry = Object.assign({ word }, this._currentSearchCondition());
+				const entry = Object.assign({ word }, this._currentSearchCondition(), mode ? { mode } : {});
 				VideoSearchForm.saveSearchHistory(VideoSearchForm.addSearchHistory(VideoSearchForm.loadSearchHistory(), entry, { max: VideoSearchForm.historyMax() }));
 		}
 		_applySearchHistory(word) {
@@ -84503,11 +87655,8 @@ class VideoSearchForm extends Emitter {
 				setSelect('f_range', entry.f_range, '0');
 				setSelect('l_range', entry.l_range, '0');
 				setSelect('genre', entry.genre, 'all');
-				const contentType = form.elements.namedItem('selectContentType');
-				if (contentType) {
-						contentType.value = entry.selectContentType;
-						config.props.selectContentType = entry.selectContentType;
-				}
+				this._setContentType(entry.selectContentType);
+				config.props.selectContentType = this.contentType;
 				this._syncContentTypeControls();
 				this._historyIndex = -1;
 				this._word.value = entry.word;
@@ -84588,19 +87737,32 @@ class VideoSearchForm extends Emitter {
 				const key = this._sortKey.value;
 				this._sortOrder.disabled = key === 'playlist' || VideoSearchForm.UNORDERABLE.includes(key);
 		}
+		_contentTypeBoxes() {
+				return Array.from(this._form?.querySelectorAll?.('.searchContentType') || []);
+		}
+		get contentType() {
+				const checked = this._contentTypeBoxes().filter(box => box.checked).map(box => box.dataset.contentType);
+				return checked.length > 1 ? 'both' : (checked[0] === 'short' ? 'short' : 'long');
+		}
+		_setContentType(value) {
+				const type = ['short', 'both'].includes(value) ? value : 'long';
+				this._contentTypeBoxes().forEach(box => {
+						box.checked = type === 'both' || box.dataset.contentType === type;
+				});
+		}
 		_syncContentTypeControls() {
 				const input = this._ownerOnlyInput;
 				if (!input) {
 						return;
 				}
-				const shorts = this._form.elements.namedItem('selectContentType')?.value === 'short';
+				const shorts = this.contentType !== 'long';
 				input.disabled = shorts;
 				input.closest('label')?.setAttribute('title', shorts ?
-						'ショート検索では投稿者による絞り込みは利用できません。通常動画に戻すと利用できます。' : '');
+						'ショートを含む検索では投稿者による絞り込みは利用できません。「動画」だけにすると利用できます。' : '');
 		}
 		get filterOptions() {
 				const form = this._form;
-				const result = { selectContentType: form.elements?.namedItem('selectContentType')?.value === 'short' ? 'short' : 'long' };
+				const result = { selectContentType: this.contentType };
 				const fRange = form['f_range'].value * 1;
 				const lRange = form['l_range'].value * 1;
 				const genre = form['genre'].value;
@@ -85586,8 +88748,8 @@ VideoSearchForm.__tpl__ = (`
 						<label class="searchModeLabel"><input type="radio" name="mode" class="searchMode" value="tag" id="zenzaVideoSearch-tag" checked><span>タグ</span></label>
 					</div>
 					<div class="searchModeRow searchContentRow" role="group" aria-label="検索対象">
-						<label class="searchModeLabel"><input type="radio" name="selectContentType" class="searchContentType" value="long" checked><span>動画</span></label>
-						<label class="searchModeLabel"><input type="radio" name="selectContentType" class="searchContentType" value="short"><span>ショート</span></label>
+						<label class="searchModeLabel" title="通常の動画を検索します（ショートと両方選べます）"><input type="checkbox" class="searchContentType" data-content-type="long" checked><span>動画</span></label>
+						<label class="searchModeLabel" title="ショート動画を検索します（動画と両方選べます）"><input type="checkbox" class="searchContentType" data-content-type="short"><span>ショート</span></label>
 					</div>
 				</div>
 				<div class="searchWord">
@@ -97121,7 +100283,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.516-task1153",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.524-task1162",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

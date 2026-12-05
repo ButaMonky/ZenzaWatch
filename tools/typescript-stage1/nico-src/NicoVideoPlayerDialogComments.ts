@@ -19,9 +19,128 @@ declare const ZenzaCommentHistoryCore: Loose;
 declare const RequestDiagnostics: typeof import('./RequestDiagnostics').RequestDiagnostics;
 declare const global: import('./shared-types/ZenzaGlobal').ZenzaGlobal;
 declare const util: import('./shared-types/ZenzaUtil').ZenzaUtil;
+// Task1159: NGのプリセット（packages/ng-rules のモジュール）
+// 正本は packages/ng-rules/src/NgPresets.ts（このステージの外なので、使う所だけの形をここに書く）
+type NgPresetControllerApi = {
+  apply(): unknown; reloadStore(): unknown; setActive(presetId: string): boolean; next(): boolean;
+  toggleTemporaryOff(value?: boolean): void; onVideo(videoTags: unknown[]): void; menuState(hiddenCount?: number | null): Loose;
+  saveStore(next: Loose): void; readonly store: Loose; readonly effectivePreset: Loose;
+};
+declare const NgPresetController: new (host: Record<string, unknown>) => NgPresetControllerApi;
+declare const NgMenu: {html(state: unknown): string};
+// Task1160: NGモードの画面（正本は packages/ng-rules/src/NgPanel.ts）
+type NgPanelApi = {refresh(): void; destroy(): void; open(): void; close(): void; toggle(): void; readonly isOpen: boolean};
+declare const NgPanel: new (host: Record<string, unknown>) => NgPanelApi;
 
 /** コメントの読み込み・投稿・削除・NG 登録と、コメント履歴。 */
 const NicoVideoPlayerDialogComments = {
+  /**
+   * Task1159: NGのプリセット・タグでの自動切り替え・一時的に全部切る（packages/ng-rules の NgPresetController）。
+   * 右下の NG ボタンのメニューもここから中身を渡す。
+   */
+  _initNgPresets(this: Dialog) {
+    if (this._ngPresets || typeof NgPresetController === 'undefined') { return; }
+    const config = this._playerConfig;
+    this._ngPresets = new NgPresetController({
+      getConfig: (key: string) => config.props[key],
+      setConfig: (key: string, value: unknown) => { config.props[key] = value; },
+      applyFilter: (state: Loose) => this._applyNgPresetState(state),
+      notify: (text: string) => this.execCommand('notify', text)
+    });
+    this._ngPresets.apply();
+  },
+  /**
+   * Task1160: NGモード（右下の NG ボタンで開く浮いたパネル）。初めて開く時に作る。
+   * コメント・設定・プリセットが変わったら作り直しを頼む（開いていない間は印だけ付けて、開いた時に計算する）。
+   */
+  _initNgPanel(this: Dialog) {
+    if (this._ngPanel || typeof NgPanel === 'undefined' || !this._ngPresets) { return this._ngPanel || null; }
+    this._ngPanel = new NgPanel({
+      controller: this._ngPresets,
+      context: () => this._nicoVideoPlayer?.filter?.panelContext?.() ?? null,
+      v1Rules: () => this._playerConfig.props['ngComposite.rules'],
+      seek: (sec: number) => this.execCommand('seek', sec),
+      currentTime: () => this.currentTime,
+      notify: (text: string) => this.execCommand('notify', text),
+      openAdvancedSettings: () => this.execCommand('openAdvancedSettings'),
+      command: (name: string, param: unknown) => this._execNgCommand(name, param)
+    });
+    const filter = this._nicoVideoPlayer?.filter;
+    if (filter?.on) {
+      const refresh = () => this._ngPanel?.refresh();
+      filter.on('change', refresh);
+      filter.on('poolChange', refresh);
+    }
+    return this._ngPanel;
+  },
+  /** Task1160: 動画の条件（タグなど）と長さをフィルターへ。複合NG v2 の「動画の条件」「終わりまでの秒数」に使う */
+  _applyNgVideoContext(this: Dialog, videoInfo: Loose) {
+    const filter = this._nicoVideoPlayer?.filter;
+    if (!filter?.setVideoContext || !videoInfo) { return; }
+    const raw = videoInfo.postedAt;
+    const postedAt = typeof raw === 'number' ? raw : Date.parse(String(raw || '').replace(/\//g, '-').replace(' ', 'T'));
+    const genre = videoInfo.genre;
+    filter.setVideoContext({
+      tags: (videoInfo.tagList || []).map((t: Loose) => String(t?.tag ?? t?.name ?? t)),
+      title: String(videoInfo.title || ''),
+      channelId: videoInfo._videoDetail?.channelId ?? null,
+      genre: genre ? (genre.label || genre.key || null) : null,
+      postedAt: Number.isFinite(postedAt) ? postedAt : null
+    }, videoInfo.duration);
+  },
+  _applyNgPresetState(this: Dialog, state: Loose) {
+    const filter = this._nicoVideoPlayer?.filter;
+    if (filter) {
+      filter.isEnable = state.enabled;
+      filter.sharedNgLevel = state.sharedNgLevel;
+      filter.setPresetRules?.(state.rules, state.lists);
+    }
+    this._refreshNgMenu();
+    this._ngPanel?.refresh();
+  },
+  _refreshNgMenu(this: Dialog) {
+    const bar = this._view?.videoControlBar;
+    if (!this._ngPresets || !bar?.updateNgMenu || typeof NgMenu === 'undefined') { return; }
+    const filter = this._nicoVideoPlayer?.filter;
+    const state = this._ngPresets.menuState(filter?.hiddenCount ?? null);
+    bar.updateNgMenu(NgMenu.html(state), state);
+  },
+  _onNgConfigUpdate(this: Dialog, key: string) {
+    if (!this._ngPresets) { return; }
+    if (key === 'ngComposite.store') { this._ngPresets.reloadStore(); }
+    this._ngPresets.apply();
+  },
+  /** NG ボタンのメニュー・ショートカットのコマンド。処理したら true */
+  _execNgCommand(this: Dialog, command: string, param: Loose): boolean {
+    const ng = this._ngPresets;
+    if (!command.startsWith('ng-') || !ng) { return false; }
+    switch (command) {
+      case 'ng-preset': ng.setActive(String(param)); break;
+      case 'ng-presetNext': ng.next(); break;
+      case 'ng-toggleTemporaryOff': ng.toggleTemporaryOff(); break;
+      case 'ng-toggleEnable':
+        this._playerConfig.props.enableFilter = !(this._playerConfig.props.enableFilter !== false);
+        this.execCommand('notify', this._playerConfig.props.enableFilter ? 'NGをオンにしました' : 'NGをオフにしました');
+        break;
+      case 'ng-sharedNgLevel': {
+        // プリセットが強さを持っている時はプリセットの値を、持っていない（通常）時はいつもの設定を変える
+        const preset = ng.effectivePreset;
+        if (preset.sharedNgLevel) {
+          ng.saveStore({...ng.store, presets: ng.store.presets.map((p: Loose) => p.id === preset.id ? {...p, sharedNgLevel: String(param)} : p)});
+          ng.apply();
+        } else {
+          this._playerConfig.props.sharedNgLevel = String(param);
+        }
+        break;
+      }
+      case 'ng-refreshMenu': this._refreshNgMenu(); break;
+      case 'ng-openPanel': this._initNgPanel()?.open(); break;
+      case 'ng-closePanel': this._ngPanel?.close(); break;
+      case 'ng-togglePanel': this._initNgPanel()?.toggle(); break;
+      default: return false;
+    }
+    return true;
+  },
   _ensureCommentHistory(this: Dialog) {
     if (this._commentHistory) { return this._commentHistory; }
     if (!this._nicoVideoPlayer) { return null; }
@@ -61,11 +180,15 @@ const NicoVideoPlayerDialogComments = {
   },
   _onCommentFilterChange(this: Dialog, filter?: Loose) {
     const config = this._playerConfig;
-    config.props.enableFilter = filter.isEnable;
-    config.props.wordFilter = filter.wordFilterList;
-    config.props.userIdFilter = filter.userIdFilterList;
-    config.props.userIdWhitelist = (filter.userIdWhitelist || []).join('\n');
-    config.props.commandFilter = filter.commandFilterList;
+    // Task1160: 「一時的に全部切る」の間はフィルターを切っているだけなので、いつもの設定（NGを使う）へ書き戻さない
+    // （書き戻すと、一時的に切ったつもりが「NGを使う：オフ」のまま戻らなかった。Task1159 からの不具合）
+    if (!this._ngPresets?.temporaryOff) { config.props.enableFilter = filter.isEnable; }
+    // Task1154: 設定の初期値と同じ改行区切りの文字列で保存する（配列のままだと書き出した設定を取り込めなかった）
+    const lines = (list?: Loose) => Array.isArray(list) ? list.join('\n') : String(list ?? '');
+    config.props.wordFilter = lines(filter.wordFilterList);
+    config.props.userIdFilter = lines(filter.userIdFilterList);
+    config.props.userIdWhitelist = lines(filter.userIdWhitelist || []);
+    config.props.commandFilter = lines(filter.commandFilterList);
     this.emit('commentFilterChange', filter);
   },
   _cancelCommentLoad(this: Dialog) {

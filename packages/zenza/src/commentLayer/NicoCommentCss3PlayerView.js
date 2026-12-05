@@ -186,6 +186,14 @@ class NicoCommentCss3PlayerView extends Emitter {
       this._config.onkey('motionFrameRate', updateMotion);
       this._config.onkey('denseFrameRate', updateMotion);
       this._config.onkey('textShadowType', _.debounce(updateTextShadow, 100));
+      // Task1161: 自分のコメントの枠を付けるかどうか（大百科 2641）
+      const updateMineBorder = v => ClassList(doc.body).toggle('is-noMineBorder', v === false);
+      updateMineBorder(this._config.props.mineBorder);
+      this._config.onkey('mineBorder', updateMineBorder);
+      // Task1162: ニコったコメントの枠を付けるかどうか
+      const updateNicoruBorder = v => ClassList(doc.body).toggle('is-noNicoruBorder', v === false);
+      updateNicoruBorder(this._config.props.nicoruBorder);
+      this._config.onkey('nicoruBorder', updateNicoruBorder);
       this._config.onkey('easyCommentOpacity',
         _.debounce(
           v => {
@@ -1052,6 +1060,19 @@ body.in-capture .commentLayer {
 
 .nicoChat.mine {
   border: 1px solid yellow;
+}
+/* Task1161・1162: 自分のコメント・ニコったコメントの枠を消す（両方に当たるコメントは、残す方の色にする） */
+.is-noMineBorder .nicoChat.mine:not(.nicotta) {
+  border-color: transparent;
+}
+.is-noNicoruBorder .nicoChat.nicotta {
+  border-color: transparent;
+}
+.is-noNicoruBorder .nicoChat.nicotta.mine {
+  border-color: yellow;
+}
+.is-noMineBorder.is-noNicoruBorder .nicoChat.mine {
+  border-color: transparent;
 }
 .nicoChat.nicotta {
   border: 1px solid orange;

@@ -84,11 +84,27 @@ test('nicoUtil thumbnail thresholds and URL parsing preserve exact behavior',asy
     'javascript:alert(1)', 'not a url',
     'https://www.nicovideo.jp/search/sm9'
   ];
+  // Task1161: tn.smilevideo.jp が応答しなくなったため、getThumbnailUrlByVideoId の古い動画の URL は意図して変えた。
+  // ここでは hasLargeThumbnail と URL の解析だけを古い版と比べ、サムネイルの URL は下の試験で確かめる。
   await parity('thumbnail-and-urls',[
-    ...ids.flatMap(id=>[step('hasLargeThumbnail',id),step('getThumbnailUrlByVideoId',id)]),
+    ...ids.map(id=>step('hasLargeThumbnail',id)),
     ...urls.flatMap(url=>[step('getWatchId',url),step('isGinzaWatchUrl',url)]),
     step('getWatchId'),step('isGinzaWatchUrl')
   ]);
+});
+test('Task1161 nicoUtil thumbnail URL uses nimg for old videos (tn.smilevideo.jp stopped)',()=>{
+  const now=loadLegacy(newSource,'nicoUtil',makeWorld().globals);
+  const expected={
+    sm1:'https://nicovideo.cdn.nimg.jp/thumbnails/1/1',
+    sm16371887:'https://nicovideo.cdn.nimg.jp/thumbnails/16371887/16371887',
+    sm16371888:'https://nicovideo.cdn.nimg.jp/thumbnails/16371888/16371888.L',
+    sm35374758:'https://nicovideo.cdn.nimg.jp/thumbnails/35374758/35374758.L',
+    nm50000000:'https://nicovideo.cdn.nimg.jp/thumbnails/50000000/50000000.L',
+    so123456:'https://nicovideo.cdn.nimg.jp/thumbnails/123456/123456',
+    ab123:'https://nicovideo.cdn.nimg.jp/thumbnails/123/123',
+    SM123:null,'':null,abc:null
+  };
+  for(const [id,url] of Object.entries(expected)) assert.equal(now.getThumbnailUrlByVideoId(id),url,id);
 });
 test('nicoUtil header, locale, cookies and window side-effects preserve parity',async()=>{
   const all=[

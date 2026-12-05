@@ -751,6 +751,17 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
         static cacheStorage;
         static CACHE_EXPIRE_TIME = 24 * 60 * 60 * 1000;
         static async search(word, params) {
+            // Task1155: 動画とショートの両方を選んだ時は、それぞれ検索して合わせる
+            {
+                const p = ((word && word.searchWord) ? word : params);
+                if (p?.selectContentType === 'both') {
+                    return NicoSearchApiV2Loader.searchBoth(type => {
+                        const typed = Object.assign({}, p, { selectContentType: type });
+                        return (word && word.searchWord) ?
+                            NicoSearchApiV2Loader.search(typed) : NicoSearchApiV2Loader.search(word, typed);
+                    }, p, 100);
+                }
+            }
             // Task 067: 本家と同じ検索APIを優先し、失敗時・未対応の絞り込み時のみスナップショット検索
             const searchWord = (word && word.searchWord) ? word.searchWord : word;
             const searchParams = (word && word.searchWord) ? word : (params || {});
@@ -856,6 +867,11 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
          */
         static async searchMore(word, params, maxLimit = 300, isCurrent) {
             ensureCurrent(isCurrent);
+            // Task1155: 動画とショートの両方。通常動画（今までの道。投稿者の絞り込みも使える）とショートを
+            // 1つずつ順に検索して合わせる。ショートが使えない条件（投稿者など）の時は通常動画だけにして、そう知らせる。
+            if (params?.selectContentType === 'both') {
+                return NicoSearchApiV2Loader.searchBoth(type => NicoSearchApiV2Loader.searchMore(word, Object.assign({}, params, { selectContentType: type }), maxLimit, isCurrent), params, maxLimit, isCurrent);
+            }
             // Snapshot does not preserve the short-video scope: never substitute long videos.
             if (params?.selectContentType === 'short') {
                 if (!NicoSearchNvapi.canHandle(params)) {
@@ -899,6 +915,77 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
                 result.unappliedConditions = unapplied;
             }
             return result;
+        }
+        /**
+         * Task1155: 通常動画とショートの結果を合わせる。並び順が分かる項目（再生数・投稿日時など）なら
+         * その順に混ぜ、分からない並び（人気・おすすめ・コメントが新しい順）は交互に並べる。
+         */
+        static async searchBoth(run, params = {}, maxLimit = 300, isCurrent) {
+            const long = await run('long');
+            ensureCurrent(isCurrent);
+            let short = null;
+            try {
+                short = await run('short');
+            }
+            catch (e) {
+                if (e === SEARCH_SUPERSEDED) {
+                    throw e;
+                }
+                window.console.warn('ショートの検索に失敗したため、通常動画だけにします', e);
+            }
+            ensureCurrent(isCurrent);
+            const limit = Math.max(1, parseInt(maxLimit, 10) || 300);
+            const longList = (long && long.list) || [];
+            const shortList = (short && short.list) || [];
+            const FIELD = { f: 'first_retrieve', registeredAt: 'first_retrieve', v: 'view_counter', viewCount: 'view_counter',
+                r: 'num_res', commentCount: 'num_res', m: 'mylist_counter', mylistCount: 'mylist_counter',
+                likeCount: 'like_counter', l: 'length_seconds', duration: 'length_seconds' };
+            const field = FIELD[String(params.sort || '')];
+            const desc = !(params.order === 'a' || params.order === 'asc');
+            const valueOf = (item) => {
+                const v = item?.[field];
+                if (field === 'first_retrieve') {
+                    const t = Date.parse(String(v || ''));
+                    return Number.isFinite(t) ? t : 0;
+                }
+                const n = Number(v);
+                return Number.isFinite(n) ? n : 0;
+            };
+            const seen = new Set();
+            const merged = [];
+            const push = (item) => {
+                const id = String(item?.id || '');
+                if (!id || seen.has(id)) {
+                    return;
+                }
+                seen.add(id);
+                merged.push(item);
+            };
+            if (field) {
+                longList.concat(shortList).map((item, index) => ({ item, index }))
+                    .sort((a, b) => (desc ? valueOf(b.item) - valueOf(a.item) : valueOf(a.item) - valueOf(b.item)) || a.index - b.index)
+                    .forEach(({ item }) => push(item));
+            }
+            else {
+                for (let i = 0; i < Math.max(longList.length, shortList.length); i++) {
+                    if (i < longList.length) {
+                        push(longList[i]);
+                    }
+                    if (i < shortList.length) {
+                        push(shortList[i]);
+                    }
+                }
+            }
+            const unapplied = new Set(((long && long.unappliedConditions) || []).filter((key) => key !== 'selectContentType'));
+            if (!short) {
+                unapplied.add('selectContentType');
+            }
+            return Object.assign({}, long, {
+                count: Number(long?.count || 0) + Number(short?.count || 0),
+                list: merged.slice(0, limit),
+                engine: short ? 'both' : long?.engine,
+                unappliedConditions: Array.from(unapplied)
+            });
         }
         /**
          * Task 074: 投稿者の動画だけから検索する。

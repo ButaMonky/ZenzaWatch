@@ -210,6 +210,16 @@ const SHORTCUT_ACTIONS = [
     { id: 'SERIES_PREV', category: 'シリーズ', label: 'シリーズの前の動画へ',
         description: '今の動画のシリーズの前の動画を開きます。プレイリストや別のタブに左右されません。',
         defaultKey: 0, command: 'playSeriesPrevious' },
+    // Task1159: NGのプリセットと、一時的に全部切る。既定は未設定。
+    { id: 'NG_PRESET_NEXT', category: 'コメント', label: 'NGのプリセットを次へ切り替え',
+        description: 'NGのプリセットを、順番に切り替えます。',
+        defaultKey: 0, command: 'ng-presetNext' },
+    { id: 'NG_PANEL_TOGGLE', category: 'コメント', label: 'NGモードを開く／閉じる',
+        description: '右下の NG ボタンと同じく、コメントの一覧を見ながら NG を設定するパネルを開きます。',
+        defaultKey: 0, command: 'ng-togglePanel' },
+    { id: 'NG_TEMPORARY_OFF', category: 'コメント', label: 'NGを一時的に全部切る／戻す',
+        description: 'NGワード・NG共有・複合NGを、この動画の間だけ全部切ります。もう一度押すと戻します。',
+        defaultKey: 0, command: 'ng-toggleTemporaryOff' },
     // ---- ここから新規(Task 059)。既定キーは全て未設定(0)。 ----
     // execCommandのswitch文で直接処理されており、追加の配線が不要な6件。
     { id: 'TOGGLE_LIKE', category: '再生', label: 'いいね！ ON/OFF',

@@ -481,7 +481,7 @@ class TagListView extends BaseViewComponent {
     });
   }
 
-  _createDicIcon(text?: Loose, hasDic?: Loose) {
+  _createDicIcon(text?: Loose, hasDic?: Loose, isLocked?: Loose) {
     let href = `https://dic.nicovideo.jp/a/${encodeURIComponent(text)}`;
     // TODO: 本家がHTML5に完全移行したらこのアイコンも消えるかもしれないので代替を探す
     let src = hasDic ?
@@ -490,7 +490,7 @@ class TagListView extends BaseViewComponent {
 
     let hasNicodic = hasDic ? 1 : 0;
     return (
-      `<zenza-tag-item-menu
+      `<zenza-tag-item-menu${isLocked ? ' data-locked="1"' : ''}
         class="tagItemMenu"
         data-text="${encodeURIComponent(text)}"
         data-has-nicodic="${hasNicodic}"
@@ -522,7 +522,7 @@ class TagListView extends BaseViewComponent {
 
   _createTag(tag?: Loose) {
     let tagName = tag.name;
-    let dic = this._createDicIcon(tagName, !!tag.isNicodicArticleExists);
+    let dic = this._createDicIcon(tagName, !!tag.isNicodicArticleExists, !!tag.isLocked);
     let del = this._createDeleteButton(tagName);
     let link = this._createLink(tagName);
     let search = this._createSearch(tagName);
@@ -821,7 +821,8 @@ TagListView.__shadow__ = (`
         vertical-align: middle;
       }
 
-      /* Task1152: ロックされたタグは大百科の四角に黄色い枠（A案）。赤（記事あり）・灰色（記事なし）の色は変えない。 */
+      /* Task1152: ロックされたタグは大百科の四角に黄色い枠（A案）。カスタム要素が使えない時の予備（img）。
+         実際に見えている四角は zenza-tag-item-menu のシャドウDOMの .toggle で、そちらは TagItemMenu の CSS で付ける（Task1157）。 */
       .TagListView .tagItem.is-Locked .dicIcon {
         outline: 2px solid var(--zt-accent, #ffd23f);
         outline-offset: 1px;
@@ -1181,6 +1182,11 @@ class TagItemMenu extends HTMLElement {
         /* Keep the existing font and styling, changing only the article-present glyph. */
         .has-nicodic .toggle::after {
           content: '百';
+        }
+        /* Task1157: ロックされたタグは四角に黄色い枠（Task1152 は見えない予備の画像に付けていて、効いていなかった） */
+        :host([data-locked]) .toggle {
+          outline: 2px solid var(--zt-accent, #ffd23f);
+          outline-offset: 1px;
         }
 
         .menu {

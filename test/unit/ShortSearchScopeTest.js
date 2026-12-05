@@ -54,19 +54,47 @@ describe('Short search scope',()=>{
    assert.equal(h.calls.length,0);assert.equal(h.gateCalls.length,0);
   });
  }
+ // Task1155: 動画とショートの両方。それぞれ検索して並び順の値で混ぜる
+ it('searchMore with both scopes runs long and short and merges by the sort field',async()=>{
+  const h=harness();
+  h.routeNet(async(url)=>{
+   const short=new URL(url).searchParams.get('selectContentType')==='short';
+   return resp({meta:{status:200},data:{items:short?
+     [{id:'ss1',duration:10,count:{view:50}},{id:'ss2',duration:10,count:{view:5}}]:
+     [{id:'sm1',duration:100,count:{view:100}},{id:'sm2',duration:100,count:{view:10}}],totalCount:2,hasNext:false}});
+  });
+  const result=await h.loader.searchMore('test',{selectContentType:'both',searchType:'tag',sort:'v',order:'d'},300);
+  const types=h.calls.map(url=>new URL(url).searchParams.get('selectContentType'));
+  assert.deepEqual(types,['long','short']);
+  assert.deepEqual(Array.from(result.list,item=>item.id),['sm1','ss1','sm2','ss2']);
+  assert.equal(result.count,4);
+ });
+ it('both scopes fall back to regular videos when short search is not possible',async()=>{
+  const h=harness();
+  h.routeNet(async(url)=>{
+   if(new URL(url).searchParams.get('selectContentType')==='short')throw Error('synthetic failure');
+   return resp({meta:{status:200},data:{items:[{id:'sm1',duration:100}],totalCount:1,hasNext:false}});
+  });
+  const result=await h.loader.searchMore('test',{selectContentType:'both',searchType:'tag'},300);
+  assert.deepEqual(Array.from(result.list,item=>item.id),['sm1']);
+  assert.ok(result.unappliedConditions.includes('selectContentType'));
+ });
  it('passes the UI selection to search and disables owner-only while preserving its value',()=>{
   const {JSDOM}=require('jsdom');
   const ctx=createContext({Emitter:class{}});
   const Form=loadClass('src/VideoInfoPanel.js','VideoSearchForm',ctx);
-  const dom=new JSDOM('<form><input type="radio" name="selectContentType" value="long" checked><input type="radio" name="selectContentType" value="short"><label><input name="ownerOnly" type="checkbox" checked></label></form>');
+  // Task1155: 「動画」「ショート」は両方選べるチェックボックス
+  const dom=new JSDOM('<form><input type="checkbox" class="searchContentType" data-content-type="long" checked><input type="checkbox" class="searchContentType" data-content-type="short"><label><input name="ownerOnly" type="checkbox" checked></label></form>');
   const form=dom.window.document.querySelector('form');
   for(const name of ['f_range','l_range','genre'])form[name]={value:name==='genre'?'all':'0'};
   const view=Object.create(Form.prototype);view._form=form;
-  const select=form.elements.namedItem('selectContentType'),owner=form.elements.namedItem('ownerOnly');
-  select.value='short';view._syncContentTypeControls();
+  const owner=form.elements.namedItem('ownerOnly');
+  view._setContentType('short');view._syncContentTypeControls();
   assert.equal(view.filterOptions.selectContentType,'short');assert.equal(view.isOwnerOnly,false);
   assert.equal(owner.checked,true);assert.equal(owner.disabled,true);
-  select.value='long';view._syncContentTypeControls();
+  view._setContentType('both');view._syncContentTypeControls();
+  assert.equal(view.filterOptions.selectContentType,'both');assert.equal(owner.disabled,true);
+  view._setContentType('long');view._syncContentTypeControls();
   assert.equal(view.filterOptions.selectContentType,'long');assert.equal(view.isOwnerOnly,true);
   dom.window.close();
  });

@@ -44,6 +44,16 @@ try {
     '    baselines:WeakMap<NicoFilterSourceChat,NicoCompositeDisplayState>,',
     '    seedBans?:Map<string,Set<NicoCompositeAuthorKey|null|undefined>>',
     '  ):NicoCompositeProjectionOutput|null;',
+    '  isSafeRegex(pattern:string,flags?:string): boolean;',
+    '};'
+  ].join('\n')+'\n');
+  // Task1156: 複合NG v2 のモジュール（packages/ng-rules）。中身の型は packages/ng-rules/tsconfig.json で別に確かめる。
+  put('packages/ng-rules/src/generated/NgRulesV2.d.ts',[
+    'export declare const NgRulesV2:{',
+    '  setRegexSafety(fn:((pattern:string,flags:string)=>boolean)|null):void;',
+    '  fromV1(rules:unknown):unknown[]|null;',
+    '  compile(rules:unknown,lists?:unknown[],options?:{now?:number}):{errors:unknown[]}&Record<string,unknown>;',
+    '  evaluate(chats:readonly unknown[],program:unknown,options?:Record<string,unknown>):unknown|null;',
     '};'
   ].join('\n')+'\n');
   const contractCopy=put('test/nico-chat-filter-contract.ts',readFileSync(contract));

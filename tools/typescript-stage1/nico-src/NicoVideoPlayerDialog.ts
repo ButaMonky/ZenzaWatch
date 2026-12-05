@@ -232,6 +232,8 @@ class NicoVideoPlayerDialog extends Emitter {
   declare _mylistApiLoader: Loose;
   declare _mylistMutationOwner: Loose;
   declare _nicoVideoPlayer: Loose;
+  declare _ngPresets: Loose;
+  declare _ngPanel: Loose;
   declare _nicoVideoPlayerInit: Loose;
   declare _notificationHistoryDock: Loose;
   declare _offScreenLayer: Loose;
@@ -390,6 +392,8 @@ class NicoVideoPlayerDialog extends Emitter {
     nicoVideoPlayer.on('volumeChange', this._onVolumeChange.bind(this));
     nicoVideoPlayer.on('volumeChange', _.debounce(this._onVolumeChangeEnd.bind(this), 1500));
     nicoVideoPlayer.on('command', this._onCommand.bind(this));
+    // Task1159: NGのプリセット
+    this._initNgPresets?.();
 
     this.emitResolve('nicovideo-player-ready');
     return nicoVideoPlayer;
@@ -402,6 +406,11 @@ class NicoVideoPlayerDialog extends Emitter {
     } catch (_) { return false; }
   }
   _onPlayerConfigUpdate(key?: Loose, value?: Loose) {
+    // Task1159: NGに関わる設定が変わったら、ほかの処理（フィルターへの反映）のあとでプリセットの状態を当て直す
+    if (['enableFilter', 'sharedNgLevel', 'ngComposite.rules', 'ngComposite.engineV2', 'ngComposite.store',
+      'ngComposite.presetTags'].includes(key)) {
+      queueMicrotask(() => this._onNgConfigUpdate?.(key));
+    }
     if (key === 'playlist.prefetchAhead.showMark') this._updatePrefetchMarks();
     // Task1055: 先読みを止める条件の切り替えは、準備済みのデータを捨てずに判断だけやり直す。
     if (key === 'loop' || key === 'playlist.prefetchAhead.skipWhenLoop' ||
@@ -455,6 +464,9 @@ class NicoVideoPlayerDialog extends Emitter {
         break;
       case 'ngComposite.rules':
         filter.compositeRules=value;
+        break;
+      case 'ngComposite.engineV2':
+        filter.useEngineV2 = value === true;
         break;
       case 'filter.fork0':
       case 'filter.fork1':
@@ -970,6 +982,10 @@ class NicoVideoPlayerDialog extends Emitter {
     this.loadComment(videoInfo.msgInfo);
 
     this.emit('loadVideoInfo', videoInfo);
+    // Task1159: 動画のタグで NG のプリセットを自動で切り替える
+    this._ngPresets?.onVideo?.((videoInfo.tagList || []).map((t: Loose) => t?.tag ?? t?.name ?? t));
+    // Task1160: 動画の条件（タグ・タイトルなど）と長さを複合NGへ
+    this._applyNgVideoContext?.(videoInfo);
     this.emitResolve('firstVideoInitialized', this._watchId);
 
     if (Fullscreen.now() || this._playerConfig.props.screenMode === 'wide') {

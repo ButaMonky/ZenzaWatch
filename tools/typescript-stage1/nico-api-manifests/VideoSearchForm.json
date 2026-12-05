@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/VideoSearchForm.ts",
   "runtime": "src/VideoSearchForm.js",
-  "sourceSha256": "7e30f63e102b3cf5b01e188f9543d8055224d5377f3a4ae8e29f6bcd3bee096a",
-  "runtimeSha256": "90bedfcfdace609c80a35cf5eb9bce30ed542496965d1abcd721b645bdd852d9"
+  "sourceSha256": "f46110a47494aa43d0af703ecb78e28290e6649576c9a30d34081a764b400962",
+  "runtimeSha256": "b3729088377d5f4a049250d0eea1dd1f77f811502c39bc9703e6613755dec380"
 }

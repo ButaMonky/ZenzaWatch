@@ -127,6 +127,16 @@ test('legacy build directives are preserved in each runtime',()=>{
       expected.splice(expected.indexOf("import {UaaLoader} from '../packages/lib/src/nico/loader';") + 1, 0,
         "import {NVApi} from '../packages/lib/src/nico/NVApi';");
     }
+    if (spec.name === 'NicoVideoPlayerDialogComments') {
+      // Task1159: NGのプリセット（packages/ng-rules のモジュール）
+      expected.splice(expected.indexOf("import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';") + 1, 0,
+        "import {NgPresets, NgPresetController, NgMenu} from '../packages/ng-rules/src/generated/NgPresets';");
+      expected.splice(expected.indexOf('//@require RequestDiagnostics') + 1, 0, '//@require NgPresets');
+      // Task1160: NGモードの画面（同じモジュールの NgPanel）
+      expected.splice(expected.indexOf("import {NgPresets, NgPresetController, NgMenu} from '../packages/ng-rules/src/generated/NgPresets';") + 1, 0,
+        "import {NgPanelModel, NgPanel} from '../packages/ng-rules/src/generated/NgPanel';");
+      expected.splice(expected.indexOf('//@require NgPresets') + 1, 0, '//@require NgPanel');
+    }
     if (spec.name === 'Storyboard') {
       expected.splice(expected.indexOf("import {StoryboardInfoLoader} from '../../../lib/src/nico/StoryboardInfoLoader';") + 1, 0,
         "import {StoryboardCacheDb} from '../../../lib/src/nico/StoryboardCacheDb';");

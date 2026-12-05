@@ -75,9 +75,11 @@ const nicoUtil: NicoUtil = {
     if (!videoIdReg.test(videoId)) { return null; }
     const fileId = parseInt(videoId.substr(2), 10);
     const large = nicoUtil.hasLargeThumbnail(videoId) ? '.L' : '';
+    // Task1161: tn.smilevideo.jp は応答しなくなった（2026-12-05 利用者の Chrome で確認）。古い動画は nimg の「ID/ID」で取れる。
+    // 新しい動画（35374758 以降）は末尾に番号が要るので推測では取れない（getthumbinfo の thumbnail_url を使う）。
     return fileId >= 35374758 ?
       `https://nicovideo.cdn.nimg.jp/thumbnails/${fileId}/${fileId}.L` :
-      `https://tn.smilevideo.jp/smile?i=${fileId}.${large}`;
+      `https://nicovideo.cdn.nimg.jp/thumbnails/${fileId}/${fileId}${large}`;
   },
   getWatchId: (url?: string) => {
     try {

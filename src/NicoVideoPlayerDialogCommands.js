@@ -57,6 +57,10 @@ const NicoVideoPlayerDialogCommands = {
             if (typeof command === 'string' && command.startsWith('sceneSearch-')) {
                 return this._view?.sceneSearchBinding?.handleShortcut(command) === true;
             }
+            // Task1159: NG ボタンのメニュー・NGのショートカット
+            if (typeof command === 'string' && command.startsWith('ng-') && this._execNgCommand?.(command, param)) {
+                return true;
+            }
             let v;
             switch (command) {
                 case 'volume':

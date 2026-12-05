@@ -25,7 +25,7 @@
 // @exclude     *://dic.nicovideo.jp/p/*
 // @exclude     *://ext.nicovideo.jp/thumb/*
 // @exclude     *://ext.nicovideo.jp/thumb_channel/*
-// @version     0.5.105-task1147
+// @version     0.5.106-task1161
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
@@ -4270,7 +4270,7 @@ const emitter = util.emitter;
     };
 
     const init = async () => {
-      window.console.log('%cMylistPocket 0.5.105-task1147', 'background: #ccf;');
+      window.console.log('%cMylistPocket 0.5.106-task1161', 'background: #ccf;');
       await config.promise('restore');
       window.addEventListener('click', openPocketLinkInNewTab, true);
       initDom();

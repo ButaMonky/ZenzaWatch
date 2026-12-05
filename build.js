@@ -37,6 +37,7 @@ var watchDirs = [
   './packages/zenza/src',
   './packages/comment-history/src',
   './packages/external-playback',
+  './packages/ng-rules/src',
 ];
 // 今回のビルドで読んだ入力ファイル（監視対象から漏れていないかの確認用。Task 085）
 const BUILD_INPUTS = new Set();

@@ -2,9 +2,11 @@ import {Emitter} from '../../../lib/src/Emitter';
 import {textUtil} from '../../../lib/src/text/textUtil';
 import {Config} from '../../../../src/Config';
 import {NgCompositeRules} from '../../../../src/NgCompositeRules';
+import {NgRulesV2} from '../../../ng-rules/src/generated/NgRulesV2';
 
 //===BEGIN===
 //@require NgCompositeRules
+//@require NgRulesV2
 class NicoChatFilter extends Emitter {
   constructor(params) {
     super();
@@ -55,18 +57,104 @@ class NicoChatFilter extends Emitter {
     this.setWordRegFilter(params.wordRegFilter || '', params.wordRegFilterFlags);
     this._compositeProgram=typeof NgCompositeRules==='undefined'?null:NgCompositeRules.compile(params.compositeRules||[]);
     this._compositeRules=this._compositeProgram?.rules||[];
+    this._compositeV2=null;this._useEngineV2=params.useEngineV2===true;this._presetRules=null;
+    this._compositeVideo=null;this._compositeDuration=null;
     this._compositePool=new Set();this._compositeVideoId='';
     this._compositeBaselines=new WeakMap();this._compositeLast=new WeakMap();
     this._compositeAuthors=new Map();this._compositeAuthorKeys=new WeakMap();
     this._compositeBans=new Map();this._compositeProjection=null;
     this._compositeDirty=true;this._compositeApplied=false;this._compositeWriting=false;
   }
-  get hasActiveCompositeRules(){return this._enable&&!!this._compositeProgram?.active.length;}
+  get hasActiveCompositeRules(){return this._enable&&(!!this._compositeProgram?.active.length||!!this._presetRules?.rules?.length);}
   get compositeRevision(){return this._compositeRevision||0;}
   get compositeRules(){return JSON.parse(JSON.stringify(this._compositeRules));}
   set compositeRules(value){
     const program=NgCompositeRules.compile(value);if(!program)return;
-    this._compositeProgram=program;this._compositeRules=program.rules;this.refresh();
+    this._compositeProgram=program;this._compositeRules=program.rules;this._compositeV2=null;this.refresh();
+  }
+  // Task1156: 複合NG v2 の計算（packages/ng-rules）。上級者設定「新しいNGの計算を使う（試験中）」がオンの時だけ使う。
+  // 第1段ではルールは今まで通り v1 で保存し、判定の時に v2 の形に移して使う。
+  get useEngineV2(){return this._useEngineV2===true;}
+  set useEngineV2(value){
+    const next=value===true;if(this._useEngineV2===next)return;
+    this._useEngineV2=next;this._compositeV2=null;this.refresh();
+  }
+  /** Task1159: プリセットのルール（v2 の形）。null なら上級者設定の複合NG（v1）を v2 に移して使う */
+  setPresetRules(rules,lists=[]) {
+    const next=Array.isArray(rules)?{rules,lists:Array.isArray(lists)?lists:[]}:null;
+    // 同じ中身なら何もしない（コメントを隠している時などに、無駄に描き直さない）
+    const key=next?JSON.stringify(next):'';
+    if(key===(this._presetRulesKey||''))return;
+    this._presetRules=next;this._presetRulesKey=key;
+    this._compositeV2=null;this.refresh();
+  }
+  get presetRules(){return this._presetRules;}
+  /** Task1160: 動画の条件（タグ・チャンネル・ジャンル・タイトル・投稿日時）と長さ。複合NG v2 の「動画の条件」「終わりまでの秒数」に使う */
+  setVideoContext(video,duration=null) {
+    this._compositeVideo=video&&typeof video==='object'?video:null;
+    this._compositeDuration=Number(duration)>0?Number(duration):null;
+    this._invalidateComposite();
+    if(this.hasActiveCompositeRules||this._compositeApplied)this.refresh();
+  }
+  /** Task1160: NGモードの画面（packages/ng-rules の NgPanel）に渡す、今の判定の材料 */
+  panelContext() {
+    const threshold=NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
+    return {chats:[...this._compositePool],videoId:this._compositeVideoId,baselines:this._compositeBaselines,
+      video:this._compositeVideo||null,duration:this._compositeDuration||null,enabled:this._enable,
+      legacyPredicate:this.getFilterFunc(true),
+      sharedPredicate:(chat)=>!this._enable||chat.fork===1||this._isWhiteUser(chat)||!(chat.score<=threshold),
+      legacyReason:this._legacyReasonFunc()};
+  }
+  /** Task1160: プリセットの外の一覧のどれで隠れたか（NGモードの理由の表示用） */
+  _legacyReasonFunc() {
+    if(!this._enable)return ()=>null;
+    if(!this._wordReg)this._wordReg=this._buildFilterReg(this._wordFilterList);
+    if(!this._commandReg)this._commandReg=this._buildFilterReg(this._commandFilterList);
+    const wordReg=this._wordReg,wordRegReg=this._wordRegReg,commandReg=this._commandReg;
+    const users=new Set(this._userIdFilterList);
+    return (chat)=>{
+      if(chat.fork===1||this._isWhiteUser(chat))return null;
+      const text=String(chat.text||'');let m=wordReg?wordReg.exec(text):null;
+      if(m)return 'NGワード「'+m[1]+'」';
+      if(wordRegReg){wordRegReg.lastIndex=0;if(wordRegReg.test(text))return 'NG正規表現';}
+      if(users.has(chat.userId))return 'NGユーザー';
+      m=commandReg?commandReg.exec(String(chat.cmd||'')):null;
+      if(m)return 'NGコマンド「'+m[1]+'」';
+      return null;
+    };
+  }
+  _usesV2() {return (this._useEngineV2||!!this._presetRules)&&typeof NgRulesV2!=='undefined';}
+  _compositeHasAuthors() {
+    if(this._usesV2()){const program=this._compositeV2Program();if(program)return !!program.hasAuthors;}
+    return !!this._compositeProgram?.hasAuthors;
+  }
+  /** Task1159: 今の動画で隠れているコメントの数（複合NGの計算をしていない時は null） */
+  get hiddenCount() {
+    const p=this._compositeProjection;if(!(p instanceof Map))return null;
+    let n=0;for(const state of p.values())if(!state.visible)n++;return n;
+  }
+  _compositeV2Program() {
+    if(!this._compositeV2&&typeof NgRulesV2!=='undefined'&&(this._compositeProgram||this._presetRules)){
+      NgRulesV2.setRegexSafety((pattern,flags)=>NgCompositeRules.isSafeRegex(pattern,flags));
+      const program=this._presetRules?NgRulesV2.compile(this._presetRules.rules,this._presetRules.lists):
+        NgRulesV2.compile(NgRulesV2.fromV1(this._compositeProgram.rules)||[]);
+      if(program.errors.length)window.console.warn('[NgRulesV2] 使えないルールがあります',program.errors);
+      this._compositeV2=program;
+    }
+    return this._compositeV2;
+  }
+  _project(chats,legacy,seed=null) {
+    if(this._usesV2()){
+      const program=this._compositeV2Program();
+      const threshold=NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
+      const output=program&&NgRulesV2.evaluate(chats,program,{legacyPredicate:this.getFilterFunc(true),
+        sharedPredicate:chat=>!this._enable||chat.fork===1||this._isWhiteUser(chat)||!(chat.score<=threshold),
+        videoId:this._compositeVideoId,baselines:this._compositeBaselines,seedBans:seed,
+        video:this._compositeVideo||null,duration:this._compositeDuration||null});
+      if(output)return output;
+    }
+    return NgCompositeRules.projectWithMeta(chats,this._compositeProgram,legacy,this._compositeVideoId,
+      this._compositeBaselines,seed);
   }
   _invalidateComposite(){
     this._compositeDirty=true;this._compositeProjection=null;
@@ -89,6 +177,7 @@ class NicoChatFilter extends Emitter {
     this._compositeAuthors.clear();this._compositeBans.clear();
     this._invalidateComposite();
     if(this.hasActiveCompositeRules||this._compositeApplied)this.refresh();
+    this.emit('poolChange'); // Task1160: NGモードの一覧を作り直す
   }
   recordCompositeEdit(chat,key,value){
     if(this._compositeWriting)return;
@@ -120,11 +209,10 @@ class NicoChatFilter extends Emitter {
       this._compositeApplied=false;return this._compositeProjection=false;
     }
     for(const c of this._compositePool){
-      this._baselineComposite(c);if(this._compositeProgram.hasAuthors)this._registerCompositeAuthor(c);
+      this._baselineComposite(c);if(this._compositeHasAuthors())this._registerCompositeAuthor(c);
     }
     this._compositeLegacy=this.getFilterFunc();
-    const output=prepared || NgCompositeRules.projectWithMeta([...this._compositePool],this._compositeProgram,
-      this._compositeLegacy,this._compositeVideoId,this._compositeBaselines);
+    const output=prepared || this._project([...this._compositePool],this._compositeLegacy);
     this._compositeProjection=output.results;this._compositeApplied=true;
     for(const [c,state] of output.results)this._applyCompositeState(c,state);
     for(const key of this._compositeAuthors.keys())this._compositeBans.set(key,this._bansFor(key,output.authorMatches));
@@ -142,8 +230,7 @@ class NicoChatFilter extends Emitter {
   _reprojectCompositeAuthor(key,changed){
     const members=this._compositeAuthors.get(key);
     if(!members?.size){this._compositeAuthors.delete(key);this._compositeBans.delete(key);return;}
-    const output=NgCompositeRules.projectWithMeta([...members],this._compositeProgram,
-      this._compositeLegacy,this._compositeVideoId,this._compositeBaselines);
+    const output=this._project([...members],this._compositeLegacy);
     this._compositeBans.set(key,this._bansFor(key,output.authorMatches));this._storeComposite(output,changed);
   }
   _notifyCompositeGroups(changed){
@@ -155,17 +242,16 @@ class NicoChatFilter extends Emitter {
   addCompositeChat(chat){
     const changed=new Set();
     if(this._compositePool.has(chat)){this._ensureComposite();return changed;}
-    this._compositePool.add(chat);
+    this._compositePool.add(chat);this.emit('poolChange');
     if(!this.hasActiveCompositeRules){this._ensureComposite();return changed;}
     if(this._compositeDirty){this._ensureComposite();return changed;}
     this._baselineComposite(chat);
-    const key=this._compositeProgram.hasAuthors?this._registerCompositeAuthor(chat):null;
+    const key=this._compositeHasAuthors()?this._registerCompositeAuthor(chat):null;
     const prior=this._compositeBans.get(key)||new Set(),seed=new Map();
     for(const id of prior)seed.set(id,new Set([key]));
-    const output=NgCompositeRules.projectWithMeta([chat],this._compositeProgram,
-      this._compositeLegacy,this._compositeVideoId,this._compositeBaselines,seed);
+    const output=this._project([chat],this._compositeLegacy,seed);
     const next=this._bansFor(key,output.authorMatches);
-    if(this._compositeProgram.hasAuthors&&(next.size!==prior.size||[...next].some(id=>!prior.has(id)))){
+    if(this._compositeHasAuthors()&&(next.size!==prior.size||[...next].some(id=>!prior.has(id)))){
       this._reprojectCompositeAuthor(key,changed);
     }else this._storeComposite(output,changed);
     this._notifyCompositeGroups(changed);return changed;
@@ -177,20 +263,19 @@ class NicoChatFilter extends Emitter {
     this._compositeAuthors.get(key)?.delete(chat);
     this._applyCompositeState(chat,null);
     this._compositeBaselines.delete(chat);this._compositeLast.delete(chat);this._compositeAuthorKeys.delete(chat);
-    if(this.hasActiveCompositeRules&&this._compositeProgram.hasAuthors)this._reprojectCompositeAuthor(key,changed);
+    if(this.hasActiveCompositeRules&&this._compositeHasAuthors())this._reprojectCompositeAuthor(key,changed);
     this._notifyCompositeGroups(changed);return changed;
   }
   updateCompositeChat(chat){
     const changed=new Set();if(!this._compositePool.has(chat)||this._compositeWriting)return changed;
     this._captureCompositeEdit(chat);this._ensureComposite();
     if(!this.hasActiveCompositeRules)return changed;
-    if(this._compositeProgram.hasAuthors){
+    if(this._compositeHasAuthors()){
       const old=this._compositeAuthorKeys.get(chat),key=this._compositeKey(chat);
       if(old!==key){this._compositeAuthors.get(old)?.delete(chat);this._registerCompositeAuthor(chat);this._reprojectCompositeAuthor(old,changed);}
       this._reprojectCompositeAuthor(key,changed);
     }else{
-      const output=NgCompositeRules.projectWithMeta([chat],this._compositeProgram,
-        this._compositeLegacy,this._compositeVideoId,this._compositeBaselines);
+      const output=this._project([chat],this._compositeLegacy);
       this._storeComposite(output,changed);
     }
     this._notifyCompositeGroups(changed);return changed;
@@ -199,8 +284,7 @@ class NicoChatFilter extends Emitter {
   // pool without changing the visible pool, its authors, or their live display properties.
   prepareHistoryPool(chats) {
     const legacy = this.getFilterFunc();
-    const output = this.hasActiveCompositeRules ? NgCompositeRules.projectWithMeta(
-      chats, this._compositeProgram, legacy, this._compositeVideoId, this._compositeBaselines) : null;
+    const output = this.hasActiveCompositeRules ? this._project(chats,legacy) : null;
     const displayChat = (chat) => {
       const state = output?.results.get(chat) || (this._compositeApplied && this._compositeBaselines.get(chat));
       if (!state || !chat.props || !['text','cmd','color','size','opacity'].some(k => chat[k] !== state[k])) return chat;
@@ -507,17 +591,18 @@ class NicoChatFilter extends Emitter {
   get sharedNgLevel() {
     return this._sharedNgLevel;
   }
-  getFilterFunc() {
-    const ng = this._getNgFilterFunc();
+  getFilterFunc(skipShared=false) {
+    const ng = this._getNgFilterFunc(skipShared);
     if (!this._enable || !this._userIdWhitelist.length) { return ng; }
     const white = new Set(this._userIdWhitelist);
     return nicoChat => white.has(String(nicoChat.userId)) || ng(nicoChat);
   }
-  _getNgFilterFunc() {
+  _getNgFilterFunc(skipShared=false) {
     if (!this._enable) {
       return () => true;
     }
-    const threthold = NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
+    // Task1159: 複合NG v2 では、共有NG（NGスコア）を別に判定する（「守る」で守れるように）
+    const threthold = skipShared ? -Infinity : NicoChatFilter.SHARED_NG_SCORE[this._sharedNgLevel];
 
     // NG設定の数×コメント数だけループを回すのはアホらしいので、
     // 連結した一個の正規表現を生成する

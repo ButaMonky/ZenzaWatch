@@ -1596,6 +1596,14 @@ startup.add('VideoInfoPanel:style-1', () => {
     display: flex;
   }
 
+  /*
+   * Task1158: 全画面（とワイド・3D）の右のパネル。
+   * 以前は、マウスを離すとすぐ透明になる一方、引っ込む動きは1秒遅れていた。その間にマウスを動かすと
+   * （is-mouseMoving で枠と半透明が付き）開いた位置に枠だけが残って見えた。開く時も、先に見えてから1秒後に動いていた。
+   * 今は、閉じている間はパネル自体を透明な入れ物にして、右端に小さなつまみだけを出す。
+   * 開く時は少し待ってから動きと表示を一緒に、閉じる時は0.6秒待ってから一緒に戻す（途中で透明な枠が残らない）。
+   * 枠線の太さは変えない（開閉で大きさが1pxずれないように）。
+   */
   .zenzaWatchVideoInfoPanel {
     top: 20%;
     right: calc(32px - 320px);
@@ -1603,26 +1611,51 @@ startup.add('VideoInfoPanel:style-1', () => {
     width: 320px;
     height: 60%;
     border: 1px solid transparent;
-    background: none;
-    opacity: 0;
+    background: transparent;
+    opacity: 1;
     box-shadow: none;
-    transition: opacity 0.4s ease, transform 0.4s ease 1s;
-    will-change: opacity, transform;
+    transform: none;
+    transition: transform 0.25s ease 0.6s, background-color 0.2s ease 0.6s, box-shadow 0.2s ease 0.6s;
+    will-change: transform;
   }
-
-  .is-mouseMoving  .zenzaWatchVideoInfoPanel {
-    border: 1px solid var(--zt-border, #888);
-    opacity: 0.5;
+  .zenzaWatchVideoInfoPanel > * {
+    opacity: 0;
+    transition: opacity 0.2s ease 0.6s;
+  }
+  .zenzaWatchVideoInfoPanel::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    width: 5px;
+    height: 56px;
+    margin-top: -28px;
+    border-radius: 3px;
+    background: var(--zt-border, #888);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .is-mouseMoving .zenzaWatchVideoInfoPanel::before {
+    opacity: 0.7;
   }
 
   .zenzaWatchVideoInfoPanel.is-slideOpen,
   .zenzaWatchVideoInfoPanel:hover {
-    background: var(--zt-surface-2, #333);
+    background: color-mix(in srgb, var(--zt-surface-2, #333) 92%, transparent);
     box-shadow: 4px 4px 4px var(--zt-shadow, #000);
-    border: none;
-    opacity: 0.9;
     transform: translate3d(-288px, 0, 0);
-    transition: opacity 0.4s ease, transform 0.4s ease 1s;
+    transition: transform 0.25s ease 0.12s, background-color 0.15s ease 0.12s, box-shadow 0.15s ease 0.12s;
+  }
+  .zenzaWatchVideoInfoPanel.is-slideOpen > *,
+  .zenzaWatchVideoInfoPanel:hover > * {
+    opacity: 1;
+    transition: opacity 0.2s ease 0.12s;
+  }
+  .zenzaWatchVideoInfoPanel.is-slideOpen::before,
+  .zenzaWatchVideoInfoPanel:hover::before {
+    opacity: 0;
+    transition: opacity 0.1s ease;
   }
 
 `, { className: 'screenMode for-full videoInfoPanel' });

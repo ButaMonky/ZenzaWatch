@@ -162,6 +162,13 @@ const Config = (() => {
         commandFilter: '',
         removeNgMatchedUser: false, // NGにマッチしたユーザーのコメント全部消す
         'ngComposite.rules': [], // 上級者向け複合NG・置換（初期状態は既存挙動のまま）
+        // Task1156: 複合NG v2 の新しい計算（packages/ng-rules）を使う。試験中のため初期オフ
+        'ngComposite.engineV2': false,
+        // Task1159: NGのプリセット（ルール集・ことば集・プリセット）。null はまだ作っていない（最初に開いた時に作る）
+        'ngComposite.store': null,
+        'ngComposite.history': [],
+        // Task1159: タグでプリセットを自動で切り替える（1行に「プリセット名: タグ タグ」。上の行ほど優先）
+        'ngComposite.presetTags': '',
         'filter.fork0': true, // 通常コメント
         'filter.fork1': true, // 投稿者コメント
         'filter.fork2': true, // かんたんコメント
@@ -248,6 +255,8 @@ const Config = (() => {
         // Task 206: 同時に表示を開始できるコメント数（取得件数とは別。表示中は寿命まで消さない）
         'commentLayer.maxDisplayComment': CommentDisplayBudget.DEFAULT,
         'commentLayer.protectCA': true,
+        'commentLayer.mineBorder': true, // Task1161: 自分のコメントに黄色い枠を付ける（大百科 2641）
+        'commentLayer.nicoruBorder': true, // Task1162: ニコったコメントに橙の枠を付ける
         'commentLayer.motionFrameRate': 'auto',
         'commentLayer.denseFrameRate': '30',
         'commentLayer.ownerCommentShadowColor': '#008800', // 投稿者コメントの影の色
@@ -540,10 +549,17 @@ const Config = (() => {
         Object.defineProperty(data, 'setItem', { value: (key, value) => { data[key] = String(value); } });
         return data;
     };
+    const NG_LIST_KEYS = ['wordFilter', 'userIdFilter', 'commandFilter'];
     const config = DataStorage.create(DEFAULT_CONFIG, {
         // Import checks are intentionally independent of normal live updates.
         // Preserve legacy flat JSON backups; do not invent a new file format.
         normalizeImport: (key, value) => {
+            // Task1154: NGワード・NGユーザーID・NGコマンドは、コメントのNGに登録した時に配列のまま保存されていた
+            // （初期値は改行区切りの文字列）。そのまま書き出したファイルは「設定値が不正です: wordFilter」で
+            // 取り込めなかったので、文字列の配列は改行でつないだ文字列として受け取る。
+            if (NG_LIST_KEYS.includes(key) && Array.isArray(value) && value.every(item => typeof item === 'string')) {
+                return value.join('\n');
+            }
             if (['videoSearch.f_range', 'videoSearch.l_range'].includes(key) &&
                 typeof value === 'string' && /^[0-9]+$/.test(value)) {
                 return Number(value);
@@ -609,6 +625,21 @@ const Config = (() => {
             if (key.startsWith('sceneSearch.')) {
                 return false;
             }
+            if (key === 'ngComposite.engineV2') {
+                return typeof value === 'boolean';
+            }
+            if (key === 'ngComposite.store') {
+                const v = value;
+                return v === null || (!!v && typeof v === 'object' && !Array.isArray(v) && v.version === 1 &&
+                    Array.isArray(v.presets) && Array.isArray(v.rules) && Array.isArray(v.lists) && typeof v.activePresetId === 'string' &&
+                    JSON.stringify(v).length <= 262144);
+            }
+            if (key === 'ngComposite.history') {
+                return Array.isArray(value) && value.length <= 10;
+            }
+            if (key === 'ngComposite.presetTags') {
+                return typeof value === 'string' && value.length <= 4000;
+            }
             if (key === 'ngComposite.rules') {
                 return typeof NgCompositeRules !== 'undefined' ? NgCompositeRules.validate(value) :
                     Array.isArray(value) && value.length === 0;
@@ -666,7 +697,7 @@ const Config = (() => {
                 'videoInfo.ownerVideoKindsStyle': ['row', 'stack', 'square', 'shape', 'below', 'off'],
                 'videoSearch.videoIdSuggestMode': ['merged', 'side', 'delayed'],
                 'videoSearch.wordCountMode': ['on-demand', 'auto', 'off'],
-                'videoSearch.selectContentType': ['long', 'short'],
+                'videoSearch.selectContentType': ['long', 'short', 'both'],
                 'playlist.prefetchAhead.notify': ['off', 'journal', 'popup'],
                 'playlist.prefetchAhead.order': ['playlist,related,description', 'playlist,description,related',
                     'related,playlist,description', 'related,description,playlist',
@@ -682,7 +713,7 @@ const Config = (() => {
             if (key === CommentDisplayBudget.CONFIG_KEY) {
                 return CommentDisplayBudget.isValidLimit(value);
             }
-            if (key === 'commentLayer.protectCA') {
+            if (key === 'commentLayer.protectCA' || key === 'commentLayer.mineBorder' || key === 'commentLayer.nicoruBorder') {
                 return typeof value === 'boolean';
             }
             if (key === 'playlist.maxItems') {
@@ -827,8 +858,25 @@ const Config = (() => {
                 data[key] = this.getValue(key);
             }
         }
+        // Task1154: 配列のまま保存されていたNGの一覧は、取り込める形（改行区切りの文字列）で書き出す。
+        for (const key of NG_LIST_KEYS) {
+            if (Array.isArray(data[key])) {
+                data[key] = data[key].map(String).join('\n');
+            }
+        }
         return data;
     };
+    // Task1154: 以前の版で配列のまま保存されたNGの一覧を、初期値と同じ改行区切りの文字列に直しておく。
+    // 配列のままだと上級者設定の欄に「a,b」とつながって出て、そのまま保存すると1語になってしまう。
+    for (const key of NG_LIST_KEYS) {
+        const value = typeof config.getValue === 'function' ? config.getValue(key) : undefined;
+        if (Array.isArray(value)) {
+            try {
+                config.setValue(key, value.map(String).join('\n'));
+            }
+            catch (_) { /* 読み込み時は失敗しても続ける */ }
+        }
+    }
     return config;
 })();
 Config.exportConfig = () => Config.export();

@@ -624,7 +624,11 @@ class ModernAdvancedSettingsModel {
           description:'「密度に合わせる」でコメントが集中したときの更新頻度です。動きの滑らかさを優先するなら60 fps、位置を変える回数を抑えたいなら15または30 fpsを選びます。同時に表示する件数は「同時表示するコメント数」で調整できます。'}],
         ['commentLayerOpacity','コメントの透明度',slider(0,1)],
         ['commentLayer.easyCommentOpacity','かんたんコメントの透明度',slider(0,1)],
-        ['commentLayer.aiCommentOpacity','AIコメントの透明度',slider(0,1)]
+        ['commentLayer.aiCommentOpacity','AIコメントの透明度',slider(0,1)],
+        ['commentLayer.mineBorder','自分のコメントに枠を付ける',{type:'boolean',
+          description:'オンにすると、自分が書いたコメントを黄色い枠で囲んで流します（初期値）。オフにすると枠を付けず、ほかのコメントと同じ見た目で流します。'}],
+        ['commentLayer.nicoruBorder','ニコったコメントに枠を付ける',{type:'boolean',
+          description:'オンにすると、自分がニコったコメントを橙の枠で囲んで流します（初期値）。オフにすると枠を付けません。'}]
       ]),
       ...group('コメント表示','コメント一覧',[
         ['enableCommentPanel','コメント一覧を表示'],
@@ -689,7 +693,11 @@ class ModernAdvancedSettingsModel {
       ]),
       ...group('NG・表示対象','複合NGルール（上級者向け）',[
         ['ngComposite.rules','複合NG・置換ルール',{type:'composite-ng',
-          description:'複数の条件をAND/OR/NOTで組み合わせ、コメントの非表示・置換・装飾解除などを設定します。詳細説明は画面内で開けます。'}]
+          description:'複数の条件をAND/OR/NOTで組み合わせ、コメントの非表示・置換・装飾解除などを設定します。詳細説明は画面内で開けます。'}],
+        ['ngComposite.presetTags','タグでNGのプリセットを自動で切り替える',{type:'textarea',
+          description:'動画のタグに合わせて、右下の NG ボタンのプリセットを自動で切り替えます。1行に「プリセット名: タグ タグ」と書きます（例：「ネタバレ防止: ゲーム 実況プレイ動画」）。上の行ほど優先します。プリセット名は 通常・静かに見る・ネタバレ防止・職人コメントを残す です。自分で選んだプリセットと同じ時は切り替えません。'}],
+        ['ngComposite.engineV2','新しいNGの計算を使う（試験中）',{
+          description:'複合NGの判定を、作り直し中の新しい計算（v2）で行います。ルールはそのままで、今までと同じ結果になるかを確かめるための設定です。新しい計算では「守る→隠す→見た目を変える」の順に判定するため、「置き換えたあとの文で隠す」ような組み合わせは、置き換える前の文で判定されます。おかしいと思ったらオフに戻してください。'}]
       ]),
       ...group('NG・表示対象','コメント種別',[
         ['filter.fork0','通常コメントを表示'],
@@ -820,8 +828,8 @@ class ModernAdvancedSettingsModel {
       ]),
       ...group('プレイリスト・検索','検索',[
         ['videoSearch.selectContentType','検索対象',{
-          ...select([['long','通常動画'],['short','ショート']]),
-          description:'検索欄の「検索対象」と共通の設定です。ショートではニコニコのショート動画だけを検索します。短い通常動画を検索する設定ではありません。ショート検索では「再生中の動画の投稿者の動画のみ」は利用できません。'
+          ...select([['long','通常動画'],['short','ショート'],['both','通常動画とショート']]),
+          description:'検索欄の「動画」「ショート」と共通の設定です。ショートではニコニコのショート動画だけを検索します。短い通常動画を検索する設定ではありません。両方を選ぶと、それぞれ検索して合わせます。ショートを含む検索では「再生中の動画の投稿者の動画のみ」は利用できません。'
         }],
         ['videoSearch.wordCountMode','検索候補のヒット件数を取得するタイミング',{
           ...select([
@@ -965,7 +973,7 @@ class ModernAdvancedSettingsModel {
     }
     if(key.startsWith('filter.') || ['wordFilter','wordRegFilter',
       'wordRegFilterFlags','userIdFilter','userIdWhitelist','commandFilter','sharedNgLevel',
-      'removeNgMatchedUser','ngComposite.rules'].includes(key)) { return 'enableFilter'; }
+      'removeNgMatchedUser','ngComposite.rules','ngComposite.engineV2','ngComposite.presetTags'].includes(key)) { return 'enableFilter'; }
     const direct: Record<string,string>={
       'supporterCredit.enable':'uaa.enable',
       'nicoadEnd.enable':'uaa.enable',

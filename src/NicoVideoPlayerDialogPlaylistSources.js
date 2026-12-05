@@ -161,7 +161,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
         const selectedContentType = option.selectContentType;
         option = Object.assign(option, query);
         // An explicit search-panel selection takes precedence over the opening URL.
-        if (selectedContentType === 'long' || selectedContentType === 'short') {
+        if (selectedContentType === 'long' || selectedContentType === 'short' || selectedContentType === 'both') {
             option.selectContentType = selectedContentType;
         }
         this._state.currentTab = 'playlist';

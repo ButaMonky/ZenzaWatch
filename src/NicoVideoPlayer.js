@@ -56,6 +56,7 @@ class NicoVideoPlayer extends Emitter {
                 userIdWhitelist: conf.props.userIdWhitelist,
                 commandFilter: conf.props.commandFilter,
                 compositeRules: conf.props['ngComposite.rules'],
+                useEngineV2: conf.props['ngComposite.engineV2'] === true,
                 removeNgMatchedUser: conf.props.removeNgMatchedUser,
                 fork0: conf.props['filter.fork0'],
                 fork1: conf.props['filter.fork1'],

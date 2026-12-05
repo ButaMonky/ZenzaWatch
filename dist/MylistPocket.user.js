@@ -25,7 +25,7 @@
 // @exclude     *://dic.nicovideo.jp/p/*
 // @exclude     *://ext.nicovideo.jp/thumb/*
 // @exclude     *://ext.nicovideo.jp/thumb_channel/*
-// @version     0.5.106-task1161
+// @version     0.5.108-task1167
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
@@ -35,7 +35,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // ==/UserScript==
-// build: 2026-12-05 08:20Z 7f6b1810
+// build: 2026-12-05 15:14Z d2739d85
 /* eslint-disable */
 
 const AntiPrototypeJs = function () {
@@ -4759,26 +4759,35 @@ class DataStorage {
 	exportJson() {
 		return JSON.stringify(this.export(), null, 2);
 	}
-	import(data) {
+	import(data, options = {}) {
 		if (!data || typeof data !== 'object' || Array.isArray(data)) {
 			throw new TypeError('設定データはJSONオブジェクトで指定してください。');
 		}
+		const lenient = !!(options && options.lenient);
+		const skipped = [];
 		const entries = Object.keys(this.default)
 			.filter(key => !this._ignoreExportKeys.includes(key))
 			.map(key => {
 				const raw = Object.prototype.hasOwnProperty.call(data, key) ? data[key] : this.default[key];
-				const value = this.options.normalizeImport ? this.options.normalizeImport(key, raw) : raw;
+				let value;
+				try {
+					value = this.options.normalizeImport ? this.options.normalizeImport(key, raw) : raw;
+				} catch (_) { value = raw; }
 				const expected = this.default[key];
 				if (typeof value !== typeof expected || value === null && expected !== null ||
 						Array.isArray(value) !== Array.isArray(expected) ||
 						typeof value === 'number' && !Number.isFinite(value) ||
 						this.options.validateImport && !this.options.validateImport(key, value)) {
+					if (lenient) { skipped.push(key); return null; }
 					throw new TypeError(`設定値が不正です: ${key}`);
 				}
 				const json = JSON.stringify(value);
-				if (json === undefined) { throw new TypeError(`設定値を保存できません: ${key}`); }
+				if (json === undefined) {
+					if (lenient) { skipped.push(key); return null; }
+					throw new TypeError(`設定値を保存できません: ${key}`);
+				}
 				return {key, value, json, storageKey: this.getStorageKey(key)};
-			});
+			}).filter(Boolean);
 		if (!this.readonly) {
 			const written = [];
 			try {
@@ -4798,9 +4807,11 @@ class DataStorage {
 			}
 		}
 		for (const {key, value} of entries) { this._data[key] = value; }
+		return {imported: entries.length, skipped};
 	}
-	importJson(json) {
-		this.import(JSON.parse(json));
+	importJson(json, options = {}) {
+		const text = String(json ?? '').replace(/^\uFEFF/, '');
+		return this.import(JSON.parse(text), options);
 	}
 	getKeys() {
 		return Object.keys(this.props);
@@ -6854,10 +6865,12 @@ const MylistApiLoader = (() => {
         bt.innerHTML = '&#x2716;'; //'&#8416;'; // &#x2716;
         span.appendChild(bt);
 
+        // Task1165: ロックされたタグは、本体と同じく大百科の四角の外側1pxを黄色にする（部品の data-locked で切り替わる）
         const menu = `<zenza-tag-item-menu
           class="tagItemMenu"
           data-text="${encodeURIComponent(text)}"
-          data-has-nicodic="0"
+          data-has-nicodic="0"${tag.isLocked ? `
+          data-locked="1"` : ''}
         ></zenza-tag-item-menu>`;
         span.insertAdjacentHTML('afterbegin', menu);
 
@@ -7856,7 +7869,7 @@ const MylistApiLoader = (() => {
     };
 
     const init = async () => {
-      window.console.log('%cMylistPocket 0.5.106-task1161', 'background: #ccf;');
+      window.console.log('%cMylistPocket 0.5.108-task1167', 'background: #ccf;');
       await config.promise('restore');
       window.addEventListener('click', openPocketLinkInNewTab, true);
       initDom();

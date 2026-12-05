@@ -54,9 +54,9 @@ describe('Task928 private backup with public-only update destinations', () => {
     const wanted = {
       'ZenzaWatch-dev':'2.7.508-task1137', // Task1138: frozen legacy name
       'ZenzaHLS':'0.1.0-task997',
-      'MylistPocket':'0.5.106-task1161',
+      'MylistPocket':'0.5.108-task1167',
       'ZenzaAdvancedSettings':'0.4.0-task993',
-      'ZenzaBlogPartsButton':'1.1.98-task1162'
+      'ZenzaBlogPartsButton':'1.1.103-task1168'
     };
     for (const [name,version] of Object.entries(wanted)) {
       assert.strictEqual(meta(name).version, version, name);

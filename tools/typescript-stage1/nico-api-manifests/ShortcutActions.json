@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/ShortcutActions.ts",
   "runtime": "packages/zenza/src/ShortcutActions.js",
-  "sourceSha256": "36903ba91b51e41462d1404db8d3d7624fb355dc8762709e986947c3796d9ef2",
-  "runtimeSha256": "c8916aec0408860634e8bffe83d03fe7634b0b3a4a03dd8e869a1b9045524a58"
+  "sourceSha256": "ad6555174480ae7a83a8192c8f2141bdb3675720d08d365d61d6ce8941cb4b6f",
+  "runtimeSha256": "59ba5c0d2cf53157965559646f298dfc32d9d142cf1439ab8932b42cba612d1c"
 }

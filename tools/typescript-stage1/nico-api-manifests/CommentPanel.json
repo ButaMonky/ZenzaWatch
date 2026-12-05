@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/CommentPanel.ts",
   "runtime": "src/CommentPanel.js",
-  "sourceSha256": "e3ad5d67fd3365f04949ccf32cbc7feaa35d2f205cc9a427b901b875f5014a04",
-  "runtimeSha256": "df1124b48de847c428407a60b49b6b9152908286ec397cc3596370ec3676b794"
+  "sourceSha256": "1d4d5ea3d53114e2b75e7e9866470df834989088c844e4c33b3b91e615506c85",
+  "runtimeSha256": "2269283e58947adedbcf5e288a8fd80b1347cb131a594344a29314f30dc324ff"
 }

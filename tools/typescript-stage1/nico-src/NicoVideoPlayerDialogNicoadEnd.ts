@@ -79,7 +79,33 @@ const NicoVideoPlayerDialogNicoadEnd = {
       by.className = 'zenzaNicoadEnd-by'; by.textContent = '提供：' + item.supporter;
       const pt = document.createElement('div');
       pt.className = 'zenzaNicoadEnd-pt'; pt.textContent = item.point.toLocaleString('ja-JP') + 'pt';
-      card.append(thumb, name, by, pt);
+      // Task1167: 関連動画と同じ ▶（プレイリストに追加）・✚（あとで見る）・？（マイリストポケットの動画情報）
+      const actions = document.createElement('div');
+      actions.className = 'zenzaNicoadEnd-actions';
+      const pocket = (window as Loose).MylistPocket;
+      for (const [label, title, run, ok] of [
+        ['▶', 'プレイリストに追加', () => this.execCommand('playlistAppend', item.id), true],
+        ['✚', 'あとで見る', () => this.execCommand('deflistAdd', item.id), true],
+        ['？', '動画情報（マイリストポケット）', () => (window as Loose).MylistPocket?.external?.info(item.id), !!(pocket && pocket.isReady)]
+      ] as Array<[string, string, () => unknown, boolean]>) {
+        const b = document.createElement('span');
+        b.className = 'zenzaNicoadEnd-action';
+        b.setAttribute('role', 'button');
+        b.tabIndex = 0;
+        b.title = title;
+        b.setAttribute('aria-label', title);
+        b.textContent = label;
+        b.hidden = !ok;
+        const go = (e: Event) => { e.stopPropagation(); e.preventDefault(); run(); };
+        b.addEventListener('click', go);
+        b.addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { go(e); } });
+        actions.append(b);
+      }
+      // ぼかした（is-mask）サムネイルの中に置くとボタンまでぼけるので、外側の箱に重ねる
+      const thumbBox = document.createElement('div');
+      thumbBox.className = 'zenzaNicoadEnd-thumbBox';
+      thumbBox.append(thumb, actions);
+      card.append(thumbBox, name, by, pt);
       card.addEventListener('click', e => {
         e.stopPropagation();
         this._hideNicoadEndScreen();

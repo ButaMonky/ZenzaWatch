@@ -32,13 +32,13 @@ describe('Task1152 ロックされたタグの目印', () => {
     assert.doesNotMatch(free, /data-locked/);
   });
 
-  it('Task1157: シャドウDOMの四角（.toggle）に黄色い枠を付ける', () => {
+  it('Task1157: シャドウDOMの四角（.toggle）に黄色い枠を付ける（Task1164：四角の大きさは変えず、外側の1pxを黄色に）', () => {
     const src = fs.readFileSync(path.join(__dirname, '../../src/TagListView.js'), 'utf8');
-    assert.match(src, /:host\(\[data-locked\]\) \.toggle \{\s*outline: 2px solid var\(--zt-accent, #ffd23f\);/);
+    assert.match(src, /:host\(\[data-locked\]\) \.toggle \{\s*outline: 1px solid var\(--zt-accent, #ffd23f\);\s*outline-offset: -1px;/);
   });
 
   it('編集中でなくても大百科の四角に黄色い枠を付ける', () => {
     const src = fs.readFileSync(path.join(__dirname, '../../src/TagListView.js'), 'utf8');
-    assert.match(src, /\.TagListView \.tagItem\.is-Locked \.dicIcon \{\s*outline: 2px solid var\(--zt-accent, #ffd23f\);/);
+    assert.match(src, /\.TagListView \.tagItem\.is-Locked \.dicIcon \{\s*outline: 1px solid var\(--zt-accent, #ffd23f\);\s*outline-offset: -1px;/);
   });
 });

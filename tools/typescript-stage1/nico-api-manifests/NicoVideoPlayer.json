@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/NicoVideoPlayer.ts",
   "runtime": "src/NicoVideoPlayer.js",
-  "sourceSha256": "af4dafcbb4248aac7c256a3021b912b217f8f4cbf42e5762e4615a6dea172a92",
-  "runtimeSha256": "0d9303663ff842d96b0eecd50c2021f8efa9e90e78a05bac82e26d4130c9219f"
+  "sourceSha256": "501e20c729187d726061474725503b5de9d7f8792bdc48d3c058be2090c7aa5e",
+  "runtimeSha256": "958659fc2d6ea48afa8afc5f515c11828e9618d3e19baac6c8af77f6fec63817"
 }

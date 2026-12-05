@@ -396,6 +396,31 @@ const RootDispatcher = (() => {
                         PopupMessage.notify(`提供画面の表示: ${config.props[command] ? 'ON' : 'OFF'}`);
                     }
                     break;
+                // Task1168: 音量を自動でそろえる・手で上げる（「画」メニュー・ショートカット）
+                case 'update-audio.autoAdjustMode':
+                    if (['both', 'down', 'up'].includes(params)) {
+                        config.props['audio.autoAdjustMode'] = params;
+                    }
+                    break;
+                case 'update-audio.targetLoudness':
+                case 'update-audio.maxBoostDb':
+                case 'update-audio.manualBoost': {
+                    const key = command.replace(/^update-/, '');
+                    const [lo, hi] = { 'audio.targetLoudness': [-24, -9], 'audio.maxBoostDb': [0, 12], 'audio.manualBoost': [1, 3] }[key] || [0, 0];
+                    const v = Number(params);
+                    if (isFinite(v)) {
+                        config.props[key] = Math.min(hi, Math.max(lo, v));
+                    }
+                    break;
+                }
+                case 'audioManualBoostUp':
+                case 'audioManualBoostDown': {
+                    const now = Number(config.props['audio.manualBoost']) || 1;
+                    const next = Math.round(Math.min(3, Math.max(1, now + (command === 'audioManualBoostUp' ? 0.1 : -0.1))) * 100) / 100;
+                    config.props['audio.manualBoost'] = next;
+                    PopupMessage.notify(`音量を手で上げる: ${Math.round(next * 100)}%`);
+                    break;
+                }
                 case 'baseFontFamily':
                 case 'baseChatScale':
                 case 'enableFilter':

@@ -96,7 +96,42 @@ const { SettingPanelElement } = (() => {
               data-setting-name="audio.autoAdjust"
               .checked=${conf.audio.autoAdjust}
               data-command="toggle-audio.autoAdjust">
-              音声の自動調整 (動画ごとの音量差を小さくする)
+              音量を自動でそろえる (小さい動画は上げ、大きい動画は下げる)
+          </label>
+        </div>
+
+        <div class="control">
+          <label>
+            <select data-setting-name="audio.autoAdjustMode">
+              <option value="both" .selected=${conf['audio.autoAdjustMode'] !== 'down' && conf['audio.autoAdjustMode'] !== 'up'}>上げ下げする</option>
+              <option value="down" .selected=${conf['audio.autoAdjustMode'] === 'down'}>下げるだけ</option>
+              <option value="up"   .selected=${conf['audio.autoAdjustMode'] === 'up'}>上げるだけ</option>
+            </select>
+            そろえ方
+          </label>
+          <label>
+            目標
+            <input type="number" .value=${conf['audio.targetLoudness']}
+              min="-24" max="-9" step="1"
+              data-setting-name="audio.targetLoudness" data-type="number">
+            LUFS
+          </label>
+          <label>
+            上げる上限
+            <input type="number" .value=${conf['audio.maxBoostDb']}
+              min="0" max="12" step="1"
+              data-setting-name="audio.maxBoostDb" data-type="number">
+            dB
+          </label>
+        </div>
+
+        <div class="control">
+          <label>
+            音量を手で上げる
+            <input type="range" .value=${conf['audio.manualBoost']}
+              min="1" max="3" step="0.05"
+              data-setting-name="audio.manualBoost" data-type="number">
+            <small>（1〜3倍。すべての動画に効く）</small>
           </label>
         </div>
 
@@ -696,7 +731,7 @@ const { SettingPanelElement } = (() => {
             <input type="file"
               @change=${events.onImportFileSelect}
               class="import-config-file-select"
-              accept=".json" aria-label="設定ファイルを読み込む"
+              accept=".json,.txt,application/json" aria-label="設定ファイルを読み込む"
               data-command="nop">
             </label>
           </div>
@@ -825,8 +860,9 @@ const { SettingPanelElement } = (() => {
             if (!file) {
                 return;
             }
-            if (!/\.json$/i.test(file.name)) {
-                alert('JSON形式の設定ファイルを選択してください。');
+            // Task1167: 上級者設定の「設定JSON」をメモ帳で保存したファイル（.txt）も読めるようにする
+            if (!/\.(json|txt)$/i.test(file.name)) {
+                alert('設定ファイル（.json）を選択してください。');
                 e.target.value = '';
                 return;
             }
@@ -837,7 +873,11 @@ const { SettingPanelElement } = (() => {
             const fileReader = new FileReader();
             fileReader.onload = ev => {
                 try {
-                    this.config.importJson(ev.target.result);
+                    // Task1167: 上級者設定と同じ取り込み。正しくない項目があっても全体を止めず、その項目だけ今の値のまま残す
+                    const result = this.config.importJson(ev.target.result, { lenient: true }) || { skipped: [] };
+                    if (result.skipped && result.skipped.length) {
+                        alert(`設定を読み込みました。次の${result.skipped.length}項目は値が正しくないので、今の値のままにしました：\n${result.skipped.slice(0, 20).join('\n')}${result.skipped.length > 20 ? '\n…' : ''}`);
+                    }
                     location.reload();
                 }
                 catch (error) {

@@ -296,7 +296,10 @@ class NicoVideoPlayerDialog extends Emitter {
         // Task 074: 音声の自動調整（倍率が変わるたびにプレイヤーへ反映する）
         AudioAdjuster.initialize(config);
         nicoVideoPlayer.audioGain = AudioAdjuster.gain;
-        AudioAdjuster.onChange((gain) => { nicoVideoPlayer.audioGain = gain; });
+        AudioAdjuster.onChange((gain) => {
+            nicoVideoPlayer.audioGain = gain;
+            this.emit('audioAdjustChange', this.audioAdjustStatus()); // Task1168: 「画」メニューの「この動画」を更新
+        });
         this.threadLoader = ThreadLoader;
         nicoVideoPlayer.on('loadedMetaData', this._onLoadedMetaData.bind(this));
         nicoVideoPlayer.on('ended', this._onVideoEnded.bind(this));
@@ -828,6 +831,7 @@ class NicoVideoPlayerDialog extends Emitter {
         AudioAdjuster.setContext({
             watchId: videoInfo.watchId,
             loudness: videoInfo.loudness,
+            integratedLoudness: videoInfo.integratedLoudness, // Task1168: 測った音の大きさ（LUFS）
             isChannel: videoInfo.isChannel
         });
         const isHLSRequired = videoInfo.isHLSRequired;
@@ -1433,11 +1437,21 @@ class NicoVideoPlayerDialog extends Emitter {
       .zenzaNicoadEnd-item.is-gold .zenzaNicoadEnd-thumb { box-shadow:0 0 0 3px #e8c13a; }
       .zenzaNicoadEnd-item.is-silver .zenzaNicoadEnd-thumb { box-shadow:0 0 0 3px #c9ccd1; }
       .zenzaNicoadEnd-item.is-bronze .zenzaNicoadEnd-thumb { box-shadow:0 0 0 3px #c58a54; }
-      .zenzaNicoadEnd-thumb::before { content:"📣"; position:absolute; left:0; top:0; padding:.15em .35em;
-        background:#fcd842; border-bottom-right-radius:6px; font-size:.9em; }
-      /* Task1045: 左上のマークも装飾の色に合わせる（以前は銀・銅でも金色だった） */
-      .zenzaNicoadEnd-item.is-silver .zenzaNicoadEnd-thumb::before { background:#c9ccd1; }
-      .zenzaNicoadEnd-item.is-bronze .zenzaNicoadEnd-thumb::before { background:#c58a54; }
+      /* Task1167: 左上の印をニコニコの広告枠と同じ折れたリボン（関連動画の Task 054 と同じSVG）にした。
+         以前は 📣 の絵文字を四角に入れていた。Task1045 のとおり、装飾の色（金・銀・銅）に合わせる */
+      .zenzaNicoadEnd-thumb::before { content:""; position:absolute; left:0; top:0; width:clamp(22px, 24%, 52px); aspect-ratio:1;
+        background:url("data:image/svg+xml,%3csvg%20width='50'%20height='50'%20viewBox='0%200%2050%2050'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M48.9979%200H3.00073H1.00024C0.448108%200%200%200.448108%200%201.00024V3.00073V48.9979C0%2049.8911%201.08126%2050.3362%201.71041%2049.702L3.7109%2047.6855C3.89694%2047.4975%204.00097%2047.2444%204.00097%2046.9814V40.0097L40.0097%204.00097H46.9814C47.2454%204.00097%2047.4985%203.89694%2047.6855%203.7109L49.702%201.71041C50.3362%201.08126%2049.8911%200%2048.9979%200Z'%20fill='%23FFD700'/%3e%3cg%20clip-path='url(%23clip0_597_346)'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M10.6963%205.59039C11.2495%205.04209%2012.4718%205.27496%2013.9554%206.08324L13.7742%207.09236C13.0017%206.72641%2012.4028%206.64263%2012.1231%206.92109C11.4725%207.57042%2012.7897%209.93858%2015.0717%2012.2119C17.3524%2014.4839%2019.7293%2015.8011%2020.3811%2015.1505C20.662%2014.8794%2020.5758%2014.2745%2020.2086%2013.5044L21.2141%2013.3245C22.0261%2014.8055%2022.2602%2016.0204%2021.7106%2016.5699C21.5862%2016.687%2021.4321%2016.7695%2021.2658%2016.8102L21.267%2016.8127L9.91263%2019.8486L9.34337%2021.9679C9.32858%2022.032%209.29654%2022.0911%209.24972%2022.1392C8.86405%2022.515%207.63435%2021.9051%206.4909%2020.7641C5.34745%2019.6219%204.7326%2018.3935%205.11211%2018.014C5.16016%2017.9684%205.21931%2017.9364%205.28461%2017.9216L7.4101%2017.3536L10.4499%206.03395C10.4917%205.86638%2010.5768%205.7136%2010.6963%205.59039ZM21.558%2010.6172C21.8389%2010.5421%2022.1272%2010.7084%2022.2024%2010.9881L22.2319%2011.099C22.3071%2011.3787%2022.1408%2011.6658%2021.8598%2011.7409L18.1757%2012.7254C17.8947%2012.8006%2017.6076%2012.6342%2017.5312%2012.3546L17.5017%2012.2437C17.4265%2011.964%2017.5928%2011.6769%2017.8738%2011.6017L21.558%2010.6172ZM19.2388%207.22949C19.4445%207.02496%2019.7772%207.02496%2019.983%207.22949L20.0643%207.31205C20.2701%207.51658%2020.2701%207.84802%2020.0643%208.05256L16.9556%2011.1526C16.7498%2011.3571%2016.4171%2011.3571%2016.2113%2011.1526L16.13%2011.0713C15.9242%2010.8655%2015.9242%2010.5341%2016.13%2010.3295L19.2388%207.22949ZM16.0671%205.00177L16.1607%205.01806L16.2728%205.04763C16.5538%205.12279%2016.7201%205.41111%2016.6449%205.6908L15.6567%209.36256C15.5828%209.64226%2015.2932%209.80859%2015.0135%209.73343L14.9014%209.70386C14.6205%209.6287%2014.4541%209.34162%2014.5293%209.06192L15.5175%205.38893C15.5927%205.10924%2015.8798%204.9429%2016.1607%205.01806L16.0671%205.00177Z'%20fill='%23DCA000'/%3e%3c/g%3e%3cdefs%3e%3cclipPath%20id='clip0_597_346'%3e%3crect%20width='18'%20height='18'%20fill='white'%20transform='translate(5%205)'/%3e%3c/clipPath%3e%3c/defs%3e%3c/svg%3e") no-repeat left top / contain; pointer-events:none; z-index:1; }
+      .zenzaNicoadEnd-item.is-silver .zenzaNicoadEnd-thumb::before { background-image:url("data:image/svg+xml,%3csvg%20width='50'%20height='50'%20viewBox='0%200%2050%2050'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M48.9979%200H3.00073H1.00024C0.448108%200%200%200.448108%200%201.00024V3.00073V48.9979C0%2049.8911%201.08126%2050.3362%201.71041%2049.702L3.7109%2047.6855C3.89694%2047.4975%204.00097%2047.2444%204.00097%2046.9814V40.0097L40.0097%204.00097H46.9814C47.2454%204.00097%2047.4985%203.89694%2047.6855%203.7109L49.702%201.71041C50.3362%201.08126%2049.8911%200%2048.9979%200Z'%20fill='%23BEC8C8'/%3e%3cg%20clip-path='url(%23clip0_597_345)'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M10.6963%205.59039C11.2495%205.04209%2012.4718%205.27496%2013.9554%206.08324L13.7742%207.09236C13.0017%206.72641%2012.4028%206.64263%2012.1231%206.92109C11.4725%207.57042%2012.7897%209.93858%2015.0717%2012.2119C17.3524%2014.4839%2019.7293%2015.8011%2020.3811%2015.1505C20.662%2014.8794%2020.5758%2014.2745%2020.2086%2013.5044L21.2141%2013.3245C22.0261%2014.8055%2022.2602%2016.0204%2021.7106%2016.5699C21.5862%2016.687%2021.4321%2016.7695%2021.2658%2016.8102L21.267%2016.8127L9.91263%2019.8486L9.34337%2021.9679C9.32858%2022.032%209.29654%2022.0911%209.24972%2022.1392C8.86405%2022.515%207.63435%2021.9051%206.4909%2020.7641C5.34745%2019.6219%204.7326%2018.3935%205.11211%2018.014C5.16016%2017.9684%205.21931%2017.9364%205.28461%2017.9216L7.4101%2017.3536L10.4499%206.03395C10.4917%205.86638%2010.5768%205.7136%2010.6963%205.59039ZM21.558%2010.6172C21.8389%2010.5421%2022.1272%2010.7084%2022.2024%2010.9881L22.2319%2011.099C22.3071%2011.3787%2022.1408%2011.6658%2021.8598%2011.7409L18.1757%2012.7254C17.8947%2012.8006%2017.6076%2012.6342%2017.5312%2012.3546L17.5017%2012.2437C17.4265%2011.964%2017.5928%2011.6769%2017.8738%2011.6017L21.558%2010.6172ZM19.2388%207.22949C19.4445%207.02496%2019.7772%207.02496%2019.983%207.22949L20.0643%207.31205C20.2701%207.51658%2020.2701%207.84802%2020.0643%208.05256L16.9556%2011.1526C16.7498%2011.3571%2016.4171%2011.3571%2016.2113%2011.1526L16.13%2011.0713C15.9242%2010.8655%2015.9242%2010.5341%2016.13%2010.3295L19.2388%207.22949ZM16.0671%205.00177L16.1607%205.01806L16.2728%205.04763C16.5538%205.12279%2016.7201%205.41111%2016.6449%205.6908L15.6567%209.36256C15.5828%209.64226%2015.2932%209.80859%2015.0135%209.73343L14.9014%209.70386C14.6205%209.6287%2014.4541%209.34162%2014.5293%209.06192L15.5175%205.38893C15.5927%205.10924%2015.8798%204.9429%2016.1607%205.01806L16.0671%205.00177Z'%20fill='%23889C9C'/%3e%3c/g%3e%3cdefs%3e%3cclipPath%20id='clip0_597_345'%3e%3crect%20width='18'%20height='18'%20fill='white'%20transform='translate(5%205)'/%3e%3c/clipPath%3e%3c/defs%3e%3c/svg%3e"); }
+      .zenzaNicoadEnd-item.is-bronze .zenzaNicoadEnd-thumb::before { background-image:url("data:image/svg+xml,%3csvg%20width='50'%20height='50'%20viewBox='0%200%2050%2050'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M48.9979%200H3.00073H1.00024C0.448108%200%200%200.448108%200%201.00024V3.00073V48.9979C0%2049.8911%201.08126%2050.3362%201.71041%2049.702L3.7109%2047.6855C3.89694%2047.4975%204.00097%2047.2444%204.00097%2046.9814V40.0097L40.0097%204.00097H46.9814C47.2454%204.00097%2047.4985%203.89694%2047.6855%203.7109L49.702%201.71041C50.3362%201.08126%2049.8911%200%2048.9979%200Z'%20fill='%23D9A06A'/%3e%3cg%20clip-path='url(%23clip0_bronze)'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M10.6963%205.59039C11.2495%205.04209%2012.4718%205.27496%2013.9554%206.08324L13.7742%207.09236C13.0017%206.72641%2012.4028%206.64263%2012.1231%206.92109C11.4725%207.57042%2012.7897%209.93858%2015.0717%2012.2119C17.3524%2014.4839%2019.7293%2015.8011%2020.3811%2015.1505C20.662%2014.8794%2020.5758%2014.2745%2020.2086%2013.5044L21.2141%2013.3245C22.0261%2014.8055%2022.2602%2016.0204%2021.7106%2016.5699C21.5862%2016.687%2021.4321%2016.7695%2021.2658%2016.8102L21.267%2016.8127L9.91263%2019.8486L9.34337%2021.9679C9.32858%2022.032%209.29654%2022.0911%209.24972%2022.1392C8.86405%2022.515%207.63435%2021.9051%206.4909%2020.7641C5.34745%2019.6219%204.7326%2018.3935%205.11211%2018.014C5.16016%2017.9684%205.21931%2017.9364%205.28461%2017.9216L7.4101%2017.3536L10.4499%206.03395C10.4917%205.86638%2010.5768%205.7136%2010.6963%205.59039ZM21.558%2010.6172C21.8389%2010.5421%2022.1272%2010.7084%2022.2024%2010.9881L22.2319%2011.099C22.3071%2011.3787%2022.1408%2011.6658%2021.8598%2011.7409L18.1757%2012.7254C17.8947%2012.8006%2017.6076%2012.6342%2017.5312%2012.3546L17.5017%2012.2437C17.4265%2011.964%2017.5928%2011.6769%2017.8738%2011.6017L21.558%2010.6172ZM19.2388%207.22949C19.4445%207.02496%2019.7772%207.02496%2019.983%207.22949L20.0643%207.31205C20.2701%207.51658%2020.2701%207.84802%2020.0643%208.05256L16.9556%2011.1526C16.7498%2011.3571%2016.4171%2011.3571%2016.2113%2011.1526L16.13%2011.0713C15.9242%2010.8655%2015.9242%2010.5341%2016.13%2010.3295L19.2388%207.22949ZM16.0671%205.00177L16.1607%205.01806L16.2728%205.04763C16.5538%205.12279%2016.7201%205.41111%2016.6449%205.6908L15.6567%209.36256C15.5828%209.64226%2015.2932%209.80859%2015.0135%209.73343L14.9014%209.70386C14.6205%209.6287%2014.4541%209.34162%2014.5293%209.06192L15.5175%205.38893C15.5927%205.10924%2015.8798%204.9429%2016.1607%205.01806L16.0671%205.00177Z'%20fill='%238A5A2E'/%3e%3c/g%3e%3cdefs%3e%3cclipPath%20id='clip0_bronze'%3e%3crect%20width='18'%20height='18'%20fill='white'%20transform='translate(5%205)'/%3e%3c/clipPath%3e%3c/defs%3e%3c/svg%3e"); }
+      /* Task1167: マイリストポケットの動画情報（？）・あとで見る・プレイリストに追加（関連動画と同じボタン） */
+      .zenzaNicoadEnd-thumbBox { position:relative; }
+      .zenzaNicoadEnd-actions { position:absolute; left:4px; bottom:4px; z-index:2; display:flex; gap:4px; opacity:0; transition:opacity .15s; }
+      .zenzaNicoadEnd-item:hover .zenzaNicoadEnd-actions, .zenzaNicoadEnd-item:focus-within .zenzaNicoadEnd-actions { opacity:1; }
+      .zenzaNicoadEnd-action { display:inline-flex; align-items:center; justify-content:center; min-width:clamp(22px, 2.4em, 32px);
+        height:clamp(20px, 2.1em, 28px); padding:0 4px; box-sizing:border-box; background:rgba(40,40,40,.88); color:#fff;
+        border:1px solid #888; border-radius:3px; font-weight:bold; cursor:pointer; line-height:1; }
+      .zenzaNicoadEnd-action:hover { border-color:#fcd842; background:rgba(70,70,70,.95); }
+      .zenzaNicoadEnd-action[hidden] { display:none; }
       .zenzaNicoadEnd-item:hover .zenzaNicoadEnd-title { text-decoration:underline; }
       .zenzaNicoadEnd-title { font-weight:bold; line-height:1.3; display:-webkit-box; -webkit-box-orient:vertical;
         -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
@@ -1649,6 +1663,24 @@ class NicoVideoPlayerDialog extends Emitter {
                 this._onVideoPlayStartFail(e);
             });
         }
+    }
+    /**
+     * Task1168: 「画」メニューの「音の大きさ」用。測った大きさ・自動でそろえた量・手で上げた量・上げられるか。
+     */
+    audioAdjustStatus() {
+        const d = AudioAdjuster.describe ? AudioAdjuster.describe() : { context: {}, gain: 1, parts: {} };
+        const toDb = (g) => (typeof g === 'number' && g > 0 ? 20 * Math.log10(g) : 0);
+        const boost = this._nicoVideoPlayer?.audioBoostState || { active: false, reason: '' };
+        return {
+            integratedLoudness: d.context?.integratedLoudness ?? null,
+            loudness: d.context?.loudness ?? null,
+            autoDb: 'loudnessNormalize' in d.parts ? toDb(d.parts.loudnessNormalize) : null,
+            manual: d.parts.manualBoost ?? 1,
+            gain: d.gain,
+            wantsBoost: d.gain > 1.0001,
+            boostActive: !!boost.active,
+            boostReason: boost.reason || ''
+        };
     }
     set volume(v) {
         if (this._nicoVideoPlayer) {

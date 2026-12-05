@@ -4,8 +4,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30885,
-    "hash": "9ff7b47b"
+    "len": 31933,
+    "hash": "f1cdfbe5"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -317,8 +317,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    },
@@ -350,8 +350,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    }
@@ -363,8 +363,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30885,
-    "hash": "9ff7b47b"
+    "len": 31933,
+    "hash": "f1cdfbe5"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -706,8 +706,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    },
@@ -750,8 +750,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    },
@@ -865,13 +865,43 @@
   "span.controlButtonInner|1068|775|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.controlButton.screenFilterSwitch|1100|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|1103|775|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
-  "div.controlButton.videoServerTypeMenu|1135|770|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButton.is-domand-playing.videoServerTypeMenu|1135|770|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|1147|770|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|1|visible|0px|0px|none|none",
-  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu|1065|677|180|81|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|16px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -90, 0)",
-  "div.triangle|1144|746|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|16px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
-  "p.caption|1066|678|178|24|block|static|auto|rgb(255, 255, 255)|rgb(102, 102, 102)|16px|700|1|hidden|0px|0px|none|none",
-  "li.select-server-domand.selected.serverType|1078|704|154|24|list-item|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|700|0.4|hidden|0px|0px|none|none",
-  "li.select-server-dmc.serverType|1078|730|154|25|list-item|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.4|hidden|1px|0px|none|none",
+  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|1005|351|300|407|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
+  "div.triangle|1144|746|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
+  "section.zwqm-audio.zwqm-sec|1006|352|298|155|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-head|1018|358|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|1018|362|65|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "button.zwqm-switch|1180|358|113|26|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|13px|400|1|hidden|1px|999px|none|none",
+  "div.zwqm-autoBody|1018|390|274|64|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-chips.zwqm-mode|1018|390|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.zwqm-chip|1018|390|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.zwqm-chip|1102|390|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.selected.zwqm-chip|1186|390|92|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
+  "label.zwqm-row|1018|416|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "label.zwqm-maxBoost.zwqm-row|1018|437|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "p.zwqm-note|1018|457|274|17|block|static|auto|rgb(204, 204, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "label.zwqm-row|1018|478|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "section.zwqm-quality.zwqm-sec|1006|507|298|91|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",
+  "div.zwqm-head|1018|514|274|18|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|1018|514|26|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "div.domandVideoQuality.zwqm-chips|1018|538|274|48|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.select-domand-auto.selected.zwqm-chip|1018|538|44|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-1080p.zwqm-chip|1066|538|54|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-720p.zwqm-chip|1124|538|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-480p.zwqm-chip|1176|538|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-360p.zwqm-chip|1227|538|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-144p.zwqm-chip|1018|564|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "section.zwqm-sec.zwqm-server|1006|598|298|65|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",
+  "div.zwqm-head|1018|605|274|18|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|1018|605|78|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "div.zwqm-chips|1018|629|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.select-server-domand.selected.serverType.zwqm-chip|1018|629|80|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|0.4|hidden|1px|999px|none|none",
+  "button.select-server-dmc.serverType.zwqm-chip|1102|629|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|0.4|hidden|1px|999px|none|none",
+  "section.zwqm-info.zwqm-sec|1006|663|298|94|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",
+  "div.zwqm-head|1018|670|274|18|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|1018|670|52|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "dl.zwqm-grid|1018|695|274|54|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "div.controlButton.screenModeMenu|1178|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|1186|770|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.screenModeSelectMenu.zenzaPopupMenu.zenzaSubMenu|1120|626|148|132|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|12px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -74, 0)",
@@ -900,8 +930,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30885,
-    "hash": "9ff7b47b"
+    "len": 31933,
+    "hash": "f1cdfbe5"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1213,8 +1243,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    },
@@ -1246,8 +1276,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    }
@@ -1259,8 +1289,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 30885,
-    "hash": "9ff7b47b"
+    "len": 31933,
+    "hash": "f1cdfbe5"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1602,8 +1632,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    },
@@ -1646,8 +1676,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9630,
-      "hash": "ba6b8b1e"
+      "len": 9631,
+      "hash": "6be03f22"
      }
     ]
    },
@@ -1761,13 +1791,43 @@
   "span.controlButtonInner|688|535|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.controlButton.screenFilterSwitch|720|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|723|535|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
-  "div.controlButton.videoServerTypeMenu|755|530|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
+  "div.controlButton.is-domand-playing.videoServerTypeMenu|755|530|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|767|530|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|1|visible|0px|0px|none|none",
-  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu|685|437|180|81|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|16px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -90, 0)",
-  "div.triangle|764|506|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|16px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
-  "p.caption|686|438|178|24|block|static|auto|rgb(255, 255, 255)|rgb(102, 102, 102)|16px|700|1|hidden|0px|0px|none|none",
-  "li.select-server-domand.selected.serverType|698|464|154|24|list-item|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|700|0.4|hidden|0px|0px|none|none",
-  "li.select-server-dmc.serverType|698|490|154|25|list-item|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.4|hidden|1px|0px|none|none",
+  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|625|111|300|407|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
+  "div.triangle|764|506|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
+  "section.zwqm-audio.zwqm-sec|626|112|298|155|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-head|638|118|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|638|122|65|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "button.zwqm-switch|800|118|113|26|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|13px|400|1|hidden|1px|999px|none|none",
+  "div.zwqm-autoBody|638|150|274|64|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-chips.zwqm-mode|638|150|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.zwqm-chip|638|150|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.zwqm-chip|722|150|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.selected.zwqm-chip|806|150|92|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
+  "label.zwqm-row|638|176|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "label.zwqm-maxBoost.zwqm-row|638|197|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "p.zwqm-note|638|217|274|17|block|static|auto|rgb(204, 204, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "label.zwqm-row|638|238|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "section.zwqm-quality.zwqm-sec|626|267|298|91|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",
+  "div.zwqm-head|638|274|274|18|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|638|274|26|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "div.domandVideoQuality.zwqm-chips|638|298|274|48|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.select-domand-auto.selected.zwqm-chip|638|298|44|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-1080p.zwqm-chip|686|298|54|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-720p.zwqm-chip|744|298|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-480p.zwqm-chip|796|298|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-360p.zwqm-chip|847|298|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.select-domand-144p.zwqm-chip|638|324|47|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "section.zwqm-sec.zwqm-server|626|358|298|65|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",
+  "div.zwqm-head|638|365|274|18|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|638|365|78|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "div.zwqm-chips|638|389|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.select-server-domand.selected.serverType.zwqm-chip|638|389|80|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|0.4|hidden|1px|999px|none|none",
+  "button.select-server-dmc.serverType.zwqm-chip|722|389|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|0.4|hidden|1px|999px|none|none",
+  "section.zwqm-info.zwqm-sec|626|423|298|94|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",
+  "div.zwqm-head|638|430|274|18|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|638|430|52|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "dl.zwqm-grid|638|455|274|54|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "div.controlButton.screenModeMenu|798|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|806|530|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.screenModeSelectMenu.zenzaPopupMenu.zenzaSubMenu|740|386|148|132|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|12px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -74, 0)",

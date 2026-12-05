@@ -107,6 +107,15 @@ class DomandInfo extends JSONable {
     const video = collection.find((l?: Loose) => l && l.type === 'video');
     return video && typeof video.value === 'number' ? video.value : null;
   }
+  /**
+   * Task1168: 測った音の大きさ（LUFS。0に近いほど大きい）。例：sm9 は -6.5。
+   * 本家の倍率（loudness）は 10^((-15 - これ)/20) を 1 で止めた値で、小さい動画は上げていない。
+   */
+  get integratedLoudness() {
+    const audio = this.availableAudios[0] || this.audios[0];
+    const v = audio && audio.integratedLoudness;
+    return typeof v === 'number' && isFinite(v) && v < 0 && v > -70 ? v : null;
+  }
 }
 
 class DmcInfo extends JSONable {
@@ -580,6 +589,10 @@ class VideoInfoModel extends JSONable {
   get loudness() {
     const value = this._domandInfo?.loudness ?? this._dmcInfo?.loudness ?? null;
     return typeof value === 'number' && isFinite(value) && value > 0 ? value : null;
+  }
+  // Task1168: 測った音の大きさ（LUFS、新システムだけ。取れない時は null）
+  get integratedLoudness() {
+    return this._domandInfo?.integratedLoudness ?? null;
   }
 
   /**

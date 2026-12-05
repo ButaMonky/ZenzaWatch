@@ -372,8 +372,13 @@ const SHORTCUT_ACTIONS = [
     { id: 'PICTURE_IN_PICTURE_COMMENT', category: 'その他', label: 'ピクチャーインピクチャー(コメント付き)',
         defaultKey: 0, command: 'picture-in-picture-comment' },
     // ---- ここから新規(Task 074)。既定キーは未設定(0)。 ----
-    { id: 'TOGGLE_AUDIO_AUTO_ADJUST', category: 'その他', label: '音声の自動調整のON/OFF',
+    { id: 'TOGGLE_AUDIO_AUTO_ADJUST', category: 'その他', label: '音量を自動でそろえるのON/OFF',
         defaultKey: 0, command: 'toggle-audio.autoAdjust' },
+    // Task1168: 音量を手で上げる（100〜300%）。既定キーは未設定(0)
+    { id: 'AUDIO_MANUAL_BOOST_UP', category: 'その他', label: '音量を手で上げる（+10%）',
+        defaultKey: 0, command: 'audioManualBoostUp' },
+    { id: 'AUDIO_MANUAL_BOOST_DOWN', category: 'その他', label: '手で上げた音量を下げる（-10%）',
+        defaultKey: 0, command: 'audioManualBoostDown' },
     // ---- ここから新規(Task 080 提供画面)。既定キーは未設定(0)。 ----
     { id: 'TOGGLE_SUPPORTER_CREDIT', category: 'その他', label: '動画の最後の「提供」画面の表示 ON/OFF',
         defaultKey: 0, command: 'toggle-supporterCredit.enable' },

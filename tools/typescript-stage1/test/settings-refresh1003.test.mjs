@@ -25,7 +25,9 @@ test('renamed JSON backups reach validated importer and invalid suffix explains 
  const panel=new Panel();panel.props.config={importJson:value=>imports.push(value)};
  const event=name=>({target:{files:[{name}],value:name},preventDefault(){},stopPropagation(){}});
  await panel.onImportFileSelect(event('renamed.JSON'));assert.deepEqual(imports,['{}']);assert(reader);
- await panel.onImportFileSelect(event('backup.txt'));assert.equal(notices.length,1);assert.equal(imports.length,1);
+ // Task1167: 上級者設定の「設定JSON」をメモ帳で保存した .txt も受け付ける。それ以外の拡張子は理由を知らせて断る
+ await panel.onImportFileSelect(event('backup.txt'));assert.equal(imports.length,2);assert.equal(notices.length,0);
+ await panel.onImportFileSelect(event('backup.exe'));assert.equal(notices.length,1);assert.equal(imports.length,2);
 });
 test('normal UI has no duplicate filter entry, visible advanced entry, labeled fields and no legacy HLS toggle',()=>{
  const Panel=api();const deep=new Proxy({}, {get:(_,key)=>key===Symbol.toPrimitive?()=>'' : deep});

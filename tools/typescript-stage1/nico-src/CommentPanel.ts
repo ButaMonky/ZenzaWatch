@@ -204,6 +204,7 @@ class CommentListView extends Emitter {
   declare _retryGetIframeCount: Loose;
   declare _scrollTop: Loose;
   declare _selectedItem: Loose;
+  declare _selectTimer: number | undefined;
   declare body: Loose;
   declare classList: Loose;
   declare contentWindow: Loose;
@@ -451,6 +452,11 @@ class CommentListView extends Emitter {
       this.emit('command', item.classList.contains('nicotta') ? 'nicoru-cancel' : 'nicoru', item, item.dataset.itemId);
       return;
     }
+    // Task1166: 同じコメントをもう一度押したら閉じる
+    if (this._$menu.hasClass('show') && this._$menu.attr('data-item-id') === item.dataset.itemId) {
+      this._$menu.removeClass('show');
+      return;
+    }
     this._$menu
       .css('transform', `translate(0, ${item.dataset.top}px)`)
       .attr('data-item-id', item.dataset.itemId)
@@ -502,12 +508,15 @@ class CommentListView extends Emitter {
     }
   }
   _selectItem(item?: Loose) {
-    if (!item || this._selectedItem === item) {
+    if (!item) {
       return;
     }
     this._clearSelectedItem();
     this._selectedItem = item;
     item.classList.add('is-active');
+    // Task1166: ダブルクリックの印（点線）は少しだけ出して消す（残り続けて変に見えた）
+    window.clearTimeout(this._selectTimer);
+    this._selectTimer = window.setTimeout(() => this._clearSelectedItem(), 1500);
   }
   _onDblClick(e?: Loose) {
     e.stopPropagation();
@@ -525,9 +534,16 @@ class CommentListView extends Emitter {
     this.isActive = true;
     this.addClass('is-active');
   }
-  _onMouseOver() {
+  _onMouseOver(e?: Loose) {
     this.isActive = true;
     this.addClass('is-active');
+    // Task1166: 「？・copy・NGuser…」のボタンは、ほかのコメントに乗ったら閉じる（押したあと出続けていた）
+    if (this._$menu?.hasClass('show') && !e?.target?.closest?.('.listMenu')) {
+      const item = e?.target?.closest?.('.commentListItem');
+      if (item && item.dataset.itemId !== this._$menu.attr('data-item-id')) {
+        this._$menu.removeClass('show');
+      }
+    }
   }
   _onWheel() {
     this.isActive = true;
@@ -536,6 +552,9 @@ class CommentListView extends Emitter {
   }
   _onMouseOut() {
     this.isActive = false;
+    // Task1166: 欄からマウスが出たら、ボタンとダブルクリックの印を消す
+    this._$menu?.removeClass('show');
+    this._clearSelectedItem();
     // this.syncScrollTop();
     this.removeClass('is-active');
   }
@@ -1282,9 +1301,10 @@ const CommentListItemView = (() => {
         opacity: 0.6;
       }
 
+      /* Task1166: ダブルクリックした行の印。行の内側に細く出し、少しで消す（外へ4pxはみ出して隣の行に重なっていた） */
       .commentListItem.is-active {
-        outline: dashed 2px var(--zt-accent, #ff8);
-        outline-offset: 4px;
+        outline: dashed 1px var(--zt-accent, #ff8);
+        outline-offset: -2px;
       }
 
       .font-gothic .text {font-family: "游ゴシック", "Yu Gothic", 'YuGothic', "ＭＳ ゴシック", "IPAMonaPGothic", sans-serif, Arial, Menlo;}

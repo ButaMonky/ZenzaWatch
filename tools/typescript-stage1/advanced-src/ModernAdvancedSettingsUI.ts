@@ -1549,6 +1549,32 @@ declare panel: HTMLElement;
     if(descriptor.currentSite!==undefined){return descriptor.currentSite;}
     try {const url=new URL(this.doc.URL);return url.protocol==='https:'?url.hostname:'';}catch(_){return '';}
   }
+  /**
+   * Task1167: 設定JSON（欄に貼った物・ファイル）を取り込む。通常の設定の「ファイルから読み込む」と同じく、
+   * 正しくない項目があっても全体を止めず、その項目だけ今の値のまま残して知らせる。
+   */
+  _importBackupText(text: string) {
+    const status=this.root.querySelector<HTMLElement>('[data-zw-backup-status]')!;
+    try{
+      const data=JSON.parse(String(text||'').replace(/^\uFEFF/,''));
+      if(!data || typeof data!=='object' || Array.isArray(data)){
+        throw new Error('JSONオブジェクトを指定してください');
+      }
+      if(this.model.isDirty()&&!this.confirm('未保存の編集内容を破棄してバックアップを読み込みますか？')){return;}
+      if(!this.confirm('バックアップを取り込んで設定を上書きしますか？')){return;}
+      const result=(this.model.config as typeof this.model.config & {import(data: Record<string,unknown>, options?: {lenient?: boolean}): {skipped?: string[]}|void})
+        .import(data,{lenient:true});
+      const skipped=(result&&Array.isArray(result.skipped))?result.skipped:[];
+      this.model.cancel();
+      if(this.relatedEditor){this.relatedEditor._load();}
+      status.textContent=skipped.length?
+        `設定を取り込みました（${skipped.length}項目は値が正しくないので今の値のまま：${skipped.slice(0,8).join('、')}${skipped.length>8?'…':''}）。再読み込みします。`:
+        '設定を取り込みました。再読み込みします。';
+      this.reload();
+    }catch(error){
+      status.textContent='設定を読み込めませんでした: '+((error as Error).message||error);
+    }
+  }
   _renderDataPanel() {
     this.root.querySelector('[data-zw-title]')!.textContent='データ管理';
     this.root.querySelector('[data-zw-path]')!.textContent='プレイリスト・検索 / データ管理';
@@ -1563,6 +1589,11 @@ declare panel: HTMLElement;
       '<button type="button" class="zw-modern-plainbtn" data-zw-backup-export>現在の設定JSONを表示</button>',
       '<button type="button" class="zw-modern-plainbtn" data-zw-backup-import>設定JSONを取り込む</button>',
       '</div>',
+      // Task1167: 通常の設定の「ファイルに保存／ファイルから読み込む」と同じファイルを、ここでも保存・読み込みできるようにする
+      '<div class="zw-modern-actions">',
+      '<button type="button" class="zw-modern-plainbtn" data-zw-backup-file-export>ファイルに保存</button>',
+      '<label class="zw-modern-plainbtn">ファイルから読み込む<input type="file" data-zw-backup-file-import accept=".json,.txt,application/json" hidden></label>',
+      '</div>',
       '<h4>プレイリストデータ</h4>',
       '<textarea data-zw-playlist-json spellcheck="false" aria-label="プレイリストJSON"></textarea>',
       '<div class="zw-modern-actions">',
@@ -1572,6 +1603,17 @@ declare panel: HTMLElement;
       '<p data-zw-backup-status role="status" aria-live="polite"></p>',
       '</section>'
     ].join('');
+    this.cards.querySelector<HTMLInputElement>('[data-zw-backup-file-import]')?.addEventListener('change',e=>{
+      const input=e.target as HTMLInputElement, file=input.files&&input.files[0];
+      if(!file){return;}
+      const reader=new FileReader();
+      reader.onload=()=>{
+        input.value='';
+        this._importBackupText(String(reader.result||''));
+      };
+      reader.onerror=()=>{this.root.querySelector('[data-zw-backup-status]')!.textContent='設定ファイルを読み取れませんでした。';};
+      reader.readAsText(file);
+    });
     this.cards.querySelectorAll<HTMLButtonElement>('[data-zw-playlist-export],[data-zw-playlist-import]')
       .forEach(button=>{button.disabled=!this.playlist;});
   }
@@ -2652,23 +2694,24 @@ declare panel: HTMLElement;
       }
       return;
     }
-    if(button.hasAttribute('data-zw-backup-import')){
-      const status=this.root.querySelector<HTMLElement>('[data-zw-backup-status]')!;
+    if(button.hasAttribute('data-zw-backup-file-export')){
       try{
-        const data=JSON.parse(this.root.querySelector<HTMLTextAreaElement>('[data-zw-backup-json]')!.value);
-        if(!data || typeof data!=='object' || Array.isArray(data)){
-          throw new Error('JSONオブジェクトを指定してください');
+        const config=this.model.config as typeof this.model.config & {exportToFile?(): void; exportJson(): string};
+        if(typeof config.exportToFile==='function'){config.exportToFile();}
+        else{
+          const url=URL.createObjectURL(new Blob([config.exportJson()],{type:'application/json'}));
+          const a=Object.assign(this.doc.createElement('a'),{download:'ZenzaWatch.config.json',href:url,rel:'noopener'});
+          a.click();
+          setTimeout(()=>URL.revokeObjectURL(url),2000);
         }
-        if(this.model.isDirty()&&!this.confirm('未保存の編集内容を破棄してバックアップを読み込みますか？')){return;}
-        if(!this.confirm('バックアップを取り込んで設定を上書きしますか？')){return;}
-        (this.model.config as typeof this.model.config & {import(data: Record<string,unknown>): void}).import(data);
-        this.model.cancel();
-        if(this.relatedEditor){this.relatedEditor._load();}
-        status.textContent='設定を取り込みました。再読み込みします。';
-        this.reload();
+        this.root.querySelector('[data-zw-backup-status]')!.textContent='設定をファイルに保存しました。';
       }catch(error){
-        status.textContent='設定を読み込めませんでした: '+((error as Error).message||error);
+        this.root.querySelector('[data-zw-backup-status]')!.textContent='設定の書き出しに失敗しました: '+((error as Error).message||error);
       }
+      return;
+    }
+    if(button.hasAttribute('data-zw-backup-import')){
+      this._importBackupText(this.root.querySelector<HTMLTextAreaElement>('[data-zw-backup-json]')!.value);
       return;
     }
     if(button.hasAttribute('data-zw-playlist-export')){

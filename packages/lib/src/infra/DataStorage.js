@@ -246,28 +246,42 @@ class DataStorage {
     return JSON.stringify(this.export(), null, 2);
   }
 
-  import(data) {
+  /**
+   * 書き出した設定（exportJson）を取り込む。
+   * Task1167: options.lenient の時は、正しくない値があっても全体を止めず、その項目だけ今の値のまま残して
+   * 戻り値の skipped に入れる（通常の設定・上級者設定のどちらで書き出したファイルも、同じ形で取り込める）。
+   */
+  import(data, options = {}) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
       throw new TypeError('設定データはJSONオブジェクトで指定してください。');
     }
+    const lenient = !!(options && options.lenient);
+    const skipped = [];
     // props also contains synthetic namespace objects. Only real default keys
     // are persisted; old/unknown keys and private session values are ignored.
     const entries = Object.keys(this.default)
       .filter(key => !this._ignoreExportKeys.includes(key))
       .map(key => {
         const raw = Object.prototype.hasOwnProperty.call(data, key) ? data[key] : this.default[key];
-        const value = this.options.normalizeImport ? this.options.normalizeImport(key, raw) : raw;
+        let value;
+        try {
+          value = this.options.normalizeImport ? this.options.normalizeImport(key, raw) : raw;
+        } catch (_) { value = raw; }
         const expected = this.default[key];
         if (typeof value !== typeof expected || value === null && expected !== null ||
             Array.isArray(value) !== Array.isArray(expected) ||
             typeof value === 'number' && !Number.isFinite(value) ||
             this.options.validateImport && !this.options.validateImport(key, value)) {
+          if (lenient) { skipped.push(key); return null; }
           throw new TypeError(`設定値が不正です: ${key}`);
         }
         const json = JSON.stringify(value);
-        if (json === undefined) { throw new TypeError(`設定値を保存できません: ${key}`); }
+        if (json === undefined) {
+          if (lenient) { skipped.push(key); return null; }
+          throw new TypeError(`設定値を保存できません: ${key}`);
+        }
         return {key, value, json, storageKey: this.getStorageKey(key)};
-      });
+      }).filter(Boolean);
     if (!this.readonly) {
       const written = [];
       try {
@@ -289,10 +303,13 @@ class DataStorage {
       }
     }
     for (const {key, value} of entries) { this._data[key] = value; }
+    return {imported: entries.length, skipped};
   }
 
-  importJson(json) {
-    this.import(JSON.parse(json));
+  /** Task1167: 先頭の BOM（メモ帳などで保存し直したファイル）を外してから読む */
+  importJson(json, options = {}) {
+    const text = String(json ?? '').replace(/^\uFEFF/, '');
+    return this.import(JSON.parse(text), options);
   }
 
   getKeys() {

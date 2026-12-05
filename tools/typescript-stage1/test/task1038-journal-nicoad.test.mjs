@@ -69,6 +69,7 @@ test('posted comment gets the current date instead of 1970 and nicoru uses anima
  assert(panel.includes('nicoru-animated'));assert(panel.includes('zenzaNicoruRotate'));assert(/<svg[^>]*class="nicoru-icon"/.test(panel));
 });
 test('Task1045: corner mark color follows gold/silver/bronze decoration',()=>{
- assert(dialogSrc.includes('.zenzaNicoadEnd-item.is-silver .zenzaNicoadEnd-thumb::before { background:#c9ccd1; }'));
- assert(dialogSrc.includes('.zenzaNicoadEnd-item.is-bronze .zenzaNicoadEnd-thumb::before { background:#c58a54; }'));
+ // Task1167: 左上の印はニコニコと同じ折れたリボンのSVGになった。色は装飾（金・銀・銅）に合わせたまま
+ assert(/\.zenzaNicoadEnd-item\.is-silver \.zenzaNicoadEnd-thumb::before \{ background-image:url\("data:image\/svg\+xml,[^"]*%23BEC8C8/.test(dialogSrc));
+ assert(/\.zenzaNicoadEnd-item\.is-bronze \.zenzaNicoadEnd-thumb::before \{ background-image:url\("data:image\/svg\+xml,[^"]*%23D9A06A/.test(dialogSrc));
 });

@@ -25,7 +25,7 @@
 // @exclude     *://dic.nicovideo.jp/p/*
 // @exclude     *://ext.nicovideo.jp/thumb/*
 // @exclude     *://ext.nicovideo.jp/thumb_channel/*
-// @version     0.5.106-task1161
+// @version     0.5.108-task1167
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
@@ -3268,10 +3268,12 @@ const emitter = util.emitter;
         bt.innerHTML = '&#x2716;'; //'&#8416;'; // &#x2716;
         span.appendChild(bt);
 
+        // Task1165: ロックされたタグは、本体と同じく大百科の四角の外側1pxを黄色にする（部品の data-locked で切り替わる）
         const menu = `<zenza-tag-item-menu
           class="tagItemMenu"
           data-text="${encodeURIComponent(text)}"
-          data-has-nicodic="0"
+          data-has-nicodic="0"${tag.isLocked ? `
+          data-locked="1"` : ''}
         ></zenza-tag-item-menu>`;
         span.insertAdjacentHTML('afterbegin', menu);
 
@@ -4270,7 +4272,7 @@ const emitter = util.emitter;
     };
 
     const init = async () => {
-      window.console.log('%cMylistPocket 0.5.106-task1161', 'background: #ccf;');
+      window.console.log('%cMylistPocket 0.5.108-task1167', 'background: #ccf;');
       await config.promise('restore');
       window.addEventListener('click', openPocketLinkInNewTab, true);
       initDom();

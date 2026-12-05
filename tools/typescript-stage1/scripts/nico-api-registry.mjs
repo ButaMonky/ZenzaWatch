@@ -968,7 +968,7 @@ export const NICO_API_MODULES=Object.freeze([
     originalSha256:"d7dacfd7569818b80877f9b0a20c23f16bc5971f139e508cb624f460d8652a48",
     preamble:[],
     shape:'declarations',
-    topLevel:["/*","const AudioAdjuster = (() => {","})();","/*","AudioAdjuster.register({","});"],
+    topLevel:["/*","const AudioAdjuster = (() => {","})();","/*","const loudnessGain = (context, props) => {","};","AudioAdjuster.register({","});","/* Task1168: 「手で上げる」（audio.manualBoost、1〜3倍）。すべての動画に効く */","AudioAdjuster.register({","});"],
     exportNames:["AudioAdjuster"],
     task:'task901'
   }),

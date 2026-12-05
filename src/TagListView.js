@@ -755,8 +755,8 @@ TagListView.__shadow__ = (`
       /* Task1152: ロックされたタグは大百科の四角に黄色い枠（A案）。カスタム要素が使えない時の予備（img）。
          実際に見えている四角は zenza-tag-item-menu のシャドウDOMの .toggle で、そちらは TagItemMenu の CSS で付ける（Task1157）。 */
       .TagListView .tagItem.is-Locked .dicIcon {
-        outline: 2px solid var(--zt-accent, #ffd23f);
-        outline-offset: 1px;
+        outline: 1px solid var(--zt-accent, #ffd23f);
+        outline-offset: -1px;
         border-radius: 1px;
       }
 
@@ -1095,11 +1095,15 @@ class TagItemMenu extends HTMLElement {
           background: var(--zt-danger, #c62828);
           color: var(--zt-text-0, #fff);
         }
+        /* Task1167: 「百」「？」を四角の真ん中に置く（行の高さで決めていたので、少し上・左に寄って見えた） */
         .toggle::after {
           content: '？';
           position: absolute;
-          width: var(--icon-size);
-          left: 0;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          line-height: 1;
           font-size: 0.8em;
           font-weight: bolder;
         }
@@ -1107,10 +1111,11 @@ class TagItemMenu extends HTMLElement {
         .has-nicodic .toggle::after {
           content: '百';
         }
-        /* Task1157: ロックされたタグは四角に黄色い枠（Task1152 は見えない予備の画像に付けていて、効いていなかった） */
+        /* Task1157: ロックされたタグは四角を黄色で縁取る（Task1152 は見えない予備の画像に付けていて、効いていなかった）。
+           Task1164: 太すぎたので、四角の大きさは変えずに一番外側の1pxだけを黄色にする（外へはみ出さない） */
         :host([data-locked]) .toggle {
-          outline: 2px solid var(--zt-accent, #ffd23f);
-          outline-offset: 1px;
+          outline: 1px solid var(--zt-accent, #ffd23f);
+          outline-offset: -1px;
         }
 
         .menu {

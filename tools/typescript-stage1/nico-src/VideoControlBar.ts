@@ -348,41 +348,179 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
       const config = this._playerConfig;
       const $button = this._$videoServerTypeMenu;
       const $select  = this._$videoServerTypeSelectMenu;
+      const menu = $select[0] as HTMLElement;
+      const q = (sel: string) => menu.querySelector(sel) as HTMLElement | null;
+      const qa = (sel: string) => Array.from(menu.querySelectorAll(sel)) as HTMLElement[];
+      const prop = (key: string) => config.props[key];
 
-      const updateDomandVideoQuality = (value?: Loose) => {
-        const $dq = $select.find('.domandVideoQuality > li');
-        $dq.removeClass('selected');
-        $select.find('.select-domand-' + value).addClass('selected');
+      const markSelected = (selector: string, value?: Loose) => {
+        qa(selector).forEach(el => {
+          const on = el.dataset.param === String(value);
+          el.classList.toggle('selected', on);
+          el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
       };
+      const updateDomandVideoQuality = (value?: Loose) => markSelected('.domandVideoQuality .zwqm-chip', value);
+      const updateDmcVideoQuality = (value?: Loose) => markSelected('.dmcVideoQuality .zwqm-chip', value);
 
-      const updateDmcVideoQuality = (value?: Loose) => {
-        const $dq = $select.find('.dmcVideoQuality > li');
-        $dq.removeClass('selected');
-        $select.find('.select-dmc-' + value).addClass('selected');
+      // Task1168: 音の大きさ
+      const fmtDb = (db: number) => (db >= 0 ? '+' : '−') + Math.abs(db).toFixed(1) + ' dB';
+      const outText: Record<string, (v: number) => string> = {
+        'audio.targetLoudness': v => `${v} LUFS`,
+        'audio.maxBoostDb': v => `+${v} dB`,
+        'audio.manualBoost': v => `${Math.round(v * 100)}%`
       };
+      const updateAudioNote = (status?: Loose) => {
+        const note = q('[data-zwqm-note]');
+        if (!note) { return; }
+        const st = status || this.player?.audioAdjustStatus?.();
+        if (!st) { note.textContent = ''; return; }
+        const parts: string[] = [];
+        if (!prop('audio.autoAdjust')) {
+          parts.push('自動でそろえる：オフ');
+        } else if (typeof st.integratedLoudness === 'number') {
+          parts.push(`この動画：${st.integratedLoudness.toFixed(1)} LUFS → ${fmtDb(st.autoDb || 0)}`);
+        } else if (typeof st.autoDb === 'number' && st.autoDb < -0.05) {
+          parts.push(`この動画：本家の倍率で ${fmtDb(st.autoDb)}`);
+        } else {
+          parts.push('この動画：音の大きさの情報がありません');
+        }
+        note.textContent = parts.join('');
+        if (st.wantsBoost && !st.boostActive) {
+          const warn = document.createElement('span');
+          warn.className = 'is-warn';
+          warn.textContent = `（上げられません：${st.boostReason || '再生が始まると上げます'}）`;
+          note.append(warn);
+        }
+      };
+      const updateAudio = () => {
+        const on = !!prop('audio.autoAdjust');
+        const mode = ['down', 'up', 'both'].includes(prop('audio.autoAdjustMode')) ? prop('audio.autoAdjustMode') : 'both';
+        const sw = q('.zwqm-switch');
+        if (sw) { sw.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+        menu.classList.toggle('is-autoOff', !on);
+        menu.classList.toggle('is-mode-down', mode === 'down');
+        markSelected('.zwqm-mode .zwqm-chip', mode);
+        for (const input of qa('input[data-zwqm-setting]') as HTMLInputElement[]) {
+          const key = input.dataset.zwqmSetting as string;
+          const v = Number(prop(key));
+          if (document.activeElement !== input) { input.value = String(v); }
+          const out = q(`[data-zwqm-out="${key}"]`);
+          if (out) { out.textContent = outText[key]?.(Number(input.value)) ?? input.value; }
+        }
+        updateAudioNote();
+      };
+      for (const input of qa('input[data-zwqm-setting]') as HTMLInputElement[]) {
+        const key = input.dataset.zwqmSetting as string;
+        input.addEventListener('input', () => {
+          const out = q(`[data-zwqm-out="${key}"]`);
+          if (out) { out.textContent = outText[key]?.(Number(input.value)) ?? input.value; }
+          util.dispatchCommand(input, `update-${key}`, Number(input.value));
+        });
+        // 手で上げる：右クリック（ダブルクリック）で100%に戻す
+        if (key === 'audio.manualBoost') {
+          const reset = (e: Event) => { e.preventDefault(); input.value = '1'; util.dispatchCommand(input, 'update-audio.manualBoost', 1); };
+          input.addEventListener('contextmenu', reset);
+          input.addEventListener('dblclick', reset);
+          input.title = '右クリック・ダブルクリックで100%に戻す';
+        }
+      }
+      ['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.maxBoostDb', 'audio.manualBoost']
+        .forEach(key => config.onkey(key, updateAudio));
+      this.player.on?.('audioAdjustChange', (st?: Loose) => updateAudioNote(st));
 
-      // Task 079b: 画質「自動」の時、以前は用意された中で一番上の画質名（例: 720p）を
-      // そのまま出していたため、実際は360pで再生していても「720p」と表示されていた。
-      // 自動の時は「自動（最大720p）」と、実際に選ばれる上限であることが分かる表記にする。
+      // Task 079b: 画質「自動」の時は「自動（最大720p）」と、実際に選ばれる上限であることが分かる表記にする。
       const videoQualityLabel = (type?: Loose, info?: Loose) => {
         const label = (info && info.video && info.video.label) || '';
         const setting = type === 'dmc' ? config.props.dmcVideoQuality : config.props.domandVideoQuality;
         return setting === 'auto' && label ? `自動（最大${label}）` : label;
       };
-      const onVideoServerType = (type?: Loose, videoSessionInfo?: Loose) => {
+
+      // Task1168: 今の再生
+      let lastSession: Loose = null;
+      let lastVideoInfo: Loose = null;
+      let lastType = 'domand';
+      const audioLabel = (format?: Loose) => {
+        const m = /audio-([a-z0-9]+)-(\d+)kbps/i.exec(String(format || ''));
+        return m ? `${String(m[1]).toUpperCase()} ${m[2]}kbps` : (format ? String(format) : '');
+      };
+      const updateInfo = () => {
+        const dl = q('[data-zwqm-info]');
+        if (!dl) { return; }
+        const rows: Array<[string, string]> = [];
+        const video = (this._$playerContainer?.[0] || document).querySelector?.('video.zenzaWatchVideoElement') as HTMLVideoElement | null;
+        if (video && video.videoWidth) { rows.push(['解像度', `${video.videoWidth}×${video.videoHeight}`]); }
+        if (lastSession?.video?.label) { rows.push(['画質', String(lastSession.video.label)]); }
+        rows.push(['サーバー', lastType === 'dmc' ? '旧システム' : '新システム']);
+        const src = String(video?.currentSrc || '');
+        rows.push(['方式', src.startsWith('blob:') ? 'HLS（MSE）' : /\.m3u8/.test(String(lastSession?.url || '')) ? 'HLS' : '通常']);
+        const raw = lastType === 'dmc' ? null : lastVideoInfo?._domandInfo?._rawData;
+        const vMeta = raw?.videos?.find?.((v: Loose) => v && v.id === lastSession?.video?.format);
+        if (vMeta && typeof vMeta.bitRate === 'number') { rows.push(['映像', `${Math.round(vMeta.bitRate / 1000)} kbps`]); }
+        const aFormat = lastSession?.audioFormat;
+        const aMeta = raw?.audios?.find?.((a: Loose) => a && a.id === aFormat);
+        const aText = aMeta && typeof aMeta.bitRate === 'number' ? `${Math.round(aMeta.bitRate / 1000)} kbps` : audioLabel(aFormat);
+        if (aText) { rows.push(['音声', aText]); }
+        const st = this.player?.audioAdjustStatus?.();
+        if (st) {
+          if (typeof st.integratedLoudness === 'number') { rows.push(['音の大きさ', `${st.integratedLoudness.toFixed(1)} LUFS`]); }
+          const db = 20 * Math.log10(st.boostActive ? st.gain : Math.min(st.gain || 1, 1));
+          rows.push(['今の上げ下げ', Math.abs(db) < 0.05 ? 'なし' : fmtDb(db)]);
+        }
+        dl.replaceChildren(...rows.flatMap(([k, v]) => {
+          const dt = document.createElement('dt'); dt.textContent = k;
+          const dd = document.createElement('dd'); dd.textContent = v;
+          return [dt, dd];
+        }));
+      };
+
+      const onVideoServerType = (type?: Loose, videoSessionInfo?: Loose, videoInfo?: Loose) => {
+        lastType = type === 'dmc' ? 'dmc' : 'domand';
+        lastSession = videoSessionInfo || null;
+        lastVideoInfo = videoInfo || null;
         $button.raf.removeClass('is-domand-playing is-dmc-playing')
-          .raf.addClass(`is-${type === 'dmc' ? 'dmc' : 'domand'}-playing`);
-        $select.find('.serverType').removeClass('selected');
-        const $selectServer = $select.find(`.select-server-${type === 'dmc' ? 'dmc' : 'domand'}`);
-        $selectServer.addClass('selected');
-        $selectServer.find('.currentVideoQuality')
-          .raf.text(videoQualityLabel(type, videoSessionInfo));
+          .raf.addClass(`is-${lastType}-playing`);
+        markSelected('.serverType', lastType);
+        const label = q('.currentVideoQuality');
+        if (label) { label.textContent = videoQualityLabel(type, videoSessionInfo); }
+        updateInfo();
+        updateAudioNote();
       };
 
       updateDomandVideoQuality(config.props.domandVideoQuality);
       updateDmcVideoQuality(config.props.dmcVideoQuality);
+      markSelected('.serverType', 'domand');
+      updateAudio();
       config.onkey('domandVideoQuality', updateDomandVideoQuality);
       config.onkey('dmcVideoQuality', updateDmcVideoQuality);
+      // メニューを開いた時に、解像度・上げられるかを読み直す
+      // （$button は ZenTube 用の「画」も含むので、メニューを持つ方へ付ける）
+      const owner = menu.closest('.videoServerTypeMenu');
+      // 幅が広くなったので、プレイヤーの端からはみ出す時は内側へ寄せる
+      const fitInside = () => {
+        // 外側で切られる（overflow が visible でない）親すべての内側へ収める
+        const vw = document.documentElement.clientWidth || window.innerWidth;
+        const box = {left: 0, right: vw};
+        for (let el = (owner as HTMLElement | null)?.parentElement || null; el && el !== document.documentElement; el = el.parentElement) {
+          if (getComputedStyle(el).overflow === 'visible') { continue; }
+          const r = el.getBoundingClientRect();
+          box.left = Math.max(box.left, r.left); box.right = Math.min(box.right, r.right);
+        }
+        const btn = (owner as HTMLElement | null)?.getBoundingClientRect?.();
+        if (!btn) { return; }
+        const width = menu.offsetWidth || 300;
+        const center = btn.left + btn.width / 2;
+        const margin = 6;
+        let shift = 0;
+        if (center + width / 2 > box.right - margin) { shift = box.right - margin - (center + width / 2); }
+        if (center + shift - width / 2 < box.left + margin) { shift = box.left + margin - (center - width / 2); }
+        menu.style.setProperty('--zwqm-shift', `${Math.round(shift)}px`);
+      };
+      const onOpen = () => { fitInside(); updateInfo(); updateAudioNote(); };
+      owner?.addEventListener('focusin', onOpen);
+      owner?.addEventListener('mouseenter', onOpen);
+      $button.addClass('is-domand-playing');
+      updateInfo();
 
       this.player.on('videoServerType', onVideoServerType);
     }
@@ -2004,88 +2142,86 @@ util.addStyle(`
     display: none;
   }
 
+  /* Task1168: 「画」メニュー（音の大きさ → 画質 → 動画サーバー → 今の再生） */
   .videoServerTypeSelectMenu  {
     bottom: 44px;
     left: 50%;
     transform: translate(-50%, 0);
-    width: 180px;
+    margin-left: var(--zwqm-shift, 0px);
+    width: 300px;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    padding: 6px 0 4px;
     text-align: left;
-    line-height: 20px;
-    font-size: 16px !important;
+    line-height: 1.4;
+    font-size: 13px !important;
     text-shadow: none !important;
     cursor: default;
+    white-space: normal;
   }
-
-  .videoServerTypeSelectMenu > ul {
-    margin: 2px 8px;
+  /* 画面の端で寄せた分だけ、三角の印を戻してボタンの上に置く */
+  .videoControlBar .zwQualityMenu .triangle {
+    left: calc(50% - var(--zwqm-shift, 0px));
   }
-
-  .videoServerTypeSelectMenu > ul > li.selected:hover {
-    background: none;
+  .zwQualityMenu .zwqm-sec {
+    padding: 6px 12px 8px;
+    border-top: 1px solid var(--zt-border, rgba(255,255,255,.14));
   }
-
-  .videoServerTypeSelectMenu li:not(.selected) {
-    font-weight: initial;
+  .zwQualityMenu .zwqm-sec:first-of-type { border-top: 0; }
+  .zwQualityMenu .zwqm-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 6px;
   }
-
-  .videoServerTypeSelectMenu li.selected > span {
-    pointer-events: none;
-    text-shadow: 0 0 4px var(--zt-info, #99f), 0 0 8px var(--zt-info, #99f) !important;
+  .zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; }
+  .zwQualityMenu button {
+    font: inherit; color: inherit; cursor: pointer;
+    border: 1px solid var(--zt-border, rgba(255,255,255,.28));
+    background: transparent; border-radius: 999px;
+    padding: 2px 10px; line-height: 1.5;
   }
-
-  .videoServerTypeSelectMenu .domandVideoQuality,
-  .videoServerTypeSelectMenu .dmcVideoQuality {
-    font-size: 80%;
+  .zwQualityMenu button:hover { background: var(--zt-surface-3, rgba(255,255,255,.12)); }
+  .zwQualityMenu .zwqm-switch[aria-pressed="true"],
+  .zwQualityMenu .zwqm-chip.selected {
+    background: var(--zt-info-strong, #3b5bdb);
+    border-color: var(--zt-info, #99f);
+    color: var(--zt-text-0, #fff);
   }
-
-  .videoServerTypeSelectMenu .currentVideoQuality {
-    color: var(--zt-info-soft, #ccf);
-    font-size: 80%;
-    text-align: center;
+  .zwQualityMenu .zwqm-chip.selected { pointer-events: none; }
+  .zwQualityMenu .zwqm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .zwQualityMenu .zwqm-chips .zwqm-chip { font-size: 12px; padding: 1px 9px; }
+  .zwQualityMenu .zwqm-row {
+    display: grid; grid-template-columns: 6.2em 1fr 4.6em; align-items: center; gap: 6px;
+    margin: 4px 0; font-size: 12px;
   }
-
-  .videoServerTypeSelectMenu .domandVideoQuality > li,
-  .videoServerTypeSelectMenu .dmcVideoQuality > li {
-    margin-right: 0;
-    margin-left: 0;
-    padding-right: 12px;
-    padding-left: 12px;
+  .zwQualityMenu .zwqm-row input[type=range] { width: 100%; margin: 0; accent-color: var(--zt-info, #99f); }
+  .zwQualityMenu .zwqm-row output { text-align: right; font-variant-numeric: tabular-nums; }
+  .zwQualityMenu .zwqm-note {
+    margin: 4px 0; font-size: 12px; color: var(--zt-info-soft, #ccf);
   }
-
-  .videoServerTypeSelectMenu .domandVideoQuality > li > span,
-  .videoServerTypeSelectMenu .dmcVideoQuality > li > span {
-    margin-left: 12px;
+  .zwQualityMenu .zwqm-note .is-warn { color: var(--zt-warning-soft, #fc6); }
+  .zwQualityMenu.is-autoOff .zwqm-autoBody { opacity: .4; pointer-events: none; }
+  .zwQualityMenu.is-mode-down .zwqm-maxBoost { opacity: .4; pointer-events: none; }
+  .zwQualityMenu .currentVideoQuality {
+    color: var(--zt-info-soft, #ccf); font-size: 12px;
   }
-
-  .videoServerTypeSelectMenu .domandVideoQuality > li.selected > span::before,
-  .videoServerTypeSelectMenu .dmcVideoQuality > li.selected > span::before {
-    left: 12px;
+  .zwQualityMenu .zwqm-grid {
+    display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 12px;
   }
+  .zwQualityMenu .zwqm-grid dt { opacity: .7; }
+  .zwQualityMenu .zwqm-grid dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
 
-  /* domandを使用不能の時はdomand画質選択を薄く */
-  .zenzaPlayerContainer:not(.is-domandAvailable) .serverType.select-server-domand {
-    opacity: 0.4;
-    pointer-events: none;
-    text-shadow: none !important;
-  }
-
-  /* dmcを使用不能の時はdmc画質選択を薄く */
+  /* 使えないシステムは薄く */
+  .zenzaPlayerContainer:not(.is-domandAvailable) .serverType.select-server-domand,
   .zenzaPlayerContainer:not(.is-dmcAvailable) .serverType.select-server-dmc {
     opacity: 0.4;
     pointer-events: none;
-    text-shadow: none !important;
   }
 
-
-  /* 選択していないシステムの画質選択を隠す */
+  /* 今使っているシステムの画質だけ出す */
   .videoServerTypeMenu:not(.is-domand-playing) .domandVideoQuality,
-  .videoServerTypeMenu:not(.is-domand-playing) .serverType.select-server-domand .currentVideoQuality,
-  .videoServerTypeMenu:not(.is-dmc-playing) .dmcVideoQuality,
-  .videoServerTypeMenu:not(.is-dmc-playing) .serverType.select-server-dmc .currentVideoQuality {
+  .videoServerTypeMenu:not(.is-dmc-playing) .dmcVideoQuality {
     display: none;
   }
-
-
 
   @media screen and (max-width: 768px) {
     .controlItemContainer.center {
@@ -2493,36 +2629,55 @@ util.addStyle(`
           <div class="videoServerTypeMenu controlButton" tabindex="-1" data-has-submenu="1">
             <div class="controlButtonInner">画</div>
 
-            <div class="tooltip">動画サーバー・画質</div>
-            <div class="videoServerTypeSelectMenu zenzaPopupMenu zenzaSubMenu">
+            <div class="tooltip">音の大きさ・画質・動画サーバー</div>
+            <div class="videoServerTypeSelectMenu zenzaPopupMenu zenzaSubMenu zwQualityMenu">
               <div class="triangle"></div>
-              <p class="caption">動画サーバー・画質</p>
-              <ul>
-                <li class="serverType select-server-domand selected" data-command="update-videoServerType" data-param="domand">
-                  <span>新システムを使用</span>
-                  <p class="currentVideoQuality"></p>
-                  <ul class="domandVideoQuality">
-                    <li class="select-domand-auto"  data-command="update-domandVideoQuality" data-param="auto"><span>自動(auto)</span></li>
-                    <li class="select-domand-1080p" data-command="update-domandVideoQuality" data-param="1080p"><span>1080p 優先</span></li>
-                    <li class="select-domand-720p"  data-command="update-domandVideoQuality" data-param="720p"><span>720p</span></li>
-                    <li class="select-domand-480p"  data-command="update-domandVideoQuality" data-param="480p"><span>480p</span></li>
-                    <li class="select-domand-360p"  data-command="update-domandVideoQuality" data-param="360p"><span>360p</span></li>
-                    <li class="select-domand-144p"  data-command="update-domandVideoQuality" data-param="144p"><span>144p</span></li>
-                  </ul>
-                </li>
-
-                <li class="serverType select-server-dmc" data-command="update-videoServerType" data-param="dmc">
-                  <span>旧システムを使用</span>
-                  <p class="currentVideoQuality"></p>
-                  <ul class="dmcVideoQuality">
-                    <li class="select-dmc-auto"     data-command="update-dmcVideoQuality" data-param="auto"><span>自動(auto)</span></li>
-                    <li class="select-dmc-veryhigh" data-command="update-dmcVideoQuality" data-param="veryhigh"><span>超(1080) 優先</span></li>
-                    <li class="select-dmc-high"     data-command="update-dmcVideoQuality" data-param="high"><span>高(720) 優先</span></li>
-                    <li class="select-dmc-mid"      data-command="update-dmcVideoQuality" data-param="mid"><span>中(480-540)</span></li>
-                    <li class="select-dmc-low"      data-command="update-dmcVideoQuality" data-param="low"><span>低(360)</span></li>
-                  </ul>
-                </li>
-             </ul>
+              <section class="zwqm-sec zwqm-audio">
+                <div class="zwqm-head">
+                  <span class="zwqm-title">音の大きさ</span>
+                  <button type="button" class="zwqm-switch" data-command="toggle-audio.autoAdjust" aria-pressed="true" title="動画ごとの音の大きさをそろえる">自動でそろえる</button>
+                </div>
+                <div class="zwqm-autoBody">
+                  <div class="zwqm-chips zwqm-mode" role="radiogroup" aria-label="そろえ方">
+                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down">下げるだけ</button>
+                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="up">上げるだけ</button>
+                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="both">上げ下げする</button>
+                  </div>
+                  <label class="zwqm-row"><span>目標</span><input type="range" min="-24" max="-9" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
+                  <label class="zwqm-row zwqm-maxBoost"><span>上げる上限</span><input type="range" min="0" max="12" step="1" data-zwqm-setting="audio.maxBoostDb"><output data-zwqm-out="audio.maxBoostDb"></output></label>
+                </div>
+                <p class="zwqm-note" data-zwqm-note></p>
+                <label class="zwqm-row"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>
+              </section>
+              <section class="zwqm-sec zwqm-quality">
+                <div class="zwqm-head"><span class="zwqm-title">画質</span><span class="currentVideoQuality"></span></div>
+                <div class="zwqm-chips domandVideoQuality">
+                  <button type="button" class="zwqm-chip select-domand-auto"  data-command="update-domandVideoQuality" data-param="auto">自動</button>
+                  <button type="button" class="zwqm-chip select-domand-1080p" data-command="update-domandVideoQuality" data-param="1080p">1080p</button>
+                  <button type="button" class="zwqm-chip select-domand-720p"  data-command="update-domandVideoQuality" data-param="720p">720p</button>
+                  <button type="button" class="zwqm-chip select-domand-480p"  data-command="update-domandVideoQuality" data-param="480p">480p</button>
+                  <button type="button" class="zwqm-chip select-domand-360p"  data-command="update-domandVideoQuality" data-param="360p">360p</button>
+                  <button type="button" class="zwqm-chip select-domand-144p"  data-command="update-domandVideoQuality" data-param="144p">144p</button>
+                </div>
+                <div class="zwqm-chips dmcVideoQuality">
+                  <button type="button" class="zwqm-chip select-dmc-auto"     data-command="update-dmcVideoQuality" data-param="auto">自動</button>
+                  <button type="button" class="zwqm-chip select-dmc-veryhigh" data-command="update-dmcVideoQuality" data-param="veryhigh">超(1080)</button>
+                  <button type="button" class="zwqm-chip select-dmc-high"     data-command="update-dmcVideoQuality" data-param="high">高(720)</button>
+                  <button type="button" class="zwqm-chip select-dmc-mid"      data-command="update-dmcVideoQuality" data-param="mid">中(480)</button>
+                  <button type="button" class="zwqm-chip select-dmc-low"      data-command="update-dmcVideoQuality" data-param="low">低(360)</button>
+                </div>
+              </section>
+              <section class="zwqm-sec zwqm-server">
+                <div class="zwqm-head"><span class="zwqm-title">動画サーバー</span></div>
+                <div class="zwqm-chips">
+                  <button type="button" class="zwqm-chip serverType select-server-domand" data-command="update-videoServerType" data-param="domand">新システム</button>
+                  <button type="button" class="zwqm-chip serverType select-server-dmc" data-command="update-videoServerType" data-param="dmc">旧システム</button>
+                </div>
+              </section>
+              <section class="zwqm-sec zwqm-info">
+                <div class="zwqm-head"><span class="zwqm-title">今の再生</span></div>
+                <dl class="zwqm-grid" data-zwqm-info></dl>
+              </section>
             </div>
           </div>
 

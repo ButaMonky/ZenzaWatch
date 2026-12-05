@@ -127,7 +127,7 @@ describe('Task939 actual shortcut tooltips and volume controls',function(){
       h.set('TOGGLE_NOTIFICATION_HISTORY',78);
       assert.strictEqual(h.label('.notificationHistorySwitch .tooltip'),'通知履歴（N）');
       assert.strictEqual(h.label('.screenModeMenu .tooltip'),'画面サイズ・モード変更');
-      assert.strictEqual(h.label('.videoServerTypeMenu .tooltip'),'動画サーバー・画質');
+      assert.strictEqual(h.label('.videoServerTypeMenu .tooltip'),'音の大きさ・画質・動画サーバー');
       const before=h.label('.seekTop .tooltip');
       h.set('SEEK_LEFT',89);
       assert.strictEqual(h.label('.seekTop .tooltip'),before,

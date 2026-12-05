@@ -390,6 +390,19 @@ class ModernAdvancedSettingsModel {
         ['volume','動画の音量',slider(0,1)],
         ['mute','動画をミュート']
       ]),
+      ...group('再生・音声','音量を自動でそろえる',[
+        ['audio.autoAdjust','音量を自動でそろえる',{type:'boolean',
+          description:'初期値ON。動画ごとに測った音の大きさ（LUFS）を使って、どの動画もだいたい同じ大きさで聞こえるように音量を上げ下げします。小さすぎる動画は上げ、大きすぎる動画は下げます。「画」メニューの「音の大きさ」からも切り替えられます。'}],
+        ['audio.autoAdjustMode','そろえ方',{...select([['both','上げ下げする（初期値）'],['down','下げるだけ（本家と同じ）'],['up','上げるだけ']]),
+          dependsOn:'audio.autoAdjust',
+          description:'「下げるだけ」は本家の「音声の自動調整」と同じで、大きい動画だけ下げます。「上げるだけ」は小さい動画だけ上げます。上げられるのは新システム（HLS）で再生している時だけで、旧システムの動画は下げるだけになります。'}],
+        ['audio.targetLoudness','目標の大きさ',{...slider(-24,-9,1),unit:'LUFS',dependsOn:'audio.autoAdjust',
+          description:'そろえる先の大きさです。初期値は -15 LUFS（本家と同じ）。数を大きく（0に近く）すると全体に大きく、小さくすると全体に小さくなります。'}],
+        ['audio.maxBoostDb','上げる上限',{...slider(0,12,1),unit:'dB',dependsOn:'audio.autoAdjust',
+          description:'小さい動画を上げる時の最大量です。初期値は +6dB（約2倍）。上げている間は音割れを防ぐ仕組みを自動で通します。'}],
+        ['audio.manualBoost','音量を手で上げる',{...slider(1,3,0.05),unit:'倍',
+          description:'音量を100%より大きくします（1〜3倍、初期値1倍）。すべての動画に効き、ずっと保存されます。自動でそろえる設定とは別に掛かります。新システム（HLS）で再生している時だけ効きます。'}]
+      ]),
       ...group('再生・音声','旧設定・互換性',[
         ['speakLark','コメント読み上げ（現在は未対応）',{availability:'unsupported',disabledReason:'現在のプレイヤーでは未対応です。保存値は互換性のため保持します。',
           description:'旧設定ですが、現在のZenzaWatchには再生コメントを音声化する処理が接続されていません。ONにしても読み上げません。保存値は互換性のため保持します。'

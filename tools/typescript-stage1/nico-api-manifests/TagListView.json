@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/TagListView.ts",
   "runtime": "src/TagListView.js",
-  "sourceSha256": "c7d1a0ccfc49d4b95f67f80cb0dfd1b12ddefaff80b5ccbebcef9a277bb2fcea",
-  "runtimeSha256": "8358c30ce3aa1320a28644e161db63245d48607a1301d3271e670f9bf40e3d53"
+  "sourceSha256": "8c3a9ed5eb2c5cd7cc653ac21557885d83fca7f112cb0817c714492ea2600413",
+  "runtimeSha256": "7e66e2ce1e12f15df1ce065551c8adf1defc00ace7bf1a8b29f204f2171b053f"
 }

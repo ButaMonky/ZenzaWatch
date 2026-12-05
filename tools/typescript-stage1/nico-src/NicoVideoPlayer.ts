@@ -785,6 +785,8 @@ class NicoVideoPlayer extends Emitter {
   set volume(v: Loose) {this._videoPlayer.volume = v;}
   // Task 074: 音量に掛ける倍率（音声の自動調整など）。1 = 変化なし
   get audioGain() { return this._videoPlayer.audioGain; }
+  /** Task1168: 音を上げる仕組みが動いているか（メニューの「この動画」の表示用） */
+  get audioBoostState() { return this._videoPlayer?.audioBoostState || {active: false, reason: ''}; }
   set audioGain(v: Loose) { this._videoPlayer.audioGain = v; }
   getDuration() {return this._videoPlayer.duration;}
   getChatList() {return this._commentPlayer.chatList;}
@@ -1236,6 +1238,8 @@ class VideoPlayer extends Emitter {
   declare _emit: Loose;
   declare static __css__: Loose;
   declare _audioGain: Loose;
+  declare _booster: Loose;
+  declare _boostRetryBound: boolean;
   declare _body: Loose;
   declare _canPlay: Loose;
   declare _currentVideo: Loose;
@@ -1571,10 +1575,13 @@ class VideoPlayer extends Emitter {
     console.log('%c_onVolumeChange:', 'background: cyan;', arguments);
     // Task 074: 外（ブラウザのUI・PiPウィンドウなど）から音量が変わった場合は、
     // 倍率を割り戻してユーザーの音量として扱う
-    const gain = this._isYouTube ? 1 : this.audioGain;
-    const expected = Math.max(0, Math.min(1, this.volume * gain));
+    const gain = this._isYouTube ? 1 : Math.min(this.audioGain, 1);
+    // Task1168: 上げる仕組みを通している時は <video> の音量を1にしているので、外から変わった値をそのままユーザーの音量にする
+    const boosted = !!this._booster?.ok;
+    const expected = boosted ? 1 : Math.max(0, Math.min(1, this.volume * gain));
     if (Math.abs(this._video.volume - expected) > 0.01) {
-      this._userVolume = Math.max(0, Math.min(1, this._video.volume / (gain || 1)));
+      this._userVolume = Math.max(0, Math.min(1, boosted ? this._video.volume : this._video.volume / (gain || 1)));
+      if (boosted) { this._applyVolume(); }
     }
     this.emit('volumeChange', this.volume, this.muted);
   }
@@ -1772,16 +1779,88 @@ class VideoPlayer extends Emitter {
     return typeof this._userVolume === 'number' ? this._userVolume : Math.max(0, this._video.volume);
   }
   set audioGain(gain: Loose) {
-    const g = (typeof gain === 'number' && isFinite(gain) && gain > 0) ? Math.min(gain, 1) : 1;
+    // Task1168: 1 より大きい倍率（音を上げる）も受け取る。上げられない時は _applyVolume で 1 に止める
+    const g = (typeof gain === 'number' && isFinite(gain) && gain > 0) ? Math.min(gain, 8) : 1;
     if (this._audioGain === g) { return; }
     this._audioGain = g;
     this._applyVolume();
   }
   get audioGain() { return typeof this._audioGain === 'number' ? this._audioGain : 1; }
+  /**
+   * Task1168: 音を上げるための WebAudio（<video> → 倍率 → 割れ防止 → 出力）。
+   * 一度つなぐと、その <video> の音はずっとこの道を通る（外せない）ので、次の時だけつなぐ：
+   *  - 上げる必要がある（倍率が 1 より大きい）
+   *  - 再生しているのが MSE（blob:）。別のサーバーの mp4 などをそのままつなぐと音が出なくなる
+   *  - AudioContext が動いている（ブラウザが音を出す許可をまだ出していない時は、つなぐと無音になる）
+   */
+  get audioBoostState() {
+    const b = this._booster;
+    if (b && b.ok) { return {active: true, reason: ''}; }
+    if (typeof AudioContext !== 'function' && typeof (window as Loose).webkitAudioContext !== 'function') { return {active: false, reason: 'ブラウザが対応していません'}; }
+    const media = this._boostMedia();
+    const src = String(media?.currentSrc || media?.src || '');
+    if (src && !src.startsWith('blob:')) { return {active: false, reason: '旧システムなどの再生では上げられません'}; }
+    if (b && b.ctx && b.ctx.state !== 'running') { return {active: false, reason: '音の許可を待っています（再生すると上げます）'}; }
+    return {active: false, reason: ''};
+  }
+  /** 本物の <video>（HLS の時は zenza-video の中の <video>）。WebAudio にはこちらを渡す */
+  _boostMedia(): Loose {
+    const v = this._video;
+    const inner = v && v._video;
+    return inner && typeof inner.play === 'function' && inner.tagName === 'VIDEO' ? inner : v;
+  }
+  _ensureBooster(): boolean {
+    if (this._booster?.ok) { return true; }
+    const video = this._boostMedia();
+    const src = String(video?.currentSrc || video?.src || '');
+    if (!video || !src.startsWith('blob:')) { return false; }
+    const Ctx = (window as Loose).AudioContext || (window as Loose).webkitAudioContext;
+    if (typeof Ctx !== 'function') { return false; }
+    try {
+      const b = this._booster || (this._booster = {ctx: new Ctx(), ok: false, gain: null as Loose});
+      if (b.ctx.state !== 'running') {
+        if (!b.resumeBound) {
+          b.resumeBound = true;
+          const retry = () => { b.ctx.resume?.().then(() => this._applyVolume(), () => {}); };
+          video.addEventListener('play', retry);
+          retry();
+        }
+        return false;
+      }
+      const source = b.ctx.createMediaElementSource(video);
+      const gain = b.ctx.createGain();
+      const limiter = b.ctx.createDynamicsCompressor();
+      limiter.threshold.value = -1; limiter.knee.value = 0; limiter.ratio.value = 20;
+      limiter.attack.value = 0.003; limiter.release.value = 0.25;
+      source.connect(gain); gain.connect(limiter); limiter.connect(b.ctx.destination);
+      b.gain = gain; b.ok = true;
+      return true;
+    } catch (e) {
+      window.console.warn('音を上げる仕組みを用意できませんでした', e);
+      return false;
+    }
+  }
   _applyVolume() {
     // YouTube(ZenTube)側は倍率の情報が無いのでそのまま
     const gain = this._isYouTube ? 1 : this.audioGain;
-    const next = Math.max(0, Math.min(1, this.volume * gain));
+    // Task1168: 上げる時（倍率が1より大きい）は WebAudio の倍率で上げる。<video> の音量は1にして、ユーザーの音量×倍率を倍率の側に入れる
+    const boosting = gain > 1.0001 && this._ensureBooster();
+    if (gain > 1.0001 && !boosting && !this._boostRetryBound && this._video) {
+      // 再生の準備ができてから（blob: になってから）もう一度つなぐ
+      this._boostRetryBound = true;
+      const again = () => { if (this.audioGain > 1.0001 && !this._booster?.ok) { this._applyVolume(); } };
+      this._video.addEventListener('loadedmetadata', again);
+      this._video.addEventListener('playing', again);
+    }
+    const booster = this._booster;
+    let next: number;
+    if (booster?.ok) {
+      const g = boosting ? this.volume * gain : this.volume * Math.min(gain, 1);
+      booster.gain.gain.value = Math.max(0, Math.min(8, g));
+      next = 1;
+    } else {
+      next = Math.max(0, Math.min(1, this.volume * Math.min(gain, 1)));
+    }
     if (Math.abs(this._video.volume - next) > 0.0001) {
       this._video.volume = next;
     }

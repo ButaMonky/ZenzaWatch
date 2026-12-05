@@ -325,7 +325,11 @@ const Config = (() => {
         'uaa.enable': true,
         // Task 074: 本家と同じ「音声の自動調整」。動画ごとの音量差を小さくする
         // （視聴JSONの音量倍率を、ユーザーが決めた音量に掛ける）
-        'audio.autoAdjust': false, // 既定はOFF（ONにすると音が大きい動画だけ音量が下がる）
+        'audio.autoAdjust': true, // Task1168: 初期値ON（以前はOFF）。動画ごとの音の大きさをそろえる
+        'audio.autoAdjustMode': 'both', // Task1168: both=上げ下げする / down=下げるだけ（本家と同じ）/ up=上げるだけ
+        'audio.targetLoudness': -15, // Task1168: 目標の大きさ（LUFS、-24〜-9）
+        'audio.maxBoostDb': 6, // Task1168: 上げる上限（dB、0〜12）
+        'audio.manualBoost': 1, // Task1168: 音量を手で上げる（1〜3倍、すべての動画に効く）
         // Task 080: 動画の最後に流れる「提供」画面（ニコニ広告・ギフトの支援者クレジット）
         // （packages/zenza/src/videoPlayer/SupporterCredit.js）
         'supporterCredit.enable': true, // 提供画面を表示する
@@ -692,6 +696,7 @@ const Config = (() => {
                 pipPageThumbnailSource: ['smart', 'legacy'],
                 'videoHeader.position': ['auto', 'outside', 'overlay', 'overlay-visible'],
                 'commentPanel.nicoruStyle': ['dark', 'light', 'legacy'],
+                'audio.autoAdjustMode': ['both', 'down', 'up'],
                 'commentLayer.motionFrameRate': ['auto', 'adaptive', '15', '30', '60', '120'],
                 'commentLayer.denseFrameRate': ['15', '30', '60'],
                 'videoInfo.ownerVideoKindsStyle': ['row', 'stack', 'square', 'shape', 'below', 'off'],
@@ -715,6 +720,18 @@ const Config = (() => {
             }
             if (key === 'commentLayer.protectCA' || key === 'commentLayer.mineBorder' || key === 'commentLayer.nicoruBorder') {
                 return typeof value === 'boolean';
+            }
+            if (key === 'audio.autoAdjust') {
+                return typeof value === 'boolean';
+            }
+            if (key === 'audio.targetLoudness') {
+                return Number.isFinite(value) && value >= -24 && value <= -9;
+            }
+            if (key === 'audio.maxBoostDb') {
+                return Number.isFinite(value) && value >= 0 && value <= 12;
+            }
+            if (key === 'audio.manualBoost') {
+                return Number.isFinite(value) && value >= 1 && value <= 3;
             }
             if (key === 'playlist.maxItems') {
                 return Number.isInteger(value) && value >= 1000 && value <= 10000 && value % 1000 === 0;
@@ -830,7 +847,8 @@ const Config = (() => {
             this._onChange();
         }
     };
-    config.import = function (data) {
+    // Task1167: options（{lenient: true}）はそのまま渡す。戻り値は {imported, skipped}
+    config.import = function (data, options = {}) {
         let input = data;
         if (data && typeof data === 'object' && !Array.isArray(data) && typeof SceneSearchPreferences !== 'undefined') {
             const record = data;
@@ -848,7 +866,7 @@ const Config = (() => {
             }
             input = imported;
         }
-        return Object.getPrototypeOf(this).import.call(this, input);
+        return Object.getPrototypeOf(this).import.call(this, input, options);
     };
     config.export = function (isAll = false) {
         const data = Object.getPrototypeOf(this).export.call(this, isAll);

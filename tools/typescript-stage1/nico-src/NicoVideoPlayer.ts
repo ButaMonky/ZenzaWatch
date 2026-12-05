@@ -1772,15 +1772,22 @@ class VideoPlayer extends Emitter {
    */
   set volume(vol: Loose) {
     vol = Math.max(Math.min(1, vol), 0);
+    const prev = this._userVolume;
+    const prevMedia = this._video.volume;
     this._userVolume = vol;
     this._applyVolume();
+    // Task1168: 音を上げる仕組みを通している間は <video> の音量が1のまま変わらず volumechange が来ない。
+    // それだと設定・音量のスライダーが更新されないので、こちらから知らせる
+    if (prev !== vol && Math.abs(this._video.volume - prevMedia) < 0.0001) {
+      this.emit('volumeChange', this.volume, this.muted);
+    }
   }
   get volume() {
     return typeof this._userVolume === 'number' ? this._userVolume : Math.max(0, this._video.volume);
   }
   set audioGain(gain: Loose) {
     // Task1168: 1 より大きい倍率（音を上げる）も受け取る。上げられない時は _applyVolume で 1 に止める
-    const g = (typeof gain === 'number' && isFinite(gain) && gain > 0) ? Math.min(gain, 8) : 1;
+    const g = (typeof gain === 'number' && isFinite(gain) && gain > 0) ? Math.min(gain, 400) : 1;
     if (this._audioGain === g) { return; }
     this._audioGain = g;
     this._applyVolume();
@@ -1856,7 +1863,7 @@ class VideoPlayer extends Emitter {
     let next: number;
     if (booster?.ok) {
       const g = boosting ? this.volume * gain : this.volume * Math.min(gain, 1);
-      booster.gain.gain.value = Math.max(0, Math.min(8, g));
+      booster.gain.gain.value = Math.max(0, Math.min(400, g));
       next = 1;
     } else {
       next = Math.max(0, Math.min(1, this.volume * Math.min(gain, 1)));

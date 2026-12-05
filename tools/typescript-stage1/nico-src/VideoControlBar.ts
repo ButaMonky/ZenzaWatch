@@ -367,7 +367,6 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
       const fmtDb = (db: number) => (db >= 0 ? '+' : '−') + Math.abs(db).toFixed(1) + ' dB';
       const outText: Record<string, (v: number) => string> = {
         'audio.targetLoudness': v => `${v} LUFS`,
-        'audio.maxBoostDb': v => `+${v} dB`,
         'audio.manualBoost': v => `${Math.round(v * 100)}%`
       };
       const updateAudioNote = (status?: Loose) => {
@@ -386,6 +385,18 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
           parts.push('この動画：音の大きさの情報がありません');
         }
         note.textContent = parts.join('');
+        // Task1169: 安全装置（+40dB）で止まっている時は、目標まで足りない量を出す
+        const mode = prop('audio.autoAdjustMode');
+        if (prop('audio.autoAdjust') && mode !== 'down' && typeof st.integratedLoudness === 'number') {
+          const need = Number(prop('audio.targetLoudness')) - st.integratedLoudness;
+          const short = need - (st.autoDb || 0);
+          if (need > 0.05 && short > 0.05) {
+            const cap = document.createElement('span');
+            cap.className = 'is-warn';
+            cap.textContent = `（安全のため +40 dB で止めています。目標まであと ${fmtDb(short)}）`;
+            note.append(cap);
+          }
+        }
         if (st.wantsBoost && !st.boostActive) {
           const warn = document.createElement('span');
           warn.className = 'is-warn';
@@ -399,7 +410,6 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
         const sw = q('.zwqm-switch');
         if (sw) { sw.setAttribute('aria-pressed', on ? 'true' : 'false'); }
         menu.classList.toggle('is-autoOff', !on);
-        menu.classList.toggle('is-mode-down', mode === 'down');
         markSelected('.zwqm-mode .zwqm-chip', mode);
         for (const input of qa('input[data-zwqm-setting]') as HTMLInputElement[]) {
           const key = input.dataset.zwqmSetting as string;
@@ -425,7 +435,7 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
           input.title = '右クリック・ダブルクリックで100%に戻す';
         }
       }
-      ['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.maxBoostDb', 'audio.manualBoost']
+      ['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.manualBoost']
         .forEach(key => config.onkey(key, updateAudio));
       this.player.on?.('audioAdjustChange', (st?: Loose) => updateAudioNote(st));
 
@@ -443,6 +453,16 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
       const audioLabel = (format?: Loose) => {
         const m = /audio-([a-z0-9]+)-(\d+)kbps/i.exec(String(format || ''));
         return m ? `${String(m[1]).toUpperCase()} ${m[2]}kbps` : (format ? String(format) : '');
+      };
+      // Task1169: 「今の再生」の項目の説明（マウスを乗せると出る）
+      const INFO_TIPS: Record<string, string> = {
+        '解像度': '今流れている映像の縦横の画素数です。',
+        '画質': '選ばれている画質です。「自動」の時は回線に合わせて変わります。',
+        '方式': 'HLS（MSE）は細切れの映像を順に読む方式です。この時だけ音を100%より上げられます。',
+        '映像': '映像のデータ量（1秒あたり）です。大きいほどきれいですが、通信量も増えます。',
+        '音声': '音声のデータ量（1秒あたり）です。',
+        '音の大きさ': 'この動画の平均の音の大きさ（LUFS）です。0に近いほど大きい音で、-15 がふつうです。',
+        '今の上げ下げ': '実際に掛けている上げ下げの量（dB）です。+6dB で約2倍、+20dB で約10倍、-6dB で約半分。自動でそろえる量と、手で上げる量を合わせた値です。'
       };
       const updateInfo = () => {
         const dl = q('[data-zwqm-info]');
@@ -469,6 +489,8 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
         }
         dl.replaceChildren(...rows.flatMap(([k, v]) => {
           const dt = document.createElement('dt'); dt.textContent = k;
+          const tip = INFO_TIPS[k];
+          if (tip) { dt.title = tip; }
           const dd = document.createElement('dd'); dd.textContent = v;
           return [dt, dd];
         }));
@@ -2172,7 +2194,10 @@ util.addStyle(`
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     margin-bottom: 6px;
   }
-  .zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; }
+  .zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; cursor: help; }
+  .zwQualityMenu .zwqm-help { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; border-radius: 50%; font-size: 11px; background: var(--zt-surface-3, #555); vertical-align: 1px; }
+  .zwQualityMenu [title] { cursor: help; }
+  .zwQualityMenu button[title] { cursor: pointer; }
   .zwQualityMenu button {
     font: inherit; color: inherit; cursor: pointer;
     border: 1px solid var(--zt-border, rgba(255,255,255,.28));
@@ -2200,7 +2225,6 @@ util.addStyle(`
   }
   .zwQualityMenu .zwqm-note .is-warn { color: var(--zt-warning-soft, #fc6); }
   .zwQualityMenu.is-autoOff .zwqm-autoBody { opacity: .4; pointer-events: none; }
-  .zwQualityMenu.is-mode-down .zwqm-maxBoost { opacity: .4; pointer-events: none; }
   .zwQualityMenu .currentVideoQuality {
     color: var(--zt-info-soft, #ccf); font-size: 12px;
   }
@@ -2634,20 +2658,19 @@ util.addStyle(`
               <div class="triangle"></div>
               <section class="zwqm-sec zwqm-audio">
                 <div class="zwqm-head">
-                  <span class="zwqm-title">音の大きさ</span>
+                  <span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ&#10;・動画全体を通して「平均するとどれくらいうるさいか」を測った値です。&#10;・マイナスの数字で、0に近いほど大きい音です。&#10;　-9 … かなり大きい（音圧を上げた曲など）&#10;　-15 … ふつう（ニコニコの基準）&#10;　-24 … 小さい&#10;　-35 … とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;・+6dB で約2倍、+10dB で約3倍、+20dB で約10倍の大きさになります。-6dB なら約半分です。&#10;&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15、動画 -35 なら +20dB（約10倍）上げます。&#10;　　目標 -15、動画 -9 なら -6dB（約半分）に下げます。&#10;上げる量に上限はありません（測った値が壊れている時のため +40dB で止めます）。&#10;上げている間は、音が割れないように自動で抑える仕組みを通します。&#10;&#10;【使い方】&#10;・全体的に小さいと感じたら「目標」を0に近づける（-15 → -12 など）。&#10;・うるさいと感じたら「目標」を下げる（-15 → -18 など）。&#10;&#10;【注意】&#10;・平均を使うので、静かな時間が長く急に大きな音が出る動画（ホラー系など）は、全体が上がって大きな音の所も大きくなります。気になる時は「下げるだけ」にしてください。&#10;・音を上げられるのは新システム（HLS）で再生している時だけです。旧システムでは下げるだけになります。">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
                   <button type="button" class="zwqm-switch" data-command="toggle-audio.autoAdjust" aria-pressed="true" title="動画ごとの音の大きさをそろえる">自動でそろえる</button>
                 </div>
                 <div class="zwqm-autoBody">
                   <div class="zwqm-chips zwqm-mode" role="radiogroup" aria-label="そろえ方">
-                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down">下げるだけ</button>
-                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="up">上げるだけ</button>
-                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="both">上げ下げする</button>
+                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down" title="大きい動画だけ目標まで下げます。小さい動画は上げません。&#10;本家（ニコニコ）の「音声の自動調整」と同じ動きです。">下げるだけ</button>
+                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="up" title="小さい動画だけ目標まで上げます。大きい動画は下げません。">上げるだけ</button>
+                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="both" title="小さい動画は上げ、大きい動画は下げて、どれも目標の大きさにそろえます（初期値）。">上げ下げする</button>
                   </div>
-                  <label class="zwqm-row"><span>目標</span><input type="range" min="-24" max="-9" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
-                  <label class="zwqm-row zwqm-maxBoost"><span>上げる上限</span><input type="range" min="0" max="12" step="1" data-zwqm-setting="audio.maxBoostDb"><output data-zwqm-out="audio.maxBoostDb"></output></label>
+                  <label class="zwqm-row" title="すべての動画をこの大きさ（LUFS）にそろえます。&#10;LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（初期値・ニコニコの基準）／ -24 小さい&#10;全体的に小さいと感じたら右へ（0に近づける）、うるさいと感じたら左へ。&#10;（「音の大きさ」の見出しにマウスを乗せると、詳しい説明が出ます）"><span>目標</span><input type="range" min="-24" max="-5" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
                 </div>
-                <p class="zwqm-note" data-zwqm-note></p>
-                <label class="zwqm-row"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>
+                <p class="zwqm-note" data-zwqm-note title="この動画の音の大きさ（LUFS）と、目標にそろえるために上げ下げしている量（dB）です。&#10;+6dB で約2倍、+20dB で約10倍、-6dB で約半分の大きさです。"></p>
+                <label class="zwqm-row" title="音量を100%より大きくします（最大300%）。&#10;すべての動画に効き、保存されます。自動でそろえた後に、さらにこの倍率を掛けます。&#10;100%＝そのまま、200%＝約+6dB、300%＝約+9.5dB。&#10;右クリック・ダブルクリックで100%に戻ります。新システム（HLS）の再生だけで効きます。"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>
               </section>
               <section class="zwqm-sec zwqm-quality">
                 <div class="zwqm-head"><span class="zwqm-title">画質</span><span class="currentVideoQuality"></span></div>

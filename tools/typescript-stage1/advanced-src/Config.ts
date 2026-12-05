@@ -357,8 +357,7 @@ const Config = (() => {
     // （視聴JSONの音量倍率を、ユーザーが決めた音量に掛ける）
     'audio.autoAdjust': true, // Task1168: 初期値ON（以前はOFF）。動画ごとの音の大きさをそろえる
     'audio.autoAdjustMode': 'both', // Task1168: both=上げ下げする / down=下げるだけ（本家と同じ）/ up=上げるだけ
-    'audio.targetLoudness': -15, // Task1168: 目標の大きさ（LUFS、-24〜-9）
-    'audio.maxBoostDb': 6, // Task1168: 上げる上限（dB、0〜12）
+    'audio.targetLoudness': -15, // Task1168: 目標の大きさ（LUFS、-24〜-5。Task1169 で -9 から広げた）
     'audio.manualBoost': 1, // Task1168: 音量を手で上げる（1〜3倍、すべての動画に効く）
 
     // Task 080: 動画の最後に流れる「提供」画面（ニコニ広告・ギフトの支援者クレジット）
@@ -729,8 +728,7 @@ const Config = (() => {
         if (key === CommentDisplayBudget.CONFIG_KEY) { return CommentDisplayBudget.isValidLimit(value); }
         if (key === 'commentLayer.protectCA' || key === 'commentLayer.mineBorder' || key === 'commentLayer.nicoruBorder') { return typeof value === 'boolean'; }
         if (key === 'audio.autoAdjust') { return typeof value === 'boolean'; }
-        if (key === 'audio.targetLoudness') { return Number.isFinite(value) && (value as number) >= -24 && (value as number) <= -9; }
-        if (key === 'audio.maxBoostDb') { return Number.isFinite(value) && (value as number) >= 0 && (value as number) <= 12; }
+        if (key === 'audio.targetLoudness') { return Number.isFinite(value) && (value as number) >= -24 && (value as number) <= -5; }
         if (key === 'audio.manualBoost') { return Number.isFinite(value) && (value as number) >= 1 && (value as number) <= 3; }
         if (key === 'playlist.maxItems') { return Number.isInteger(value) && (value as number) >= 1000 && (value as number) <= 10000 && (value as number) % 1000 === 0; }
         if (key === 'playlist.prefetchAhead.window') { return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 32; }

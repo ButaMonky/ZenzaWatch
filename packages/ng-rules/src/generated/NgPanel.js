@@ -797,7 +797,8 @@ class NgPanel {
             filter: { mode: 'all', query: '', rawOnly: false, nicoruMin: '', scoreMax: '', kind: '', user: '' },
             follow: false, sort: Array.isArray(prefs.sort) && prefs.sort.length ? prefs.sort : [{ key: 'time', dir: 1 }],
             cols: cols.includes('text') ? cols : NgPanelModel.DEFAULT_COLUMNS.slice(), widths: prefs.widths && typeof prefs.widths === 'object' ? prefs.widths : {},
-            geometry: prefs.geometry || null, selected: new Set(), anchor: null, scrollTop: 0,
+            // Task1169: 初めの大きさを広げた。前の版で覚えた大きさ（自動で覚えた初めの大きさを含む）は使わない
+            geometry: prefs.geometryVersion === 2 ? prefs.geometry || null : null, selected: new Set(), anchor: null, scrollTop: 0,
             builder: null, editPresetId: null, message: '', menu: null, openList: null
         };
         this.base = null;
@@ -821,6 +822,7 @@ class NgPanel {
         frame.setAttribute('role', 'dialog');
         frame.setAttribute('aria-label', 'NGモード');
         frame.innerHTML = '<div class="ngw-title"><span class="ngw-handle" title="ここをつかんで動かせます">NGモード：コメントの表</span>' +
+            '<button type="button" class="ngw-max" title="画面いっぱいにする（タイトルをダブルクリックでも）">□</button>' +
             '<button type="button" class="ngw-close" title="閉じる（Esc）">×</button></div>';
         const root = this.root = doc.createElement('div');
         root.className = 'zenzaNgPanel';
@@ -844,6 +846,8 @@ class NgPanel {
             this._queuePaint();
         }, true);
         frame.querySelector('.ngw-close').addEventListener('click', () => this.close());
+        frame.querySelector('.ngw-max').addEventListener('click', () => this.toggleMaximize());
+        frame.querySelector('.ngw-handle').addEventListener('dblclick', () => this.toggleMaximize());
         // 全画面の時はプレイヤーの中に置くので、操作がプレイヤー（再生・一時停止・ショートカット）へ伝わらないようにする
         for (const name of ['click', 'dblclick', 'mousedown', 'mouseup', 'wheel', 'contextmenu', 'keyup', 'keypress']) {
             frame.addEventListener(name, e => e.stopPropagation());
@@ -889,7 +893,7 @@ class NgPanel {
         const st = this.state;
         try {
             window.localStorage.setItem(NgPanel.PREFS_KEY, JSON.stringify({ cols: st.cols, widths: st.widths, sort: st.sort,
-                sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry }));
+                sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry, geometryVersion: 2 }));
         }
         catch (_) { /* 保存できない環境では覚えない */ }
     }
@@ -903,16 +907,37 @@ class NgPanel {
         }
         this._clampPosition();
     }
-    /** 初めは画面の7割ほど。動かした位置と大きさは覚えておく */
+    /** Task1169: 初めは画面のほぼ全体（左右16px・上下は9割）。動かした位置と大きさは覚えておく */
     _applyGeometry() {
         const g = this.state.geometry, W = window.innerWidth, H = window.innerHeight;
-        const width = Math.min(Math.max(360, Number(g?.width) || Math.min(1180, W * 0.7)), W - 16);
-        const height = Math.min(Math.max(240, Number(g?.height) || H * 0.76), H - 16);
+        if (this.frame.classList.contains('is-maximized')) {
+            Object.assign(this.frame.style, { width: (W - 16) + 'px', height: (H - 16) + 'px', right: 'auto', bottom: 'auto' });
+            this._pos = { left: 8, top: 8 };
+            this._clampPosition();
+            return;
+        }
+        const width = Math.min(Math.max(360, Number(g?.width) || Math.min(1800, W - 32)), W - 16);
+        const height = Math.min(Math.max(240, Number(g?.height) || H * 0.9), H - 16);
         Object.assign(this.frame.style, { width: width + 'px', height: height + 'px', right: 'auto', bottom: 'auto' });
-        this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, H * 0.07) };
+        this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, (H - height) / 2) };
         this._clampPosition();
     }
+    /** Task1169: 画面いっぱい ⇔ 元の大きさ */
+    toggleMaximize() {
+        const on = !this.frame.classList.contains('is-maximized');
+        this.frame.classList.toggle('is-maximized', on);
+        const b = this.frame.querySelector('.ngw-max');
+        if (b) {
+            b.textContent = on ? '❐' : '□';
+            b.setAttribute('title', on ? '元の大きさに戻す' : '画面いっぱいにする（タイトルをダブルクリックでも）');
+        }
+        this._applyGeometry();
+        this._queuePaint();
+    }
     _rememberGeometry() {
+        if (this.frame.classList.contains('is-maximized')) {
+            return;
+        } // 画面いっぱいの時の大きさは覚えない
         const r = this.frame.getBoundingClientRect();
         if (!r.width || !r.height) {
             return;
@@ -2111,8 +2136,8 @@ class NgPanel {
 @media (prefers-reduced-motion: reduce){.zenzaNgPanelWindow.is-open{animation-duration:.01s;}}
 .zenzaNgPanelWindow .ngw-title{flex:none;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-bottom:1px solid rgba(255,255,255,.12);color:#ddd;font-size:12px;font-weight:bold;}
 .zenzaNgPanelWindow .ngw-handle{flex:1;cursor:move;user-select:none;}
-.zenzaNgPanelWindow .ngw-close{border:none;background:transparent;color:#ccc;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:3px;}
-.zenzaNgPanelWindow .ngw-close:hover{background:rgba(255,255,255,.12);color:#fff;}
+.zenzaNgPanelWindow .ngw-max,.zenzaNgPanelWindow .ngw-close{border:none;background:transparent;color:#ccc;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:3px;}
+.zenzaNgPanelWindow .ngw-max:hover,.zenzaNgPanelWindow .ngw-close:hover{background:rgba(255,255,255,.12);color:#fff;}
 .zenzaNgPanel{box-sizing:border-box;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:6px 8px 6px;font-size:12px;line-height:1.5;color:var(--zt-text,#ddd);position:relative;}
 .zenzaNgPanel .ngp-filters{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0;flex:none;}
 .zenzaNgPanel .ngp-num{width:4.5em;margin:0 2px;}

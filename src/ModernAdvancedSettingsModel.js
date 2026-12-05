@@ -309,10 +309,8 @@ class ModernAdvancedSettingsModel {
                 ['audio.autoAdjustMode', 'そろえ方', { ...select([['both', '上げ下げする（初期値）'], ['down', '下げるだけ（本家と同じ）'], ['up', '上げるだけ']]),
                         dependsOn: 'audio.autoAdjust',
                         description: '「下げるだけ」は本家の「音声の自動調整」と同じで、大きい動画だけ下げます。「上げるだけ」は小さい動画だけ上げます。上げられるのは新システム（HLS）で再生している時だけで、旧システムの動画は下げるだけになります。' }],
-                ['audio.targetLoudness', '目標の大きさ', { ...slider(-24, -9, 1), unit: 'LUFS', dependsOn: 'audio.autoAdjust',
-                        description: 'そろえる先の大きさです。初期値は -15 LUFS（本家と同じ）。数を大きく（0に近く）すると全体に大きく、小さくすると全体に小さくなります。' }],
-                ['audio.maxBoostDb', '上げる上限', { ...slider(0, 12, 1), unit: 'dB', dependsOn: 'audio.autoAdjust',
-                        description: '小さい動画を上げる時の最大量です。初期値は +6dB（約2倍）。上げている間は音割れを防ぐ仕組みを自動で通します。' }],
+                ['audio.targetLoudness', '目標の大きさ', { ...slider(-24, -5, 1), unit: 'LUFS', dependsOn: 'audio.autoAdjust',
+                        description: 'すべての動画をこの大きさにそろえます。LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です（-9 かなり大きい・-15 ふつう・-35 とても小さい）。初期値は -15 LUFS（本家と同じ）、-24〜-5 で選べます。全体に小さいと感じたら0に近づけ、うるさいと感じたら下げます。上げる量に上限はなく、目標まで上げます（測った値が壊れている時のため +40dB で止めます）。上げている間は音割れを防ぐ仕組みを通します。' }],
                 ['audio.manualBoost', '音量を手で上げる', { ...slider(1, 3, 0.05), unit: '倍',
                         description: '音量を100%より大きくします（1〜3倍、初期値1倍）。すべての動画に効き、ずっと保存されます。自動でそろえる設定とは別に掛かります。新システム（HLS）で再生している時だけ効きます。' }]
             ]),

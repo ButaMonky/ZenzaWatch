@@ -30,7 +30,7 @@ describe('Task1168 音量を自動でそろえる', () => {
   it('測った大きさと目標の差だけ上げ下げする（上限・そろえ方）', () => {
     const AA = loadAdjuster();
     const config = fakeConfig({'audio.autoAdjust': true, 'audio.autoAdjustMode': 'both',
-      'audio.targetLoudness': -15, 'audio.maxBoostDb': 6, 'audio.manualBoost': 1});
+      'audio.targetLoudness': -15, 'audio.manualBoost': 1});
     AA.initialize(config);
     // sm9（-6.5 LUFS）は 8.5dB 下げる
     AA.setContext({integratedLoudness: -6.5, loudness: 0.376});
@@ -38,11 +38,13 @@ describe('Task1168 音量を自動でそろえる', () => {
     // -18.9 LUFS は 3.9dB 上げる
     AA.setContext({integratedLoudness: -18.9, loudness: 1});
     assert.ok(Math.abs(db(AA.gain) - 3.9) < 0.01);
-    // -30 LUFS は上限 +6dB で止める
+    // Task1169: 上限は無い。-35.2 LUFS（sm47118982）は目標 -15 まで +20.2dB
+    AA.setContext({integratedLoudness: -35.2, loudness: 1});
+    assert.ok(Math.abs(db(AA.gain) - 20.2) < 0.01, String(db(AA.gain)));
+    // 測った値が壊れている時の安全装置：+40dB で止める
+    AA.setContext({integratedLoudness: -69, loudness: 1});
+    assert.ok(Math.abs(db(AA.gain) - 40) < 0.01);
     AA.setContext({integratedLoudness: -30, loudness: 1});
-    assert.ok(Math.abs(db(AA.gain) - 6) < 0.01);
-    config.set('audio.maxBoostDb', 12);
-    assert.ok(Math.abs(db(AA.gain) - 12) < 0.01);
     // 下げるだけ：上げない
     config.set('audio.autoAdjustMode', 'down');
     assert.strictEqual(AA.gain, 1);
@@ -51,6 +53,10 @@ describe('Task1168 音量を自動でそろえる', () => {
     // 上げるだけ：下げない
     config.set('audio.autoAdjustMode', 'up');
     assert.strictEqual(AA.gain, 1);
+    // 目標を -5 にすると -12.5 の動画は 7.5dB 上げる（Task1169 で -9 から広げた）
+    config.set('audio.targetLoudness', -5);
+    AA.setContext({integratedLoudness: -12.5, loudness: 0.75});
+    assert.ok(Math.abs(db(AA.gain) - 7.5) < 0.01);
     // 目標を -9 にすると -12.5 の動画は 3.5dB 上げる
     config.set('audio.targetLoudness', -9);
     AA.setContext({integratedLoudness: -12.5, loudness: 0.75});
@@ -59,7 +65,7 @@ describe('Task1168 音量を自動でそろえる', () => {
   it('測った大きさが無い時は本家の倍率（下げるだけ）、オフなら1、手で上げるは掛け算', () => {
     const AA = loadAdjuster();
     const config = fakeConfig({'audio.autoAdjust': true, 'audio.autoAdjustMode': 'both',
-      'audio.targetLoudness': -15, 'audio.maxBoostDb': 6, 'audio.manualBoost': 1});
+      'audio.targetLoudness': -15, 'audio.manualBoost': 1});
     AA.initialize(config);
     AA.setContext({loudness: 0.5});
     assert.strictEqual(AA.gain, 0.5);
@@ -78,12 +84,12 @@ describe('Task1168 音量を自動でそろえる', () => {
     assert.match(config, /'audio\.autoAdjust': true,/);
     assert.match(config, /'audio\.autoAdjustMode': 'both',/);
     assert.match(config, /'audio\.targetLoudness': -15,/);
-    assert.match(config, /'audio\.maxBoostDb': 6,/);
+    assert.ok(!config.includes("'audio.maxBoostDb'"), 'Task1169: 上げる上限の設定は無くした');
     assert.match(config, /'audio\.manualBoost': 1,/);
     assert.match(config, /'audio\.autoAdjustMode': \['both', 'down', 'up'\]/);
     assert.match(config, /key === 'audio\.manualBoost'\) \{/);
     const model = read('src/ModernAdvancedSettingsModel.js');
-    for (const key of ['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.maxBoostDb', 'audio.manualBoost']) {
+    for (const key of ['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.manualBoost']) {
       assert.ok(model.includes(`'${key}'`), key);
     }
     const panel = read('packages/components/src/element/SettingPanelElement.js');
@@ -107,7 +113,24 @@ describe('Task1168 音量を自動でそろえる', () => {
     const order = ['zwqm-audio', 'zwqm-quality', 'zwqm-server', 'zwqm-info'].map(c => s.indexOf(`class="zwqm-sec ${c}"`));
     assert.ok(order.every(i => i > 0), JSON.stringify(order));
     assert.deepStrictEqual([...order].sort((a, b) => a - b), order);
-    assert.match(s, /data-command="update-audio\.autoAdjustMode" data-param="up">上げるだけ</);
+    assert.match(s, /data-command="update-audio\.autoAdjustMode" data-param="up" title="[^"]+">上げるだけ</);
     assert.match(s, /\.videoServerTypeMenu:not\(\.is-domand-playing\) \.domandVideoQuality/);
+  });
+});
+
+describe('Task1169 音量のスライダー・百の印・NGパネルの大きさ', () => {
+  it('上げる仕組みを通している間も、音量を変えたら volumeChange を出す（スライダーが追いつく）', () => {
+    const s = read('src/NicoVideoPlayer.js');
+    assert.match(s, /if \(prev !== vol && Math\.abs\(this\._video\.volume - prevMedia\) < 0\.0001\) \{\s*this\.emit\('volumeChange', this\.volume, this\.muted\);/);
+  });
+  it('「百」は文字ではなく SVG のマスクで描く', () => {
+    const s = read('src/TagListView.js');
+    assert.match(s, /\.has-nicodic \.toggle::after \{\s*content: '';[\s\S]*?mask: url\("data:image\/svg\+xml,/);
+  });
+  it('NGパネルは初め画面のほぼ全体。前の版で覚えた大きさは使わない。画面いっぱいのボタン', () => {
+    const s = read('packages/ng-rules/src/NgPanel.ts');
+    assert.match(s, /prefs\.geometryVersion === 2 \? prefs\.geometry \|\| null : null/);
+    assert.match(s, /Math\.min\(1800, W - 32\)/);
+    assert.match(s, /class="ngw-max"/);
   });
 });

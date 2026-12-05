@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/RootDispatcher.ts",
   "runtime": "src/RootDispatcher.js",
-  "sourceSha256": "7e3ef33a9054d5b7c2fee3778519f5abe5bcd1cda945994655a2a2274b249726",
-  "runtimeSha256": "81340c2a011ce7a693778b5375cd835acfd94ca94b8dd7f15024687d2c22f25f"
+  "sourceSha256": "9f4afc5bbe1611ad8f6253e7544e618a13f6a441b66b34a77002e0d65b1726db",
+  "runtimeSha256": "381c59836984d99311fbede170ce5bcb7fba294bc3f822f6047f5d49954c53db"
 }

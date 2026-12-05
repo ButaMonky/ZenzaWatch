@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/SettingPanelElement.ts",
   "runtime": "packages/components/src/element/SettingPanelElement.js",
-  "sourceSha256": "c0653dee6b5cf3ec55326e04635697de39d319d58ab0f7a956113fddbe04726e",
-  "runtimeSha256": "e2ba043d0c98d7a9904164f86cfd65ccc1c35bf2dfc25ec5c358aa2d833ecfad"
+  "sourceSha256": "71e1271dcf70545597a30872c1d7cfeb777a563eb49f08525ccf711680ed2dae",
+  "runtimeSha256": "345cc53fddf6dbb56cd21194558b76cb852edf178f509dda42c487d6372dd34d"
 }

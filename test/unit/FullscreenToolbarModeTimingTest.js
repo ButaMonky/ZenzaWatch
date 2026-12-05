@@ -122,7 +122,8 @@ describe('Task310 toolbar display modes and idle timing', () => {
     const start = src.indexOf('class TagItemMenu');
     const inner = src.slice(start);
     assert(inner.includes("content: '？';"), 'unknown articles keep the question mark');
-    assert(/\.has-nicodic \.toggle::after\s*\{\s*content:\s*'百';/.test(inner));
+    // Task1169: 「百」は文字だとフォントの余白でずれて見えたので、SVG のマスクで描く（「？」は文字のまま）
+    assert(/\.has-nicodic \.toggle::after\s*\{\s*content:\s*'';[\s\S]*?mask: url\("data:image\/svg\+xml,/.test(inner));
     assert(inner.includes('font-size: 0.8em;'));
     assert(inner.includes('font-weight: bolder;'));
   });

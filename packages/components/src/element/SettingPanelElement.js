@@ -112,16 +112,9 @@ const { SettingPanelElement } = (() => {
           <label>
             目標
             <input type="number" .value=${conf['audio.targetLoudness']}
-              min="-24" max="-9" step="1"
+              min="-24" max="-5" step="1"
               data-setting-name="audio.targetLoudness" data-type="number">
             LUFS
-          </label>
-          <label>
-            上げる上限
-            <input type="number" .value=${conf['audio.maxBoostDb']}
-              min="0" max="12" step="1"
-              data-setting-name="audio.maxBoostDb" data-type="number">
-            dB
           </label>
         </div>
 

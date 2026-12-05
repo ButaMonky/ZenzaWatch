@@ -365,10 +365,9 @@ const RootDispatcher = (() => {
           if (['both', 'down', 'up'].includes(params)) { config.props['audio.autoAdjustMode'] = params; }
           break;
         case 'update-audio.targetLoudness':
-        case 'update-audio.maxBoostDb':
         case 'update-audio.manualBoost': {
           const key = command.replace(/^update-/, '');
-          const [lo, hi] = ({'audio.targetLoudness': [-24, -9], 'audio.maxBoostDb': [0, 12], 'audio.manualBoost': [1, 3]} as Record<string, [number, number]>)[key] || [0, 0];
+          const [lo, hi] = ({'audio.targetLoudness': [-24, -5], 'audio.manualBoost': [1, 3]} as Record<string, [number, number]>)[key] || [0, 0];
           const v = Number(params);
           if (isFinite(v)) { config.props[key] = Math.min(hi, Math.max(lo, v)); }
           break;

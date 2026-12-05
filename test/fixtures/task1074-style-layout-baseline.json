@@ -4,8 +4,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 31933,
-    "hash": "f1cdfbe5"
+    "len": 32177,
+    "hash": "94488772"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -363,8 +363,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 31933,
-    "hash": "f1cdfbe5"
+    "len": 32177,
+    "hash": "94488772"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -867,19 +867,19 @@
   "div.controlButtonInner|1103|775|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.controlButton.is-domand-playing.videoServerTypeMenu|1135|770|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|1147|770|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|1|visible|0px|0px|none|none",
-  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|1005|351|300|407|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
+  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|1005|372|300|386|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
   "div.triangle|1144|746|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
-  "section.zwqm-audio.zwqm-sec|1006|352|298|155|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "div.zwqm-head|1018|358|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "span.zwqm-title|1018|362|65|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
-  "button.zwqm-switch|1180|358|113|26|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|13px|400|1|hidden|1px|999px|none|none",
-  "div.zwqm-autoBody|1018|390|274|64|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "div.zwqm-chips.zwqm-mode|1018|390|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "button.zwqm-chip|1018|390|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
-  "button.zwqm-chip|1102|390|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
-  "button.selected.zwqm-chip|1186|390|92|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
-  "label.zwqm-row|1018|416|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
-  "label.zwqm-maxBoost.zwqm-row|1018|437|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "section.zwqm-audio.zwqm-sec|1006|373|298|134|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-head|1018|379|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|1018|383|82|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "span.zwqm-help|1086|384|14|14|inline-block|static|auto|rgb(255, 255, 255)|rgb(85, 85, 85)|11px|700|1|hidden|0px|50%|none|none",
+  "button.zwqm-switch|1180|379|113|26|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|13px|400|1|hidden|1px|999px|none|none",
+  "div.zwqm-autoBody|1018|411|274|43|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-chips.zwqm-mode|1018|411|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.zwqm-chip|1018|411|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.zwqm-chip|1102|411|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.selected.zwqm-chip|1186|411|92|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
+  "label.zwqm-row|1018|437|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "p.zwqm-note|1018|457|274|17|block|static|auto|rgb(204, 204, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "label.zwqm-row|1018|478|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "section.zwqm-quality.zwqm-sec|1006|507|298|91|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",
@@ -930,8 +930,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 31933,
-    "hash": "f1cdfbe5"
+    "len": 32177,
+    "hash": "94488772"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1289,8 +1289,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 31933,
-    "hash": "f1cdfbe5"
+    "len": 32177,
+    "hash": "94488772"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1793,19 +1793,19 @@
   "div.controlButtonInner|723|535|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.controlButton.is-domand-playing.videoServerTypeMenu|755|530|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|767|530|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|1|visible|0px|0px|none|none",
-  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|625|111|300|407|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
+  "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|625|132|300|386|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
   "div.triangle|764|506|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
-  "section.zwqm-audio.zwqm-sec|626|112|298|155|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "div.zwqm-head|638|118|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "span.zwqm-title|638|122|65|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
-  "button.zwqm-switch|800|118|113|26|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|13px|400|1|hidden|1px|999px|none|none",
-  "div.zwqm-autoBody|638|150|274|64|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "div.zwqm-chips.zwqm-mode|638|150|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
-  "button.zwqm-chip|638|150|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
-  "button.zwqm-chip|722|150|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
-  "button.selected.zwqm-chip|806|150|92|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
-  "label.zwqm-row|638|176|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
-  "label.zwqm-maxBoost.zwqm-row|638|197|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
+  "section.zwqm-audio.zwqm-sec|626|133|298|134|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-head|638|139|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "span.zwqm-title|638|143|82|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
+  "span.zwqm-help|706|144|14|14|inline-block|static|auto|rgb(255, 255, 255)|rgb(85, 85, 85)|11px|700|1|hidden|0px|50%|none|none",
+  "button.zwqm-switch|800|139|113|26|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|13px|400|1|hidden|1px|999px|none|none",
+  "div.zwqm-autoBody|638|171|274|43|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "div.zwqm-chips.zwqm-mode|638|171|274|22|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
+  "button.zwqm-chip|638|171|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.zwqm-chip|722|171|80|22|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|1px|999px|none|none",
+  "button.selected.zwqm-chip|806|171|92|22|block|static|auto|rgb(255, 255, 255)|rgb(59, 91, 219)|12px|400|1|hidden|1px|999px|none|none",
+  "label.zwqm-row|638|197|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "p.zwqm-note|638|217|274|17|block|static|auto|rgb(204, 204, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "label.zwqm-row|638|238|274|17|grid|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|12px|400|1|hidden|0px|0px|none|none",
   "section.zwqm-quality.zwqm-sec|626|267|298|91|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|1px|0px|none|none",

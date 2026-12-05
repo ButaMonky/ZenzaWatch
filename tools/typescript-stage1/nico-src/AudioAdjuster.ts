@@ -143,15 +143,15 @@ const AudioAdjuster = (() => {
  * 動画ごとに測った音の大きさ（integratedLoudness、LUFS）と目標（audio.targetLoudness、初期 -15 ＝本家と同じ）の差だけ上げ下げする。
  *   倍率 = 10^((目標 - 測った大きさ) / 20)
  * そろえ方（audio.autoAdjustMode）：down＝下げるだけ（本家と同じ）／up＝上げるだけ／both＝上げ下げする（初期）。
- * 上げる時は audio.maxBoostDb（初期 +6dB）までに止める。測った大きさが無い時（旧システムなど）は本家の倍率（下げるだけ）を使う。
+ * 上げる量に利用者向けの上限は無い（Task1169、利用者の判断）。測った値が壊れている時の安全装置として +40dB（約100倍）で止める。目標は -24〜-5 LUFS。測った大きさが無い時（旧システムなど）は本家の倍率（下げるだけ）を使う。
  */
 const loudnessGain = (context: Loose, props: Loose) => {
   const p = props || {};
   const mode = ['down', 'up', 'both'].includes(p['audio.autoAdjustMode']) ? p['audio.autoAdjustMode'] : 'both';
   const lufs = context && context.integratedLoudness;
   if (typeof lufs === 'number' && isFinite(lufs)) {
-    const target = Math.min(-9, Math.max(-24, Number(p['audio.targetLoudness'] ?? -15) || -15));
-    const maxDb = Math.min(12, Math.max(0, Number(p['audio.maxBoostDb'] ?? 6)));
+    const target = Math.min(-5, Math.max(-24, Number(p['audio.targetLoudness'] ?? -15) || -15));
+    const maxDb = 40; // 見えない安全装置（-55 LUFS のほぼ無音の動画でも目標 -15 まで届く量）
     let db = target - lufs;
     if (mode === 'down') { db = Math.min(0, db); }
     if (mode === 'up') { db = Math.max(0, db); }
@@ -168,7 +168,7 @@ AudioAdjuster.register({
   id: 'loudnessNormalize',
   label: '音量を自動でそろえる',
   configKey: 'audio.autoAdjust',
-  watchKeys: ['audio.autoAdjustMode', 'audio.targetLoudness', 'audio.maxBoostDb'],
+  watchKeys: ['audio.autoAdjustMode', 'audio.targetLoudness'],
   getGain: loudnessGain
 });
 /* Task1168: 「手で上げる」（audio.manualBoost、1〜3倍）。すべての動画に効く */

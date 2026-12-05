@@ -327,8 +327,7 @@ const Config = (() => {
         // （視聴JSONの音量倍率を、ユーザーが決めた音量に掛ける）
         'audio.autoAdjust': true, // Task1168: 初期値ON（以前はOFF）。動画ごとの音の大きさをそろえる
         'audio.autoAdjustMode': 'both', // Task1168: both=上げ下げする / down=下げるだけ（本家と同じ）/ up=上げるだけ
-        'audio.targetLoudness': -15, // Task1168: 目標の大きさ（LUFS、-24〜-9）
-        'audio.maxBoostDb': 6, // Task1168: 上げる上限（dB、0〜12）
+        'audio.targetLoudness': -15, // Task1168: 目標の大きさ（LUFS、-24〜-5。Task1169 で -9 から広げた）
         'audio.manualBoost': 1, // Task1168: 音量を手で上げる（1〜3倍、すべての動画に効く）
         // Task 080: 動画の最後に流れる「提供」画面（ニコニ広告・ギフトの支援者クレジット）
         // （packages/zenza/src/videoPlayer/SupporterCredit.js）
@@ -725,10 +724,7 @@ const Config = (() => {
                 return typeof value === 'boolean';
             }
             if (key === 'audio.targetLoudness') {
-                return Number.isFinite(value) && value >= -24 && value <= -9;
-            }
-            if (key === 'audio.maxBoostDb') {
-                return Number.isFinite(value) && value >= 0 && value <= 12;
+                return Number.isFinite(value) && value >= -24 && value <= -5;
             }
             if (key === 'audio.manualBoost') {
                 return Number.isFinite(value) && value >= 1 && value <= 3;

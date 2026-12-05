@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.529-task1168
+// @version        2.7.530-task1169
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-05 16:59Z cf495164
+// build: 2026-12-05 18:24Z f37ac9d0
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2088,7 +2088,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.maxBoostDb","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -3438,10 +3438,8 @@ class ModernAdvancedSettingsModel {
 								['audio.autoAdjustMode', 'そろえ方', { ...select([['both', '上げ下げする（初期値）'], ['down', '下げるだけ（本家と同じ）'], ['up', '上げるだけ']]),
 												dependsOn: 'audio.autoAdjust',
 												description: '「下げるだけ」は本家の「音声の自動調整」と同じで、大きい動画だけ下げます。「上げるだけ」は小さい動画だけ上げます。上げられるのは新システム（HLS）で再生している時だけで、旧システムの動画は下げるだけになります。' }],
-								['audio.targetLoudness', '目標の大きさ', { ...slider(-24, -9, 1), unit: 'LUFS', dependsOn: 'audio.autoAdjust',
-												description: 'そろえる先の大きさです。初期値は -15 LUFS（本家と同じ）。数を大きく（0に近く）すると全体に大きく、小さくすると全体に小さくなります。' }],
-								['audio.maxBoostDb', '上げる上限', { ...slider(0, 12, 1), unit: 'dB', dependsOn: 'audio.autoAdjust',
-												description: '小さい動画を上げる時の最大量です。初期値は +6dB（約2倍）。上げている間は音割れを防ぐ仕組みを自動で通します。' }],
+								['audio.targetLoudness', '目標の大きさ', { ...slider(-24, -5, 1), unit: 'LUFS', dependsOn: 'audio.autoAdjust',
+												description: 'すべての動画をこの大きさにそろえます。LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です（-9 かなり大きい・-15 ふつう・-35 とても小さい）。初期値は -15 LUFS（本家と同じ）、-24〜-5 で選べます。全体に小さいと感じたら0に近づけ、うるさいと感じたら下げます。上げる量に上限はなく、目標まで上げます（測った値が壊れている時のため +40dB で止めます）。上げている間は音割れを防ぐ仕組みを通します。' }],
 								['audio.manualBoost', '音量を手で上げる', { ...slider(1, 3, 0.05), unit: '倍',
 												description: '音量を100%より大きくします（1〜3倍、初期値1倍）。すべての動画に効き、ずっと保存されます。自動でそろえる設定とは別に掛かります。新システム（HLS）で再生している時だけ効きます。' }]
 						]),
@@ -14321,10 +14319,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.529-task1168';
+    var VER = '2.7.530-task1169';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-05 16:59Z cf495164';
+    var BUILD = '2026-12-05 18:24Z f37ac9d0';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -18634,8 +18632,7 @@ const Config = (() => {
 				'uaa.enable': true,
 				'audio.autoAdjust': true, // Task1168: 初期値ON（以前はOFF）。動画ごとの音の大きさをそろえる
 				'audio.autoAdjustMode': 'both', // Task1168: both=上げ下げする / down=下げるだけ（本家と同じ）/ up=上げるだけ
-				'audio.targetLoudness': -15, // Task1168: 目標の大きさ（LUFS、-24〜-9）
-				'audio.maxBoostDb': 6, // Task1168: 上げる上限（dB、0〜12）
+				'audio.targetLoudness': -15, // Task1168: 目標の大きさ（LUFS、-24〜-5。Task1169 で -9 から広げた）
 				'audio.manualBoost': 1, // Task1168: 音量を手で上げる（1〜3倍、すべての動画に効く）
 				'supporterCredit.enable': true, // 提供画面を表示する
 				'nicoadEnd.enable': true, // Task1038: 動画の最後にニコニ広告された動画を並べる
@@ -18955,10 +18952,7 @@ const Config = (() => {
 								return typeof value === 'boolean';
 						}
 						if (key === 'audio.targetLoudness') {
-								return Number.isFinite(value) && value >= -24 && value <= -9;
-						}
-						if (key === 'audio.maxBoostDb') {
-								return Number.isFinite(value) && value >= 0 && value <= 12;
+								return Number.isFinite(value) && value >= -24 && value <= -5;
 						}
 						if (key === 'audio.manualBoost') {
 								return Number.isFinite(value) && value >= 1 && value <= 3;
@@ -25204,16 +25198,9 @@ const { SettingPanelElement } = (() => {
 					<label>
 						目標
 						<input type="number" .value=${conf['audio.targetLoudness']}
-							min="-24" max="-9" step="1"
+							min="-24" max="-5" step="1"
 							data-setting-name="audio.targetLoudness" data-type="number">
 						LUFS
-					</label>
-					<label>
-						上げる上限
-						<input type="number" .value=${conf['audio.maxBoostDb']}
-							min="0" max="12" step="1"
-							data-setting-name="audio.maxBoostDb" data-type="number">
-						dB
 					</label>
 				</div>
 				<div class="control">
@@ -37747,15 +37734,15 @@ const AudioAdjuster = (() => {
 * 動画ごとに測った音の大きさ（integratedLoudness、LUFS）と目標（audio.targetLoudness、初期 -15 ＝本家と同じ）の差だけ上げ下げする。
 *   倍率 = 10^((目標 - 測った大きさ) / 20)
 * そろえ方（audio.autoAdjustMode）：down＝下げるだけ（本家と同じ）／up＝上げるだけ／both＝上げ下げする（初期）。
-* 上げる時は audio.maxBoostDb（初期 +6dB）までに止める。測った大きさが無い時（旧システムなど）は本家の倍率（下げるだけ）を使う。
+* 上げる量に利用者向けの上限は無い（Task1169、利用者の判断）。測った値が壊れている時の安全装置として +40dB（約100倍）で止める。目標は -24〜-5 LUFS。測った大きさが無い時（旧システムなど）は本家の倍率（下げるだけ）を使う。
 */
 const loudnessGain = (context, props) => {
 		const p = props || {};
 		const mode = ['down', 'up', 'both'].includes(p['audio.autoAdjustMode']) ? p['audio.autoAdjustMode'] : 'both';
 		const lufs = context && context.integratedLoudness;
 		if (typeof lufs === 'number' && isFinite(lufs)) {
-				const target = Math.min(-9, Math.max(-24, Number(p['audio.targetLoudness'] ?? -15) || -15));
-				const maxDb = Math.min(12, Math.max(0, Number(p['audio.maxBoostDb'] ?? 6)));
+				const target = Math.min(-5, Math.max(-24, Number(p['audio.targetLoudness'] ?? -15) || -15));
+				const maxDb = 40; // 見えない安全装置（-55 LUFS のほぼ無音の動画でも目標 -15 まで届く量）
 				let db = target - lufs;
 				if (mode === 'down') {
 						db = Math.min(0, db);
@@ -37776,7 +37763,7 @@ AudioAdjuster.register({
 		id: 'loudnessNormalize',
 		label: '音量を自動でそろえる',
 		configKey: 'audio.autoAdjust',
-		watchKeys: ['audio.autoAdjustMode', 'audio.targetLoudness', 'audio.maxBoostDb'],
+		watchKeys: ['audio.autoAdjustMode', 'audio.targetLoudness'],
 		getGain: loudnessGain
 });
 /* Task1168: 「手で上げる」（audio.manualBoost、1〜3倍）。すべての動画に効く */
@@ -42824,14 +42811,19 @@ class VideoPlayer extends Emitter {
 		*/
 		set volume(vol) {
 				vol = Math.max(Math.min(1, vol), 0);
+				const prev = this._userVolume;
+				const prevMedia = this._video.volume;
 				this._userVolume = vol;
 				this._applyVolume();
+				if (prev !== vol && Math.abs(this._video.volume - prevMedia) < 0.0001) {
+						this.emit('volumeChange', this.volume, this.muted);
+				}
 		}
 		get volume() {
 				return typeof this._userVolume === 'number' ? this._userVolume : Math.max(0, this._video.volume);
 		}
 		set audioGain(gain) {
-				const g = (typeof gain === 'number' && isFinite(gain) && gain > 0) ? Math.min(gain, 8) : 1;
+				const g = (typeof gain === 'number' && isFinite(gain) && gain > 0) ? Math.min(gain, 400) : 1;
 				if (this._audioGain === g) {
 						return;
 				}
@@ -42921,7 +42913,7 @@ class VideoPlayer extends Emitter {
 				let next;
 				if (booster?.ok) {
 						const g = boosting ? this.volume * gain : this.volume * Math.min(gain, 1);
-						booster.gain.gain.value = Math.max(0, Math.min(8, g));
+						booster.gain.gain.value = Math.max(0, Math.min(400, g));
 						next = 1;
 				}
 				else {
@@ -46061,7 +46053,6 @@ class VideoControlBar extends Emitter {
 				const fmtDb = (db) => (db >= 0 ? '+' : '−') + Math.abs(db).toFixed(1) + ' dB';
 				const outText = {
 						'audio.targetLoudness': v => `${v} LUFS`,
-						'audio.maxBoostDb': v => `+${v} dB`,
 						'audio.manualBoost': v => `${Math.round(v * 100)}%`
 				};
 				const updateAudioNote = (status) => {
@@ -46088,6 +46079,17 @@ class VideoControlBar extends Emitter {
 								parts.push('この動画：音の大きさの情報がありません');
 						}
 						note.textContent = parts.join('');
+						const mode = prop('audio.autoAdjustMode');
+						if (prop('audio.autoAdjust') && mode !== 'down' && typeof st.integratedLoudness === 'number') {
+								const need = Number(prop('audio.targetLoudness')) - st.integratedLoudness;
+								const short = need - (st.autoDb || 0);
+								if (need > 0.05 && short > 0.05) {
+										const cap = document.createElement('span');
+										cap.className = 'is-warn';
+										cap.textContent = `（安全のため +40 dB で止めています。目標まであと ${fmtDb(short)}）`;
+										note.append(cap);
+								}
+						}
 						if (st.wantsBoost && !st.boostActive) {
 								const warn = document.createElement('span');
 								warn.className = 'is-warn';
@@ -46103,7 +46105,6 @@ class VideoControlBar extends Emitter {
 								sw.setAttribute('aria-pressed', on ? 'true' : 'false');
 						}
 						menu.classList.toggle('is-autoOff', !on);
-						menu.classList.toggle('is-mode-down', mode === 'down');
 						markSelected('.zwqm-mode .zwqm-chip', mode);
 						for (const input of qa('input[data-zwqm-setting]')) {
 								const key = input.dataset.zwqmSetting;
@@ -46134,7 +46135,7 @@ class VideoControlBar extends Emitter {
 								input.title = '右クリック・ダブルクリックで100%に戻す';
 						}
 				}
-				['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.maxBoostDb', 'audio.manualBoost']
+				['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.manualBoost']
 						.forEach(key => config.onkey(key, updateAudio));
 				this.player.on?.('audioAdjustChange', (st) => updateAudioNote(st));
 				const videoQualityLabel = (type, info) => {
@@ -46148,6 +46149,15 @@ class VideoControlBar extends Emitter {
 				const audioLabel = (format) => {
 						const m = /audio-([a-z0-9]+)-(\d+)kbps/i.exec(String(format || ''));
 						return m ? `${String(m[1]).toUpperCase()} ${m[2]}kbps` : (format ? String(format) : '');
+				};
+				const INFO_TIPS = {
+						'解像度': '今流れている映像の縦横の画素数です。',
+						'画質': '選ばれている画質です。「自動」の時は回線に合わせて変わります。',
+						'方式': 'HLS（MSE）は細切れの映像を順に読む方式です。この時だけ音を100%より上げられます。',
+						'映像': '映像のデータ量（1秒あたり）です。大きいほどきれいですが、通信量も増えます。',
+						'音声': '音声のデータ量（1秒あたり）です。',
+						'音の大きさ': 'この動画の平均の音の大きさ（LUFS）です。0に近いほど大きい音で、-15 がふつうです。',
+						'今の上げ下げ': '実際に掛けている上げ下げの量（dB）です。+6dB で約2倍、+20dB で約10倍、-6dB で約半分。自動でそろえる量と、手で上げる量を合わせた値です。'
 				};
 				const updateInfo = () => {
 						const dl = q('[data-zwqm-info]');
@@ -46187,6 +46197,10 @@ class VideoControlBar extends Emitter {
 						dl.replaceChildren(...rows.flatMap(([k, v]) => {
 								const dt = document.createElement('dt');
 								dt.textContent = k;
+								const tip = INFO_TIPS[k];
+								if (tip) {
+										dt.title = tip;
+								}
 								const dd = document.createElement('dd');
 								dd.textContent = v;
 								return [dt, dd];
@@ -47812,7 +47826,10 @@ startup.add('VideoControlBar:style', () => {
 		display: flex; align-items: center; justify-content: space-between; gap: 8px;
 		margin-bottom: 6px;
 	}
-	.zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; }
+	.zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; cursor: help; }
+	.zwQualityMenu .zwqm-help { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; border-radius: 50%; font-size: 11px; background: var(--zt-surface-3, #555); vertical-align: 1px; }
+	.zwQualityMenu [title] { cursor: help; }
+	.zwQualityMenu button[title] { cursor: pointer; }
 	.zwQualityMenu button {
 		font: inherit; color: inherit; cursor: pointer;
 		border: 1px solid var(--zt-border, rgba(255,255,255,.28));
@@ -47840,7 +47857,6 @@ startup.add('VideoControlBar:style', () => {
 	}
 	.zwQualityMenu .zwqm-note .is-warn { color: var(--zt-warning-soft, #fc6); }
 	.zwQualityMenu.is-autoOff .zwqm-autoBody { opacity: .4; pointer-events: none; }
-	.zwQualityMenu.is-mode-down .zwqm-maxBoost { opacity: .4; pointer-events: none; }
 	.zwQualityMenu .currentVideoQuality {
 		color: var(--zt-info-soft, #ccf); font-size: 12px;
 	}
@@ -48230,20 +48246,19 @@ VideoControlBar.__tpl__ = (`
 							<div class="triangle"></div>
 							<section class="zwqm-sec zwqm-audio">
 								<div class="zwqm-head">
-									<span class="zwqm-title">音の大きさ</span>
+									<span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ&#10;・動画全体を通して「平均するとどれくらいうるさいか」を測った値です。&#10;・マイナスの数字で、0に近いほど大きい音です。&#10;　-9 … かなり大きい（音圧を上げた曲など）&#10;　-15 … ふつう（ニコニコの基準）&#10;　-24 … 小さい&#10;　-35 … とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;・+6dB で約2倍、+10dB で約3倍、+20dB で約10倍の大きさになります。-6dB なら約半分です。&#10;&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15、動画 -35 なら +20dB（約10倍）上げます。&#10;　　目標 -15、動画 -9 なら -6dB（約半分）に下げます。&#10;上げる量に上限はありません（測った値が壊れている時のため +40dB で止めます）。&#10;上げている間は、音が割れないように自動で抑える仕組みを通します。&#10;&#10;【使い方】&#10;・全体的に小さいと感じたら「目標」を0に近づける（-15 → -12 など）。&#10;・うるさいと感じたら「目標」を下げる（-15 → -18 など）。&#10;&#10;【注意】&#10;・平均を使うので、静かな時間が長く急に大きな音が出る動画（ホラー系など）は、全体が上がって大きな音の所も大きくなります。気になる時は「下げるだけ」にしてください。&#10;・音を上げられるのは新システム（HLS）で再生している時だけです。旧システムでは下げるだけになります。">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
 									<button type="button" class="zwqm-switch" data-command="toggle-audio.autoAdjust" aria-pressed="true" title="動画ごとの音の大きさをそろえる">自動でそろえる</button>
 								</div>
 								<div class="zwqm-autoBody">
 									<div class="zwqm-chips zwqm-mode" role="radiogroup" aria-label="そろえ方">
-										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down">下げるだけ</button>
-										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="up">上げるだけ</button>
-										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="both">上げ下げする</button>
+										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down" title="大きい動画だけ目標まで下げます。小さい動画は上げません。&#10;本家（ニコニコ）の「音声の自動調整」と同じ動きです。">下げるだけ</button>
+										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="up" title="小さい動画だけ目標まで上げます。大きい動画は下げません。">上げるだけ</button>
+										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="both" title="小さい動画は上げ、大きい動画は下げて、どれも目標の大きさにそろえます（初期値）。">上げ下げする</button>
 									</div>
-									<label class="zwqm-row"><span>目標</span><input type="range" min="-24" max="-9" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
-									<label class="zwqm-row zwqm-maxBoost"><span>上げる上限</span><input type="range" min="0" max="12" step="1" data-zwqm-setting="audio.maxBoostDb"><output data-zwqm-out="audio.maxBoostDb"></output></label>
+									<label class="zwqm-row" title="すべての動画をこの大きさ（LUFS）にそろえます。&#10;LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（初期値・ニコニコの基準）／ -24 小さい&#10;全体的に小さいと感じたら右へ（0に近づける）、うるさいと感じたら左へ。&#10;（「音の大きさ」の見出しにマウスを乗せると、詳しい説明が出ます）"><span>目標</span><input type="range" min="-24" max="-5" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
 								</div>
-								<p class="zwqm-note" data-zwqm-note></p>
-								<label class="zwqm-row"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>
+								<p class="zwqm-note" data-zwqm-note title="この動画の音の大きさ（LUFS）と、目標にそろえるために上げ下げしている量（dB）です。&#10;+6dB で約2倍、+20dB で約10倍、-6dB で約半分の大きさです。"></p>
+								<label class="zwqm-row" title="音量を100%より大きくします（最大300%）。&#10;すべての動画に効き、保存されます。自動でそろえた後に、さらにこの倍率を掛けます。&#10;100%＝そのまま、200%＝約+6dB、300%＝約+9.5dB。&#10;右クリック・ダブルクリックで100%に戻ります。新システム（HLS）の再生だけで効きます。"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>
 							</section>
 							<section class="zwqm-sec zwqm-quality">
 								<div class="zwqm-head"><span class="zwqm-title">画質</span><span class="currentVideoQuality"></span></div>
@@ -76206,7 +76221,7 @@ class NgPanel {
 						filter: { mode: 'all', query: '', rawOnly: false, nicoruMin: '', scoreMax: '', kind: '', user: '' },
 						follow: false, sort: Array.isArray(prefs.sort) && prefs.sort.length ? prefs.sort : [{ key: 'time', dir: 1 }],
 						cols: cols.includes('text') ? cols : NgPanelModel.DEFAULT_COLUMNS.slice(), widths: prefs.widths && typeof prefs.widths === 'object' ? prefs.widths : {},
-						geometry: prefs.geometry || null, selected: new Set(), anchor: null, scrollTop: 0,
+						geometry: prefs.geometryVersion === 2 ? prefs.geometry || null : null, selected: new Set(), anchor: null, scrollTop: 0,
 						builder: null, editPresetId: null, message: '', menu: null, openList: null
 				};
 				this.base = null;
@@ -76228,6 +76243,7 @@ class NgPanel {
 				frame.setAttribute('role', 'dialog');
 				frame.setAttribute('aria-label', 'NGモード');
 				frame.innerHTML = '<div class="ngw-title"><span class="ngw-handle" title="ここをつかんで動かせます">NGモード：コメントの表</span>' +
+						'<button type="button" class="ngw-max" title="画面いっぱいにする（タイトルをダブルクリックでも）">□</button>' +
 						'<button type="button" class="ngw-close" title="閉じる（Esc）">×</button></div>';
 				const root = this.root = doc.createElement('div');
 				root.className = 'zenzaNgPanel';
@@ -76250,6 +76266,8 @@ class NgPanel {
 						this._queuePaint();
 				}, true);
 				frame.querySelector('.ngw-close').addEventListener('click', () => this.close());
+				frame.querySelector('.ngw-max').addEventListener('click', () => this.toggleMaximize());
+				frame.querySelector('.ngw-handle').addEventListener('dblclick', () => this.toggleMaximize());
 				for (const name of ['click', 'dblclick', 'mousedown', 'mouseup', 'wheel', 'contextmenu', 'keyup', 'keypress']) {
 						frame.addEventListener(name, e => e.stopPropagation());
 				}
@@ -76294,7 +76312,7 @@ class NgPanel {
 				const st = this.state;
 				try {
 						window.localStorage.setItem(NgPanel.PREFS_KEY, JSON.stringify({ cols: st.cols, widths: st.widths, sort: st.sort,
-								sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry }));
+								sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry, geometryVersion: 2 }));
 				}
 				catch (_) { /* 保存できない環境では覚えない */ }
 		}
@@ -76310,13 +76328,33 @@ class NgPanel {
 		}
 		_applyGeometry() {
 				const g = this.state.geometry, W = window.innerWidth, H = window.innerHeight;
-				const width = Math.min(Math.max(360, Number(g?.width) || Math.min(1180, W * 0.7)), W - 16);
-				const height = Math.min(Math.max(240, Number(g?.height) || H * 0.76), H - 16);
+				if (this.frame.classList.contains('is-maximized')) {
+						Object.assign(this.frame.style, { width: (W - 16) + 'px', height: (H - 16) + 'px', right: 'auto', bottom: 'auto' });
+						this._pos = { left: 8, top: 8 };
+						this._clampPosition();
+						return;
+				}
+				const width = Math.min(Math.max(360, Number(g?.width) || Math.min(1800, W - 32)), W - 16);
+				const height = Math.min(Math.max(240, Number(g?.height) || H * 0.9), H - 16);
 				Object.assign(this.frame.style, { width: width + 'px', height: height + 'px', right: 'auto', bottom: 'auto' });
-				this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, H * 0.07) };
+				this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, (H - height) / 2) };
 				this._clampPosition();
 		}
+		toggleMaximize() {
+				const on = !this.frame.classList.contains('is-maximized');
+				this.frame.classList.toggle('is-maximized', on);
+				const b = this.frame.querySelector('.ngw-max');
+				if (b) {
+						b.textContent = on ? '❐' : '□';
+						b.setAttribute('title', on ? '元の大きさに戻す' : '画面いっぱいにする（タイトルをダブルクリックでも）');
+				}
+				this._applyGeometry();
+				this._queuePaint();
+		}
 		_rememberGeometry() {
+				if (this.frame.classList.contains('is-maximized')) {
+						return;
+				} // 画面いっぱいの時の大きさは覚えない
 				const r = this.frame.getBoundingClientRect();
 				if (!r.width || !r.height) {
 						return;
@@ -77502,8 +77540,8 @@ class NgPanel {
 @media (prefers-reduced-motion: reduce){.zenzaNgPanelWindow.is-open{animation-duration:.01s;}}
 .zenzaNgPanelWindow .ngw-title{flex:none;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-bottom:1px solid rgba(255,255,255,.12);color:#ddd;font-size:12px;font-weight:bold;}
 .zenzaNgPanelWindow .ngw-handle{flex:1;cursor:move;user-select:none;}
-.zenzaNgPanelWindow .ngw-close{border:none;background:transparent;color:#ccc;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:3px;}
-.zenzaNgPanelWindow .ngw-close:hover{background:rgba(255,255,255,.12);color:#fff;}
+.zenzaNgPanelWindow .ngw-max,.zenzaNgPanelWindow .ngw-close{border:none;background:transparent;color:#ccc;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:3px;}
+.zenzaNgPanelWindow .ngw-max:hover,.zenzaNgPanelWindow .ngw-close:hover{background:rgba(255,255,255,.12);color:#fff;}
 .zenzaNgPanel{box-sizing:border-box;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:6px 8px 6px;font-size:12px;line-height:1.5;color:var(--zt-text,#ddd);position:relative;}
 .zenzaNgPanel .ngp-filters{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0;flex:none;}
 .zenzaNgPanel .ngp-num{width:4.5em;margin:0 2px;}
@@ -82830,10 +82868,9 @@ const RootDispatcher = (() => {
 										}
 										break;
 								case 'update-audio.targetLoudness':
-								case 'update-audio.maxBoostDb':
 								case 'update-audio.manualBoost': {
 										const key = command.replace(/^update-/, '');
-										const [lo, hi] = { 'audio.targetLoudness': [-24, -9], 'audio.maxBoostDb': [0, 12], 'audio.manualBoost': [1, 3] }[key] || [0, 0];
+										const [lo, hi] = { 'audio.targetLoudness': [-24, -5], 'audio.manualBoost': [1, 3] }[key] || [0, 0];
 										const v = Number(params);
 										if (isFinite(v)) {
 												config.props[key] = Math.min(hi, Math.max(lo, v));
@@ -84842,9 +84879,15 @@ class TagItemMenu extends HTMLElement {
 					font-size: 0.8em;
 					font-weight: bolder;
 				}
-				/* Keep the existing font and styling, changing only the article-present glyph. */
+				/* Keep the existing font and styling, changing only the article-present glyph.
+					Task1169: 「百」は文字だと、フォント（Windows の游ゴシック・メイリオ等）の上下の余白の違いで
+					四角の中で上下・左右にずれて見えた。図形（SVG）で描いて、どの環境でも四角の真ん中に置く。 */
 				.has-nicodic .toggle::after {
-					content: '百';
+					content: '';
+					inset: 2px;
+					background: currentColor;
+					-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2.4' width='12' height='1.7'/%3E%3Cpath d='M7.4 4.1h1.9L8.3 5.9H6.6z'/%3E%3Cpath d='M3.6 5.9h8.8v8.2H3.6zM5.3 7.5v1.9h5.4V7.5zM5.3 11v1.5h5.4V11z' fill-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
+					mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2.4' width='12' height='1.7'/%3E%3Cpath d='M7.4 4.1h1.9L8.3 5.9H6.6z'/%3E%3Cpath d='M3.6 5.9h8.8v8.2H3.6zM5.3 7.5v1.9h5.4V7.5zM5.3 11v1.5h5.4V11z' fill-rule='evenodd'/%3E%3C/svg%3E") center / contain no-repeat;
 				}
 				/* Task1157: ロックされたタグは四角を黄色で縁取る（Task1152 は見えない予備の画像に付けていて、効いていなかった）。
 					Task1164: 太すぎたので、四角の大きさは変えずに一番外側の1pxだけを黄色にする（外へはみ出さない） */
@@ -101604,7 +101647,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.529-task1168",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.530-task1169",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

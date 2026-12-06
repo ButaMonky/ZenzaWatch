@@ -431,8 +431,29 @@ class NicoVideoPlayerDialogView extends Emitter {
         this.addClass('is-mouseMoving');
         this._isMouseMoving = true;
     }
+    /**
+     * Task1172: 操作バーのメニュー（「画」など）を開いている、またはマウスを乗せている間は、
+     * マウスが止まっても「動いていない」扱いにしない（印を外さない）。
+     * 外すと、全画面ではシークバーと一緒にメニューが消え、通常の画面でも印の付け外しで
+     * ブラウザの白い説明（title）がすぐ消えてしまっていた。
+     */
+    _isControlMenuActive() {
+        const root = this._$playerContainer?.[0];
+        if (!root) {
+            return false;
+        }
+        try {
+            return !!root.querySelector('.videoControlBar :is(.zenzaSubMenu:hover, .zenzaSubMenu.show, .controlButton:focus-within > .zenzaSubMenu)');
+        }
+        catch (_) {
+            return false;
+        }
+    }
     _onMouseMoveEnd() {
         if (!this._isMouseMoving) {
+            return;
+        }
+        if (this._isControlMenuActive()) {
             return;
         }
         this.removeClass('is-mouseMoving');
@@ -452,6 +473,11 @@ class NicoVideoPlayerDialogView extends Emitter {
         this._hoverUiTimer = setTimeout(() => this._clearHoverUiActive(), 1000);
     }
     _clearHoverUiActive() {
+        if (this._isHoverUiActive && this._isControlMenuActive()) {
+            clearTimeout(this._hoverUiTimer);
+            this._hoverUiTimer = setTimeout(() => this._clearHoverUiActive(), 1000);
+            return;
+        }
         clearTimeout(this._hoverUiTimer);
         this._hoverUiTimer = undefined;
         if (this._isHoverUiActive) {
@@ -510,6 +536,10 @@ class NicoVideoPlayerDialogView extends Emitter {
     }
     _onControlBarIdle() {
         if (!this._isControlBarActive) {
+            return;
+        }
+        if (this._isControlMenuActive()) {
+            this._scheduleControlBarIdle();
             return;
         }
         this.removeClass('is-controlBarActive');

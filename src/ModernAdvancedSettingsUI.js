@@ -499,7 +499,7 @@ class ModernAdvancedSettingsUI {
             '<div class="zw-modern-footer">',
             '<span class="zw-modern-dirty" data-zw-dirty>保存済み</span>',
             // Task1130: 安全モード（このタブの間だけ、すべての設定を既定値で動かす）
-            '<button class="zw-modern-plainbtn" type="button" data-zw-safe-mode title="保存した設定は消さずに、このタブの間だけすべて初期設定で動かします。不具合が設定によるものかを切り分けられます。">安全モードで開き直す</button>',
+            '<button class="zw-modern-plainbtn" type="button" data-zw-safe-mode title="保存した設定を一時的に使わず、このタブの間だけすべて初期設定で動かします。&#10;シークバーが効かない・コメントが出ないなどの時に、自分の設定のせいか ZenzaWatch の不具合かを確かめられます。&#10;・安全モードで直る → 設定のどれかが原因&#10;・安全モードでも起きる → ZenzaWatch の不具合の可能性が高い（報告してください）&#10;保存した設定は消えません。安全モード中に変えた設定は保存されません。">安全モードで開き直す</button>',
             '<button class="zw-modern-plainbtn" type="button" data-zw-cancel>キャンセル</button>',
             '<button class="zw-modern-primary" type="button" data-zw-save>変更を保存</button>',
             '</div>'

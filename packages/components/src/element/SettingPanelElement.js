@@ -637,6 +637,8 @@ const { SettingPanelElement } = (() => {
           .settings-navigation {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
           .settings-navigation .setting-note {flex-basis:100%;margin:0;}
           .settings-navigation button {background:#303c51;color:#edf4ff;border:1px solid #53627b;border-radius:6px;padding:7px 10px;font:inherit;}
+          /* Task1172: 安全モードのボタン（説明はブラウザの白い説明 title） */
+          .settings-navigation .safe-mode-button {border-color:#8a7a3c;cursor:help;}
           label {
             display: block;
             margin: 5px;
@@ -708,6 +710,12 @@ const { SettingPanelElement } = (() => {
         <div class="settings-navigation">
           <strong>設定</strong>
           <button type="button" class="command" data-command="openAdvancedSettings">上級者設定を開く</button>
+          <!-- Task1172: 不具合が設定によるものかを確かめる安全モード（上級者設定の下にもある）。マウスを乗せると説明が出る -->
+          <span class="safe-mode-wrap">
+            <button type="button" class="command safe-mode-button" data-command="toggleSafeMode"
+              title="【安全モードとは】&#10;保存してある設定を一時的に使わず、すべて初期設定（入れたばかりの状態）で ZenzaWatch を動かします。&#10;&#10;■ こんな時に使ってください&#10;「シークバーが効かない」「コメントが出ない」「ボタンが反応しない」など、おかしな動きが起きた時に、それが自分の設定によるものか、ZenzaWatch 自体の不具合かを確かめられます。&#10;・安全モードで直る → 設定のどれかが原因です。上級者設定で最近変えた項目を戻してみてください。&#10;・安全モードでも起きる → ZenzaWatch 自体の不具合の可能性が高いです。報告してもらえると助かります（通知の履歴の「修復レポート」に、安全モードで試したことが書かれます）。&#10;&#10;■ 安心して試せます&#10;・保存した設定は消えません。&#10;・このタブの間だけ有効です。タブを閉じるか「安全モードを解除」で元に戻ります。&#10;・安全モード中に変えた設定は保存されません。&#10;・押すとページを読み込み直します（再生中の動画は止まります）。">${SettingPanelElement.safeModeActive() ? '安全モードを解除' : '安全モード（不具合の切り分け）'}</button>
+            
+          </span>
           <button type="button" class="command" data-command="toggleHLSDebug">HLS設定を開く</button>
           <p class="setting-note">コメント増量・ここまで見た・しおり・ABリピート・通知履歴などの詳細設定も上級者設定にあります。</p>
         </div>
@@ -781,7 +789,40 @@ const { SettingPanelElement } = (() => {
                 this.requestRender();
             }
         }
+        /** Task1172: 安全モード中か（sessionStorage の ZenzaWatchSafeMode。Task1130 と同じ） */
+        static safeModeActive() {
+            try {
+                return window.sessionStorage.getItem('ZenzaWatchSafeMode') === '1';
+            }
+            catch (_) {
+                return false;
+            }
+        }
+        _toggleSafeMode() {
+            const active = SettingPanelElement.safeModeActive();
+            if (!active && !window.confirm('安全モードで開き直します。\n\nこのタブの間だけ、保存した設定を使わずにすべて初期設定で動きます。' +
+                '不具合が安全モードで直るなら、設定のどれかが原因です。\n\n保存した設定は消えません。安全モード中に変えた設定は保存されません。')) {
+                return;
+            }
+            try {
+                if (active) {
+                    window.sessionStorage.removeItem('ZenzaWatchSafeMode');
+                }
+                else {
+                    window.sessionStorage.setItem('ZenzaWatchSafeMode', '1');
+                }
+            }
+            catch (_) {
+                return;
+            }
+            window.location.reload();
+        }
         onCommand(e) {
+            if (e.detail?.command === 'toggleSafeMode') {
+                e.stopPropagation?.();
+                this._toggleSafeMode();
+                return;
+            }
             if (['toggle-screenFilterPanel', 'openAdvancedSettings', 'toggleHLSDebug'].includes(e.detail?.command)) {
                 this.close();
                 return; // The original command continues to its existing player/root owner.

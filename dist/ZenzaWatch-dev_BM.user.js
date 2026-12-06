@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.532-task1171
+// @version        2.7.533-task1172
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-06 06:03Z 7885ea49
+// build: 2026-12-06 06:42Z 1ffa5ebd
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -3390,17 +3390,17 @@ class ModernAdvancedSettingsModel {
 										}],
 						]),
 						...group('再生・音声', '再生動作', [
-								['autoPlay', '動画を自動再生'],
-								['autoPlay:ginza', '公式の動画ページで自動再生'],
-								['autoPlay:others', '外部サイトで自動再生'],
-								['enableResume', '前回の再生位置を利用'],
-								['loop', '動画をループ再生'],
-								['autoPauseCommentInput', 'コメント入力中に動画を一時停止'],
-								['playbackRate', '再生速度', { type: 'number' }],
+								['autoPlay', '動画を自動再生', { description: '動画を開いた時に、自動で再生を始めます。オフにすると、開いた後に再生ボタンを押すまで止まったままです。下の「公式の動画ページで」「外部サイトで」は、場所ごとに分けて決めたい時に使います。' }],
+								['autoPlay:ginza', '公式の動画ページで自動再生', { description: 'ニコニコの動画ページ（www.nicovideo.jp/watch/…）を直接開いて、ZenzaWatch が代わりに再生する時だけの自動再生です。' }],
+								['autoPlay:others', '外部サイトで自動再生', { description: 'ニコニコ以外のサイト（ブログパーツなど）から ZenzaWatch で開いた時の自動再生です。' }],
+								['enableResume', '前回の再生位置を利用', { description: '前に途中まで見た動画を開いた時、続きの位置から再生します（ニコニコに保存されている「前回の再生位置」を使います）。最初から見たい時はオフにしてください。' }],
+								['loop', '動画をループ再生', { description: '動画が最後まで行ったら、最初に戻って繰り返し再生します。プレイリストの連続再生より優先されます（次の動画へは進みません）。' }],
+								['autoPauseCommentInput', 'コメント入力中に動画を一時停止', { description: 'コメントの入力欄に文字を入れ始めると動画を一時停止し、送信するか入力欄から離れると再生に戻します。入力欄の下の「入力時に一時停止」と同じ設定です。' }],
+								['playbackRate', '再生速度', { description: '動画の再生速度です（1が通常の速さ）。操作バーの「x1」の所でも変えられます。速くすると流れるコメントも同じ割合で速くなります。', type: 'number' }],
 								['playbackRate.respectExternal', '拡張機能による再生速度の変更を受け入れる', {
 												description: '初期値ON。Video Speed Controller のような拡張機能が再生速度を変えたとき、その速度をそのまま使い、上の「再生速度」の表示とコメントの流れる速さもその速度に合わせます。OFFにすると、拡張機能が変えてもZenza側の設定値へ戻します（従来の動作）。'
 										}],
-								['enableSingleton', '複数のプレイヤーを同時起動しない']
+								['enableSingleton', '複数のプレイヤーを同時起動しない', { description: 'ZenzaWatch のプレイヤーを1つだけにします。オンの時に別のタブで動画を開くと、すでに開いているプレイヤー（最後に使ったタブ）で再生します。タブごとに別々に見たい時はオフにしてください。' }]
 						]),
 						...group('再生・音声', 'ここまで見た・しおり・ABリピート', [
 								['resume.recordEnabled', '再生位置を自動で記録', {
@@ -3418,8 +3418,8 @@ class ModernAdvancedSettingsModel {
 								['bookmark.showScenePreviews', 'シーンプレビューを表示', {
 												description: '既定ON。保存位置や区間の場面画像を表示します。OFFではこのパネルからの場面画像の読み込みを止めます。シーンサーチには影響しません。'
 										}],
-								['bookmark.thumbnailWidth', '保存一覧の動画サムネイルの幅', { ...slider(64, 160, 8), unit: 'px' }],
-								['bookmark.titleFontSize', '保存一覧の動画タイトルの文字サイズ', { ...slider(11, 18, 1), unit: 'px' }],
+								['bookmark.thumbnailWidth', '保存一覧の動画サムネイルの幅', { description: '「ここまで見た」「しおり」の保存一覧に出る、動画のサムネイル画像の横幅（ピクセル）です。', ...slider(64, 160, 8), unit: 'px' }],
+								['bookmark.titleFontSize', '保存一覧の動画タイトルの文字サイズ', { description: '「ここまで見た」「しおり」の保存一覧に出る、動画タイトルの文字の大きさ（ピクセル）です。', ...slider(11, 18, 1), unit: 'px' }],
 								['bookmark.titleLines', '保存一覧を閉じているときのタイトル行数', {
 												...select([[1, '1行'], [2, '2行'], [3, '3行']]),
 												description: '長いタイトルは省略します。動画の項目を開くと全タイトルを表示します。'
@@ -3429,8 +3429,8 @@ class ModernAdvancedSettingsModel {
 										}]
 						]),
 						...group('再生・音声', '音量', [
-								['volume', '動画の音量', slider(0, 1)],
-								['mute', '動画をミュート']
+								['volume', '動画の音量', { ...slider(0, 1), description: '動画の音量です（0〜1）。操作バーの音量のつまみ、マウスホイールなどで変えた値もここに保存されます。100%より大きくしたい時は「画」メニューの「手で上げる」を使ってください。' }],
+								['mute', '動画をミュート', { description: '音を消します。音量の値はそのまま残るので、オフに戻すと元の音量で鳴ります。' }]
 						]),
 						...group('再生・音声', '音量を自動でそろえる', [
 								['audio.autoAdjust', '音量を自動でそろえる', { type: 'boolean',
@@ -3453,16 +3453,16 @@ class ModernAdvancedSettingsModel {
 										}]
 						]),
 						...group('再生・音声', '動画の取得', [
-								['forceEconomy', 'エコノミー画質で取得'],
+								['forceEconomy', 'エコノミー画質で取得', { description: '画質を落とした「エコノミー」の映像で再生します。回線が細い時や通信量を減らしたい時に使います。画質の選択より優先されます。' }],
 								['autoDisableNew', '旧配信方式の画質を優先', { description: '旧配信方式を利用できる動画で、画質が良いと判定された場合に優先します。新配信方式のみの動画には作用しません。' }],
-								['dmcVideoQuality', '旧配信方式の優先画質', select([
-												['auto', '自動'], ['veryhigh', '最高'], ['high', '高'],
-												['mid', '中'], ['low', '低']
-										])],
-								['domandVideoQuality', '新配信方式の優先画質', select([
-												['auto', '自動'], ['1080p', '1080p'], ['720p', '720p'],
-												['480p', '480p'], ['360p', '360p'], ['144p', '144p']
-										])]
+								['dmcVideoQuality', '旧配信方式の優先画質', { ...select([
+														['auto', '自動'], ['veryhigh', '最高'], ['high', '高'],
+														['mid', '中'], ['low', '低']
+												]), description: '旧システム（古い配信方式）で再生する時に、最初に選ぶ画質です。「自動」は回線の速さに合わせて選びます。「画」メニューの画質のボタンと同じ設定です。' }],
+								['domandVideoQuality', '新配信方式の優先画質', { ...select([
+														['auto', '自動'], ['1080p', '1080p'], ['720p', '720p'],
+														['480p', '480p'], ['360p', '360p'], ['144p', '144p']
+												]), description: '新システム（今のふつうの配信方式、HLS）で再生する時に、最初に選ぶ画質です。「自動」は回線の速さに合わせて選びます。「画」メニューの画質のボタンと同じ設定です。' }]
 						]),
 						...group('再生・音声', '公式プレイヤー連携', [
 								['officialLaunch.button', '公式プレイヤーに「Zen」ボタンを表示', { type: 'boolean',
@@ -3489,28 +3489,28 @@ class ModernAdvancedSettingsModel {
 												description: '視聴ページで ZenzaWatch を閉じた時に、公式プレイヤーで同じ位置から再生を続けます。初期値OFF。' }]
 						]),
 						...group('画面・映像', '画面フィルター', [
-								['screenFilter.showDescriptions', '画面フィルターの説明を表示'],
-								['screenFilter.showAdjustments', '画面フィルターの調整欄を表示'],
+								['screenFilter.showDescriptions', '画面フィルターの説明を表示', { description: '画面フィルターのパネルで、それぞれの項目の下に説明文を出します。慣れて邪魔になったらオフにしてください。' }],
+								['screenFilter.showAdjustments', '画面フィルターの調整欄を表示', { description: '画面フィルターのパネルに、明るさ・コントラストなどの細かい調整のつまみを出します。オフにすると、用意された見た目（プリセット）を選ぶだけの簡単な表示になります。' }],
 								['screenFilter.renderQuality', '追加エフェクトの描画品質', {
 												...select([['normal', '通常（元の解像度）'], ['light', '軽量（最大480p・30fps）']]),
 												description: '軽量は追加エフェクトを縮小した映像へ適用します。画質と動きの滑らかさを抑えて処理量を制限します。スクリーンショットには影響しません。'
 										}],
-								['screenFilter.changedOnly', '変更した項目だけ表示'],
-								['screenFilter.splitPosition', '左右比較の境界位置', { ...slider(0, 100, 1), unit: '%' }],
+								['screenFilter.changedOnly', '変更した項目だけ表示', { description: '画面フィルターのパネルで、初期値から変えた項目だけを表示します。何を変えたか確かめたい時に便利です。' }],
+								['screenFilter.splitPosition', '左右比較の境界位置', { description: '画面フィルターの「左右比較」で、フィルターあり・なしを分ける境い目の位置です（左端0〜右端100%）。パネルで境い目を動かすと、この値も変わります。', ...slider(0, 100, 1), unit: '%' }],
 								['screenFilter.presetOrder', 'プリセットの並び順', { type: 'screen-preset-order',
 												description: '標準プリセットと保存したプリセットをそれぞれ並べ替えます。よく使うものは「先頭へ」で上に置けます。変更は下部の保存で確定します。' }],
-								['screenFilter.flipH', '左右反転'],
-								['screenFilter.flipV', '上下反転'],
-								['screenFilter.applyToScreenshot', 'スクリーンショットにも映像フィルターを適用'],
-								['screenFilter.applyToCommentPip', 'コメント付きPiPにも映像フィルターを適用']
+								['screenFilter.flipH', '左右反転', { description: '映像を左右反転して表示します（鏡に映したように）。ダンスの振り付けを覚える時などに使えます。コメントは反転しません。' }],
+								['screenFilter.flipV', '上下反転', { description: '映像を上下反転して表示します。コメントは反転しません。' }],
+								['screenFilter.applyToScreenshot', 'スクリーンショットにも映像フィルターを適用', { description: 'スクリーンショットを撮る時に、画面フィルター（明るさ・色・反転など）をかけた見た目で保存します。オフにすると元の映像のまま保存します。' }],
+								['screenFilter.applyToCommentPip', 'コメント付きPiPにも映像フィルターを適用', { description: 'コメント付きのピクチャーインピクチャー（小さな別窓）にも、画面フィルターをかけます。' }]
 						]),
 						...group('画面・映像', '表示モード', [
-								['screenMode', '通常の画面モード', screenModes],
-								['screenMode:ginza', '公式動画ページの画面モード', screenModes],
-								['screenMode:others', '外部サイトの画面モード', screenModes]
+								['screenMode', '通常の画面モード', { ...screenModes, description: 'プレイヤーを開いた時の画面の大きさ（小・通常・大・ワイド など）です。下の「公式動画ページの」「外部サイトの」で、場所ごとに分けて決められます。' }],
+								['screenMode:ginza', '公式動画ページの画面モード', { ...screenModes, description: 'ニコニコの動画ページを直接開いて、ZenzaWatch が代わりに再生する時だけの画面モードです。' }],
+								['screenMode:others', '外部サイトの画面モード', { ...screenModes, description: 'ニコニコ以外のサイトから ZenzaWatch で開いた時の画面モードです。' }]
 						]),
 						...group('画面・映像', '小画面モード', [
-								['smallModeAspectLock', '小モードで縦横比を固定'],
+								['smallModeAspectLock', '小モードで縦横比を固定', { description: '「小」の画面モードで、窓の大きさを変える時に動画の縦横の比率を保ちます。オフにすると自由な形にでき、余った所は黒くなります。' }],
 								['controlBar.showOnPause.small', '一時停止時に操作バーを表示', {
 												description: '既定ON。「小」モードでは一時停止時に操作バーを表示します。動画や下コメントを隠したくない場合はOFFにできます。マウス操作による表示は維持します。'
 										}],
@@ -3520,11 +3520,11 @@ class ModernAdvancedSettingsModel {
 										}]
 						]),
 						...group('画面・映像', '全画面モード', [
-								['autoFullScreen', '自動でフルスクリーン'],
-								['fullscreenControlBarMode', '全画面での操作バー', select([
-												['auto', '自動'], ['always-show', '常に表示'],
-												['always-hide', '常に隠す']
-										])],
+								['autoFullScreen', '自動でフルスクリーン', { description: '動画を開いた時に、自動で全画面表示にします。ブラウザの決まりで、ページを開いた直後など操作の直後でない時は全画面にできないことがあります。' }],
+								['fullscreenControlBarMode', '全画面での操作バー', { ...select([
+														['auto', '自動'], ['always-show', '常に表示'],
+														['always-hide', '常に隠す']
+												]), description: '全画面の時の操作バー（シークバーなど）の出し方です。「自動」はマウスを動かすと出て、しばらく動かさないと隠れます。「常に表示」「常に隠す」も選べます。' }],
 								['controlBar.showOnPause.fullscreen', '一時停止時に操作バーを表示', {
 												description: '既定OFF。全画面・ワイド・3Dで一時停止しただけでは操作バーを表示しません。マウス操作は従来どおり可能です。操作バーの「常に表示／常に隠す」を優先します。'
 										}],
@@ -3558,10 +3558,10 @@ class ModernAdvancedSettingsModel {
 										}]
 						]),
 						...group('画面・映像', 'プレイヤーの操作表示', [
-								['enableHeatMap', 'ヒートマップを表示'],
-								['enableStoryboard', 'シークバーのサムネイルを表示'],
-								['enableStoryboardBar', 'シーンサーチバーを表示'],
-								['menuScale', '操作メニューの拡大率', { type: 'number' }],
+								['enableHeatMap', 'ヒートマップを表示', { description: 'シークバーに、コメントが多い所ほど濃くなる色の帯（ヒートマップ）を出します。盛り上がっている場面が一目で分かります。' }],
+								['enableStoryboard', 'シークバーのサムネイルを表示', { description: 'シークバーにマウスを乗せた時に、その位置の場面の小さな画像（サムネイル）を出します。' }],
+								['enableStoryboardBar', 'シーンサーチバーを表示', { description: 'シークバーの下に、動画の場面の画像を横に並べた帯（シーンサーチバー）を出します。帯を出している間は、帯を滑らかに動かすために少し多く処理します。' }],
+								['menuScale', '操作メニューの拡大率', { description: 'プレイヤーの操作バー・メニュー・ボタンの大きさの倍率です。大きな画面や高解像度の画面で小さく見える時は大きくしてください。', type: 'number' }],
 								['videoInfo.ownerVideoKindsStyle', '投稿者の ▶ の横の「動画のみ・ショートのみ」ボタン', { ...select([
 														['row', '名前の下の段の中央に「動画」「ショート」（既定）'], ['stack', '右に小さく縦2段'], ['square', '右に四角いアイコン2つ'], ['shape', '右に横長・縦長の形'],
 														['below', '▶ の真下に丸いアイコン'], ['off', '出さない（▶ だけ）']
@@ -3581,12 +3581,10 @@ class ModernAdvancedSettingsModel {
 										}]
 						]),
 						...group('画面・映像', 'シーンサーチ', [
-								['sceneSearch.presentation.normal', '通常表示のシーンサーチ', {
-												...select([['follow', 'シーク位置に追従'], ['fixed', '位置を固定'], ['legacy', '従来表示']])
-										}],
-								['sceneSearch.presentation.fullscreen', '全画面のシーンサーチ', {
-												...select([['follow', 'シーク位置に追従'], ['fixed', '位置を固定'], ['legacy', '従来表示']])
-										}],
+								['sceneSearch.presentation.normal', '通常表示のシーンサーチ', { description: '通常の画面（全画面でない時）で、シーンサーチ（場面の画像の一覧）をどの形で出すかです。',
+												...select([['follow', 'シーク位置に追従'], ['fixed', '位置を固定'], ['legacy', '従来表示']]) }],
+								['sceneSearch.presentation.fullscreen', '全画面のシーンサーチ', { description: '全画面の時に、シーンサーチ（場面の画像の一覧）をどの形で出すかです。',
+												...select([['follow', 'シーク位置に追従'], ['fixed', '位置を固定'], ['legacy', '従来表示']]) }],
 								['sceneSearch.layout.normal', '旧形式の通常表示', { hidden: true,
 												...select([
 														['00', '00 旧式表示（検証中）'],
@@ -3645,16 +3643,15 @@ class ModernAdvancedSettingsModel {
 								['enableCommentPreview', 'コメントプレビューを開いた状態にする', {
 												description: 'コメントボタンによる一覧の開閉と共通です。追従・固定は画像の隣に一覧を表示し、従来表示は切り替えます。上の許可スイッチがOFFの間は閉じた状態になります。'
 										}],
-								['sceneSearch.controlsReveal', '追加ボタンの開き方', { hidden: true,
+								['sceneSearch.controlsReveal', '追加ボタンの開き方', { description: 'シーンサーチの追加ボタン（並べ替え・拡大など）を、いつ出すかです。マウスを乗せた時に出すか、いつも出しておくかを選べます。', hidden: true,
 												...select([
 														['hover-focus', 'マウスを乗せるかフォーカスで開く'],
 														['click', 'クリックで開く'], ['always', '常に表示']
 												]) }],
-								['sceneSearch.animation', 'UIのアニメーション', {
+								['sceneSearch.animation', 'UIのアニメーション', { description: 'シーンサーチを開く・閉じる時などの動き（アニメーション）を付けるかです。動きが苦手な時や、パソコンが重い時はオフにしてください。',
 												...select([
 														['off', '無効（動きなし）'], ['subtle', '控えめ（推奨）'], ['full', '通常']
-												])
-										}],
+												]) }],
 								['sceneSearch.idleHideSeconds', 'プレビューを自動で隠すまでの時間', {
 												...slider(0, 30, 0.5), unit: '秒',
 												description: 'シークバー上にマウスを置き続けたとき、同じプレビューを表示する時間です。画像とコメント一覧で共通です。既定2秒。0秒にすると自動非表示を無効化します。ピン固定・ドラッグ・ボタン操作中は隠しません。'
@@ -3688,7 +3685,7 @@ class ModernAdvancedSettingsModel {
 						]),
 						...(typeof UiVisibilityRegistry === 'undefined' ? [] : UiVisibilityRegistry.descriptors()),
 						...group('コメント表示', '表示・配置', [
-								['showComment', 'コメントを表示'],
+								['showComment', 'コメントを表示', { description: '動画の上に流れるコメントを表示します。操作バーのコメントのボタンや、ショートカットでも切り替えられます。' }],
 								['backComment', 'コメントを画面全体に流す', {
 												description: '全画面・ワイド表示時に、動画を縮小せず画面全体へコメントを重ねます。通常表示では従来どおりです。'
 										}],
@@ -3706,25 +3703,25 @@ class ModernAdvancedSettingsModel {
 												dependsOn: 'commentLayer.motionFrameRate', dependsOnValue: 'adaptive',
 												description: '「密度に合わせる」でコメントが集中したときの更新頻度です。動きの滑らかさを優先するなら60 fps、位置を変える回数を抑えたいなら15または30 fpsを選びます。同時に表示する件数は「同時表示するコメント数」で調整できます。'
 										}],
-								['commentLayerOpacity', 'コメントの透明度', slider(0, 1)],
-								['commentLayer.easyCommentOpacity', 'かんたんコメントの透明度', slider(0, 1)],
-								['commentLayer.aiCommentOpacity', 'AIコメントの透明度', slider(0, 1)],
+								['commentLayerOpacity', 'コメントの透明度', { ...slider(0, 1), description: '流れるコメント全体の不透明度です（1でくっきり、小さくするほど透けて映像が見やすくなります）。' }],
+								['commentLayer.easyCommentOpacity', 'かんたんコメントの透明度', { ...slider(0, 1), description: '「かんたんコメント」（定型文をボタンで送るコメント）だけの不透明度です。上の「コメントの透明度」に、さらに掛け合わせます。' }],
+								['commentLayer.aiCommentOpacity', 'AIコメントの透明度', { ...slider(0, 1), description: 'AIが作ったコメントだけの不透明度です。上の「コメントの透明度」に、さらに掛け合わせます。' }],
 								['commentLayer.mineBorder', '自分のコメントに枠を付ける', { type: 'boolean',
 												description: 'オンにすると、自分が書いたコメントを黄色い枠で囲んで流します（初期値）。オフにすると枠を付けず、ほかのコメントと同じ見た目で流します。' }],
 								['commentLayer.nicoruBorder', 'ニコったコメントに枠を付ける', { type: 'boolean',
 												description: 'オンにすると、自分がニコったコメントを橙の枠で囲んで流します（初期値）。オフにすると枠を付けません。' }]
 						]),
 						...group('コメント表示', 'コメント一覧', [
-								['enableCommentPanel', 'コメント一覧を表示'],
-								['enableCommentPanelAutoScroll', 'コメント一覧を自動スクロール'],
+								['enableCommentPanel', 'コメント一覧を表示', { description: 'プレイヤーの右側に「コメント」タブ（コメントの一覧）を出します。オフにすると、タブごと隠れます。' }],
+								['enableCommentPanelAutoScroll', 'コメント一覧を自動スクロール', { description: 'コメント一覧を、再生している位置に合わせて自動でスクロールします。一覧を自分で動かして読みたい時はオフにしてください。' }],
 								['commentPanel.nicoruStyle', 'ニコるボタンの見た目', { ...select([
 														['dark', '公式ダークモード風（既定）'], ['light', '公式ライトモード風'], ['legacy', '旧式（以前のZenzaWatch）']
 												]), description: 'コメント一覧のニコるボタンの色と動きです。どれでもニコった後にもう一度押すとニコるを取り消せます。' }]
 						]),
 						...group('コメント表示', '文字・装飾', [
-								['commentLanguage', 'コメントの言語', select([
-												['ja-jp', '日本語'], ['en-us', '英語（米国）'], ['zh-tw', '中国語（繁体字）']
-										])],
+								['commentLanguage', 'コメントの言語', { ...select([
+														['ja-jp', '日本語'], ['en-us', '英語（米国）'], ['zh-tw', '中国語（繁体字）']
+												]), description: '読み込むコメントの言語です（日本語・英語・中国語など）。その言語のコメントが無い動画では、ニコニコの既定の言語で読み込み、この設定もその言語に合わせます。' }],
 								['baseFontFamily', 'コメントのフォント', {
 												type: 'font-picker',
 												description: '候補にないフォントは「その他（自由入力）」を選んで入力できます。使用できないフォントは代替フォントで表示されます。',
@@ -3743,11 +3740,11 @@ class ModernAdvancedSettingsModel {
 												...slider(0.5, 2, 0.1), unit: '倍',
 												description: '0.5〜2.0倍、0.1倍刻み。1.0倍が標準の大きさです。'
 										}],
-								['baseFontBolder', 'コメント文字を太くする'],
-								['cssFontWeight', '文字の太さ', select([
-												['normal', '標準'], ['500', '少し太め'], ['600', 'やや太め'],
-												['bold', '太字'], ['800', 'かなり太い'], ['900', '最も太い']
-										])],
+								['baseFontBolder', 'コメント文字を太くする', { description: 'コメントの文字を太くします。太さは下の「文字の太さ」で決めます。' }],
+								['cssFontWeight', '文字の太さ', { ...select([
+														['normal', '標準'], ['500', '少し太め'], ['600', 'やや太め'],
+														['bold', '太字'], ['800', 'かなり太い'], ['900', '最も太い']
+												]), description: '「コメント文字を太くする」がオンの時の文字の太さです。数字が大きいほど太くなります（使っているフォントによっては差が出ないことがあります）。' }],
 								['commentLayer.textShadowType', '文字の影の形式', {
 												...select([
 														['', '標準（軽い）'], ['shadow-type2', '輪郭を強調'],
@@ -3762,18 +3759,18 @@ class ModernAdvancedSettingsModel {
 										}]
 						]),
 						...group('NG・表示対象', 'NG条件', [
-								['enableFilter', 'NGフィルターを有効化'],
-								['wordFilter', 'NGワード一覧', { type: 'textarea' }],
-								['wordRegFilter', 'NGワード（正規表現）', { type: 'text' }],
+								['enableFilter', 'NGフィルターを有効化', { description: 'NGワード・NGユーザー・NGコマンドなどで、コメントを隠す仕組み全体のオン／オフです。オフにすると、すべてのコメントが出ます（設定した中身は消えません）。' }],
+								['wordFilter', 'NGワード一覧', { description: '隠したいコメントの言葉を1行に1つずつ書きます。その言葉を含むコメントが隠れます（英字の大文字・小文字は区別しません。全角と半角は別の文字として扱います）。投稿者コメントは隠しません。', type: 'textarea' }],
+								['wordRegFilter', 'NGワード（正規表現）', { description: '隠したいコメントを、正規表現（言葉のパターンの書き方）で書きます。1行に1つです。例：^w+$ で「wだけのコメント」を隠します。重すぎる書き方は安全のため使われません。', type: 'text' }],
 								['wordRegFilterFlags', '正規表現の適用オプション', { type: 'regex-flags',
 												description: 'i は大文字・小文字を区別しない設定です。通常は初期値の i をおすすめします。m は ^ と $ を改行ごとの先頭・末尾に、s は「.」に改行も含め、u はUnicodeの文字単位を扱います。' }],
-								['userIdFilter', 'NGユーザーID一覧', { type: 'textarea' }],
+								['userIdFilter', 'NGユーザーID一覧', { description: '隠したい投稿者のIDを1行に1つずつ書きます。コメント一覧の「NGuser」ボタンで追加したIDもここに入ります。', type: 'textarea' }],
 								['userIdWhitelist', 'NGホワイトユーザーID一覧', { type: 'textarea',
 												description: '1行に1つ記入したユーザーのコメントは、NGワード・NGユーザー・NG共有・複合NGに関係なく表示します。字幕や解説のコメントをしてくれる人の登録に使えます。コメント一覧の「White」からも登録できます。' }],
 								['commandFilter', 'NGコマンド一覧', { type: 'textarea',
 												description: 'コマンドとはコメントの色・大きさ・表示位置などの指定です。1行に1つ記入すると、その文字列を含むコマンドのコメントがNGになります。現在はNGワードなどとの「いずれかに一致」で判定します（AND条件ではありません）。' }],
-								['removeNgMatchedUser', 'NGに一致する投稿者のコメントを全除外'],
-								['sharedNgLevel', 'NG共有の強度', sharedNg]
+								['removeNgMatchedUser', 'NGに一致する投稿者のコメントを全除外', { description: 'NGワードなどに一度でも当てはまったコメントを書いた人の、その動画のほかのコメントもすべて隠します。荒らしをまとめて消したい時に使います（NGホワイトユーザーは除きます）。' }],
+								['sharedNgLevel', 'NG共有の強度', { ...sharedNg, description: 'ニコニコの「NG共有」（みんなが通報したコメントの点数）で、どのくらい厳しく隠すかです。「強」ほど多くのコメントを隠します。' }]
 						]),
 						...group('NG・表示対象', '複合NGルール（上級者向け）', [
 								['ngComposite.rules', '複合NG・置換ルール', { type: 'composite-ng',
@@ -3785,21 +3782,21 @@ class ModernAdvancedSettingsModel {
 										}]
 						]),
 						...group('NG・表示対象', 'コメント種別', [
-								['filter.fork0', '通常コメントを表示'],
-								['filter.fork1', '投稿者コメントを表示'],
-								['filter.fork2', 'かんたんコメントを表示'],
-								['filter.fork3', '追加コメント種別を表示'],
-								['filter.defaultThread', '通常スレッド'],
-								['filter.ownerThread', '投稿者スレッド'],
-								['filter.communityThread', 'コミュニティスレッド'],
-								['filter.nicosThread', 'ニコスクリプトのスレッド'],
-								['filter.easyThread', 'かんたんコメントのスレッド'],
-								['filter.aiThread', 'AIコメントのスレッド'],
-								['filter.extraDefaultThread', '追加の通常スレッド'],
-								['filter.extraOwnerThread', '追加の投稿者スレッド'],
-								['filter.extraCommunityThread', '追加のコミュニティスレッド'],
-								['filter.extraNicosThread', '追加のニコスクリプトスレッド'],
-								['filter.extraEasyThread', '追加のかんたんコメントスレッド']
+								['filter.fork0', '通常コメントを表示', { description: 'ふつうの人が書いたコメント（一般のコメント）を表示します。オフにすると、ほとんどのコメントが出なくなります。' }],
+								['filter.fork1', '投稿者コメントを表示', { description: '動画を投稿した人が付けたコメント（投稿者コメント。字幕や説明など）を表示します。' }],
+								['filter.fork2', 'かんたんコメントを表示', { description: '「かんたんコメント」（定型文をボタンで送るコメント）を表示します。' }],
+								['filter.fork3', '追加コメント種別を表示', { description: 'AIが作ったコメントなど、そのほかの種類のコメントを表示します。' }],
+								['filter.defaultThread', '通常スレッド', { description: 'ふつうのコメントの束（default）を表示します。オフにすると、一般のコメントのほとんどが出なくなります。' }],
+								['filter.ownerThread', '投稿者スレッド', { description: '投稿者コメントの束（owner）を表示します。' }],
+								['filter.communityThread', 'コミュニティスレッド', { description: 'チャンネルのメンバー向けなどのコメントの束（community）を表示します。' }],
+								['filter.nicosThread', 'ニコスクリプトのスレッド', { description: 'ニコスクリプト（投稿者がコメントで動画を動かす仕組み）の束（nicos）を表示します。' }],
+								['filter.easyThread', 'かんたんコメントのスレッド', { description: 'かんたんコメントの束（easy）を表示します。' }],
+								['filter.aiThread', 'AIコメントのスレッド', { description: 'AIが作ったコメントの束を表示します。' }],
+								['filter.extraDefaultThread', '追加の通常スレッド', { description: 'ニコニコのコメントの取得結果に「extra-default」という名前で入ってくる束です。一部の動画（チャンネル動画など）で、ふつうとは別に配られるコメントです。普段はそのままで大丈夫です。' }],
+								['filter.extraOwnerThread', '追加の投稿者スレッド', { description: 'ニコニコのコメントの取得結果に「extra-owner」という名前で入ってくる、別に配られる投稿者コメントの束です。普段はそのままで大丈夫です。' }],
+								['filter.extraCommunityThread', '追加のコミュニティスレッド', { description: 'ニコニコのコメントの取得結果に「extra-community」という名前で入ってくる、別に配られるメンバー向けなどのコメントの束です。普段はそのままで大丈夫です。' }],
+								['filter.extraNicosThread', '追加のニコスクリプトスレッド', { description: 'ニコニコのコメントの取得結果に「extra-nicos」という名前で入ってくる、別に配られるニコスクリプトの束です。普段はそのままで大丈夫です。' }],
+								['filter.extraEasyThread', '追加のかんたんコメントスレッド', { description: 'ニコニコのコメントの取得結果に「extra-easy」という名前で入ってくる、別に配られるかんたんコメントの束です。普段はそのままで大丈夫です。' }]
 						]),
 						...group('プレイリスト・検索', 'プレイリスト', [
 								['playlist.maxItems', '連続再生で増えるプレイリストの保持上限', {
@@ -3810,9 +3807,9 @@ class ModernAdvancedSettingsModel {
 												})),
 												description: '1000～10000件を1000件刻みで選択します。初期値は3000件です。連続再生などで1件ずつ増える際の保持件数で、再生中の動画は残します。検索・マイリスト・シリーズ・投稿動画から取得した一覧は、設定値より多くても最大10000件まで保持します。複数の一覧を追加して10000件を超えると、既存動画を優先して余剰分を追加しません。設定を下げるだけでは現在の動画を削除しません。8000～10000件は高負荷になり得ます。動画が多いほど表示・並べ替え・保存が遅くなり、ブラウザの保存容量不足時は再読み込み後に復元できる件数が減るため、大きな一覧は書き出しも併用してください。'
 										}],
-								['playlistLoop', 'プレイリストをループ'],
-								['continueNextPage', '再生中の動画をページ移動後も再開'],
-								['enableAdDecoration', 'プレイリストで動画の装飾枠を表示'],
+								['playlistLoop', 'プレイリストをループ', { description: 'プレイリストの最後の動画が終わったら、最初の動画に戻って続けます。' }],
+								['continueNextPage', '再生中の動画をページ移動後も再開', { description: '動画を見ている途中で別のページへ移った時、移った先のページで同じ動画を同じ位置から続けて再生します。' }],
+								['enableAdDecoration', '関連動画で広告の装飾枠を表示', { description: '関連動画の一覧で、ニコニ広告されている動画に色の付いた枠（装飾枠）を付けます。' }],
 								['playlist.addWatchedVideo', '再生した動画をプレイリストに入れる', {
 												description: 'オンにすると、開いた動画をプレイリストに入れます（今まで通り）。オフにすると、見ただけではプレイリストに入りません。マイリストやシリーズを読み込んだ時・「プレイリストに追加」を押した時は、オフでも入ります。初期値はオンです。'
 										}],
@@ -3970,11 +3967,11 @@ class ModernAdvancedSettingsModel {
 								['overrideWatchLink:allowPropagation', '動画リンクのクリックを他のスクリプトにも伝える', {
 												hidden: true, description: 'クリック伝播は自動で管理します。'
 										}],
-								['overrideWatchLink:others', '外部サイトの動画リンクをZenzaWatchで開く', { hidden: true }],
-								['enablePushState', 'ブラウザの履歴への反映を利用'],
+								['overrideWatchLink:others', '外部サイトの動画リンクをZenzaWatchで開く', { description: 'ニコニコ以外のサイト（ブログなど）にある動画へのリンクを押した時、ニコニコのページへ移らずに ZenzaWatch で開きます。', hidden: true }],
+								['enablePushState', 'ブラウザの履歴への反映を利用', { description: '動画を開いた時に、ブラウザのアドレス欄と履歴をその動画のページにします。ブラウザの「戻る」で前の動画やページに戻れます。' }],
 								['historyExtension.enable', '旧：視聴履歴の拡張機能に記録させる', { hidden: true, description: 'Task1046 の旧設定です。「外部連携」の各項目に置き換わりました。' }],
-								['allowOtherDomain', '外部サイトの連携を許可'],
-								['loadLinkedChannelVideo', 'チャンネル動画のリンクを取得']
+								['allowOtherDomain', '外部サイトの連携を許可', { description: 'ニコニコ以外のサイトでも、ZenzaWatch がニコニコの情報（動画の情報・コメントなど）を読みに行くことを許します。オフにすると、外部サイトでは ZenzaWatch で再生できないことがあります。' }],
+								['loadLinkedChannelVideo', 'チャンネル動画のリンクを取得', { description: '有料のアニメ（チャンネル動画）で、見る権利が無い時に、ニコニコが結び付けている無料の動画（第1話など）が見つかれば、そちらの情報を読みます。' }]
 						]),
 						...group('外部連携', 'ブラウザ拡張機能', [
 								['extensionIntegration.enable', '外部のブラウザ拡張機能との連携を使う', { dependsOn: 'enablePushState',
@@ -3986,10 +3983,10 @@ class ModernAdvancedSettingsModel {
 												descriptionDetails: 'ニコつべSaver は、URL が動画のページになったときに、そのページから題名・投稿者・ジャンル・タグ・サムネイル・長さを読み取って記録します。検索ページなどにはこれらの部品が無いため、以前は ZenzaWatch で見た動画が記録されませんでした。\nONのとき、URL を書き換えている約3秒の間だけ、公式の視聴ページと同じ名前の部品を見えない形でページに置きます。その間はタブの題名も「動画の題名 - ニコニコ動画」になります（ニコつべSaver が題名をこの形で読み取るため）。ジャンルが無い動画は「未設定」として渡します。\n対応を確認したバージョン：ニコつべSaver 4.1（2026年11月）。\n参考：「ニコ動アーカイブ」は URL の書き換えだけで記録されるため、この設定は不要です（ただし拡張機能側の制限で、ショート動画は記録されず、5秒以内に次の動画へ進むと前の動画が記録されません）。' }]
 						]),
 						...group('マウス・タッチ', 'マウス', [
-								['enableTogglePlayOnClick', '動画クリックで再生・停止']
+								['enableTogglePlayOnClick', '動画クリックで再生・停止', { description: '動画の画面をクリックすると、再生と一時停止を切り替えます。オフにすると、画面をクリックしても再生・一時停止は切り替わりません。' }]
 						]),
 						...group('マウス・タッチ', 'タッチ', [
-								['touch.enable', 'タッチジェスチャーを有効化']
+								['touch.enable', 'タッチジェスチャーを有効化', { description: 'タッチパネル（スマートフォン・タブレットなど）で、指を何本か使う操作を使えるようにします。2本指で左右になぞると再生位置の移動、2本指で上下になぞると再生速度を上げ下げ、3本指で左右にはらうと次・前の動画、2〜5本指で軽くたたくと、それぞれに決めた操作をします。1本指の操作（タップ・スクロール）はそのままです。' }]
 						])
 				];
 		}
@@ -5098,7 +5095,7 @@ class ModernAdvancedSettingsUI {
 						'</div>',
 						'<div class="zw-modern-footer">',
 						'<span class="zw-modern-dirty" data-zw-dirty>保存済み</span>',
-						'<button class="zw-modern-plainbtn" type="button" data-zw-safe-mode title="保存した設定は消さずに、このタブの間だけすべて初期設定で動かします。不具合が設定によるものかを切り分けられます。">安全モードで開き直す</button>',
+						'<button class="zw-modern-plainbtn" type="button" data-zw-safe-mode title="保存した設定を一時的に使わず、このタブの間だけすべて初期設定で動かします。&#10;シークバーが効かない・コメントが出ないなどの時に、自分の設定のせいか ZenzaWatch の不具合かを確かめられます。&#10;・安全モードで直る → 設定のどれかが原因&#10;・安全モードでも起きる → ZenzaWatch の不具合の可能性が高い（報告してください）&#10;保存した設定は消えません。安全モード中に変えた設定は保存されません。">安全モードで開き直す</button>',
 						'<button class="zw-modern-plainbtn" type="button" data-zw-cancel>キャンセル</button>',
 						'<button class="zw-modern-primary" type="button" data-zw-save>変更を保存</button>',
 						'</div>'
@@ -14319,10 +14316,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.532-task1171';
+    var VER = '2.7.533-task1172';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-06 06:03Z 7885ea49';
+    var BUILD = '2026-12-06 06:42Z 1ffa5ebd';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -25883,6 +25880,8 @@ const { SettingPanelElement } = (() => {
 					.settings-navigation {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
 					.settings-navigation .setting-note {flex-basis:100%;margin:0;}
 					.settings-navigation button {background:#303c51;color:#edf4ff;border:1px solid #53627b;border-radius:6px;padding:7px 10px;font:inherit;}
+					/* Task1172: 安全モードのボタン（説明はブラウザの白い説明 title） */
+					.settings-navigation .safe-mode-button {border-color:#8a7a3c;cursor:help;}
 					label {
 						display: block;
 						margin: 5px;
@@ -25950,6 +25949,11 @@ const { SettingPanelElement } = (() => {
 				<div class="settings-navigation">
 					<strong>設定</strong>
 					<button type="button" class="command" data-command="openAdvancedSettings">上級者設定を開く</button>
+					<!-- Task1172: 不具合が設定によるものかを確かめる安全モード（上級者設定の下にもある）。マウスを乗せると説明が出る -->
+					<span class="safe-mode-wrap">
+						<button type="button" class="command safe-mode-button" data-command="toggleSafeMode"
+							title="【安全モードとは】&#10;保存してある設定を一時的に使わず、すべて初期設定（入れたばかりの状態）で ZenzaWatch を動かします。&#10;&#10;■ こんな時に使ってください&#10;「シークバーが効かない」「コメントが出ない」「ボタンが反応しない」など、おかしな動きが起きた時に、それが自分の設定によるものか、ZenzaWatch 自体の不具合かを確かめられます。&#10;・安全モードで直る → 設定のどれかが原因です。上級者設定で最近変えた項目を戻してみてください。&#10;・安全モードでも起きる → ZenzaWatch 自体の不具合の可能性が高いです。報告してもらえると助かります（通知の履歴の「修復レポート」に、安全モードで試したことが書かれます）。&#10;&#10;■ 安心して試せます&#10;・保存した設定は消えません。&#10;・このタブの間だけ有効です。タブを閉じるか「安全モードを解除」で元に戻ります。&#10;・安全モード中に変えた設定は保存されません。&#10;・押すとページを読み込み直します（再生中の動画は止まります）。">${SettingPanelElement.safeModeActive() ? '安全モードを解除' : '安全モード（不具合の切り分け）'}</button>
+					</span>
 					<button type="button" class="command" data-command="toggleHLSDebug">HLS設定を開く</button>
 					<p class="setting-note">コメント増量・ここまで見た・しおり・ABリピート・通知履歴などの詳細設定も上級者設定にあります。</p>
 				</div>
@@ -26022,7 +26026,39 @@ const { SettingPanelElement } = (() => {
 								this.requestRender();
 						}
 				}
+				static safeModeActive() {
+						try {
+								return window.sessionStorage.getItem('ZenzaWatchSafeMode') === '1';
+						}
+						catch (_) {
+								return false;
+						}
+				}
+				_toggleSafeMode() {
+						const active = SettingPanelElement.safeModeActive();
+						if (!active && !window.confirm('安全モードで開き直します。\n\nこのタブの間だけ、保存した設定を使わずにすべて初期設定で動きます。' +
+								'不具合が安全モードで直るなら、設定のどれかが原因です。\n\n保存した設定は消えません。安全モード中に変えた設定は保存されません。')) {
+								return;
+						}
+						try {
+								if (active) {
+										window.sessionStorage.removeItem('ZenzaWatchSafeMode');
+								}
+								else {
+										window.sessionStorage.setItem('ZenzaWatchSafeMode', '1');
+								}
+						}
+						catch (_) {
+								return;
+						}
+						window.location.reload();
+				}
 				onCommand(e) {
+						if (e.detail?.command === 'toggleSafeMode') {
+								e.stopPropagation?.();
+								this._toggleSafeMode();
+								return;
+						}
 						if (['toggle-screenFilterPanel', 'openAdvancedSettings', 'toggleHLSDebug'].includes(e.detail?.command)) {
 								this.close();
 								return; // The original command continues to its existing player/root owner.
@@ -44755,7 +44791,6 @@ class VideoControlBar extends Emitter {
 				const q = (sel) => menu.querySelector(sel);
 				const qa = (sel) => Array.from(menu.querySelectorAll(sel));
 				const prop = (key) => config.props[key];
-				this._initQualityMenuTips(menu);
 				const markSelected = (selector, value) => {
 						qa(selector).forEach(el => {
 								const on = el.dataset.param === String(value);
@@ -44913,7 +44948,7 @@ class VideoControlBar extends Emitter {
 								dt.textContent = k;
 								const tip = INFO_TIPS[k];
 								if (tip) {
-										dt.dataset.zwqmTip = tip;
+										dt.title = tip;
 								}
 								const dd = document.createElement('dd');
 								dd.textContent = v;
@@ -44974,59 +45009,6 @@ class VideoControlBar extends Emitter {
 				$button.addClass('is-domand-playing');
 				updateInfo();
 				this.player.on('videoServerType', onVideoServerType);
-		}
-		_initQualityMenuTips(menu) {
-				const root = this._$view?.[0];
-				if (!root || !menu) {
-						return;
-				}
-				for (const el of Array.from(menu.querySelectorAll('[title]'))) {
-						el.dataset.zwqmTip = el.getAttribute('title') || '';
-						el.removeAttribute('title');
-				}
-				const tip = document.createElement('div');
-				tip.className = 'zwqmTip';
-				tip.setAttribute('role', 'tooltip');
-				root.append(tip);
-				let current = null;
-				let timer = 0;
-				const hide = () => { window.clearTimeout(timer); current = null; tip.classList.remove('is-show'); };
-				const show = (target) => {
-						tip.textContent = target.dataset.zwqmTip || '';
-						tip.classList.add('is-show');
-						const r = target.getBoundingClientRect(), m = menu.getBoundingClientRect(), base = root.getBoundingClientRect();
-						const w = tip.offsetWidth, h = tip.offsetHeight;
-						let left = m.left - base.left - w - 8;
-						if (m.left - w - 8 < 4) {
-								left = m.right - base.left + 8;
-						} // 左に入らない時は右に出す
-						let top = r.top - base.top;
-						const maxTop = (window.innerHeight - h - 8) - base.top;
-						top = Math.max(8 - base.top, Math.min(top, maxTop));
-						tip.style.left = `${Math.round(left)}px`;
-						tip.style.top = `${Math.round(top)}px`;
-				};
-				menu.addEventListener('mouseover', (e) => {
-						const target = e.target?.closest?.('[data-zwqm-tip]');
-						if (target === current) {
-								return;
-						}
-						window.clearTimeout(timer);
-						current = target;
-						if (!target) {
-								tip.classList.remove('is-show');
-								return;
-						}
-						timer = window.setTimeout(() => { if (current === target) {
-								show(target);
-						} }, 350);
-				});
-				menu.addEventListener('mouseleave', hide);
-				menu.closest('.videoServerTypeMenu')?.addEventListener('focusout', (e) => {
-						if (!menu.contains(e.relatedTarget)) {
-								hide();
-						}
-				});
 		}
 		_onCommandEvent(e) {
 				const command = e.detail.command;
@@ -45764,6 +45746,8 @@ startup.add('VideoControlBar:style', () => {
 		z-index: 100;
 		opacity: 0.8;
 	}
+	/* Task1172: メニューの中にマウスがある時は、ボタンの名前の札（.tooltip）を出さない（メニューに重なるため） */
+	.controlButton:has(> .zenzaSubMenu:hover) > .tooltip { display: none !important; }
 	.is-hoverUiActive .controlButton:hover .tooltip {
 		display: block;
 		opacity: 1;
@@ -46619,28 +46603,8 @@ startup.add('VideoControlBar:style', () => {
 	}
 	.zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; cursor: help; }
 	.zwQualityMenu .zwqm-help { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; border-radius: 50%; font-size: 11px; background: var(--zt-surface-3, #555); vertical-align: 1px; }
-	.zwQualityMenu [data-zwqm-tip] { cursor: help; }
-	.zwQualityMenu button[data-zwqm-tip] { cursor: pointer; }
-	/* Task1171: 「画」メニューの説明の吹き出し（操作バーの直下に置き、メニューの左に出す） */
-	.zwqmTip {
-		position: absolute;
-		z-index: 10;
-		display: none;
-		width: 380px;
-		max-width: calc(100vw - 24px);
-		padding: 10px 12px;
-		white-space: pre-wrap;
-		line-height: 1.55;
-		font-size: 12px;
-		text-align: left;
-		color: var(--zt-text-0, #eee);
-		background: var(--zt-surface-1, rgba(20, 20, 24, .97));
-		border: 1px solid var(--zt-border, rgba(255,255,255,.25));
-		border-radius: 6px;
-		box-shadow: 0 4px 16px var(--zt-shadow, rgba(0,0,0,.5));
-		pointer-events: none;
-	}
-	.zwqmTip.is-show { display: block; }
+	.zwQualityMenu [title] { cursor: help; }
+	.zwQualityMenu button[title] { cursor: pointer; }
 	.zwQualityMenu button {
 		font: inherit; color: inherit; cursor: pointer;
 		border: 1px solid var(--zt-border, rgba(255,255,255,.28));
@@ -71297,8 +71261,23 @@ class NicoVideoPlayerDialogView extends Emitter {
 				this.addClass('is-mouseMoving');
 				this._isMouseMoving = true;
 		}
+		_isControlMenuActive() {
+				const root = this._$playerContainer?.[0];
+				if (!root) {
+						return false;
+				}
+				try {
+						return !!root.querySelector('.videoControlBar :is(.zenzaSubMenu:hover, .zenzaSubMenu.show, .controlButton:focus-within > .zenzaSubMenu)');
+				}
+				catch (_) {
+						return false;
+				}
+		}
 		_onMouseMoveEnd() {
 				if (!this._isMouseMoving) {
+						return;
+				}
+				if (this._isControlMenuActive()) {
 						return;
 				}
 				this.removeClass('is-mouseMoving');
@@ -71316,6 +71295,11 @@ class NicoVideoPlayerDialogView extends Emitter {
 				this._hoverUiTimer = setTimeout(() => this._clearHoverUiActive(), 1000);
 		}
 		_clearHoverUiActive() {
+				if (this._isHoverUiActive && this._isControlMenuActive()) {
+						clearTimeout(this._hoverUiTimer);
+						this._hoverUiTimer = setTimeout(() => this._clearHoverUiActive(), 1000);
+						return;
+				}
 				clearTimeout(this._hoverUiTimer);
 				this._hoverUiTimer = undefined;
 				if (this._isHoverUiActive) {
@@ -71368,6 +71352,10 @@ class NicoVideoPlayerDialogView extends Emitter {
 		}
 		_onControlBarIdle() {
 				if (!this._isControlBarActive) {
+						return;
+				}
+				if (this._isControlMenuActive()) {
+						this._scheduleControlBarIdle();
 						return;
 				}
 				this.removeClass('is-controlBarActive');
@@ -100550,7 +100538,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.532-task1171",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.533-task1172",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

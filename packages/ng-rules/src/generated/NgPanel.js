@@ -797,8 +797,8 @@ class NgPanel {
             filter: { mode: 'all', query: '', rawOnly: false, nicoruMin: '', scoreMax: '', kind: '', user: '' },
             follow: false, sort: Array.isArray(prefs.sort) && prefs.sort.length ? prefs.sort : [{ key: 'time', dir: 1 }],
             cols: cols.includes('text') ? cols : NgPanelModel.DEFAULT_COLUMNS.slice(), widths: prefs.widths && typeof prefs.widths === 'object' ? prefs.widths : {},
-            // Task1169: 初めの大きさを広げた。前の版で覚えた大きさ（自動で覚えた初めの大きさを含む）は使わない
-            geometry: prefs.geometryVersion === 2 ? prefs.geometry || null : null, selected: new Set(), anchor: null, scrollTop: 0,
+            // Task1169: 初めの大きさを広げた。Task1174: 下端をほかのパネルとそろえたので、前の版で覚えた大きさは使わない
+            geometry: prefs.geometryVersion === 3 ? prefs.geometry || null : null, selected: new Set(), anchor: null, scrollTop: 0,
             builder: null, editPresetId: null, message: '', menu: null, openList: null
         };
         this.base = null;
@@ -893,7 +893,7 @@ class NgPanel {
         const st = this.state;
         try {
             window.localStorage.setItem(NgPanel.PREFS_KEY, JSON.stringify({ cols: st.cols, widths: st.widths, sort: st.sort,
-                sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry, geometryVersion: 2 }));
+                sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry, geometryVersion: 3 }));
         }
         catch (_) { /* 保存できない環境では覚えない */ }
     }
@@ -917,10 +917,20 @@ class NgPanel {
             return;
         }
         const width = Math.min(Math.max(360, Number(g?.width) || Math.min(1800, W - 32)), W - 16);
-        const height = Math.min(Math.max(240, Number(g?.height) || H * 0.9), H - 16);
+        // Task1174: 初めの位置は、下端をほかのパネル（コメント増量・画面フィルター・通知履歴）と同じ高さにそろえる
+        const bottom = NgPanel.sharedBottom(H);
+        const height = Math.min(Math.max(240, Number(g?.height) || H - bottom - 16), H - 16);
         Object.assign(this.frame.style, { width: width + 'px', height: height + 'px', right: 'auto', bottom: 'auto' });
-        this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, (H - height) / 2) };
+        this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, H - bottom - height) };
         this._clampPosition();
+    }
+    /**
+     * Task1174: ほかのパネルの下端（画面の下からの距離）。Task1002 で決めた式と同じ：
+     * コメント増量ボタン（.commentHistorySwitch）の上端の10px下。無ければ50px。16px〜（高さ−120px）の間。
+     */
+    static sharedBottom(H) {
+        const r = document.querySelector('.commentHistorySwitch')?.getBoundingClientRect();
+        return r && r.width > 0 && r.height > 0 ? Math.max(16, Math.min(H - 120, H - r.top + 10)) : 50;
     }
     /** Task1169: 画面いっぱい ⇔ 元の大きさ */
     toggleMaximize() {
@@ -953,6 +963,14 @@ class NgPanel {
         this.frame.classList.add('is-open');
         this._applyGeometry();
         this.render();
+        // Task1174: 開いた直後は操作バーが動いている途中のことがあるので、まだ動かしていなければ少し後に下端を合わせ直す
+        if (!this.state.geometry) {
+            window.setTimeout(() => {
+                if (this.isOpen && !this.state.geometry && !this._drag) {
+                    this._applyGeometry();
+                }
+            }, 350);
+        }
     }
     close() {
         this._closeMenu();

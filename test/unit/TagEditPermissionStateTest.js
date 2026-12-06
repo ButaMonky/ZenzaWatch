@@ -83,12 +83,13 @@ describe('Task262 tag edit permission state', () => {
 
     subject._tagEdit = {isEditable: true, uneditableReason: null};
     subject._update([{name: 'test-tag', isLocked: false}]);
-    assert(subject._elm.videoTagsInner.innerHTML.includes('toggleInput'));
+    // Task1175: タグ編集のボタンは左上の鉛筆（編集できる時だけ is-TagEditable で出す）
+    assert.strictEqual(subject._state.isTagEditable, true);
     assert(subject._elm.videoTagsInner.innerHTML.includes('data-command="removeTag"'));
 
     subject._tagEdit = {isEditable: false, uneditableReason: 'PREMIUM_ONLY'};
     subject._update([{name: 'test-tag', isLocked: false}]);
-    assert(!subject._elm.videoTagsInner.innerHTML.includes('toggleInput'));
+    assert.strictEqual(subject._state.isTagEditable, false);
     assert(!subject._elm.videoTagsInner.innerHTML.includes('data-command="removeTag"'));
     assert(subject._elm.videoTagsInner.innerHTML.includes('プレミアム会員のみタグ編集できます'));
   });
@@ -141,7 +142,7 @@ describe('Task262 tag edit permission state', () => {
 
     subject._tagEdit = {isEditable: false, uneditableReason: 'PREMIUM_ONLY'};
     subject._update([{name: 'test-tag', isLocked: false}]);
-    assert(!subject._elm.videoTagsInner.innerHTML.includes('toggleInput'));
+    assert.strictEqual(subject._state.isTagEditable, false);
     assert(!subject._elm.videoTagsInner.innerHTML.includes('data-command="removeTag"'));
     assert(subject._elm.videoTagsInner.innerHTML.includes('プレミアム会員のみタグ編集できます'));
 

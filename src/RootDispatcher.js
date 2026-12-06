@@ -134,7 +134,13 @@ const RootDispatcher = (() => {
                     PopupMessage.notify(params, true);
                     break;
                 case 'notify':
-                    PopupMessage.notify(params);
+                    // Task1174: {message, journal} の形なら、履歴の種類（source）も添える
+                    if (params && typeof params === 'object' && typeof params.message === 'string') {
+                        PopupMessage.notify(params.message, false, params.journal);
+                    }
+                    else {
+                        PopupMessage.notify(params);
+                    }
                     break;
                 case 'warning':
                     PopupMessage.warning(params);

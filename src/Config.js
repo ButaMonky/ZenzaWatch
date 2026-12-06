@@ -114,6 +114,7 @@ const Config = (() => {
         'notificationHistory.record.search': true,
         'notificationHistory.record.storyboard': true,
         'notificationHistory.record.tags': true,
+        'notificationHistory.record.tagEdit': true, // Task1174: タグの追加・削除（成功）を通知して履歴に残す
         'notificationHistory.record.advertising': false,
         'notificationHistory.record.nicoadEnd': true, // Task1040: 動画の最後のニコニ広告一覧の取得エラー
         'notificationHistory.record.related': true,

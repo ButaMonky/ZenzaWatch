@@ -10,6 +10,11 @@ import {nicoUtil} from '../packages/lib/src/nico/nicoUtil';
 // GENERATED FROM tools/typescript-stage1/nico-src/TagListView.ts (Task963). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 class TagListView extends BaseViewComponent {
+    /** Task1174: タグの件数を数える関数（タグ検索と同じ。VideoHeaderPanel が入れる） */
+    static countTagVideos = null;
+    /** Task1174: タグの予測を取る関数（タグ検索と同じ本家の予測。VideoSearchForm が入れる） */
+    static loadTagSuggest = null;
+    static _countCache = new Map();
     constructor({ parentNode }) {
         super({
             parentNode,
@@ -25,6 +30,15 @@ class TagListView extends BaseViewComponent {
         };
         this._tagEditApi = new TagEditApi();
         this._boundOnBodyClick = this._onBodyClick.bind(this);
+        // Task1175: 動画の上など、クリックが body まで届かない所を押しても閉じる（押した場所がタグ欄の外なら閉じる）
+        this._boundOnOutsidePointer = (e) => {
+            const root = this._view;
+            const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+            if (root && path.includes(root)) {
+                return;
+            }
+            this._endInput();
+        };
         this._inputFocusTimer = null;
     }
     _initDom(...args) {
@@ -34,8 +48,13 @@ class TagListView extends BaseViewComponent {
             videoTags: v.querySelector('.videoTags'),
             videoTagsInner: v.querySelector('.videoTagsInner'),
             tagInput: v.querySelector('.tagInputText'),
-            form: v.querySelector('form')
+            form: v.querySelector('form'),
+            panelChips: v.querySelector('.tep-chips'),
+            panelCount: v.querySelector('.tep-total'),
+            panelSugs: v.querySelector('.tep-sugs'),
+            panelStatus: v.querySelector('.tep-status')
         });
+        this._elm.tagInput.addEventListener('input', () => this._onTagInputChange());
         this._elm.tagInput.addEventListener('keydown', this._onTagInputKeyDown.bind(this));
         this._elm.form.addEventListener('submit', this._onTagInputSubmit.bind(this));
         v.addEventListener('keydown', (e) => {
@@ -55,12 +74,13 @@ class TagListView extends BaseViewComponent {
             case 'refresh':
                 this._refreshTag();
                 break;
+            // Task1174: 「タグ編集」と「タグを追加」は1つのパネルにまとめた（どちらのコマンドもパネルを開け閉めする）
             case 'toggleEdit':
-                if (this._state.isEditing) {
-                    this._endEdit();
+                if (this._state.isInputing) {
+                    this._endInput();
                 }
                 else {
-                    this._beginEdit();
+                    this._beginInput();
                 }
                 break;
             case 'toggleInput':
@@ -90,6 +110,19 @@ class TagListView extends BaseViewComponent {
                 this._removeTag(param, data.name);
                 break;
             }
+            case 'removeTagFromPanel': {
+                const tag = (this._tagList || []).find((t) => t?.name === param);
+                if (!tag || tag.isLocked) {
+                    return;
+                }
+                const chip = this._panelChip(String(param));
+                chip?.classList.add('is-Removing');
+                this._removeTag(param, param);
+                break;
+            }
+            case 'pickTagSuggest':
+                this._pickSuggest(Number(param));
+                break;
             case 'tag-search':
                 this._onTagSearch(param);
                 break;
@@ -181,7 +214,8 @@ class TagListView extends BaseViewComponent {
         return 'この動画ではタグ編集できません';
     }
     _update(tagList = []) {
-        this._tagNames = (Array.isArray(tagList) ? tagList : []).map((tag) => tag?.name).filter((name) => typeof name === 'string');
+        this._tagList = Array.isArray(tagList) ? tagList : [];
+        this._tagNames = this._tagList.map((tag) => tag?.name).filter((name) => typeof name === 'string');
         let tags = [];
         const genre = this._genre;
         if (genre && genre.label) {
@@ -193,15 +227,15 @@ class TagListView extends BaseViewComponent {
         tagList.forEach((tag) => {
             tags.push(this._createTag(tag));
         });
-        if (this._canEditTags()) {
-            tags.push(this._createToggleInput());
-        }
-        else {
+        // Task1175: タグ編集のボタンは左上の鉛筆（.tagEditContainer）。編集できない時は鉛筆を隠し、理由を出す
+        this.setState({ isTagEditable: this._canEditTags() });
+        if (!this._canEditTags()) {
             const message = textUtil.escapeHtml(this._tagEditUnavailableMessage());
             tags.push(`<span class="text tagEditUnavailable" title="${message}">${message}</span>`);
         }
         this.setState({ isEmpty: tagList.length < 1 });
         this._elm.videoTagsInner.innerHTML = tags.join('');
+        this._renderPanel();
         this._updateNicodicIcons(tagList);
     }
     /**
@@ -250,14 +284,181 @@ class TagListView extends BaseViewComponent {
             }
         });
     }
-    _createToggleInput() {
-        return (`
-        <div
-          class="button command toggleInput"
-          data-command="toggleInput"
-          data-tooltip="タグ追加">
-          <span class="icon">&#8853;</span>
-        </div>`).trim();
+    _panelChip(name) {
+        const list = this._elm.panelChips;
+        if (!list) {
+            return null;
+        }
+        return Array.from(list.querySelectorAll('[data-tag-name]')).find(el => el.dataset.tagName === name) || null;
+    }
+    /** Task1174: パネルの中のタグ（× で削除。ロックされたタグは鍵の印で、× は出さない） */
+    _renderPanel() {
+        const list = this._elm.panelChips;
+        if (!list) {
+            return;
+        }
+        const tags = (this._tagList || []);
+        list.innerHTML = tags.map(tag => {
+            const name = textUtil.escapeHtml(String(tag.name));
+            const lock = tag.isLocked ? '<svg class="tep-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" role="img" aria-label="ロック中"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' : '';
+            const del = tag.isLocked ? '' : `<button type="button" class="command tep-x" data-command="removeTagFromPanel" data-param="${name}" title="「${name}」を削除" aria-label="「${name}」を削除"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+            return `<li class="tep-chip${tag.isLocked ? ' is-Locked' : ''}" data-tag-name="${name}"${tag.isLocked ? ' title="ロックされたタグ（削除できません）"' : ''}>${lock}<span>${name}</span>${del}</li>`;
+        }).join('');
+        const count = this._elm.panelCount;
+        if (count) {
+            count.textContent = `${tags.length} 個`;
+        }
+    }
+    /** パネルが入れ物（縦に流れる欄）の下で切れないよう、見える所まで流す */
+    _revealPanel(delay = 180) {
+        const reveal = () => {
+            const panel = (this._shadow || this._view)?.querySelector?.('.tagEditPanel');
+            if (!panel || !this._state.isInputing) {
+                return;
+            }
+            panel.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+            // Task1175: それでも画面の下からはみ出る時は、画面の下の端までの高さにして中でスクロール
+            const top = panel.getBoundingClientRect?.().top || 0;
+            panel.style.maxHeight = `${Math.max(180, Math.floor(window.innerHeight - top - 8))}px`;
+        };
+        if (delay > 0) {
+            window.setTimeout(reveal, delay);
+        }
+        else {
+            reveal();
+        }
+    }
+    _setPanelStatus(text, isError = false) {
+        const el = this._elm?.panelStatus;
+        if (!el) {
+            return;
+        }
+        el.textContent = text;
+        el.classList.toggle('is-error', isError);
+    }
+    /** Task1174: 成功した追加・削除を通知して履歴に残す（上級者設定「タグの追加・削除」、初期値ON） */
+    _notifyTagEdit(message) {
+        let enabled = true;
+        try {
+            enabled = Config.getValue('notificationHistory.record.tagEdit') !== false;
+        }
+        catch (_) { /* 既定はON */ }
+        if (!enabled) {
+            return;
+        }
+        this.emit('command', 'notify', { message: `${message}（${this._watchId || this._videoId || ''}）`, journal: { source: 'tag-edit', level: 'success' } });
+    }
+    /** Task1174: 本家の返すエラーの種類ごとの説明（本家の視聴ページと同じ文言） */
+    static tagEditErrorMessage(err, tag = '') {
+        switch (err?.errorCode) {
+            case 'TAG_TOO_LONG': return '最大文字数を超えているため追加できません';
+            case 'TAG_RESERVED': return `タグ「${tag}」は登録できません（運営だけが付けられるタグです）`;
+            case 'INVALID_PARAMETER': return '利用できない文字が含まれています';
+            case 'TAG_ALREADY_REGISTERED': return `タグ「${tag}」はすでに登録されているため登録できません`;
+            case 'TAG_LIMIT_EXCEEDED': return '登録数が上限に達しているため追加できません';
+            default: return '';
+        }
+    }
+    // --- Task1174: タグの予測（タグ検索と同じ本家の予測と件数） ---
+    _lastWord() {
+        const v = String(this._elm.tagInput?.value || '');
+        if (/[\s\u3000]$/.test(v)) {
+            return '';
+        }
+        const parts = v.split(/[\s\u3000]+/);
+        return parts[parts.length - 1] || '';
+    }
+    _onTagInputChange() {
+        window.clearTimeout(this._suggestTimer);
+        const word = this._lastWord();
+        if (!word) {
+            this._renderSuggest([], '');
+            return;
+        }
+        this._suggestTimer = window.setTimeout(() => this._loadSuggest(word), 150);
+    }
+    async _loadSuggest(word) {
+        const seq = (this._suggestSeq = (this._suggestSeq || 0) + 1);
+        let items = [];
+        try {
+            items = TagListView.loadTagSuggest ? await TagListView.loadTagSuggest(word) : [];
+        }
+        catch (_) {
+            items = [];
+        }
+        if (seq !== this._suggestSeq || word !== this._lastWord()) {
+            return;
+        }
+        this._renderSuggest(items.slice(0, 8), word);
+    }
+    _renderSuggest(items, word) {
+        const ul = this._elm.panelSugs;
+        if (!ul) {
+            return;
+        }
+        this._suggestItems = items;
+        this._suggestIndex = -1;
+        const has = new Set((this._tagNames || []));
+        ul.innerHTML = items.map((w, i) => {
+            const e = textUtil.escapeHtml(w);
+            return `<li role="option" class="command tep-sug" data-command="pickTagSuggest" data-param="${i}" data-word="${e}"><span class="tep-hash">#</span><span class="tep-word">${e}</span><span class="tep-count"></span>${has.has(w) ? '<span class="tep-has">付いています</span>' : ''}</li>`;
+        }).join('');
+        ul.classList.toggle('is-open', items.length > 0);
+        if (items.length) {
+            // 画面の下の端まで入る高さにして、入らない分は予測の中でスクロール
+            const top = ul.getBoundingClientRect?.().top || 0;
+            ul.style.maxHeight = `${Math.max(96, Math.floor(window.innerHeight - top - 12))}px`;
+            this._revealPanel();
+        }
+        // 件数（タグ検索と同じ数え方）。上から順に数える（取得済みは覚えておく）
+        const counter = TagListView.countTagVideos;
+        if (!counter || !word) {
+            return;
+        }
+        const cache = TagListView._countCache;
+        items.forEach((w, i) => {
+            const fill = (n) => {
+                const li = ul.querySelectorAll('.tep-sug')[i];
+                if (!li || li.dataset.word !== textUtil.escapeHtml(w) && li.dataset.word !== w) {
+                    return;
+                }
+                const c = li.querySelector('.tep-count');
+                if (c) {
+                    c.textContent = typeof n === 'number' ? `${n.toLocaleString()}件` : '';
+                }
+            };
+            if (cache.has(w)) {
+                fill(cache.get(w));
+                return;
+            }
+            counter(w).then(n => { cache.set(w, n); if (cache.size > 300) {
+                cache.delete(cache.keys().next().value);
+            } fill(n); }).catch(() => fill(null));
+        });
+    }
+    _moveSuggest(step) {
+        const items = this._suggestItems || [];
+        if (!items.length) {
+            return;
+        }
+        const n = items.length;
+        // -1（入力欄）→ 0 → … → n-1 → -1 と回る
+        this._suggestIndex = (((this._suggestIndex ?? -1) + 1 + step) % (n + 1) + (n + 1)) % (n + 1) - 1;
+        this._elm.panelSugs.querySelectorAll('.tep-sug').forEach((li, i) => li.classList.toggle('is-selected', i === this._suggestIndex));
+    }
+    _pickSuggest(index) {
+        const word = (this._suggestItems || [])[index];
+        if (!word) {
+            return;
+        }
+        const input = this._elm.tagInput;
+        const parts = String(input.value || '').split(/[\s\u3000]+/).filter(Boolean);
+        parts.pop();
+        parts.push(word);
+        // 選んだら、その語で追加する（ほかに打った語もまとめて）
+        input.value = parts.join(' ');
+        this._renderSuggest([], '');
+        this._onTagInputSubmit({ preventDefault() { }, stopPropagation() { } });
     }
     _onApiResult(watchId, result) {
         if (watchId !== this._watchId) {
@@ -284,9 +485,12 @@ class TagListView extends BaseViewComponent {
             return;
         }
         this.setState({ isUpdating: false });
+        this._elm?.panelChips?.querySelectorAll('.is-Removing').forEach((el) => el.classList.remove('is-Removing'));
         const status = Number.isInteger(err?.status) && err.status >= 100 && err.status <= 599 ? err.status : undefined;
         const detail = status ? `（${status}）` : '';
-        this.emit('command', 'alert', `${label}の結果を確認できません${detail}。通知履歴の詳細を確認してください。`);
+        const msg = `${label}の結果を確認できません${detail}。通知履歴の詳細を確認してください。`;
+        this._setPanelStatus(msg, true);
+        this.emit('command', 'alert', msg);
     }
     /**
      * Task1150: ニコニコの仕様に合わせ、空白（半角・全角）で区切った複数のタグを一度に追加する。
@@ -313,12 +517,12 @@ class TagListView extends BaseViewComponent {
         const tags = requested.filter(name => !existing.has(name));
         const skipped = requested.length - tags.length;
         if (!tags.length) {
-            this.setState({ isInputing: false, isEditing: false });
             if (skipped) {
-                this.emit('command', 'notify', 'そのタグはすでに付いています');
+                this._setPanelStatus('そのタグはすでに付いています', true);
             }
             return;
         }
+        this._setPanelStatus('追加しています…');
         this.setState({ isUpdating: true });
         const wait3s = this._makeWait(3000);
         const watchId = this._watchId;
@@ -358,22 +562,32 @@ class TagListView extends BaseViewComponent {
             if (last?.tags) {
                 this._update(last.tags);
             }
-            this.setState({ isInputing: false, isUpdating: false, isEditing: false });
+            this.setState({ isUpdating: false });
+            const addedNames = tags.slice(0, added);
+            if (added) {
+                this._notifyTagEdit(`タグ「${addedNames.join('」「')}」を追加しました`);
+            }
             if (failed !== null) {
+                const reason = TagListView.tagEditErrorMessage(err, failed);
                 if (tags.length > 1) {
                     const rest = tags.length - added;
-                    this.emit('command', 'alert', `タグを${added}件追加しました。「${failed}」の追加に失敗したため、残り${rest}件は追加していません。`);
+                    const msg = `タグを${added}件追加しました。「${failed}」の追加に失敗したため、残り${rest}件は追加していません。` + (reason ? `（${reason}）` : '');
+                    this._setPanelStatus(msg, true);
+                    this.emit('command', 'alert', msg);
                     if (err) {
                         window.console.warn('[TagListView] タグの追加に失敗', failed, err);
                     }
                     return;
                 }
+                if (reason) {
+                    this._setPanelStatus(reason, true);
+                    this.emit('command', 'alert', reason);
+                    return;
+                }
                 this._onTagEditError(watchId, err, 'タグの追加');
                 return;
             }
-            if (tags.length > 1 || skipped) {
-                this.emit('command', 'notify', `タグを${added}件追加しました` + (skipped ? `（${skipped}件はすでに付いています）` : ''));
-            }
+            this._setPanelStatus(`「${addedNames.join('」「')}」を追加しました` + (skipped ? `（${skipped}件はすでに付いています）` : ''));
         });
     }
     _removeTag(tagId, tag = '') {
@@ -407,7 +621,10 @@ class TagListView extends BaseViewComponent {
             this.setState({ isUpdating: false });
             if (result.error_msg) {
                 this._onTagEditError(watchId, undefined, 'タグの削除');
+                return;
             }
+            this._setPanelStatus(`「${tag}」を削除しました`);
+            this._notifyTagEdit(`タグ「${tag}」を削除しました`);
         }).catch(err => this._onTagEditError(watchId, err, 'タグの削除'));
     }
     _refreshTag() {
@@ -484,11 +701,34 @@ class TagListView extends BaseViewComponent {
             e.preventDefault();
             e.stopPropagation();
         }
-        switch (e.keyCode) {
-            case 27: // ESC
+        if (e.isComposing || e.keyCode === 229) {
+            return;
+        }
+        switch (e.key) {
+            case 'Escape':
                 e.preventDefault();
                 e.stopPropagation();
-                this._endInput();
+                if ((this._suggestItems || []).length) {
+                    this._renderSuggest([], '');
+                }
+                else {
+                    this._endInput();
+                }
+                break;
+            case 'ArrowDown':
+                e.preventDefault();
+                this._moveSuggest(1);
+                break;
+            case 'ArrowUp':
+                e.preventDefault();
+                this._moveSuggest(-1);
+                break;
+            case 'Enter':
+                if ((this._suggestIndex ?? -1) >= 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this._pickSuggest(this._suggestIndex);
+                }
                 break;
         }
     }
@@ -500,9 +740,9 @@ class TagListView extends BaseViewComponent {
         e.stopPropagation();
         let val = (this._elm.tagInput.value || '').trim();
         if (!val) {
-            this._endInput();
             return;
         }
+        this._renderSuggest([], '');
         this._onCommand('addTag', val);
         this._elm.tagInput.value = '';
     }
@@ -527,7 +767,10 @@ class TagListView extends BaseViewComponent {
         }
         this.setState({ isInputing: true });
         document.body.addEventListener('click', this._boundOnBodyClick);
+        document.addEventListener?.('pointerdown', this._boundOnOutsidePointer, true);
         this._elm.tagInput.value = '';
+        this._setPanelStatus('');
+        this._renderSuggest([], '');
         if (this._inputFocusTimer !== null) {
             window.clearTimeout(this._inputFocusTimer);
         }
@@ -535,6 +778,7 @@ class TagListView extends BaseViewComponent {
             this._inputFocusTimer = null;
             if (this._state.isInputing) {
                 this._elm.tagInput.focus();
+                this._revealPanel(0);
             }
         }, 100);
     }
@@ -545,6 +789,7 @@ class TagListView extends BaseViewComponent {
         }
         this._elm.tagInput.blur();
         document.body.removeEventListener('click', this._boundOnBodyClick);
+        document.removeEventListener?.('pointerdown', this._boundOnOutsidePointer, true);
         this.setState({ isInputing: false });
     }
 }
@@ -907,36 +1152,63 @@ TagListView.__shadow__ = (`
       }
 
 
-      .tagInputContainer {
-        display: none;
-        padding: 4px 8px;
-        background: var(--zt-surface-3, #666);
-        z-index: 5000;
-        box-shadow: 4px 4px 4px var(--zt-shadow, rgba(0, 0, 0, 0.8));
-        font-size: 16px;
+      /* Task1174: タグ編集パネル。ボタンの下にふわっと出る（開く0.16秒・閉じる0.12秒） */
+      .TagListView .tagEditContainer .tagEditButton {
+        display: none; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; vertical-align: top;
       }
-
-      :host-context(.videoTagsContainer.sideTab)     .tagInputContainer {
-        position: absolute;
-        background: var(--zt-surface-mid, #999);
+      .TagListView.is-TagEditable .tagEditContainer .tagEditButton { display: inline-flex; align-items: center; justify-content: center; }
+      .TagListView .tagEditContainer .tagEditButton:hover { background: var(--zt-surface-3, #666); }
+      .TagListView.is-Inputing .tagEditContainer .tagEditButton { background: var(--zt-info, #66c); color: var(--zt-text-0, #fff); }
+      .tagEditPanel {
+        position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5000;
+        max-width: 780px; box-sizing: border-box; container-type: inline-size; overflow: auto; overscroll-behavior: contain;
+        background: #1e2532; color: #e6ebf2; border: 1px solid #455066; border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.5); font-size: 13px; text-align: left;
+        opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: 24px 0;
+        transition: opacity .12s ease-in, transform .12s ease-in, visibility 0s linear .12s;
       }
-
-      .tagInputContainer .tagInputText {
-        width: 200px;
-        font-size: 20px;
+      .is-Inputing .tagEditPanel {
+        opacity: 1; visibility: visible; transform: none;
+        transition: opacity .16s cubic-bezier(.2,.8,.2,1), transform .16s cubic-bezier(.2,.8,.2,1);
       }
-
-      .tagInputContainer .submit {
-        font-size: 20px;
+      @media (prefers-reduced-motion: reduce) { .tagEditPanel, .is-Inputing .tagEditPanel { transition: none; } }
+      .tep-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; border-bottom: 1px solid #33405a; }
+      .tep-head b { font-size: 14px; }
+      .tep-total { color: #a9b3c2; font-size: 12px; margin-left: auto; }
+      .tep-close, .tep-x { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; cursor: pointer; background: transparent; color: #c9d2df; border-radius: 50%; }
+      .tep-close { width: 26px; height: 26px; }
+      .tep-close:hover { background: #33405a; }
+      /* Task1175: 広い所では、左に今のタグ・右に書き込む所（予測は右の列の中で下へ。高さは画面に合わせてスクロール） */
+      .tep-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+      @container (min-width: 560px) {
+        .tep-body { grid-template-columns: minmax(0, 1fr) 300px; }
+        .tep-right { border-left: 1px solid #33405a; padding-top: 10px; }
       }
-
-      .is-Inputing .tagInputContainer {
-        display: inline-block;
-      }
-
-      .is-Updating .tagInputContainer {
-        pointer-events: none;
-      }
+      .tep-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin: 0; padding: 10px 12px; list-style: none; max-height: 40vh; overflow: auto; }
+      .tep-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 4px 4px 10px; border-radius: 999px; background: #2b3546; border: 1px solid #445069; animation: tepIn .16s ease-out; transition: opacity .15s, transform .15s; }
+      .tep-chip.is-Locked { padding-right: 10px; }
+      .tep-chip.is-Removing { opacity: .35; transform: scale(.92); pointer-events: none; }
+      .tep-lock { color: #ffd27a; flex: none; }
+      .tep-x { width: 22px; height: 22px; }
+      .tep-x:hover { background: #c0444466; color: #fff; }
+      @keyframes tepIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+      .tep-form { margin: 0; padding: 0 12px; position: relative; }
+      .tep-label { display: block; font-size: 12px; color: #a9b3c2; margin-bottom: 4px; }
+      .tep-row { display: flex; gap: 6px; }
+      .tep-row .tagInputText { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 7px 9px; border-radius: 6px; border: 1px solid #53627b; background: #121823; color: #e6ebf2; outline: none; }
+      .tep-row .tagInputText:focus { border-color: #4db8ff; }
+      .tep-row .submit { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 6px; border: 1px solid #4db8ff; background: #2d4a66; color: #e6ebf2; cursor: pointer; }
+      .tep-sugs { display: none; margin: 4px 0 0; padding: 0; list-style: none; border: 1px solid #33405a; border-radius: 6px; overflow: auto; overscroll-behavior: contain; background: #182030; }
+      .tep-sugs.is-open { display: block; }
+      .tep-sug { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; }
+      .tep-sug:hover, .tep-sug.is-selected { background: #33405a; }
+      .tep-hash { color: #7fa6d9; }
+      .tep-word { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .tep-sug .tep-count { font-size: 12px; color: #a9b3c2; }
+      .tep-has { font-size: 11px; color: #7fe0b0; }
+      .tep-status { margin: 0; padding: 8px 12px 10px; min-height: 18px; font-size: 12px; color: #9fe0bd; }
+      .tep-status.is-error { color: #ff9c9c; }
+      .is-Updating .tagEditPanel { pointer-events: none; }
 
         .tagInput {
           border: 1px solid;
@@ -1013,13 +1285,9 @@ TagListView.__shadow__ = (`
     </style>
     <div class="root TagListView">
       <div class="tagEditContainer">
-        <div
-          class="button command toggleEdit"
-          data-command="toggleEdit"
-          data-tooltip="タグ編集">
-          <span class="icon">&#9999;</span>
-        </div>
-
+        <!-- Task1175: タグ編集は左上、リロードの隣の鉛筆（押すと削除と追加ができるパネル） -->
+        <button type="button" class="button command tagEditButton" data-command="toggleInput" title="タグ編集（削除と追加）" aria-label="タグ編集（削除と追加）"
+          ><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
         <div class="button command tagRefresh"
           data-command="refresh"
           data-tooltip="リロード">
@@ -1029,11 +1297,24 @@ TagListView.__shadow__ = (`
 
       <div class="videoTags">
         <span class="videoTagsInner"></span>
-        <div class="tagInputContainer">
-          <form action="javascript: void">
-            <input type="text" name="tagText" class="tagInputText" placeholder="空白区切りで複数可" title="空白（半角・全角）で区切ると、複数のタグをまとめて追加します">
-            <button class="submit button">O K</button>
+        <!-- Task1174: タグ編集パネル（削除と追加を1つに） -->
+        <div class="tagEditPanel" role="dialog" aria-label="タグ編集">
+          <div class="tep-head"><b>タグ編集</b><span class="tep-total"></span>
+            <button type="button" class="command tep-close" data-command="toggleInput" aria-label="閉じる" title="閉じる（Esc）"><svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <div class="tep-body">
+          <ul class="tep-chips"></ul>
+          <div class="tep-right">
+          <form class="tep-form" action="javascript: void">
+            <label class="tep-label" for="zenzaTagInput">タグを追加（空白で区切ると、まとめて追加）</label>
+            <div class="tep-row">
+              <input type="text" id="zenzaTagInput" name="tagText" class="tagInputText" autocomplete="off" placeholder="タグを入力" title="空白（半角・全角）で区切ると、複数のタグをまとめて追加します。打つと、タグ検索と同じ予測と件数が出ます（↑↓で選んで Enter）">
+              <button class="submit">追加</button>
+            </div>
+            <ul class="tep-sugs" role="listbox" aria-label="タグの予測"></ul>
           </form>
+          <p class="tep-status" aria-live="polite"></p>
+          </div>
+          </div>
         </div>
       </div>
     </div>

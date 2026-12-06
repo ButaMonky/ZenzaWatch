@@ -60,7 +60,8 @@ describe('Task1150 タグの一括追加', () => {
     assert.deepStrictEqual(sent, ['実況', 'RPG']);
     assert.deepStrictEqual(updates.pop(), ['ゲーム', '実況', 'RPG']);
     assert.strictEqual(view._state.isUpdating, false);
-    assert.deepStrictEqual(emitted.pop(), ['command', 'notify', 'タグを2件追加しました（1件はすでに付いています）']);
+    // Task1174: 成功は「タグの追加・削除」の通知として履歴に残す（動画IDを添える）
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(emitted.pop())), ['command', 'notify', {message: 'タグ「実況」「RPG」を追加しました（sm9）', journal: {source: 'tag-edit', level: 'success'}}]);
   });
 
   it('途中で失敗したら止め、追加できた分で表示を更新する', async () => {
@@ -69,20 +70,36 @@ describe('Task1150 タグの一括追加', () => {
     assert.deepStrictEqual(sent, ['A', 'B']);
     assert.deepStrictEqual(updates.pop(), ['ゲーム', 'A']);
     assert.strictEqual(emitted.pop()[1], 'alert');
+    assert.strictEqual(emitted.pop()[2].message, 'タグ「A」を追加しました（sm9）', '追加できた分は記録する');
     assert.strictEqual(view._state.isUpdating, false);
   });
 
-  it('1件だけなら今まで通り（通知なし）', async () => {
+  it('Task1174: 1件でも通知して履歴に残す（設定でOFFにできる）', async () => {
     const {view, sent, emitted} = makeView(TagListView);
     await view._addTag('新タグ');
     assert.deepStrictEqual(sent, ['新タグ']);
-    assert.strictEqual(emitted.length, 0);
+    assert.strictEqual(emitted.pop()[2].message, 'タグ「新タグ」を追加しました（sm9）');
+  });
+
+  it('Task1174: 本家のエラーの種類ごとに、本家と同じ説明を出す', () => {
+    assert.strictEqual(TagListView.tagEditErrorMessage({errorCode: 'TAG_TOO_LONG'}), '最大文字数を超えているため追加できません');
+    assert.strictEqual(TagListView.tagEditErrorMessage({errorCode: 'INVALID_PARAMETER'}), '利用できない文字が含まれています');
+    assert.strictEqual(TagListView.tagEditErrorMessage({errorCode: 'TAG_LIMIT_EXCEEDED'}), '登録数が上限に達しているため追加できません');
+    assert.match(TagListView.tagEditErrorMessage({errorCode: 'TAG_RESERVED'}, 'X'), /タグ「X」は登録できません/);
+    assert.strictEqual(TagListView.tagEditErrorMessage({errorCode: 'OTHER'}), '');
+  });
+
+  it('Task1174: 上限などで失敗した時は、その理由を出す', async () => {
+    const {view, emitted} = makeView(TagListView);
+    view._tagEditApi.add = async () => { throw Object.assign(new Error('NG'), {status: 400, errorCode: 'TAG_LIMIT_EXCEEDED'}); };
+    await view._addTag('新タグ');
+    assert.deepStrictEqual(emitted.pop(), ['command', 'alert', '登録数が上限に達しているため追加できません']);
   });
 
   it('全部付いているタグなら送らない', async () => {
     const {view, sent, emitted} = makeView(TagListView);
     await view._addTag('ゲーム');
     assert.deepStrictEqual(sent, []);
-    assert.deepStrictEqual(emitted.pop(), ['command', 'notify', 'そのタグはすでに付いています']);
+    assert.strictEqual(emitted.length, 0, 'パネルの中に「すでに付いています」と出す（通知はしない）');
   });
 });

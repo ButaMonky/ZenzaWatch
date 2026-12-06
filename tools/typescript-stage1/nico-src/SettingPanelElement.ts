@@ -647,6 +647,8 @@ const {SettingPanelElement} = (() => {
       return html`
         <style>
           .dialog.is-open .dialog-background {animation:none;}
+          /* Task1174: 設定画面は真ん中より右寄りに出す（動画の左側が見えたまま変えられる） */
+          .dialog {--dialog-left:62%;}
           .dialog-background {border:1px solid #455066;color:#e9edf5;box-shadow:0 8px 30px #0008;}
           .dialog-inner {background:#171e2af7;color:#e9edf5;border:1px solid #455066;padding:14px;}
           summary {background:#253346;color:#edf4ff;text-shadow:none;font-size:15px;padding:10px 12px;margin:0 0 6px;border-radius:6px;}

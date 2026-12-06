@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.533-task1172
+// @version        2.7.536-task1175
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-06 06:42Z 1ffa5ebd
+// build: 2026-12-06 11:01Z c7148aa2
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2088,7 +2088,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.tagEdit","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -3369,6 +3369,7 @@ class ModernAdvancedSettingsModel {
 								['notificationHistory.record.playlist', 'プレイリストの通信', { type: 'boolean', dependsOn: 'notificationHistory.enabled', description: 'プレイリスト取得時の通信の問題と復旧を記録します。画面に出る一般的な読み込み完了通知は「通常の操作通知」で設定します。' }],
 								['notificationHistory.record.search', '動画検索', { type: 'boolean', dependsOn: 'notificationHistory.enabled', description: '検索時の通信の問題と復旧を記録します。検索結果や検索条件そのものを保存する設定ではありません。' }],
 								['notificationHistory.record.storyboard', '場面画像・シーンサーチ', { type: 'boolean', dependsOn: 'notificationHistory.enabled', description: 'シークバーやシーンサーチで使う場面画像の情報取得に関する問題と復旧を記録します。画像キャッシュや表示設定には影響しません。' }],
+								['notificationHistory.record.tagEdit', 'タグの追加・削除', { type: 'boolean', dependsOn: 'notificationHistory.enabled', description: '初期値ON。タグ編集パネルでタグを追加・削除した時に、成功を画面に通知して履歴に残します（「タグ「〇〇」を追加しました（sm9）」のように、どの動画に何をしたかが後から分かります）。OFFにすると、成功した時は通知も記録もしません（パネルの中の表示だけになります）。失敗した時の通知は、この設定に関係なく出ます。' }],
 								['notificationHistory.record.tags', 'タグ・タグ候補', { type: 'boolean', dependsOn: 'notificationHistory.enabled', description: 'タグ情報、検索時のタグ候補、タグ編集キーなどの取得に関する問題と復旧を記録します。' }],
 								['notificationHistory.record.advertising', 'ニコニ広告・ギフト・提供情報', { type: 'boolean', dependsOn: 'notificationHistory.enabled', description: '初期状態はOFFです。広告ブロックなどで繰り返される取得エラーを履歴に残しません。ニコニ広告、広告の装飾、ギフト、提供画面の支援者情報が対象です。調査が必要なときだけONにしてください。広告情報の取得や提供画面の表示自体を止める設定ではありません。' }],
 								['notificationHistory.record.nicoadEnd', '動画の最後のニコニ広告', { type: 'boolean', dependsOn: 'notificationHistory.enabled', description: '初期状態はONです。動画が最後で止まったときに表示するニコニ広告の動画一覧（最大10件）の取得エラーや、応答の形式が変わったことを記録します。「ニコニ広告・ギフト・提供情報」とは別の設定です。表示自体の切り替えは「再生・音声 › 提供画面」の設定で行います。' }],
@@ -14316,10 +14317,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.533-task1172';
+    var VER = '2.7.536-task1175';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-06 06:42Z 1ffa5ebd';
+    var BUILD = '2026-12-06 11:01Z c7148aa2';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -18658,6 +18659,7 @@ const Config = (() => {
 				'notificationHistory.record.search': true,
 				'notificationHistory.record.storyboard': true,
 				'notificationHistory.record.tags': true,
+				'notificationHistory.record.tagEdit': true, // Task1174: タグの追加・削除（成功）を通知して履歴に残す
 				'notificationHistory.record.advertising': false,
 				'notificationHistory.record.nicoadEnd': true, // Task1040: 動画の最後のニコニ広告一覧の取得エラー
 				'notificationHistory.record.related': true,
@@ -20600,7 +20602,7 @@ const NotificationJournalPolicy = (() => {
 						like: 'like', mylist: 'mylist', playlist: 'playlist', search: 'search', storyboard: 'storyboard',
 						'playback-position': 'player', 'mylist-add': 'mylist', 'mylist-remove': 'mylist',
 						'watch-later-add': 'mylist', 'watch-later-remove': 'mylist',
-						'tag-add': 'tags', 'tag-remove': 'tags', tags: 'tags', 'tag-suggest': 'tags', 'tag-key': 'tags',
+						'tag-add': 'tags', 'tag-remove': 'tags', 'tag-edit': 'tagEdit', tags: 'tags', 'tag-suggest': 'tags', 'tag-key': 'tags',
 						recommend: 'related', 'owner-videos': 'related', owner: 'related', dictionary: 'related'
 				};
 				return groups[operation] || entry.category;
@@ -24998,24 +25000,30 @@ const { DialogElement, DialogProps } = (() => {
 				.dialog {
 					position: fixed;
 					top: 50%;
-					left: 50%;
 					width: var(--dialog-width, 60vw);
 					height: var(--dialog-height, 80vh);
 					z-index: 1000000;
 					will-change: transform;
 					visibility: hidden;
 					user-select: none;
-					transform:
-						translate(-50%, -50%);
+					/* Task1174: 開く時は少し下からふわっと（0.18秒）、閉じる時は薄くなって消える（0.12秒）。
+						以前は斜めに飛び込んで揺れ（0.5秒）、後ろが暗くなるのは1秒後だった。
+						横の位置は --dialog-left（既定は真ん中。設定画面は右寄り）。 */
+					left: var(--dialog-left, 50%);
+					transform: translate(-50%, calc(-50% + 10px)) scale(0.97);
+					opacity: 0;
 					border-radius: 16px;
-					transform-origin: center top;
-					animation-name: closing;
-					animation-fill-mode: forwards;
-					animation-iteration-count: 1;
-					animation-duration: 0.5s;
-					animation-timing-function: linear;
+					transform-origin: center center;
+					transition: opacity 0.12s ease-in, transform 0.12s ease-in, visibility 0s linear 0.12s;
 					border: 1px solid var(--zt-border, rgba(128, 128, 128, 0.5));
 				}
+				.dialog.is-open {
+					visibility: visible;
+					opacity: 1;
+					transform: translate(-50%, -50%);
+					transition: opacity 0.18s cubic-bezier(.2, .8, .2, 1), transform 0.18s cubic-bezier(.2, .8, .2, 1);
+				}
+				/* パネルの外（画面全体）。押すと閉じる（.dialog の data-command="close"）。後ろを少し暗くする */
 				.dialog.is-open::before {
 					content: '';
 					position: fixed;
@@ -25023,75 +25031,10 @@ const { DialogElement, DialogProps } = (() => {
 					left: calc(-50vw + 50%);
 					width: 100vw;
 					height: 100vh;
-					animation-name: opening-shadow;
-					visibility: hidden;
-					animation-delay: 1s;
-					animation-fill-mode: forwards;
-					animation-iteration-count: 1;
-					animation-duration: 1s;
-					animation-timing-function: linear;
+					background: var(--zt-overlay-dark, rgba(0, 0, 0, 0.35));
 				}
-				@keyframes opening-shadow {
-					0% { visibility: hidden; }
-					100% { visibility: visible; }
-				}
-				.dialog.is-open {
-					visibility: visible;
-					animation-name: opening;
-				}
-				@keyframes closing {
-					0% {
-						visibility: visible;
-						overflow: hidden;
-						transform:
-							translate(-50%, -50%);
-					}
-					10% {
-						visibility: visible;
-						transform:
-							translate(-50%, -50%)
-							skew(-20deg)
-							translate(20vw, 0);
-					}
-					45% {
-						visibility: hidden;
-						transform:
-							translate(-50%, -50%)
-							skew(-20deg)
-							translate(100vw, 0);
-					}
-					100% {}
-				}
-				@keyframes opening {
-					0% {
-						visibility: visible;
-						overflow: hidden;
-						transform:
-							translate(-50%, -50%)
-							skew(20deg)
-							translate(200vw, 0);
-					}
-					90% {
-						transform:
-							translate(-50%, -50%)
-							skew(20deg)
-							;
-					}
-					93% {
-						transform:
-							translate(-50%, -50%)
-							skew(-10deg);
-					}
-					95% {
-						transform:
-							translate(-50%, -50%)
-							skew(5deg);
-					}
-					100% {
-						overflow: visible;
-						transform:
-							translate(-50%, -50%);
-					}
+				@media (prefers-reduced-motion: reduce) {
+					.dialog, .dialog.is-open { transition: none; }
 				}
 				.dialog-background {
 					position: absolute;
@@ -25221,11 +25164,11 @@ const { DialogElement, DialogProps } = (() => {
 								return;
 						}
 						this._dialog = this._root.querySelector('.dialog');
-						this._dialog.addEventListener('animationend', (e) => {
-								if (e.animationName !== 'opening') {
+						this._dialog.addEventListener('transitionend', (e) => {
+								if (e.target !== this._dialog || e.propertyName !== 'transform') {
 										return;
 								}
-								if (this.state.isOpen) {
+								if (this.state.isOpen && this._dialog.classList.contains('is-open')) {
 										this.onOpen();
 								}
 						});
@@ -25248,7 +25191,10 @@ const { DialogElement, DialogProps } = (() => {
 				}
 				close() {
 						this._dialog && this._dialog.classList.remove('is-open');
-						setTimeout(() => this.setState({ isOpen: false }), 1000);
+						clearTimeout(this._closeTimer);
+						this._closeTimer = setTimeout(() => { if (!this._dialog?.classList.contains('is-open')) {
+								this.setState({ isOpen: false });
+						} }, 200);
 				}
 				toggle() {
 						this.isOpen ? this.close() : this.open();
@@ -25871,6 +25817,8 @@ const { SettingPanelElement } = (() => {
 						return html `
 				<style>
 					.dialog.is-open .dialog-background {animation:none;}
+					/* Task1174: 設定画面は真ん中より右寄りに出す（動画の左側が見えたまま変えられる） */
+					.dialog {--dialog-left:62%;}
 					.dialog-background {border:1px solid #455066;color:#e9edf5;box-shadow:0 8px 30px #0008;}
 					.dialog-inner {background:#171e2af7;color:#e9edf5;border:1px solid #455066;padding:14px;}
 					summary {background:#253346;color:#edf4ff;text-shadow:none;font-size:15px;padding:10px 12px;margin:0 0 6px;border-radius:6px;}
@@ -46588,10 +46536,12 @@ startup.add('VideoControlBar:style', () => {
 		cursor: default;
 		white-space: normal;
 	}
-	/* 画面の端で寄せた分だけ、三角の印を戻してボタンの上に置く */
-	.videoControlBar .zwQualityMenu .triangle {
-		left: calc(50% - var(--zwqm-shift, 0px));
-	}
+	/* Task1175: 吹き出しの尖り（三角）は出さない。ほかのパネル（画面フィルター・通知履歴など）と同じ四角い形 */
+	.videoControlBar .zwQualityMenu .triangle { display: none; }
+	/* Task1175: 開いている間は、マウスが離れても半透明にしない（ボタンの「乗せていない時は0.8」が中のメニューにまで効いていた） */
+	.videoControlBar .controlButton.videoServerTypeMenu:focus-within,
+	.videoControlBar .controlButton.videoServerTypeMenu:has(> .zwQualityMenu.show) { opacity: 1; }
+	.videoControlBar .zwQualityMenu { opacity: 1; }
 	.zwQualityMenu .zwqm-sec {
 		padding: 6px 12px 8px;
 		border-top: 1px solid var(--zt-border, rgba(255,255,255,.14));
@@ -47026,16 +46976,16 @@ VideoControlBar.__tpl__ = (`
 							<div class="triangle"></div>
 							<section class="zwqm-sec zwqm-audio">
 								<div class="zwqm-head">
-									<span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ&#10;・動画全体を通して「平均するとどれくらいうるさいか」を測った値です。&#10;・マイナスの数字で、0に近いほど大きい音です。&#10;　-9 … かなり大きい（音圧を上げた曲など）&#10;　-15 … ふつう（ニコニコの基準）&#10;　-24 … 小さい&#10;　-35 … とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;・+6dB で約2倍、+10dB で約3倍、+20dB で約10倍の大きさになります。-6dB なら約半分です。&#10;&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15、動画 -35 なら +20dB（約10倍）上げます。&#10;　　目標 -15、動画 -9 なら -6dB（約半分）に下げます。&#10;上げる量に上限はありません（測った値が壊れている時のため +40dB で止めます）。&#10;上げている間は、音が割れないように自動で抑える仕組みを通します。&#10;&#10;【使い方】&#10;・全体的に小さいと感じたら「目標」を0に近づける（-15 → -12 など）。&#10;・うるさいと感じたら「目標」を下げる（-15 → -18 など）。&#10;&#10;【注意】&#10;・平均を使うので、静かな時間が長く急に大きな音が出る動画（ホラー系など）は、全体が上がって大きな音の所も大きくなります。気になる時は「下げるだけ」にしてください。&#10;・音を上げられるのは新システム（HLS）で再生している時だけです。旧システムでは下げるだけになります。">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
-									<button type="button" class="zwqm-switch" data-command="toggle-audio.autoAdjust" aria-pressed="true" title="動画ごとの音の大きさをそろえる">自動でそろえる</button>
+									<span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ（動画全体の平均）&#10;　マイナスの数字で、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（ニコニコの基準）／ -24 小さい ／ -35 とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;　+6dB で約2倍、+10dB で約3倍、+20dB で約10倍、-6dB で約半分の大きさ。&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15・動画 -35 → +20dB（約10倍）上げる ／ 動画 -9 → -6dB（約半分）に下げる&#10;（使い方は「目標」に、注意は「自動でそろえる」ボタンにマウスを乗せると出ます）">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
+									<button type="button" class="zwqm-switch" data-command="toggle-audio.autoAdjust" aria-pressed="true" title="動画ごとの音の大きさを、目標の大きさにそろえます。&#10;上げる量に上限はありません（測った値が壊れている時のため +40dB で止めます）。&#10;上げている間は、音が割れないように自動で抑える仕組みを通します。&#10;【注意】&#10;・平均を使うので、静かな時間が長く急に大きな音が出る動画（ホラー系など）は、&#10;　大きな音の所も大きくなります。気になる時は「下げるだけ」にしてください。&#10;・音を上げられるのは新システム（HLS）の再生だけです。旧システムでは下げるだけになります。">自動でそろえる</button>
 								</div>
 								<div class="zwqm-autoBody">
 									<div class="zwqm-chips zwqm-mode" role="radiogroup" aria-label="そろえ方">
-										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down" title="大きい動画だけ目標まで下げます。小さい動画は上げません。&#10;本家（ニコニコ）の「音声の自動調整」と同じ動きです。">下げるだけ</button>
+										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down" title="大きい動画だけ目標まで下げます。小さい動画は上げません。&#10;本家（ニコニコ）の「音声の自動調整」と同じ動きです。&#10;静かな時間が長く、急に大きな音が出る動画（ホラー系など）に向いています。">下げるだけ</button>
 										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="up" title="小さい動画だけ目標まで上げます。大きい動画は下げません。">上げるだけ</button>
 										<button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="both" title="小さい動画は上げ、大きい動画は下げて、どれも目標の大きさにそろえます（初期値）。">上げ下げする</button>
 									</div>
-									<label class="zwqm-row" title="すべての動画をこの大きさ（LUFS）にそろえます。&#10;LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（初期値・ニコニコの基準）／ -24 小さい&#10;全体的に小さいと感じたら右へ（0に近づける）、うるさいと感じたら左へ。&#10;（「音の大きさ」の見出しにマウスを乗せると、詳しい説明が出ます）"><span>目標</span><input type="range" min="-24" max="-5" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
+									<label class="zwqm-row" title="すべての動画をこの大きさ（LUFS）にそろえます。&#10;LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（初期値・ニコニコの基準）／ -24 小さい&#10;全体的に小さいと感じたら右へ（0に近づける）、うるさいと感じたら左へ。&#10;（「音の大きさ」の見出しに乗せると、単位と仕組みの説明が出ます）"><span>目標</span><input type="range" min="-24" max="-5" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
 								</div>
 								<p class="zwqm-note" data-zwqm-note title="この動画の音の大きさ（LUFS）と、目標にそろえるために上げ下げしている量（dB）です。&#10;+6dB で約2倍、+20dB で約10倍、-6dB で約半分の大きさです。"></p>
 								<label class="zwqm-row" title="音量を100%より大きくします（最大300%）。&#10;すべての動画に効き、保存されます。自動でそろえた後に、さらにこの倍率を掛けます。&#10;100%＝そのまま、200%＝約+6dB、300%＝約+9.5dB。&#10;右クリック・ダブルクリックで100%に戻ります。新システム（HLS）の再生だけで効きます。"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>
@@ -75024,7 +74974,7 @@ class NgPanel {
 						filter: { mode: 'all', query: '', rawOnly: false, nicoruMin: '', scoreMax: '', kind: '', user: '' },
 						follow: false, sort: Array.isArray(prefs.sort) && prefs.sort.length ? prefs.sort : [{ key: 'time', dir: 1 }],
 						cols: cols.includes('text') ? cols : NgPanelModel.DEFAULT_COLUMNS.slice(), widths: prefs.widths && typeof prefs.widths === 'object' ? prefs.widths : {},
-						geometry: prefs.geometryVersion === 2 ? prefs.geometry || null : null, selected: new Set(), anchor: null, scrollTop: 0,
+						geometry: prefs.geometryVersion === 3 ? prefs.geometry || null : null, selected: new Set(), anchor: null, scrollTop: 0,
 						builder: null, editPresetId: null, message: '', menu: null, openList: null
 				};
 				this.base = null;
@@ -75115,7 +75065,7 @@ class NgPanel {
 				const st = this.state;
 				try {
 						window.localStorage.setItem(NgPanel.PREFS_KEY, JSON.stringify({ cols: st.cols, widths: st.widths, sort: st.sort,
-								sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry, geometryVersion: 2 }));
+								sideOpen: st.sideOpen, sideTab: st.sideTab, geometry: st.geometry, geometryVersion: 3 }));
 				}
 				catch (_) { /* 保存できない環境では覚えない */ }
 		}
@@ -75138,10 +75088,15 @@ class NgPanel {
 						return;
 				}
 				const width = Math.min(Math.max(360, Number(g?.width) || Math.min(1800, W - 32)), W - 16);
-				const height = Math.min(Math.max(240, Number(g?.height) || H * 0.9), H - 16);
+				const bottom = NgPanel.sharedBottom(H);
+				const height = Math.min(Math.max(240, Number(g?.height) || H - bottom - 16), H - 16);
 				Object.assign(this.frame.style, { width: width + 'px', height: height + 'px', right: 'auto', bottom: 'auto' });
-				this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, (H - height) / 2) };
+				this._pos = { left: Number.isFinite(g?.left) ? g.left : (W - width) / 2, top: Number.isFinite(g?.top) ? g.top : Math.max(8, H - bottom - height) };
 				this._clampPosition();
+		}
+		static sharedBottom(H) {
+				const r = document.querySelector('.commentHistorySwitch')?.getBoundingClientRect();
+				return r && r.width > 0 && r.height > 0 ? Math.max(16, Math.min(H - 120, H - r.top + 10)) : 50;
 		}
 		toggleMaximize() {
 				const on = !this.frame.classList.contains('is-maximized');
@@ -75173,6 +75128,13 @@ class NgPanel {
 				this.frame.classList.add('is-open');
 				this._applyGeometry();
 				this.render();
+				if (!this.state.geometry) {
+						window.setTimeout(() => {
+								if (this.isOpen && !this.state.geometry && !this._drag) {
+										this._applyGeometry();
+								}
+						}, 350);
+				}
 		}
 		close() {
 				this._closeMenu();
@@ -81436,7 +81398,12 @@ const RootDispatcher = (() => {
 										PopupMessage.notify(params, true);
 										break;
 								case 'notify':
-										PopupMessage.notify(params);
+										if (params && typeof params === 'object' && typeof params.message === 'string') {
+												PopupMessage.notify(params.message, false, params.journal);
+										}
+										else {
+												PopupMessage.notify(params);
+										}
 										break;
 								case 'warning':
 										PopupMessage.warning(params);
@@ -82732,6 +82699,9 @@ CommentInputPanel.__tpl__ = (() => {
 })();
 
 class TagListView extends BaseViewComponent {
+		static countTagVideos = null;
+		static loadTagSuggest = null;
+		static _countCache = new Map();
 		constructor({ parentNode }) {
 				super({
 						parentNode,
@@ -82747,6 +82717,14 @@ class TagListView extends BaseViewComponent {
 				};
 				this._tagEditApi = new TagEditApi();
 				this._boundOnBodyClick = this._onBodyClick.bind(this);
+				this._boundOnOutsidePointer = (e) => {
+						const root = this._view;
+						const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+						if (root && path.includes(root)) {
+								return;
+						}
+						this._endInput();
+				};
 				this._inputFocusTimer = null;
 		}
 		_initDom(...args) {
@@ -82756,8 +82734,13 @@ class TagListView extends BaseViewComponent {
 						videoTags: v.querySelector('.videoTags'),
 						videoTagsInner: v.querySelector('.videoTagsInner'),
 						tagInput: v.querySelector('.tagInputText'),
-						form: v.querySelector('form')
+						form: v.querySelector('form'),
+						panelChips: v.querySelector('.tep-chips'),
+						panelCount: v.querySelector('.tep-total'),
+						panelSugs: v.querySelector('.tep-sugs'),
+						panelStatus: v.querySelector('.tep-status')
 				});
+				this._elm.tagInput.addEventListener('input', () => this._onTagInputChange());
 				this._elm.tagInput.addEventListener('keydown', this._onTagInputKeyDown.bind(this));
 				this._elm.form.addEventListener('submit', this._onTagInputSubmit.bind(this));
 				v.addEventListener('keydown', (e) => {
@@ -82778,11 +82761,11 @@ class TagListView extends BaseViewComponent {
 								this._refreshTag();
 								break;
 						case 'toggleEdit':
-								if (this._state.isEditing) {
-										this._endEdit();
+								if (this._state.isInputing) {
+										this._endInput();
 								}
 								else {
-										this._beginEdit();
+										this._beginInput();
 								}
 								break;
 						case 'toggleInput':
@@ -82812,6 +82795,19 @@ class TagListView extends BaseViewComponent {
 								this._removeTag(param, data.name);
 								break;
 						}
+						case 'removeTagFromPanel': {
+								const tag = (this._tagList || []).find((t) => t?.name === param);
+								if (!tag || tag.isLocked) {
+										return;
+								}
+								const chip = this._panelChip(String(param));
+								chip?.classList.add('is-Removing');
+								this._removeTag(param, param);
+								break;
+						}
+						case 'pickTagSuggest':
+								this._pickSuggest(Number(param));
+								break;
 						case 'tag-search':
 								this._onTagSearch(param);
 								break;
@@ -82883,7 +82879,8 @@ class TagListView extends BaseViewComponent {
 				return 'この動画ではタグ編集できません';
 		}
 		_update(tagList = []) {
-				this._tagNames = (Array.isArray(tagList) ? tagList : []).map((tag) => tag?.name).filter((name) => typeof name === 'string');
+				this._tagList = Array.isArray(tagList) ? tagList : [];
+				this._tagNames = this._tagList.map((tag) => tag?.name).filter((name) => typeof name === 'string');
 				let tags = [];
 				const genre = this._genre;
 				if (genre && genre.label) {
@@ -82894,15 +82891,14 @@ class TagListView extends BaseViewComponent {
 				tagList.forEach((tag) => {
 						tags.push(this._createTag(tag));
 				});
-				if (this._canEditTags()) {
-						tags.push(this._createToggleInput());
-				}
-				else {
+				this.setState({ isTagEditable: this._canEditTags() });
+				if (!this._canEditTags()) {
 						const message = textUtil.escapeHtml(this._tagEditUnavailableMessage());
 						tags.push(`<span class="text tagEditUnavailable" title="${message}">${message}</span>`);
 				}
 				this.setState({ isEmpty: tagList.length < 1 });
 				this._elm.videoTagsInner.innerHTML = tags.join('');
+				this._renderPanel();
 				this._updateNicodicIcons(tagList);
 		}
 		_updateNicodicIcons(tagList = []) {
@@ -82934,14 +82930,171 @@ class TagListView extends BaseViewComponent {
 						}
 				});
 		}
-		_createToggleInput() {
-				return (`
-				<div
-					class="button command toggleInput"
-					data-command="toggleInput"
-					data-tooltip="タグ追加">
-					<span class="icon">&#8853;</span>
-				</div>`).trim();
+		_panelChip(name) {
+				const list = this._elm.panelChips;
+				if (!list) {
+						return null;
+				}
+				return Array.from(list.querySelectorAll('[data-tag-name]')).find(el => el.dataset.tagName === name) || null;
+		}
+		_renderPanel() {
+				const list = this._elm.panelChips;
+				if (!list) {
+						return;
+				}
+				const tags = (this._tagList || []);
+				list.innerHTML = tags.map(tag => {
+						const name = textUtil.escapeHtml(String(tag.name));
+						const lock = tag.isLocked ? '<svg class="tep-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" role="img" aria-label="ロック中"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' : '';
+						const del = tag.isLocked ? '' : `<button type="button" class="command tep-x" data-command="removeTagFromPanel" data-param="${name}" title="「${name}」を削除" aria-label="「${name}」を削除"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+						return `<li class="tep-chip${tag.isLocked ? ' is-Locked' : ''}" data-tag-name="${name}"${tag.isLocked ? ' title="ロックされたタグ（削除できません）"' : ''}>${lock}<span>${name}</span>${del}</li>`;
+				}).join('');
+				const count = this._elm.panelCount;
+				if (count) {
+						count.textContent = `${tags.length} 個`;
+				}
+		}
+		_revealPanel(delay = 180) {
+				const reveal = () => {
+						const panel = (this._shadow || this._view)?.querySelector?.('.tagEditPanel');
+						if (!panel || !this._state.isInputing) {
+								return;
+						}
+						panel.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+						const top = panel.getBoundingClientRect?.().top || 0;
+						panel.style.maxHeight = `${Math.max(180, Math.floor(window.innerHeight - top - 8))}px`;
+				};
+				if (delay > 0) {
+						window.setTimeout(reveal, delay);
+				}
+				else {
+						reveal();
+				}
+		}
+		_setPanelStatus(text, isError = false) {
+				const el = this._elm?.panelStatus;
+				if (!el) {
+						return;
+				}
+				el.textContent = text;
+				el.classList.toggle('is-error', isError);
+		}
+		_notifyTagEdit(message) {
+				let enabled = true;
+				try {
+						enabled = Config.getValue('notificationHistory.record.tagEdit') !== false;
+				}
+				catch (_) { /* 既定はON */ }
+				if (!enabled) {
+						return;
+				}
+				this.emit('command', 'notify', { message: `${message}（${this._watchId || this._videoId || ''}）`, journal: { source: 'tag-edit', level: 'success' } });
+		}
+		static tagEditErrorMessage(err, tag = '') {
+				switch (err?.errorCode) {
+						case 'TAG_TOO_LONG': return '最大文字数を超えているため追加できません';
+						case 'TAG_RESERVED': return `タグ「${tag}」は登録できません（運営だけが付けられるタグです）`;
+						case 'INVALID_PARAMETER': return '利用できない文字が含まれています';
+						case 'TAG_ALREADY_REGISTERED': return `タグ「${tag}」はすでに登録されているため登録できません`;
+						case 'TAG_LIMIT_EXCEEDED': return '登録数が上限に達しているため追加できません';
+						default: return '';
+				}
+		}
+		_lastWord() {
+				const v = String(this._elm.tagInput?.value || '');
+				if (/[\s\u3000]$/.test(v)) {
+						return '';
+				}
+				const parts = v.split(/[\s\u3000]+/);
+				return parts[parts.length - 1] || '';
+		}
+		_onTagInputChange() {
+				window.clearTimeout(this._suggestTimer);
+				const word = this._lastWord();
+				if (!word) {
+						this._renderSuggest([], '');
+						return;
+				}
+				this._suggestTimer = window.setTimeout(() => this._loadSuggest(word), 150);
+		}
+		async _loadSuggest(word) {
+				const seq = (this._suggestSeq = (this._suggestSeq || 0) + 1);
+				let items = [];
+				try {
+						items = TagListView.loadTagSuggest ? await TagListView.loadTagSuggest(word) : [];
+				}
+				catch (_) {
+						items = [];
+				}
+				if (seq !== this._suggestSeq || word !== this._lastWord()) {
+						return;
+				}
+				this._renderSuggest(items.slice(0, 8), word);
+		}
+		_renderSuggest(items, word) {
+				const ul = this._elm.panelSugs;
+				if (!ul) {
+						return;
+				}
+				this._suggestItems = items;
+				this._suggestIndex = -1;
+				const has = new Set((this._tagNames || []));
+				ul.innerHTML = items.map((w, i) => {
+						const e = textUtil.escapeHtml(w);
+						return `<li role="option" class="command tep-sug" data-command="pickTagSuggest" data-param="${i}" data-word="${e}"><span class="tep-hash">#</span><span class="tep-word">${e}</span><span class="tep-count"></span>${has.has(w) ? '<span class="tep-has">付いています</span>' : ''}</li>`;
+				}).join('');
+				ul.classList.toggle('is-open', items.length > 0);
+				if (items.length) {
+						const top = ul.getBoundingClientRect?.().top || 0;
+						ul.style.maxHeight = `${Math.max(96, Math.floor(window.innerHeight - top - 12))}px`;
+						this._revealPanel();
+				}
+				const counter = TagListView.countTagVideos;
+				if (!counter || !word) {
+						return;
+				}
+				const cache = TagListView._countCache;
+				items.forEach((w, i) => {
+						const fill = (n) => {
+								const li = ul.querySelectorAll('.tep-sug')[i];
+								if (!li || li.dataset.word !== textUtil.escapeHtml(w) && li.dataset.word !== w) {
+										return;
+								}
+								const c = li.querySelector('.tep-count');
+								if (c) {
+										c.textContent = typeof n === 'number' ? `${n.toLocaleString()}件` : '';
+								}
+						};
+						if (cache.has(w)) {
+								fill(cache.get(w));
+								return;
+						}
+						counter(w).then(n => { cache.set(w, n); if (cache.size > 300) {
+								cache.delete(cache.keys().next().value);
+						} fill(n); }).catch(() => fill(null));
+				});
+		}
+		_moveSuggest(step) {
+				const items = this._suggestItems || [];
+				if (!items.length) {
+						return;
+				}
+				const n = items.length;
+				this._suggestIndex = (((this._suggestIndex ?? -1) + 1 + step) % (n + 1) + (n + 1)) % (n + 1) - 1;
+				this._elm.panelSugs.querySelectorAll('.tep-sug').forEach((li, i) => li.classList.toggle('is-selected', i === this._suggestIndex));
+		}
+		_pickSuggest(index) {
+				const word = (this._suggestItems || [])[index];
+				if (!word) {
+						return;
+				}
+				const input = this._elm.tagInput;
+				const parts = String(input.value || '').split(/[\s\u3000]+/).filter(Boolean);
+				parts.pop();
+				parts.push(word);
+				input.value = parts.join(' ');
+				this._renderSuggest([], '');
+				this._onTagInputSubmit({ preventDefault() { }, stopPropagation() { } });
 		}
 		_onApiResult(watchId, result) {
 				if (watchId !== this._watchId) {
@@ -82964,9 +83117,12 @@ class TagListView extends BaseViewComponent {
 						return;
 				}
 				this.setState({ isUpdating: false });
+				this._elm?.panelChips?.querySelectorAll('.is-Removing').forEach((el) => el.classList.remove('is-Removing'));
 				const status = Number.isInteger(err?.status) && err.status >= 100 && err.status <= 599 ? err.status : undefined;
 				const detail = status ? `（${status}）` : '';
-				this.emit('command', 'alert', `${label}の結果を確認できません${detail}。通知履歴の詳細を確認してください。`);
+				const msg = `${label}の結果を確認できません${detail}。通知履歴の詳細を確認してください。`;
+				this._setPanelStatus(msg, true);
+				this.emit('command', 'alert', msg);
 		}
 		static splitTagInput(text) {
 				const seen = new Set();
@@ -82987,12 +83143,12 @@ class TagListView extends BaseViewComponent {
 				const tags = requested.filter(name => !existing.has(name));
 				const skipped = requested.length - tags.length;
 				if (!tags.length) {
-						this.setState({ isInputing: false, isEditing: false });
 						if (skipped) {
-								this.emit('command', 'notify', 'そのタグはすでに付いています');
+								this._setPanelStatus('そのタグはすでに付いています', true);
 						}
 						return;
 				}
+				this._setPanelStatus('追加しています…');
 				this.setState({ isUpdating: true });
 				const wait3s = this._makeWait(3000);
 				const watchId = this._watchId;
@@ -83032,22 +83188,32 @@ class TagListView extends BaseViewComponent {
 						if (last?.tags) {
 								this._update(last.tags);
 						}
-						this.setState({ isInputing: false, isUpdating: false, isEditing: false });
+						this.setState({ isUpdating: false });
+						const addedNames = tags.slice(0, added);
+						if (added) {
+								this._notifyTagEdit(`タグ「${addedNames.join('」「')}」を追加しました`);
+						}
 						if (failed !== null) {
+								const reason = TagListView.tagEditErrorMessage(err, failed);
 								if (tags.length > 1) {
 										const rest = tags.length - added;
-										this.emit('command', 'alert', `タグを${added}件追加しました。「${failed}」の追加に失敗したため、残り${rest}件は追加していません。`);
+										const msg = `タグを${added}件追加しました。「${failed}」の追加に失敗したため、残り${rest}件は追加していません。` + (reason ? `（${reason}）` : '');
+										this._setPanelStatus(msg, true);
+										this.emit('command', 'alert', msg);
 										if (err) {
 												window.console.warn('[TagListView] タグの追加に失敗', failed, err);
 										}
 										return;
 								}
+								if (reason) {
+										this._setPanelStatus(reason, true);
+										this.emit('command', 'alert', reason);
+										return;
+								}
 								this._onTagEditError(watchId, err, 'タグの追加');
 								return;
 						}
-						if (tags.length > 1 || skipped) {
-								this.emit('command', 'notify', `タグを${added}件追加しました` + (skipped ? `（${skipped}件はすでに付いています）` : ''));
-						}
+						this._setPanelStatus(`「${addedNames.join('」「')}」を追加しました` + (skipped ? `（${skipped}件はすでに付いています）` : ''));
 				});
 		}
 		_removeTag(tagId, tag = '') {
@@ -83081,7 +83247,10 @@ class TagListView extends BaseViewComponent {
 						this.setState({ isUpdating: false });
 						if (result.error_msg) {
 								this._onTagEditError(watchId, undefined, 'タグの削除');
+								return;
 						}
+						this._setPanelStatus(`「${tag}」を削除しました`);
+						this._notifyTagEdit(`タグ「${tag}」を削除しました`);
 				}).catch(err => this._onTagEditError(watchId, err, 'タグの削除'));
 		}
 		_refreshTag() {
@@ -83154,11 +83323,34 @@ class TagListView extends BaseViewComponent {
 						e.preventDefault();
 						e.stopPropagation();
 				}
-				switch (e.keyCode) {
-						case 27: // ESC
+				if (e.isComposing || e.keyCode === 229) {
+						return;
+				}
+				switch (e.key) {
+						case 'Escape':
 								e.preventDefault();
 								e.stopPropagation();
-								this._endInput();
+								if ((this._suggestItems || []).length) {
+										this._renderSuggest([], '');
+								}
+								else {
+										this._endInput();
+								}
+								break;
+						case 'ArrowDown':
+								e.preventDefault();
+								this._moveSuggest(1);
+								break;
+						case 'ArrowUp':
+								e.preventDefault();
+								this._moveSuggest(-1);
+								break;
+						case 'Enter':
+								if ((this._suggestIndex ?? -1) >= 0) {
+										e.preventDefault();
+										e.stopPropagation();
+										this._pickSuggest(this._suggestIndex);
+								}
 								break;
 				}
 		}
@@ -83170,9 +83362,9 @@ class TagListView extends BaseViewComponent {
 				e.stopPropagation();
 				let val = (this._elm.tagInput.value || '').trim();
 				if (!val) {
-						this._endInput();
 						return;
 				}
+				this._renderSuggest([], '');
 				this._onCommand('addTag', val);
 				this._elm.tagInput.value = '';
 		}
@@ -83197,7 +83389,10 @@ class TagListView extends BaseViewComponent {
 				}
 				this.setState({ isInputing: true });
 				document.body.addEventListener('click', this._boundOnBodyClick);
+				document.addEventListener?.('pointerdown', this._boundOnOutsidePointer, true);
 				this._elm.tagInput.value = '';
+				this._setPanelStatus('');
+				this._renderSuggest([], '');
 				if (this._inputFocusTimer !== null) {
 						window.clearTimeout(this._inputFocusTimer);
 				}
@@ -83205,6 +83400,7 @@ class TagListView extends BaseViewComponent {
 						this._inputFocusTimer = null;
 						if (this._state.isInputing) {
 								this._elm.tagInput.focus();
+								this._revealPanel(0);
 						}
 				}, 100);
 		}
@@ -83215,6 +83411,7 @@ class TagListView extends BaseViewComponent {
 				}
 				this._elm.tagInput.blur();
 				document.body.removeEventListener('click', this._boundOnBodyClick);
+				document.removeEventListener?.('pointerdown', this._boundOnOutsidePointer, true);
 				this.setState({ isInputing: false });
 		}
 }
@@ -83516,31 +83713,63 @@ TagListView.__shadow__ = (`
 			.is-Editing .tagItem.is-Category.is-Locked:hover:after {
 				content: '${'\\01F6AB'} カテゴリタグ';
 			}
-			.tagInputContainer {
-				display: none;
-				padding: 4px 8px;
-				background: var(--zt-surface-3, #666);
-				z-index: 5000;
-				box-shadow: 4px 4px 4px var(--zt-shadow, rgba(0, 0, 0, 0.8));
-				font-size: 16px;
+			/* Task1174: タグ編集パネル。ボタンの下にふわっと出る（開く0.16秒・閉じる0.12秒） */
+			.TagListView .tagEditContainer .tagEditButton {
+				display: none; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; vertical-align: top;
 			}
-			:host-context(.videoTagsContainer.sideTab)     .tagInputContainer {
-				position: absolute;
-				background: var(--zt-surface-mid, #999);
+			.TagListView.is-TagEditable .tagEditContainer .tagEditButton { display: inline-flex; align-items: center; justify-content: center; }
+			.TagListView .tagEditContainer .tagEditButton:hover { background: var(--zt-surface-3, #666); }
+			.TagListView.is-Inputing .tagEditContainer .tagEditButton { background: var(--zt-info, #66c); color: var(--zt-text-0, #fff); }
+			.tagEditPanel {
+				position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5000;
+				max-width: 780px; box-sizing: border-box; container-type: inline-size; overflow: auto; overscroll-behavior: contain;
+				background: #1e2532; color: #e6ebf2; border: 1px solid #455066; border-radius: 10px;
+				box-shadow: 0 10px 30px rgba(0,0,0,.5); font-size: 13px; text-align: left;
+				opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: 24px 0;
+				transition: opacity .12s ease-in, transform .12s ease-in, visibility 0s linear .12s;
 			}
-			.tagInputContainer .tagInputText {
-				width: 200px;
-				font-size: 20px;
+			.is-Inputing .tagEditPanel {
+				opacity: 1; visibility: visible; transform: none;
+				transition: opacity .16s cubic-bezier(.2,.8,.2,1), transform .16s cubic-bezier(.2,.8,.2,1);
 			}
-			.tagInputContainer .submit {
-				font-size: 20px;
+			@media (prefers-reduced-motion: reduce) { .tagEditPanel, .is-Inputing .tagEditPanel { transition: none; } }
+			.tep-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; border-bottom: 1px solid #33405a; }
+			.tep-head b { font-size: 14px; }
+			.tep-total { color: #a9b3c2; font-size: 12px; margin-left: auto; }
+			.tep-close, .tep-x { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; cursor: pointer; background: transparent; color: #c9d2df; border-radius: 50%; }
+			.tep-close { width: 26px; height: 26px; }
+			.tep-close:hover { background: #33405a; }
+			/* Task1175: 広い所では、左に今のタグ・右に書き込む所（予測は右の列の中で下へ。高さは画面に合わせてスクロール） */
+			.tep-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+			@container (min-width: 560px) {
+				.tep-body { grid-template-columns: minmax(0, 1fr) 300px; }
+				.tep-right { border-left: 1px solid #33405a; padding-top: 10px; }
 			}
-			.is-Inputing .tagInputContainer {
-				display: inline-block;
-			}
-			.is-Updating .tagInputContainer {
-				pointer-events: none;
-			}
+			.tep-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin: 0; padding: 10px 12px; list-style: none; max-height: 40vh; overflow: auto; }
+			.tep-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 4px 4px 10px; border-radius: 999px; background: #2b3546; border: 1px solid #445069; animation: tepIn .16s ease-out; transition: opacity .15s, transform .15s; }
+			.tep-chip.is-Locked { padding-right: 10px; }
+			.tep-chip.is-Removing { opacity: .35; transform: scale(.92); pointer-events: none; }
+			.tep-lock { color: #ffd27a; flex: none; }
+			.tep-x { width: 22px; height: 22px; }
+			.tep-x:hover { background: #c0444466; color: #fff; }
+			@keyframes tepIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+			.tep-form { margin: 0; padding: 0 12px; position: relative; }
+			.tep-label { display: block; font-size: 12px; color: #a9b3c2; margin-bottom: 4px; }
+			.tep-row { display: flex; gap: 6px; }
+			.tep-row .tagInputText { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 7px 9px; border-radius: 6px; border: 1px solid #53627b; background: #121823; color: #e6ebf2; outline: none; }
+			.tep-row .tagInputText:focus { border-color: #4db8ff; }
+			.tep-row .submit { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 6px; border: 1px solid #4db8ff; background: #2d4a66; color: #e6ebf2; cursor: pointer; }
+			.tep-sugs { display: none; margin: 4px 0 0; padding: 0; list-style: none; border: 1px solid #33405a; border-radius: 6px; overflow: auto; overscroll-behavior: contain; background: #182030; }
+			.tep-sugs.is-open { display: block; }
+			.tep-sug { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; }
+			.tep-sug:hover, .tep-sug.is-selected { background: #33405a; }
+			.tep-hash { color: #7fa6d9; }
+			.tep-word { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			.tep-sug .tep-count { font-size: 12px; color: #a9b3c2; }
+			.tep-has { font-size: 11px; color: #7fe0b0; }
+			.tep-status { margin: 0; padding: 8px 12px 10px; min-height: 18px; font-size: 12px; color: #9fe0bd; }
+			.tep-status.is-error { color: #ff9c9c; }
+			.is-Updating .tagEditPanel { pointer-events: none; }
 				.tagInput {
 					border: 1px solid;
 				}
@@ -83602,12 +83831,9 @@ TagListView.__shadow__ = (`
 		</style>
 		<div class="root TagListView">
 			<div class="tagEditContainer">
-				<div
-					class="button command toggleEdit"
-					data-command="toggleEdit"
-					data-tooltip="タグ編集">
-					<span class="icon">&#9999;</span>
-				</div>
+				<!-- Task1175: タグ編集は左上、リロードの隣の鉛筆（押すと削除と追加ができるパネル） -->
+				<button type="button" class="button command tagEditButton" data-command="toggleInput" title="タグ編集（削除と追加）" aria-label="タグ編集（削除と追加）"
+					><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
 				<div class="button command tagRefresh"
 					data-command="refresh"
 					data-tooltip="リロード">
@@ -83616,11 +83842,24 @@ TagListView.__shadow__ = (`
 			</div>
 			<div class="videoTags">
 				<span class="videoTagsInner"></span>
-				<div class="tagInputContainer">
-					<form action="javascript: void">
-						<input type="text" name="tagText" class="tagInputText" placeholder="空白区切りで複数可" title="空白（半角・全角）で区切ると、複数のタグをまとめて追加します">
-						<button class="submit button">O K</button>
+				<!-- Task1174: タグ編集パネル（削除と追加を1つに） -->
+				<div class="tagEditPanel" role="dialog" aria-label="タグ編集">
+					<div class="tep-head"><b>タグ編集</b><span class="tep-total"></span>
+						<button type="button" class="command tep-close" data-command="toggleInput" aria-label="閉じる" title="閉じる（Esc）"><svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+					<div class="tep-body">
+					<ul class="tep-chips"></ul>
+					<div class="tep-right">
+					<form class="tep-form" action="javascript: void">
+						<label class="tep-label" for="zenzaTagInput">タグを追加（空白で区切ると、まとめて追加）</label>
+						<div class="tep-row">
+							<input type="text" id="zenzaTagInput" name="tagText" class="tagInputText" autocomplete="off" placeholder="タグを入力" title="空白（半角・全角）で区切ると、複数のタグをまとめて追加します。打つと、タグ検索と同じ予測と件数が出ます（↑↓で選んで Enter）">
+							<button class="submit">追加</button>
+						</div>
+						<ul class="tep-sugs" role="listbox" aria-label="タグの予測"></ul>
 					</form>
+					<p class="tep-status" aria-live="polite"></p>
+					</div>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -85177,37 +85416,31 @@ startup.add('VideoInfoPanel:style-1', () => {
 		top: 0; left: 0;
 		width: 100%; height: 100%;
 	}
-	.zenzaWatchVideoInfoPanel .kurukuru {
-		position: absolute;
-		display: inline-block;
-		font-size: 96px;
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
+	/* Task1174: 読み込み中は、くるくる（☯ Loading...）をやめて、文字の形の灰色の帯に光が流れる表示にした */
+	.zenzaWatchVideoInfoPanel .nowLoading {
+		box-sizing: border-box;
+		padding: 48px 16px 16px;
+		background: var(--zt-surface-2, #333);
+		z-index: 10;
+		flex-direction: column;
+		gap: 12px;
 	}
-	@keyframes loadingRolling {
-		0%   { transform: rotate(0deg); }
-		100% { transform: rotate(1800deg); }
+	.zenzaWatchVideoInfoPanel.initializing .nowLoading { display: flex !important; }
+	.zenzaWatchVideoInfoPanel .zwSkRow { display: flex; gap: 10px; align-items: center; }
+	.zenzaWatchVideoInfoPanel .zwSkCol { display: flex; flex: 1; flex-direction: column; gap: 6px; }
+	.zenzaWatchVideoInfoPanel .zwSk {
+		display: block;
+		height: 12px;
+		border-radius: 6px;
+		/* 色は文字の色（--zt-text-2）から作る。帯の地の色と、流れる光の色 */
+		background: linear-gradient(90deg, color-mix(in srgb, currentColor 22%, transparent) 0%, color-mix(in srgb, currentColor 40%, transparent) 50%, color-mix(in srgb, currentColor 22%, transparent) 100%);
+		background-size: 200% 100%;
+		animation: zwSkShine 1.2s linear infinite;
 	}
-	.zenzaWatchVideoInfoPanel.initializing .kurukuruInner {
-		display: inline-block;
-		pointer-events: none;
-		text-align: center;
-		text-shadow: 0 0 4px var(--zt-glow-light, #888);
-		animation-name: loadingRolling;
-		animation-iteration-count: infinite;
-		animation-duration: 4s;
-	}
-	.zenzaWatchVideoInfoPanel .nowLoading .loadingMessage {
-		position: absolute;
-		display: inline-block;
-		font-family: Impact;
-		font-size: 32px;
-		text-align: center;
-		top: calc(50% + 48px);
-		left: 0;
-		width: 100%;
-	}
+	.zenzaWatchVideoInfoPanel .zwSkIcon { width: 48px; height: 48px; border-radius: 50%; flex: none; }
+	.zenzaWatchVideoInfoPanel .zwSkBox { height: 90px; }
+	@keyframes zwSkShine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+	@media (prefers-reduced-motion: reduce) { .zenzaWatchVideoInfoPanel .zwSk { animation: none; } }
 	${CONSTANT.SCROLLBAR_CSS}
 	.zenzaWatchVideoInfoPanel .zenzaWatchVideoInfoPanelInner {
 		display: flex;
@@ -85306,16 +85539,11 @@ startup.add('VideoInfoPanel:style-1', () => {
 	}
 	`, { className: 'videoInfoPanel' });
 		css.addStyle(`
-	.is-open .zenzaWatchVideoInfoPanel>* {
-		display: none;
-		pointer-events: none;
-	}
-	.zenzaWatchVideoInfoPanel:hover>* {
-		display: inherit;
+	/* Task1174: 以前はマウスを外した瞬間に中身を display:none にしていて、空の枠が残ってから引っ込んでいた。
+		また :hover で読み込み中の表示（.nowLoading）まで出してしまい、読み込みが終わってもくるくるが出ていた。
+		中身は消さず、パネルごと滑らせる。読み込み中の表示は .initializing の時だけ。 */
+	.zenzaWatchVideoInfoPanel:hover > :not(.nowLoading) {
 		pointer-events: auto;
-	}
-	.zenzaWatchVideoInfoPanel:hover .tabSelectContainer {
-		display: flex;
 	}
 	/*
 	* Task1158: 全画面（とワイド・3D）の右のパネル。
@@ -85336,12 +85564,13 @@ startup.add('VideoInfoPanel:style-1', () => {
 		opacity: 1;
 		box-shadow: none;
 		transform: none;
-		transition: transform 0.25s ease 0.6s, background-color 0.2s ease 0.6s, box-shadow 0.2s ease 0.6s;
+		/* 閉じる：外しても0.25秒待ってから、中身ごと0.2秒で引っ込む（中身は引っ込み終わってから消す） */
+		transition: transform 0.2s cubic-bezier(.4, 0, 1, 1) 0.25s, background-color 0s linear 0.45s, box-shadow 0s linear 0.45s;
 		will-change: transform;
 	}
-	.zenzaWatchVideoInfoPanel > * {
+	.zenzaWatchVideoInfoPanel > :not(.nowLoading) {
 		opacity: 0;
-		transition: opacity 0.2s ease 0.6s;
+		transition: opacity 0s linear 0.45s;
 	}
 	.zenzaWatchVideoInfoPanel::before {
 		content: '';
@@ -85365,12 +85594,13 @@ startup.add('VideoInfoPanel:style-1', () => {
 		background: color-mix(in srgb, var(--zt-surface-2, #333) 92%, transparent);
 		box-shadow: 4px 4px 4px var(--zt-shadow, #000);
 		transform: translate3d(-288px, 0, 0);
-		transition: transform 0.25s ease 0.12s, background-color 0.15s ease 0.12s, box-shadow 0.15s ease 0.12s;
+		/* 開く：0.08秒乗せたら、0.2秒で滑り出る */
+		transition: transform 0.2s cubic-bezier(.2, .8, .2, 1) 0.08s, background-color 0.12s ease 0.08s, box-shadow 0.12s ease 0.08s;
 	}
-	.zenzaWatchVideoInfoPanel.is-slideOpen > *,
-	.zenzaWatchVideoInfoPanel:hover > * {
+	.zenzaWatchVideoInfoPanel.is-slideOpen > :not(.nowLoading),
+	.zenzaWatchVideoInfoPanel:hover > :not(.nowLoading) {
 		opacity: 1;
-		transition: opacity 0.2s ease 0.12s;
+		transition: opacity 0.15s linear 0.08s;
 	}
 	.zenzaWatchVideoInfoPanel.is-slideOpen::before,
 	.zenzaWatchVideoInfoPanel:hover::before {
@@ -85647,9 +85877,10 @@ startup.add('VideoInfoPanel:style-2', () => {
 });
 VideoInfoPanel.__tpl__ = (`
 		<div class="zenzaWatchVideoInfoPanel show initializing">
-			<div class="nowLoading">
-				<div class="kurukuru"><span class="kurukuruInner">&#x262F;</span></div>
-				<div class="loadingMessage">Loading...</div>
+			<div class="nowLoading" role="status" aria-label="読み込み中">
+				<div class="zwSkRow"><span class="zwSk zwSkIcon"></span><span class="zwSkCol"><span class="zwSk" style="width:60%"></span><span class="zwSk" style="width:40%;height:10px"></span></span></div>
+				<span class="zwSk"></span><span class="zwSk" style="width:90%"></span><span class="zwSk" style="width:75%"></span>
+				<span class="zwSk zwSkBox"></span>
 			</div>
 			<div class="tabSelectContainer"><div class="tabSelect videoInfoTab activeTab" data-command="selectTab" data-param="videoInfoTab">動画情報</div><div class="tabSelect relatedVideoTab" data-command="selectTab" data-param="relatedVideoTab">関連動画</div></div>
 			<div class="tabs videoInfoTab activeTab">
@@ -86380,6 +86611,10 @@ VideoHeaderPanel.__tpl__ = (`
 class VideoSearchForm extends Emitter {
 		constructor(...args) {
 				super();
+				if (typeof TagListView !== 'undefined') {
+						TagListView.loadTagSuggest = TagListView.loadTagSuggest || ((word) => TagSuggestLoader.load(word));
+						TagListView.countTagVideos = TagListView.countTagVideos || ((word) => VideoSearchForm.fetchWordCount(word, 'tag', {}));
+				}
 				this._config = Config.namespace('videoSearch');
 				this._initDom(...args);
 		}
@@ -100538,7 +100773,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.533-task1172",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.536-task1175",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

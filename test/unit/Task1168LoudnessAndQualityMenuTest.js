@@ -131,7 +131,9 @@ describe('Task1169 音量のスライダー・百の印・NGパネルの大き�
   });
   it('NGパネルは初め画面のほぼ全体。前の版で覚えた大きさは使わない。画面いっぱいのボタン', () => {
     const s = read('packages/ng-rules/src/NgPanel.ts');
-    assert.match(s, /prefs\.geometryVersion === 2 \? prefs\.geometry \|\| null : null/);
+    // Task1174: 下端をほかのパネルとそろえたので、覚えた大きさの版を 3 にした
+    assert.match(s, /prefs\.geometryVersion === 3 \? prefs\.geometry \|\| null : null/);
+    assert.match(s, /NgPanel\.sharedBottom\(H\)/);
     assert.match(s, /Math\.min\(1800, W - 32\)/);
     assert.match(s, /class="ngw-max"/);
   });

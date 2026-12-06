@@ -68,6 +68,11 @@ class VideoSearchForm extends Emitter {
   declare _wordCountTimer: Loose;
   constructor(...args: Loose[]) {
     super();
+    // Task1174: タグ編集パネルにも、タグ検索と同じ予測と件数を使わせる
+    if (typeof TagListView !== 'undefined') {
+      TagListView.loadTagSuggest = TagListView.loadTagSuggest || ((word: string) => TagSuggestLoader.load(word));
+      TagListView.countTagVideos = TagListView.countTagVideos || ((word: string) => VideoSearchForm.fetchWordCount(word, 'tag', {}));
+    }
     this._config = Config.namespace('videoSearch');
     (this as Loose)._initDom(...args);
   }

@@ -28,6 +28,7 @@ const {DialogElement, DialogProps} = (() => {
     declare events: Loose;
     declare static importLit: Loose;
     declare _dialog: Loose;
+    declare _closeTimer: ReturnType<typeof setTimeout> | undefined;
 
     static get propTypes() {
       return DialogProps;
@@ -93,25 +94,31 @@ const {DialogElement, DialogProps} = (() => {
         .dialog {
           position: fixed;
           top: 50%;
-          left: 50%;
           width: var(--dialog-width, 60vw);
           height: var(--dialog-height, 80vh);
           z-index: 1000000;
           will-change: transform;
           visibility: hidden;
           user-select: none;
-          transform:
-            translate(-50%, -50%);
+          /* Task1174: 開く時は少し下からふわっと（0.18秒）、閉じる時は薄くなって消える（0.12秒）。
+             以前は斜めに飛び込んで揺れ（0.5秒）、後ろが暗くなるのは1秒後だった。
+             横の位置は --dialog-left（既定は真ん中。設定画面は右寄り）。 */
+          left: var(--dialog-left, 50%);
+          transform: translate(-50%, calc(-50% + 10px)) scale(0.97);
+          opacity: 0;
           border-radius: 16px;
-          transform-origin: center top;
-          animation-name: closing;
-          animation-fill-mode: forwards;
-          animation-iteration-count: 1;
-          animation-duration: 0.5s;
-          animation-timing-function: linear;
+          transform-origin: center center;
+          transition: opacity 0.12s ease-in, transform 0.12s ease-in, visibility 0s linear 0.12s;
           border: 1px solid var(--zt-border, rgba(128, 128, 128, 0.5));
         }
 
+        .dialog.is-open {
+          visibility: visible;
+          opacity: 1;
+          transform: translate(-50%, -50%);
+          transition: opacity 0.18s cubic-bezier(.2, .8, .2, 1), transform 0.18s cubic-bezier(.2, .8, .2, 1);
+        }
+        /* パネルの外（画面全体）。押すと閉じる（.dialog の data-command="close"）。後ろを少し暗くする */
         .dialog.is-open::before {
           content: '';
           position: fixed;
@@ -119,79 +126,10 @@ const {DialogElement, DialogProps} = (() => {
           left: calc(-50vw + 50%);
           width: 100vw;
           height: 100vh;
-          animation-name: opening-shadow;
-          visibility: hidden;
-          animation-delay: 1s;
-          animation-fill-mode: forwards;
-          animation-iteration-count: 1;
-          animation-duration: 1s;
-          animation-timing-function: linear;
+          background: var(--zt-overlay-dark, rgba(0, 0, 0, 0.35));
         }
-
-        @keyframes opening-shadow {
-          0% { visibility: hidden; }
-          100% { visibility: visible; }
-        }
-
-        .dialog.is-open {
-          visibility: visible;
-          animation-name: opening;
-        }
-
-        @keyframes closing {
-          0% {
-            visibility: visible;
-            overflow: hidden;
-            transform:
-              translate(-50%, -50%);
-          }
-          10% {
-            visibility: visible;
-            transform:
-              translate(-50%, -50%)
-              skew(-20deg)
-              translate(20vw, 0);
-          }
-          45% {
-            visibility: hidden;
-            transform:
-              translate(-50%, -50%)
-              skew(-20deg)
-              translate(100vw, 0);
-          }
-          100% {}
-        }
-
-        @keyframes opening {
-          0% {
-            visibility: visible;
-            overflow: hidden;
-            transform:
-              translate(-50%, -50%)
-              skew(20deg)
-              translate(200vw, 0);
-          }
-          90% {
-            transform:
-              translate(-50%, -50%)
-              skew(20deg)
-              ;
-          }
-          93% {
-            transform:
-              translate(-50%, -50%)
-              skew(-10deg);
-          }
-          95% {
-            transform:
-              translate(-50%, -50%)
-              skew(5deg);
-          }
-          100% {
-            overflow: visible;
-            transform:
-              translate(-50%, -50%);
-          }
+        @media (prefers-reduced-motion: reduce) {
+          .dialog, .dialog.is-open { transition: none; }
         }
 
         .dialog-background {
@@ -334,9 +272,10 @@ const {DialogElement, DialogProps} = (() => {
       await super.connectedCallback();
       if (!this._root) { return; }
       this._dialog = this._root.querySelector('.dialog');
-      this._dialog.addEventListener('animationend', (e?: Loose) => {
-        if (e.animationName !== 'opening') { return; }
-        if (this.state.isOpen) {
+      // Task1174: 開く動きは transition になった（開き終わったら onOpen）
+      this._dialog.addEventListener('transitionend', (e?: Loose) => {
+        if (e.target !== this._dialog || e.propertyName !== 'transform') { return; }
+        if (this.state.isOpen && this._dialog.classList.contains('is-open')) {
           this.onOpen();
         }
       });
@@ -362,7 +301,9 @@ const {DialogElement, DialogProps} = (() => {
 
     close() {
       this._dialog && this._dialog.classList.remove('is-open');
-      setTimeout(() => this.setState({isOpen: false}), 1000);
+      // 閉じる動き（0.12秒）の間は中身を残す
+      clearTimeout(this._closeTimer);
+      this._closeTimer = setTimeout(() => { if (!this._dialog?.classList.contains('is-open')) { this.setState({isOpen: false}); } }, 200);
     }
 
     toggle() {

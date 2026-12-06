@@ -152,7 +152,7 @@ const NotificationJournalPolicy = (() => {
             like: 'like', mylist: 'mylist', playlist: 'playlist', search: 'search', storyboard: 'storyboard',
             'playback-position': 'player', 'mylist-add': 'mylist', 'mylist-remove': 'mylist',
             'watch-later-add': 'mylist', 'watch-later-remove': 'mylist',
-            'tag-add': 'tags', 'tag-remove': 'tags', tags: 'tags', 'tag-suggest': 'tags', 'tag-key': 'tags',
+            'tag-add': 'tags', 'tag-remove': 'tags', 'tag-edit': 'tagEdit', tags: 'tags', 'tag-suggest': 'tags', 'tag-key': 'tags',
             recommend: 'related', 'owner-videos': 'related', owner: 'related', dictionary: 'related'
         };
         return groups[operation] || entry.category;

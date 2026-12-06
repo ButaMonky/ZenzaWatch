@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/NotificationJournalPolicy.ts",
   "runtime": "packages/zenza/src/notification/NotificationJournalPolicy.js",
-  "sourceSha256": "b97a836c7729191437f88f61925afa3264f856f717cf8c09d10336fd710c85ac",
-  "runtimeSha256": "7b362d8a5d76ff863e291cee69de81303eae494c810fd02cca6d83a022830ddf"
+  "sourceSha256": "11c41f49463c0cbf586c841a605909401bfa85203cd3ccf636a67957eadc6fd0",
+  "runtimeSha256": "0727436e48c0b5eca1dfd62064f11d3220c4310e9d0151f949f7fd27b3d48976"
 }

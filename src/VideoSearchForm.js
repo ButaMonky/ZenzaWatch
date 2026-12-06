@@ -33,6 +33,11 @@ const VideoItemObserver = {
 class VideoSearchForm extends Emitter {
     constructor(...args) {
         super();
+        // Task1174: タグ編集パネルにも、タグ検索と同じ予測と件数を使わせる
+        if (typeof TagListView !== 'undefined') {
+            TagListView.loadTagSuggest = TagListView.loadTagSuggest || ((word) => TagSuggestLoader.load(word));
+            TagListView.countTagVideos = TagListView.countTagVideos || ((word) => VideoSearchForm.fetchWordCount(word, 'tag', {}));
+        }
         this._config = Config.namespace('videoSearch');
         this._initDom(...args);
     }

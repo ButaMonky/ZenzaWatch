@@ -4,8 +4,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32659,
-    "hash": "f7d2193a"
+    "len": 32944,
+    "hash": "03f3413f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -88,14 +88,14 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 20997,
-    "hash": "00b53eb4"
+    "len": 21516,
+    "hash": "e98b9867"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 1982,
-    "hash": "98086620"
+    "len": 2191,
+    "hash": "a4eb9bda"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -154,8 +154,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32659,
-    "hash": "f7d2193a"
+    "len": 32944,
+    "hash": "03f3413f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -238,14 +238,14 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 20997,
-    "hash": "00b53eb4"
+    "len": 21516,
+    "hash": "e98b9867"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 1982,
-    "hash": "98086620"
+    "len": 2191,
+    "hash": "a4eb9bda"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -497,8 +497,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
+      "len": 13589,
+      "hash": "26570b87"
      }
     ]
    },
@@ -541,8 +541,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
+      "len": 13589,
+      "hash": "26570b87"
      }
     ]
    },
@@ -659,7 +659,6 @@
   "div.controlButton.is-domand-playing.videoServerTypeMenu|1135|770|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|1147|770|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|1|visible|0px|0px|none|none",
   "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|1005|437|300|321|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
-  "div.triangle|1144|746|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
   "section.zwqm-audio.zwqm-sec|1006|438|298|134|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
   "div.zwqm-head|1018|444|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
   "span.zwqm-title|1018|448|82|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",
@@ -720,8 +719,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32659,
-    "hash": "f7d2193a"
+    "len": 32944,
+    "hash": "03f3413f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -804,14 +803,14 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 20997,
-    "hash": "00b53eb4"
+    "len": 21516,
+    "hash": "e98b9867"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 1982,
-    "hash": "98086620"
+    "len": 2191,
+    "hash": "a4eb9bda"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -870,8 +869,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32659,
-    "hash": "f7d2193a"
+    "len": 32944,
+    "hash": "03f3413f"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -954,14 +953,14 @@
    {
     "cls": "videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 20997,
-    "hash": "00b53eb4"
+    "len": 21516,
+    "hash": "e98b9867"
    },
    {
     "cls": "screenMode for-full videoInfoPanel ZenzaWatch",
     "id": "",
-    "len": 1982,
-    "hash": "98086620"
+    "len": 2191,
+    "hash": "a4eb9bda"
    },
    {
     "cls": "screenMode for-popup videoInfoPanel ZenzaWatch",
@@ -1213,8 +1212,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
+      "len": 13589,
+      "hash": "26570b87"
      }
     ]
    },
@@ -1257,8 +1256,8 @@
      {
       "cls": "",
       "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
+      "len": 13589,
+      "hash": "26570b87"
      }
     ]
    },
@@ -1375,7 +1374,6 @@
   "div.controlButton.is-domand-playing.videoServerTypeMenu|755|530|40|32|inline-block|relative|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|0.8|visible|0px|0px|none|none",
   "div.controlButtonInner|767|530|16|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|400|1|visible|0px|0px|none|none",
   "div.videoServerTypeSelectMenu.zenzaPopupMenu.zenzaSubMenu.zwQualityMenu|625|197|300|321|block|absolute|50000|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|0|hidden|1px|0px|none|matrix(1, 0, 0, 1, -150, 0)",
-  "div.triangle|764|506|23|23|block|absolute|auto|rgb(255, 255, 255)|rgb(51, 51, 51)|13px|400|1|hidden|0px|0px|none|matrix(0.707107, -0.707107, 0.707107, 0.707107, -8, 0)",
   "section.zwqm-audio.zwqm-sec|626|198|298|134|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
   "div.zwqm-head|638|204|274|26|flex|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|400|1|hidden|0px|0px|none|none",
   "span.zwqm-title|638|208|82|18|block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|13px|700|1|hidden|0px|0px|none|none",

@@ -2200,10 +2200,12 @@ util.addStyle(`
     cursor: default;
     white-space: normal;
   }
-  /* 画面の端で寄せた分だけ、三角の印を戻してボタンの上に置く */
-  .videoControlBar .zwQualityMenu .triangle {
-    left: calc(50% - var(--zwqm-shift, 0px));
-  }
+  /* Task1175: 吹き出しの尖り（三角）は出さない。ほかのパネル（画面フィルター・通知履歴など）と同じ四角い形 */
+  .videoControlBar .zwQualityMenu .triangle { display: none; }
+  /* Task1175: 開いている間は、マウスが離れても半透明にしない（ボタンの「乗せていない時は0.8」が中のメニューにまで効いていた） */
+  .videoControlBar .controlButton.videoServerTypeMenu:focus-within,
+  .videoControlBar .controlButton.videoServerTypeMenu:has(> .zwQualityMenu.show) { opacity: 1; }
+  .videoControlBar .zwQualityMenu { opacity: 1; }
   .zwQualityMenu .zwqm-sec {
     padding: 6px 12px 8px;
     border-top: 1px solid var(--zt-border, rgba(255,255,255,.14));
@@ -2682,16 +2684,16 @@ util.addStyle(`
               <div class="triangle"></div>
               <section class="zwqm-sec zwqm-audio">
                 <div class="zwqm-head">
-                  <span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ&#10;・動画全体を通して「平均するとどれくらいうるさいか」を測った値です。&#10;・マイナスの数字で、0に近いほど大きい音です。&#10;　-9 … かなり大きい（音圧を上げた曲など）&#10;　-15 … ふつう（ニコニコの基準）&#10;　-24 … 小さい&#10;　-35 … とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;・+6dB で約2倍、+10dB で約3倍、+20dB で約10倍の大きさになります。-6dB なら約半分です。&#10;&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15、動画 -35 なら +20dB（約10倍）上げます。&#10;　　目標 -15、動画 -9 なら -6dB（約半分）に下げます。&#10;上げる量に上限はありません（測った値が壊れている時のため +40dB で止めます）。&#10;上げている間は、音が割れないように自動で抑える仕組みを通します。&#10;&#10;【使い方】&#10;・全体的に小さいと感じたら「目標」を0に近づける（-15 → -12 など）。&#10;・うるさいと感じたら「目標」を下げる（-15 → -18 など）。&#10;&#10;【注意】&#10;・平均を使うので、静かな時間が長く急に大きな音が出る動画（ホラー系など）は、全体が上がって大きな音の所も大きくなります。気になる時は「下げるだけ」にしてください。&#10;・音を上げられるのは新システム（HLS）で再生している時だけです。旧システムでは下げるだけになります。">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
-                  <button type="button" class="zwqm-switch" data-command="toggle-audio.autoAdjust" aria-pressed="true" title="動画ごとの音の大きさをそろえる">自動でそろえる</button>
+                  <span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ（動画全体の平均）&#10;　マイナスの数字で、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（ニコニコの基準）／ -24 小さい ／ -35 とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;　+6dB で約2倍、+10dB で約3倍、+20dB で約10倍、-6dB で約半分の大きさ。&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15・動画 -35 → +20dB（約10倍）上げる ／ 動画 -9 → -6dB（約半分）に下げる&#10;（使い方は「目標」に、注意は「自動でそろえる」ボタンにマウスを乗せると出ます）">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
+                  <button type="button" class="zwqm-switch" data-command="toggle-audio.autoAdjust" aria-pressed="true" title="動画ごとの音の大きさを、目標の大きさにそろえます。&#10;上げる量に上限はありません（測った値が壊れている時のため +40dB で止めます）。&#10;上げている間は、音が割れないように自動で抑える仕組みを通します。&#10;【注意】&#10;・平均を使うので、静かな時間が長く急に大きな音が出る動画（ホラー系など）は、&#10;　大きな音の所も大きくなります。気になる時は「下げるだけ」にしてください。&#10;・音を上げられるのは新システム（HLS）の再生だけです。旧システムでは下げるだけになります。">自動でそろえる</button>
                 </div>
                 <div class="zwqm-autoBody">
                   <div class="zwqm-chips zwqm-mode" role="radiogroup" aria-label="そろえ方">
-                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down" title="大きい動画だけ目標まで下げます。小さい動画は上げません。&#10;本家（ニコニコ）の「音声の自動調整」と同じ動きです。">下げるだけ</button>
+                    <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="down" title="大きい動画だけ目標まで下げます。小さい動画は上げません。&#10;本家（ニコニコ）の「音声の自動調整」と同じ動きです。&#10;静かな時間が長く、急に大きな音が出る動画（ホラー系など）に向いています。">下げるだけ</button>
                     <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="up" title="小さい動画だけ目標まで上げます。大きい動画は下げません。">上げるだけ</button>
                     <button type="button" class="zwqm-chip" data-command="update-audio.autoAdjustMode" data-param="both" title="小さい動画は上げ、大きい動画は下げて、どれも目標の大きさにそろえます（初期値）。">上げ下げする</button>
                   </div>
-                  <label class="zwqm-row" title="すべての動画をこの大きさ（LUFS）にそろえます。&#10;LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（初期値・ニコニコの基準）／ -24 小さい&#10;全体的に小さいと感じたら右へ（0に近づける）、うるさいと感じたら左へ。&#10;（「音の大きさ」の見出しにマウスを乗せると、詳しい説明が出ます）"><span>目標</span><input type="range" min="-24" max="-5" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
+                  <label class="zwqm-row" title="すべての動画をこの大きさ（LUFS）にそろえます。&#10;LUFS は動画全体の平均の音の大きさで、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（初期値・ニコニコの基準）／ -24 小さい&#10;全体的に小さいと感じたら右へ（0に近づける）、うるさいと感じたら左へ。&#10;（「音の大きさ」の見出しに乗せると、単位と仕組みの説明が出ます）"><span>目標</span><input type="range" min="-24" max="-5" step="1" data-zwqm-setting="audio.targetLoudness"><output data-zwqm-out="audio.targetLoudness"></output></label>
                 </div>
                 <p class="zwqm-note" data-zwqm-note title="この動画の音の大きさ（LUFS）と、目標にそろえるために上げ下げしている量（dB）です。&#10;+6dB で約2倍、+20dB で約10倍、-6dB で約半分の大きさです。"></p>
                 <label class="zwqm-row" title="音量を100%より大きくします（最大300%）。&#10;すべての動画に効き、保存されます。自動でそろえた後に、さらにこの倍率を掛けます。&#10;100%＝そのまま、200%＝約+6dB、300%＝約+9.5dB。&#10;右クリック・ダブルクリックで100%に戻ります。新システム（HLS）の再生だけで効きます。"><span>手で上げる</span><input type="range" min="1" max="3" step="0.05" data-zwqm-setting="audio.manualBoost"><output data-zwqm-out="audio.manualBoost"></output></label>

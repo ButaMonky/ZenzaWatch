@@ -1473,38 +1473,31 @@ css.addStyle(`
     top: 0; left: 0;
     width: 100%; height: 100%;
   }
-  .zenzaWatchVideoInfoPanel .kurukuru {
-    position: absolute;
-    display: inline-block;
-    font-size: 96px;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+  /* Task1174: 読み込み中は、くるくる（☯ Loading...）をやめて、文字の形の灰色の帯に光が流れる表示にした */
+  .zenzaWatchVideoInfoPanel .nowLoading {
+    box-sizing: border-box;
+    padding: 48px 16px 16px;
+    background: var(--zt-surface-2, #333);
+    z-index: 10;
+    flex-direction: column;
+    gap: 12px;
   }
-
-  @keyframes loadingRolling {
-    0%   { transform: rotate(0deg); }
-    100% { transform: rotate(1800deg); }
+  .zenzaWatchVideoInfoPanel.initializing .nowLoading { display: flex !important; }
+  .zenzaWatchVideoInfoPanel .zwSkRow { display: flex; gap: 10px; align-items: center; }
+  .zenzaWatchVideoInfoPanel .zwSkCol { display: flex; flex: 1; flex-direction: column; gap: 6px; }
+  .zenzaWatchVideoInfoPanel .zwSk {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    /* 色は文字の色（--zt-text-2）から作る。帯の地の色と、流れる光の色 */
+    background: linear-gradient(90deg, color-mix(in srgb, currentColor 22%, transparent) 0%, color-mix(in srgb, currentColor 40%, transparent) 50%, color-mix(in srgb, currentColor 22%, transparent) 100%);
+    background-size: 200% 100%;
+    animation: zwSkShine 1.2s linear infinite;
   }
-  .zenzaWatchVideoInfoPanel.initializing .kurukuruInner {
-    display: inline-block;
-    pointer-events: none;
-    text-align: center;
-    text-shadow: 0 0 4px var(--zt-glow-light, #888);
-    animation-name: loadingRolling;
-    animation-iteration-count: infinite;
-    animation-duration: 4s;
-  }
-  .zenzaWatchVideoInfoPanel .nowLoading .loadingMessage {
-    position: absolute;
-    display: inline-block;
-    font-family: Impact;
-    font-size: 32px;
-    text-align: center;
-    top: calc(50% + 48px);
-    left: 0;
-    width: 100%;
-  }
+  .zenzaWatchVideoInfoPanel .zwSkIcon { width: 48px; height: 48px; border-radius: 50%; flex: none; }
+  .zenzaWatchVideoInfoPanel .zwSkBox { height: 90px; }
+  @keyframes zwSkShine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .zenzaWatchVideoInfoPanel .zwSk { animation: none; } }
 
   ${CONSTANT.SCROLLBAR_CSS}
 
@@ -1612,16 +1605,11 @@ css.addStyle(`
   `, {className: 'videoInfoPanel'});
 
 css.addStyle(`
-  .is-open .zenzaWatchVideoInfoPanel>* {
-    display: none;
-    pointer-events: none;
-  }
-  .zenzaWatchVideoInfoPanel:hover>* {
-    display: inherit;
+  /* Task1174: 以前はマウスを外した瞬間に中身を display:none にしていて、空の枠が残ってから引っ込んでいた。
+     また :hover で読み込み中の表示（.nowLoading）まで出してしまい、読み込みが終わってもくるくるが出ていた。
+     中身は消さず、パネルごと滑らせる。読み込み中の表示は .initializing の時だけ。 */
+  .zenzaWatchVideoInfoPanel:hover > :not(.nowLoading) {
     pointer-events: auto;
-  }
-  .zenzaWatchVideoInfoPanel:hover .tabSelectContainer {
-    display: flex;
   }
 
   /*
@@ -1643,12 +1631,13 @@ css.addStyle(`
     opacity: 1;
     box-shadow: none;
     transform: none;
-    transition: transform 0.25s ease 0.6s, background-color 0.2s ease 0.6s, box-shadow 0.2s ease 0.6s;
+    /* 閉じる：外しても0.25秒待ってから、中身ごと0.2秒で引っ込む（中身は引っ込み終わってから消す） */
+    transition: transform 0.2s cubic-bezier(.4, 0, 1, 1) 0.25s, background-color 0s linear 0.45s, box-shadow 0s linear 0.45s;
     will-change: transform;
   }
-  .zenzaWatchVideoInfoPanel > * {
+  .zenzaWatchVideoInfoPanel > :not(.nowLoading) {
     opacity: 0;
-    transition: opacity 0.2s ease 0.6s;
+    transition: opacity 0s linear 0.45s;
   }
   .zenzaWatchVideoInfoPanel::before {
     content: '';
@@ -1673,12 +1662,13 @@ css.addStyle(`
     background: color-mix(in srgb, var(--zt-surface-2, #333) 92%, transparent);
     box-shadow: 4px 4px 4px var(--zt-shadow, #000);
     transform: translate3d(-288px, 0, 0);
-    transition: transform 0.25s ease 0.12s, background-color 0.15s ease 0.12s, box-shadow 0.15s ease 0.12s;
+    /* 開く：0.08秒乗せたら、0.2秒で滑り出る */
+    transition: transform 0.2s cubic-bezier(.2, .8, .2, 1) 0.08s, background-color 0.12s ease 0.08s, box-shadow 0.12s ease 0.08s;
   }
-  .zenzaWatchVideoInfoPanel.is-slideOpen > *,
-  .zenzaWatchVideoInfoPanel:hover > * {
+  .zenzaWatchVideoInfoPanel.is-slideOpen > :not(.nowLoading),
+  .zenzaWatchVideoInfoPanel:hover > :not(.nowLoading) {
     opacity: 1;
-    transition: opacity 0.2s ease 0.12s;
+    transition: opacity 0.15s linear 0.08s;
   }
   .zenzaWatchVideoInfoPanel.is-slideOpen::before,
   .zenzaWatchVideoInfoPanel:hover::before {
@@ -1980,9 +1970,10 @@ css.addStyle(`
 
 VideoInfoPanel.__tpl__ = (`
     <div class="zenzaWatchVideoInfoPanel show initializing">
-      <div class="nowLoading">
-        <div class="kurukuru"><span class="kurukuruInner">&#x262F;</span></div>
-        <div class="loadingMessage">Loading...</div>
+      <div class="nowLoading" role="status" aria-label="読み込み中">
+        <div class="zwSkRow"><span class="zwSk zwSkIcon"></span><span class="zwSkCol"><span class="zwSk" style="width:60%"></span><span class="zwSk" style="width:40%;height:10px"></span></span></div>
+        <span class="zwSk"></span><span class="zwSk" style="width:90%"></span><span class="zwSk" style="width:75%"></span>
+        <span class="zwSk zwSkBox"></span>
       </div>
 
       <div class="tabSelectContainer"><div class="tabSelect videoInfoTab activeTab" data-command="selectTab" data-param="videoInfoTab">動画情報</div><div class="tabSelect relatedVideoTab" data-command="selectTab" data-param="relatedVideoTab">関連動画</div></div>

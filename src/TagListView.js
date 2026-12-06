@@ -84,6 +84,10 @@ class TagListView extends BaseViewComponent {
                 }
                 break;
             case 'toggleInput':
+                if (!this._state.isInputing && !this._canEditTags()) {
+                    this._showLockedNote();
+                    break;
+                }
                 if (this._state.isInputing) {
                     this._endInput();
                 }
@@ -227,12 +231,10 @@ class TagListView extends BaseViewComponent {
         tagList.forEach((tag) => {
             tags.push(this._createTag(tag));
         });
-        // Task1175: タグ編集のボタンは左上の鉛筆（.tagEditContainer）。編集できない時は鉛筆を隠し、理由を出す
+        // Task1175: タグ編集のボタンは左上の鉛筆（.tagEditContainer）。
+        // Task1176: 編集できない時も鉛筆は消さず、理由ごとの印（プレミアムのP・薄い鉛筆・斜線）を付けて押せなくする
         this.setState({ isTagEditable: this._canEditTags() });
-        if (!this._canEditTags()) {
-            const message = textUtil.escapeHtml(this._tagEditUnavailableMessage());
-            tags.push(`<span class="text tagEditUnavailable" title="${message}">${message}</span>`);
-        }
+        this._updatePencil();
         this.setState({ isEmpty: tagList.length < 1 });
         this._elm.videoTagsInner.innerHTML = tags.join('');
         this._renderPanel();
@@ -283,6 +285,49 @@ class TagListView extends BaseViewComponent {
                 img.src = TagListView.DIC_ICON_EXISTS;
             }
         });
+    }
+    /** Task1176: 鉛筆の状態。ok＝編集できる / premium＝プレミアム会員のみ / login＝ログインしていない / blocked＝この動画では止められている */
+    _tagEditLockKind() {
+        if (this._canEditTags()) {
+            return 'ok';
+        }
+        if (!nicoUtil.isLogin()) {
+            return 'login';
+        }
+        return this._tagEdit?.uneditableReason === 'PREMIUM_ONLY' ? 'premium' : 'blocked';
+    }
+    _updatePencil() {
+        const btn = this._shadow?.querySelector?.('.tagEditButton');
+        if (!btn) {
+            return;
+        }
+        const kind = this._tagEditLockKind();
+        const titles = {
+            ok: 'タグ編集（削除と追加）',
+            premium: 'プレミアム会員のみタグ編集できます',
+            login: 'ログインしていません（ログインするとタグ編集できます）',
+            blocked: 'この動画ではタグ編集できません'
+        };
+        btn.dataset.lock = kind;
+        btn.title = titles[kind];
+        btn.setAttribute('aria-label', kind === 'ok' ? titles.ok : `タグ編集（${titles[kind]}）`);
+        btn.setAttribute('aria-disabled', kind === 'ok' ? 'false' : 'true');
+    }
+    /** Task1176: 編集できない時に鉛筆を押したら、小さく揺らして理由を少しの間だけ出す（パネルは開かない） */
+    _showLockedNote() {
+        const root = this._shadow;
+        const btn = root?.querySelector?.('.tagEditButton');
+        const note = root?.querySelector?.('.tagEditNote');
+        if (!btn || !note) {
+            return;
+        }
+        note.textContent = this._tagEditUnavailableMessage();
+        note.classList.add('is-show');
+        btn.classList.remove('is-shake');
+        void btn.offsetWidth;
+        btn.classList.add('is-shake');
+        window.clearTimeout(this._lockedNoteTimer);
+        this._lockedNoteTimer = window.setTimeout(() => note.classList.remove('is-show'), 2500);
     }
     _panelChip(name) {
         const list = this._elm.panelChips;
@@ -1154,10 +1199,32 @@ TagListView.__shadow__ = (`
 
       /* Task1174: タグ編集パネル。ボタンの下にふわっと出る（開く0.16秒・閉じる0.12秒） */
       .TagListView .tagEditContainer .tagEditButton {
-        display: none; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; vertical-align: top;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 0; padding: 0; background: transparent; color: inherit; font: inherit; vertical-align: top;
       }
-      .TagListView.is-TagEditable .tagEditContainer .tagEditButton { display: inline-flex; align-items: center; justify-content: center; }
-      .TagListView .tagEditContainer .tagEditButton:hover { background: var(--zt-surface-3, #666); }
+      .TagListView .tagEditContainer .tagEditButton[data-lock="ok"]:hover { background: var(--zt-surface-3, #666); }
+      /* Task1176: 編集できない時の鉛筆（薄くして押せない印。プレミアム会員のみは右下にP、動画の側で止められている時は斜線） */
+      .tagEditButton:not([data-lock="ok"]) { cursor: not-allowed; }
+      .tagEditButton:not([data-lock="ok"]) svg { opacity: .38; }
+      .tagEditSlash { display: none; stroke: var(--zt-danger, #ff8a8a); }
+      .tagEditButton[data-lock="blocked"] .tagEditSlash { display: inline; }
+      .tagEditButton[data-lock="blocked"] svg { opacity: .75; }
+      .tagEditP {
+        display: none; position: absolute; right: 7px; bottom: 1px; width: 11px; height: 11px; border-radius: 3px;
+        background: var(--zt-warning, #f2b705); color: var(--zt-text-inverse, #3a2a00);
+        font: 900 9px/11px Arial, sans-serif; text-align: center; pointer-events: none;
+      }
+      .tagEditButton[data-lock="premium"] .tagEditP { display: block; }
+      .tagEditButton.is-shake { animation: tagEditShake .3s ease; }
+      @keyframes tagEditShake { 0%,100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+      .tagEditNote {
+        position: absolute; left: 0; top: calc(100% + 2px); z-index: 2; white-space: nowrap;
+        padding: 4px 8px; border-radius: 6px; font-size: 12px; line-height: 1.4;
+        background: var(--zt-surface-1, #1e2532); color: var(--zt-text-0, #fff); box-shadow: 0 4px 12px var(--zt-shadow, rgba(0,0,0,.5));
+        opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s linear .15s;
+      }
+      .tagEditNote.is-show { opacity: 1; visibility: visible; transition: opacity .15s; }
+      @media (prefers-reduced-motion: reduce) { .tagEditButton.is-shake { animation: none; } }
       .TagListView.is-Inputing .tagEditContainer .tagEditButton { background: var(--zt-info, #66c); color: var(--zt-text-0, #fff); }
       .tagEditPanel {
         position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5000;
@@ -1287,7 +1354,8 @@ TagListView.__shadow__ = (`
       <div class="tagEditContainer">
         <!-- Task1175: タグ編集は左上、リロードの隣の鉛筆（押すと削除と追加ができるパネル） -->
         <button type="button" class="button command tagEditButton" data-command="toggleInput" title="タグ編集（削除と追加）" aria-label="タグ編集（削除と追加）"
-          ><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+          ><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path class="tagEditSlash" d="M3 3l18 18"/></svg><span class="tagEditP" aria-hidden="true">P</span></button>
+        <span class="tagEditNote" role="status" aria-live="polite"></span>
         <div class="button command tagRefresh"
           data-command="refresh"
           data-tooltip="リロード">

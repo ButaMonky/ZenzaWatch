@@ -46,6 +46,9 @@ function makeSubject(TagListView) {
   subject._genre = null;
   subject._inputFocusTimer = null;
   subject._boundOnBodyClick = () => {};
+  // Task1176: 左上の鉛筆（理由ごとの印を data-lock と title で付ける）
+  subject.pencil = {dataset: {}, title: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }};
+  subject._shadow = {querySelector: sel => sel === '.tagEditButton' ? subject.pencil : null};
   return subject;
 }
 
@@ -91,7 +94,11 @@ describe('Task262 tag edit permission state', () => {
     subject._update([{name: 'test-tag', isLocked: false}]);
     assert.strictEqual(subject._state.isTagEditable, false);
     assert(!subject._elm.videoTagsInner.innerHTML.includes('data-command="removeTag"'));
-    assert(subject._elm.videoTagsInner.innerHTML.includes('プレミアム会員のみタグ編集できます'));
+    // Task1176: 理由は鉛筆に出す（右下のP・マウスを乗せると出る説明）。タグの最後には出さない
+    assert.strictEqual(subject.pencil.dataset.lock, 'premium');
+    assert.strictEqual(subject.pencil.title, 'プレミアム会員のみタグ編集できます');
+    assert.strictEqual(subject.pencil.attrs['aria-disabled'], 'true');
+    assert(!subject._elm.videoTagsInner.innerHTML.includes('プレミアム会員のみタグ編集できます'));
   });
 
   it('uses a generic message when edit metadata is missing or has an unknown reason', () => {
@@ -144,7 +151,11 @@ describe('Task262 tag edit permission state', () => {
     subject._update([{name: 'test-tag', isLocked: false}]);
     assert.strictEqual(subject._state.isTagEditable, false);
     assert(!subject._elm.videoTagsInner.innerHTML.includes('data-command="removeTag"'));
-    assert(subject._elm.videoTagsInner.innerHTML.includes('プレミアム会員のみタグ編集できます'));
+    // Task1176: 理由は鉛筆に出す（右下のP・マウスを乗せると出る説明）。タグの最後には出さない
+    assert.strictEqual(subject.pencil.dataset.lock, 'premium');
+    assert.strictEqual(subject.pencil.title, 'プレミアム会員のみタグ編集できます');
+    assert.strictEqual(subject.pencil.attrs['aria-disabled'], 'true');
+    assert(!subject._elm.videoTagsInner.innerHTML.includes('プレミアム会員のみタグ編集できます'));
 
     subject._update = () => {};
     subject.update({tagList: [], watchId: 'smB', videoId: 'smB'});

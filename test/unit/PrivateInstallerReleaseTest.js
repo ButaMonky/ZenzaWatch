@@ -56,7 +56,7 @@ describe('Task928 private backup with public-only update destinations', () => {
       'ZenzaHLS':'0.1.0-task997',
       'MylistPocket':'0.5.108-task1167',
       'ZenzaAdvancedSettings':'0.4.0-task993',
-      'ZenzaBlogPartsButton':'1.1.105-task1170'
+      'ZenzaBlogPartsButton':'1.1.106-task1171'
     };
     for (const [name,version] of Object.entries(wanted)) {
       assert.strictEqual(meta(name).version, version, name);

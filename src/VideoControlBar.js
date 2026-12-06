@@ -264,6 +264,7 @@ class VideoControlBar extends Emitter {
         const q = (sel) => menu.querySelector(sel);
         const qa = (sel) => Array.from(menu.querySelectorAll(sel));
         const prop = (key) => config.props[key];
+        this._initQualityMenuTips(menu);
         const markSelected = (selector, value) => {
             qa(selector).forEach(el => {
                 const on = el.dataset.param === String(value);
@@ -358,7 +359,6 @@ class VideoControlBar extends Emitter {
                 const reset = (e) => { e.preventDefault(); input.value = '1'; util.dispatchCommand(input, 'update-audio.manualBoost', 1); };
                 input.addEventListener('contextmenu', reset);
                 input.addEventListener('dblclick', reset);
-                input.title = '右クリック・ダブルクリックで100%に戻す';
             }
         }
         ['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.manualBoost']
@@ -428,7 +428,7 @@ class VideoControlBar extends Emitter {
                 dt.textContent = k;
                 const tip = INFO_TIPS[k];
                 if (tip) {
-                    dt.title = tip;
+                    dt.dataset.zwqmTip = tip;
                 }
                 const dd = document.createElement('dd');
                 dd.textContent = v;
@@ -493,6 +493,64 @@ class VideoControlBar extends Emitter {
         $button.addClass('is-domand-playing');
         updateInfo();
         this.player.on('videoServerType', onVideoServerType);
+    }
+    /**
+     * Task1171: 「画」メニューの説明。ブラウザの title の説明は、0.1秒ごとの時刻の表示の書き換えなどで
+     * 一瞬で消えてしまったので、自前の吹き出しにする（マウスを乗せている間ずっと出す）。
+     * メニューは縦に流れる（overflow）ので、吹き出しはメニューの外（操作バーの直下）に置いてメニューの左に出す。
+     */
+    _initQualityMenuTips(menu) {
+        const root = this._$view?.[0];
+        if (!root || !menu) {
+            return;
+        }
+        for (const el of Array.from(menu.querySelectorAll('[title]'))) {
+            el.dataset.zwqmTip = el.getAttribute('title') || '';
+            el.removeAttribute('title');
+        }
+        const tip = document.createElement('div');
+        tip.className = 'zwqmTip';
+        tip.setAttribute('role', 'tooltip');
+        root.append(tip);
+        let current = null;
+        let timer = 0;
+        const hide = () => { window.clearTimeout(timer); current = null; tip.classList.remove('is-show'); };
+        const show = (target) => {
+            tip.textContent = target.dataset.zwqmTip || '';
+            tip.classList.add('is-show');
+            const r = target.getBoundingClientRect(), m = menu.getBoundingClientRect(), base = root.getBoundingClientRect();
+            const w = tip.offsetWidth, h = tip.offsetHeight;
+            let left = m.left - base.left - w - 8;
+            if (m.left - w - 8 < 4) {
+                left = m.right - base.left + 8;
+            } // 左に入らない時は右に出す
+            let top = r.top - base.top;
+            const maxTop = (window.innerHeight - h - 8) - base.top;
+            top = Math.max(8 - base.top, Math.min(top, maxTop));
+            tip.style.left = `${Math.round(left)}px`;
+            tip.style.top = `${Math.round(top)}px`;
+        };
+        menu.addEventListener('mouseover', (e) => {
+            const target = e.target?.closest?.('[data-zwqm-tip]');
+            if (target === current) {
+                return;
+            }
+            window.clearTimeout(timer);
+            current = target;
+            if (!target) {
+                tip.classList.remove('is-show');
+                return;
+            }
+            timer = window.setTimeout(() => { if (current === target) {
+                show(target);
+            } }, 350);
+        });
+        menu.addEventListener('mouseleave', hide);
+        menu.closest('.videoServerTypeMenu')?.addEventListener('focusout', (e) => {
+            if (!menu.contains(e.relatedTarget)) {
+                hide();
+            }
+        });
     }
     _onCommandEvent(e) {
         const command = e.detail.command;
@@ -2186,8 +2244,28 @@ startup.add('VideoControlBar:style', () => {
   }
   .zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; cursor: help; }
   .zwQualityMenu .zwqm-help { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; border-radius: 50%; font-size: 11px; background: var(--zt-surface-3, #555); vertical-align: 1px; }
-  .zwQualityMenu [title] { cursor: help; }
-  .zwQualityMenu button[title] { cursor: pointer; }
+  .zwQualityMenu [data-zwqm-tip] { cursor: help; }
+  .zwQualityMenu button[data-zwqm-tip] { cursor: pointer; }
+  /* Task1171: 「画」メニューの説明の吹き出し（操作バーの直下に置き、メニューの左に出す） */
+  .zwqmTip {
+    position: absolute;
+    z-index: 10;
+    display: none;
+    width: 380px;
+    max-width: calc(100vw - 24px);
+    padding: 10px 12px;
+    white-space: pre-wrap;
+    line-height: 1.55;
+    font-size: 12px;
+    text-align: left;
+    color: var(--zt-text-0, #eee);
+    background: var(--zt-surface-1, rgba(20, 20, 24, .97));
+    border: 1px solid var(--zt-border, rgba(255,255,255,.25));
+    border-radius: 6px;
+    box-shadow: 0 4px 16px var(--zt-shadow, rgba(0,0,0,.5));
+    pointer-events: none;
+  }
+  .zwqmTip.is-show { display: block; }
   .zwQualityMenu button {
     font: inherit; color: inherit; cursor: pointer;
     border: 1px solid var(--zt-border, rgba(255,255,255,.28));

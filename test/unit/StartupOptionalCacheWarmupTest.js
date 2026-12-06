@@ -88,7 +88,9 @@ describe('Startup optional cache warm-up gate, actual current initializer (synth
           calls.push([thumbnail, pending === cache.promise]);
           if (mode === 'failedWorker') throw workerError;
         },
-        initializeDialogPlayer() { throw stop; }
+        initializeDialogPlayer() { throw stop; },
+        // Task1171: 視聴ページ以外ではプレイヤーとワーカーを初めて使う時まで作らない（入れ物を作る所で止める）
+        createLazyDialog() { throw stop; }, RootDispatcher: {initialize() {}}
       });
       const initialize = run('(' + extract('src/initializer.js', 'initializePlayer', 'var') + ')', context);
       const completion = initialize(null, mode === 'otherPage' ? null : menu);
@@ -99,9 +101,10 @@ describe('Startup optional cache warm-up gate, actual current initializer (synth
       await flush();
       assert.deepStrictEqual(calls, ordinary ? ['cache','idle',[false,true]] : [], mode);
       hls.resolve();
-      await assert.rejects(completion, error => error === (mode === 'failedWorker' ? workerError : stop));
-      const expected = ordinary ? ['cache','idle',[false,true]] : [[mode === 'otherPage',false]];
-      if (mode === 'ordinary') expected.push('idle');
+      // Task1171: 視聴ページ以外では起動の時にワーカーを待たない（作るのは初めてプレイヤーを使う時）。
+      // 検索ページの手が空いた時の準備（searchWorkers）だけは、以前と同じく始まる。
+      await assert.rejects(completion, error => error === stop);
+      const expected = ordinary ? ['cache','idle',[false,true]] : [];
       assert.deepStrictEqual(calls, expected, mode);
     }
   });

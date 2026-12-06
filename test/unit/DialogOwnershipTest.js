@@ -59,8 +59,18 @@ describe('R04 ZW-012: 動画を切り替えた後に、前の動画の読み込�
     await flush();
     assert.deepEqual(setVideos(h), ['setVideo:url:smB']);
     assert.equal(h.state.videoInfo.watchId, 'smB');
-    assert.deepEqual(h.log.filter(x => x.startsWith('loadComment:')), ['loadComment:smB']);
+    // Task1171: コメントは接続を待たずに読み始めるので、A の時に A の読み込みは始まる（B を開くと取り消され、
+    // 結果は requestId で捨てられる）。接続が後から返っても、A のコメントをもう一度読みに行かない。
+    assert.deepEqual(h.log.filter(x => x.startsWith('loadComment:')), ['loadComment:smA', 'loadComment:smB']);
     assert.equal(sB.closeCount, 0);
+  });
+
+  it('Task1171: コメントは再生の準備（セッションの作成）を待たずに読み始める', async function() {
+    const h = createDialogHarness();
+    await openUntilCreate(h, 'smA');
+    assert.deepEqual(h.log.filter(x => x.startsWith('loadComment:')), ['loadComment:smA'],
+      'セッションを作っている間にコメントの読み込みが始まっている');
+    assert.deepEqual(setVideos(h), []);
   });
 
   it('A の接続が B を開いた後に失敗しても、B にエラーを出さない', async function() {

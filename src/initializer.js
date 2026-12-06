@@ -756,16 +756,27 @@ const { initialize } = (() => {
             Config.props.commentLanguage = Config.props.commentLanguage.replace('_', '-').toLowerCase();
         }
         const hoverMenu = earlyHoverMenu || createHoverMenu();
+        // Task1171: 視聴ページ以外（ランキング・検索・タグなど）では、プレイヤー本体と裏で動くワーカー
+        // （コメントの配置・ストーリーボード・再生の準備・時刻の文字・ヒートマップ）を、初めて使う時まで作らない。
+        // 以前はどのページでもワーカー7個とプレイヤーを最初に作っていて、タブを開くほどメモリを使っていた。
+        const deferPlayer = !isWatch;
         await Promise.all([
-            NicoComment.offscreenLayer.get(Config),
+            deferPlayer ? null : NicoComment.offscreenLayer.get(Config),
             global.emitter.promise('lit-html'),
-            searchWorkers || initWorker(!earlyHoverMenu)
+            deferPlayer ? null : (searchWorkers || initWorker(!earlyHoverMenu))
         ]);
-        if (idleSearch) {
+        if (idleSearch && !deferPlayer) {
             await hoverMenu.waitForPlayerIdle();
         }
         document.body.classList.toggle('is-watch', isWatch);
-        const dialog = initializeDialogPlayer(Config);
+        const dialog = deferPlayer ? createLazyDialog(() => {
+            void Promise.resolve(NicoComment.offscreenLayer.get(Config)).catch(() => console.warn('Offscreen layer unavailable'));
+            void Promise.resolve(searchWorkers || initWorker(false)).catch(() => console.warn('Player workers unavailable'));
+            return initializeDialogPlayer(Config, undefined, true);
+        }) : initializeDialogPlayer(Config);
+        if (deferPlayer) {
+            RootDispatcher.initialize(dialog);
+        }
         hoverMenu.setPlayer(dialog);
         officialGuard?.attach(dialog);
         if (isWatch) {
@@ -1008,18 +1019,102 @@ const { initialize } = (() => {
         document.body.dataset.domain = hostClass;
         util.StyleSwitcher.update({ on: `style.domain.${hostClass}` });
     };
-    const initializeDialogPlayer = (config, offScreenLayer) => {
-        console.log('initializeDialog');
+    const preparePlayerState = (config) => {
         config = PlayerConfig.getInstance(config);
         const state = PlayerState.getInstance(config);
         ZenzaWatch.state.player = state;
+        return { config, state };
+    };
+    const initializeDialogPlayer = (config, offScreenLayer, rootAlreadyBound = false) => {
+        console.log('initializeDialog');
+        const prepared = preparePlayerState(config);
         const dialog = new NicoVideoPlayerDialog({
             offScreenLayer,
-            config,
-            state
+            config: prepared.config,
+            state: prepared.state
         });
-        RootDispatcher.initialize(dialog);
+        if (!rootAlreadyBound) {
+            RootDispatcher.initialize(dialog);
+        }
         return dialog;
+    };
+    /**
+     * Task1171: 初めて使う時に本物のプレイヤーを作る代わりの入れ物。
+     * 起動の間に触られるのは on/once/off（イベントの登録）と isOpen・_playerConfig だけなので、
+     * それらは本物を作らずに答え、ほかの何かに触れた時に本物を作る（登録しておいたイベントもその時に付け直す）。
+     */
+    const createLazyDialog = (create) => {
+        let real = null;
+        const pending = [];
+        preparePlayerState(Config);
+        const materialize = () => {
+            if (real) {
+                return real;
+            }
+            real = create();
+            for (const [method, args] of pending.splice(0)) {
+                real[method](...args);
+            }
+            return real;
+        };
+        const proxy = new Proxy({}, {
+            get(_target, key) {
+                if (key === '__zenzaMaterialize') {
+                    return materialize;
+                }
+                if (key === '__zenzaIsMaterialized') {
+                    return !!real;
+                }
+                if (!real) {
+                    if (typeof key === 'symbol' || key === 'then') {
+                        return undefined;
+                    }
+                    if (key === 'on' || key === 'once') {
+                        return (...args) => { pending.push([key, args]); return proxy; };
+                    }
+                    if (key === 'off' || key === 'removeListener') {
+                        return (name, fn) => {
+                            for (let i = pending.length - 1; i >= 0; i--) {
+                                const args = pending[i]?.[1] || [];
+                                if (args[0] === name && (fn === undefined || args[1] === fn)) {
+                                    pending.splice(i, 1);
+                                }
+                            }
+                            return proxy;
+                        };
+                    }
+                    if (key === 'isOpen' || key === 'isLastOpenedPlayer' || key === 'isPlaying') {
+                        return false;
+                    }
+                    if (key === '_playerConfig') {
+                        return PlayerConfig.getInstance(Config);
+                    }
+                }
+                const target = materialize();
+                const value = target[key];
+                return typeof value === 'function' ? value.bind(target) : value;
+            },
+            set(_target, key, value) { materialize()[key] = value; return true; },
+            has(_target, key) { return key in materialize(); },
+            // 本物に書き込む（設定できない形のものは、Proxy の決まりに合わせて入れ物にも同じものを書く）
+            defineProperty(target, key, descriptor) {
+                const ok = Reflect.defineProperty(materialize(), key, descriptor);
+                if (ok && descriptor.configurable === false) {
+                    Reflect.defineProperty(target, key, descriptor);
+                }
+                return ok;
+            },
+            deleteProperty(_target, key) { return Reflect.deleteProperty(materialize(), key); },
+            getOwnPropertyDescriptor(target, key) {
+                const own = Reflect.getOwnPropertyDescriptor(target, key);
+                if (own) {
+                    return own;
+                }
+                const d = Reflect.getOwnPropertyDescriptor(materialize(), key);
+                return d ? { ...d, configurable: true } : undefined;
+            }
+        });
+        return proxy;
     };
     return { initialize };
 })();

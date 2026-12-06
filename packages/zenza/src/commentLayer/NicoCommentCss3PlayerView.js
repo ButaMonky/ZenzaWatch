@@ -47,9 +47,6 @@ class NicoCommentCss3PlayerView extends Emitter {
     this._inViewTable = new Set();
     this._inSlotTable = new Set();
     this._domTable = new Map();
-    // Task1170: 始まる前（animation-delay が正）のコメントは、始まる時まで DOM に入れずに待たせる
-    this._pendingStart = [];
-    this._pendingTimer = null;
     this._budgetTable = new Set();
     this._suppressedTable = new Set();
     this._historyClassifier = null;
@@ -387,9 +384,7 @@ class NicoCommentCss3PlayerView extends Emitter {
     ClassList(this.commentLayer).remove(name);
   }
   _setStall (v) {
-    const was = this.isStalled;
     this.isStalled = !!v;
-    if (was && !v) { this._schedulePendingStart(); }
     if (v) {
       this._addClass('is-stalled');
     } else {
@@ -407,7 +402,6 @@ class NicoCommentCss3PlayerView extends Emitter {
       this._removeClass('paused');
     }
     this._isPaused = false;
-    this._schedulePendingStart();
   }
   clear () {
     if (this.commentLayer) {
@@ -422,8 +416,6 @@ class NicoCommentCss3PlayerView extends Emitter {
     }
 
     this._admissionCursors = {};
-    this._pendingStart = [];
-    if (this._pendingTimer) { clearTimeout(this._pendingTimer); this._pendingTimer = null; }
     this._inViewTable.clear();
     this._inSlotTable.clear();
     this._domTable.clear();
@@ -494,98 +486,31 @@ class NicoCommentCss3PlayerView extends Emitter {
     const domTable = this._domTable;
     for (let i = 0, len = admitted.length; i < len; i++) {
       const nicoChat = admitted[i];
+      const type = nicoChat.type;
+      const size = nicoChat.size;
+      const cssText = NicoChatCss3View.buildChatCss(nicoChat, type, ct, playbackRate);
+      const element = NicoChatCss3View.buildChatDom(nicoChat, type, size, cssText, doc);
+      if (this._motionFps && type === NicoChat.TYPE.NAKA) { this._setMotionEasing(element, this._motionFps); }
       inViewTable.add(nicoChat);
       inSlotTable.add(nicoChat);
+      domTable.set(nicoChat, element);
       if (tiers && tiers.get(nicoChat) < 0) {
         stats.exempt++;
       } else {
         this._budgetTable.add(nicoChat);
         stats.admitted++;
       }
-      // Task1170: 表示は1秒前から決めているが、まだ始まらないコメントを animation-delay 付きで先に入れると、
-      // Chrome は始まるまで毎フレーム画面の更新（スタイルの再計算・レイヤーの送り直し）を続けて重くなる。
-      // 始まる時まで待たせて、始まった時に入れる（入れる時点の時刻で作るので位置はずれない）。
-      const cssText = NicoChatCss3View.buildChatCss(nicoChat, nicoChat.type, ct, playbackRate);
-      if (NicoCommentCss3PlayerView.startDelayOf(cssText) > NicoCommentCss3PlayerView.START_EARLY) {
-        this._pendingStart.push(nicoChat);
-        continue;
-      }
-      (nicoChat.isSubThread ? subDom : dom).push(this._buildChatElement(nicoChat, cssText, doc));
+      (nicoChat.isSubThread ? subDom : dom).push(element);
     }
-    if (this._pendingStart.length) { this._takeDueStarts(ct, dom, subDom); }
 
     if (this._config.props.motionFrameRate === 'adaptive') { this._updateMotionFrameRate(); }
-    this._schedulePendingStart();
-    if (!dom.length && !subDom.length && !this.removingElements.length) {
+    if (!admitted.length && !this.removingElements.length) {
       return;
     }
     this.isUpdating = true;
     dom.length    && this.fragment.append(...dom);
     subDom.length && this.subFragment.append(...subDom);
     this._updateDom();
-  }
-  /** Task1170: これより早く始まる予定なら今入れてしまう（秒）。タイマーの遅れを吸収する */
-  static get START_EARLY () { return 0.004; }
-  /** Task1170: cssText の animation-delay（秒、再生速度で割った実時間）。読めない時は 0 */
-  static startDelayOf (cssText) {
-    const m = /animation-delay:\s*(-?[\d.]+(?:e-?\d+)?)s/.exec(String(cssText || ''));
-    const v = m ? Number(m[1]) : 0;
-    return Number.isFinite(v) ? v : 0;
-  }
-  _buildChatElement (nicoChat, cssText, doc) {
-    const element = NicoChatCss3View.buildChatDom(nicoChat, nicoChat.type, nicoChat.size, cssText, doc);
-    if (this._motionFps && nicoChat.type === NicoChat.TYPE.NAKA) { this._setMotionEasing(element, this._motionFps); }
-    this._domTable.set(nicoChat, element);
-    return element;
-  }
-  /** 待たせているコメントのうち、始まる時刻になったものを作って dom / subDom へ入れる */
-  _takeDueStarts (ct, dom, subDom) {
-    const keep = [];
-    const doc = this.document, rate = this._playbackRate;
-    for (const nicoChat of this._pendingStart) {
-      if (!this._inSlotTable.has(nicoChat) || this._domTable.has(nicoChat)) { continue; }
-      const cssText = NicoChatCss3View.buildChatCss(nicoChat, nicoChat.type, ct, rate);
-      if (NicoCommentCss3PlayerView.startDelayOf(cssText) > NicoCommentCss3PlayerView.START_EARLY) {
-        keep.push(nicoChat);
-        continue;
-      }
-      (nicoChat.isSubThread ? subDom : dom).push(this._buildChatElement(nicoChat, cssText, doc));
-    }
-    this._pendingStart = keep;
-  }
-  /** 今の動画の時刻の見込み（_currentTime は 0.1 秒ごとにしか来ないので、最後に進んだ時からの経過を足す） */
-  _estimatedMediaTime () {
-    if (this._isPaused || this.isStalled || !this._lastProgressAt) { return this._currentTime; }
-    return this._currentTime + Math.max(0, performance.now() - this._lastProgressAt) / 1000 * this._playbackRate;
-  }
-  /** 一番早く始まるコメントの時刻にタイマーを1つだけ掛ける（フレームごとの処理はしない） */
-  _schedulePendingStart () {
-    if (this._pendingTimer) { clearTimeout(this._pendingTimer); this._pendingTimer = null; }
-    if (!this._pendingStart.length || this._isPaused || this.isStalled || !this._isShow) { return; }
-    const ct = this._estimatedMediaTime(), rate = this._playbackRate;
-    let min = Infinity;
-    for (const nicoChat of this._pendingStart) {
-      const d = NicoCommentCss3PlayerView.startDelayOf(NicoChatCss3View.buildChatCss(nicoChat, nicoChat.type, ct, rate));
-      if (d < min) { min = d; }
-    }
-    if (!Number.isFinite(min)) { return; }
-    this._pendingTimer = setTimeout(() => {
-      this._pendingTimer = null;
-      this._flushPendingStart();
-    }, Math.max(0, (min - NicoCommentCss3PlayerView.START_EARLY) * 1000));
-  }
-  _flushPendingStart () {
-    if (!this._pendingStart.length || this._isPaused || this.isStalled || !this._isShow || !this.commentLayer || document.hidden) { return; }
-    if (this.isUpdating) { this._schedulePendingStart(); return; }
-    const dom = [], subDom = [];
-    this._takeDueStarts(this._estimatedMediaTime(), dom, subDom);
-    if (dom.length || subDom.length) {
-      this.isUpdating = true;
-      dom.length    && this.fragment.append(...dom);
-      subDom.length && this.subFragment.append(...subDom);
-      this._updateDom();
-    }
-    this._schedulePendingStart();
   }
   /**
    * 寿命の終わったコメントを全ての管理表から外し、DOMを削除予約する。

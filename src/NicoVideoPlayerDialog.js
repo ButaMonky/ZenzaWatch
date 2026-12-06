@@ -862,6 +862,18 @@ class NicoVideoPlayerDialog extends Emitter {
             typeof pending.session?.promote === 'function' &&
             (!Number.isFinite(pending.expiresAt) || pending.expiresAt > Date.now() + 60000) &&
             typeof runtime?.bytes?.activate === 'function';
+        // Task1171: コメントは再生の準備（セッションの作成・接続）を待たずに読み始める。
+        // 以前は準備が終わってから読み始めていたので、先読みでコメントを持っている動画でも、
+        // 準備が終わるまでコメントが出なかった（利用者の報告）。NG の動画は以前通り読まない。
+        // 先読みしたコメントは、セッションを引き継ぐ前に渡しておく（コメントはセッションに関係しない）
+        if (canAdopt) {
+            this._prefetchCompanions = pending.companions ?
+                Object.assign({ watchId: pending.watchId }, pending.companions) : null;
+        }
+        const earlyComments = !this._videoFilter.isNgVideo(videoInfo);
+        if (earlyComments) {
+            this.loadComment(videoInfo.msgInfo);
+        }
         let session = null, cachedSessionInfo = null;
         if (canAdopt) {
             try {
@@ -872,8 +884,6 @@ class NicoVideoPlayerDialog extends Emitter {
                 }
                 runtime.bytes.activate(pending.bytes);
                 pending.adopted = true;
-                this._prefetchCompanions = pending.companions ?
-                    Object.assign({ watchId: pending.watchId }, pending.companions) : null;
                 if (this._prefetchTiming && this._prefetchTiming.requestId === this._requestId) {
                     this._prefetchTiming.used = true;
                     this._prefetchTiming.source = pending.sessionInfo?.url;
@@ -946,7 +956,9 @@ class NicoVideoPlayerDialog extends Emitter {
             this._onVideoSessionFail(session.serverType, e);
         }
         this._state.videoInfo = videoInfo;
-        this.loadComment(videoInfo.msgInfo);
+        if (!earlyComments) {
+            this.loadComment(videoInfo.msgInfo);
+        }
         this.emit('loadVideoInfo', videoInfo);
         // Task1159: 動画のタグで NG のプリセットを自動で切り替える
         this._ngPresets?.onVideo?.((videoInfo.tagList || []).map((t) => t?.tag ?? t?.name ?? t));

@@ -4,8 +4,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32506,
-    "hash": "18f1b6e8"
+    "len": 33097,
+    "hash": "59b36607"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -144,227 +144,18 @@
     "id": "",
     "len": 3087,
     "hash": "73b4810a"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 11687,
-    "hash": "f859dda7"
-   },
-   {
-    "cls": "",
-    "id": "zenzaScreenFilterStyle",
-    "len": 314,
-    "hash": "46a43cc2"
-   },
-   {
-    "cls": "",
-    "id": "zenzaHoverTooltipOpaque",
-    "len": 157,
-    "hash": "841412bc"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 12834,
-    "hash": "500dd51e"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 1850,
-    "hash": "9380d837"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "TagListViewStyle",
-    "len": 430,
-    "hash": "4abd42f5"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "UaaViewStyle",
-    "len": 74,
-    "hash": "eaaf1f03"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 6116,
-    "hash": "c8468250"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 29413,
-    "hash": "2af23474"
    }
   ],
-  "shadows": [
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-range-bar",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 1392,
-      "hash": "e9e37d61"
-     }
-    ]
-   },
-   {
-    "host": "zenza-playlist-append",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 790,
-      "hash": "e1a047f5"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 695,
-      "hash": "aee9ab6c"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 3228,
-      "hash": "d01ecc77"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 3921,
-      "hash": "b7531d99"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 695,
-      "hash": "aee9ab6c"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 3228,
-      "hash": "d01ecc77"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
-     }
-    ]
-   }
-  ],
-  "sheets": 33
+  "shadows": [],
+  "sheets": 24
  },
  "wide:player-styles": {
   "doc": [
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32506,
-    "hash": "18f1b6e8"
+    "len": 33097,
+    "hash": "59b36607"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -773,7 +564,7 @@
   "div.is-open.zen-family.zen-root.zenzaVideoPlayerDialog|0|0|1280|800|flex|fixed|6000002|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.zenzaVideoPlayerDialogInner|144|208|992|384|block|static|1|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|rgb(0, 0, 0) 4px 4px 4px 0px|none",
   "div.menuContainer|144|208|672|0|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.is-enableFilter.is-error.is-notPlayed.is-pausing.is-showComment.showVideoControlBar.zenzaPlayerContainer|144|208|672|384|block|relative|auto|rgb(0, 0, 0)|rgb(0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.is-enableFilter.is-error.is-notPlayed.is-pausing.is-showComment.showVideoControlBar.showVideoHeaderPanel.zenzaPlayerContainer|144|208|672|384|block|relative|auto|rgb(0, 0, 0)|rgb(0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.errorMessageContainer|160|336|640|52|block|absolute|10000|rgb(255, 232, 233)|rgb(72, 30, 41)|20px|400|1|visible|1px|6px|rgba(0, 0, 0, 0.533) 0px 4px 16px 0px|matrix(1, 0, 0, 1, -320, -26)",
   "div.hoverMenuContainer|144|208|672|0|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.menuItemContainer.rightTop|576|208|240|40|block|absolute|40000|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
@@ -929,8 +720,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32506,
-    "hash": "18f1b6e8"
+    "len": 33097,
+    "hash": "59b36607"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1069,227 +860,18 @@
     "id": "",
     "len": 3087,
     "hash": "73b4810a"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 11687,
-    "hash": "f859dda7"
-   },
-   {
-    "cls": "",
-    "id": "zenzaScreenFilterStyle",
-    "len": 314,
-    "hash": "46a43cc2"
-   },
-   {
-    "cls": "",
-    "id": "zenzaHoverTooltipOpaque",
-    "len": 157,
-    "hash": "841412bc"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 12834,
-    "hash": "500dd51e"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 1850,
-    "hash": "9380d837"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "TagListViewStyle",
-    "len": 430,
-    "hash": "4abd42f5"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "UaaViewStyle",
-    "len": 74,
-    "hash": "eaaf1f03"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 6116,
-    "hash": "c8468250"
-   },
-   {
-    "cls": "ZenzaWatch",
-    "id": "",
-    "len": 29413,
-    "hash": "2af23474"
    }
   ],
-  "shadows": [
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-seekbar-label",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 816,
-      "hash": "d6157ee0"
-     }
-    ]
-   },
-   {
-    "host": "zenza-range-bar",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 1392,
-      "hash": "e9e37d61"
-     }
-    ]
-   },
-   {
-    "host": "zenza-playlist-append",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 790,
-      "hash": "e1a047f5"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 695,
-      "hash": "aee9ab6c"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 3228,
-      "hash": "d01ecc77"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 3921,
-      "hash": "b7531d99"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 695,
-      "hash": "aee9ab6c"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 3228,
-      "hash": "d01ecc77"
-     }
-    ]
-   },
-   {
-    "host": "div",
-    "styles": [
-     {
-      "cls": "",
-      "id": "",
-      "len": 9631,
-      "hash": "6be03f22"
-     }
-    ]
-   }
-  ],
-  "sheets": 33
+  "shadows": [],
+  "sheets": 24
  },
  "narrow:player-styles": {
   "doc": [
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32506,
-    "hash": "18f1b6e8"
+    "len": 33097,
+    "hash": "59b36607"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1698,7 +1280,7 @@
   "div.is-open.zen-family.zen-root.zenzaVideoPlayerDialog|0|0|900|560|flex|fixed|6000002|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.zenzaVideoPlayerDialogInner|0|114|900|331|block|static|1|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|rgb(0, 0, 0) 4px 4px 4px 0px|none",
   "div.menuContainer|0|114|580|0|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.is-enableFilter.is-error.is-notPlayed.is-pausing.is-showComment.showVideoControlBar.zenzaPlayerContainer|0|114|580|331|block|relative|auto|rgb(0, 0, 0)|rgb(0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.is-enableFilter.is-error.is-notPlayed.is-pausing.is-showComment.showVideoControlBar.showVideoHeaderPanel.zenzaPlayerContainer|0|114|580|331|block|relative|auto|rgb(0, 0, 0)|rgb(0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.errorMessageContainer|16|222|548|49|block|absolute|10000|rgb(255, 232, 233)|rgb(72, 30, 41)|18px|400|1|visible|1px|6px|rgba(0, 0, 0, 0.533) 0px 4px 16px 0px|matrix(1, 0, 0, 1, -274, -24.5)",
   "div.hoverMenuContainer|0|114|580|0|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.menuItemContainer.rightTop|340|114|240|40|block|absolute|40000|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",

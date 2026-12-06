@@ -53,7 +53,7 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.531-task1170
+// @version        2.7.532-task1171
 // @run-at         document-body
 // @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
@@ -61,7 +61,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-05 20:20Z 0bc9f20d
+// build: 2026-12-06 06:03Z 7885ea49
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -14319,10 +14319,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.531-task1170';
+    var VER = '2.7.532-task1171';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-05 20:20Z 0bc9f20d';
+    var BUILD = '2026-12-06 06:03Z 7885ea49';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -44755,6 +44755,7 @@ class VideoControlBar extends Emitter {
 				const q = (sel) => menu.querySelector(sel);
 				const qa = (sel) => Array.from(menu.querySelectorAll(sel));
 				const prop = (key) => config.props[key];
+				this._initQualityMenuTips(menu);
 				const markSelected = (selector, value) => {
 						qa(selector).forEach(el => {
 								const on = el.dataset.param === String(value);
@@ -44846,7 +44847,6 @@ class VideoControlBar extends Emitter {
 								const reset = (e) => { e.preventDefault(); input.value = '1'; util.dispatchCommand(input, 'update-audio.manualBoost', 1); };
 								input.addEventListener('contextmenu', reset);
 								input.addEventListener('dblclick', reset);
-								input.title = '右クリック・ダブルクリックで100%に戻す';
 						}
 				}
 				['audio.autoAdjust', 'audio.autoAdjustMode', 'audio.targetLoudness', 'audio.manualBoost']
@@ -44913,7 +44913,7 @@ class VideoControlBar extends Emitter {
 								dt.textContent = k;
 								const tip = INFO_TIPS[k];
 								if (tip) {
-										dt.title = tip;
+										dt.dataset.zwqmTip = tip;
 								}
 								const dd = document.createElement('dd');
 								dd.textContent = v;
@@ -44974,6 +44974,59 @@ class VideoControlBar extends Emitter {
 				$button.addClass('is-domand-playing');
 				updateInfo();
 				this.player.on('videoServerType', onVideoServerType);
+		}
+		_initQualityMenuTips(menu) {
+				const root = this._$view?.[0];
+				if (!root || !menu) {
+						return;
+				}
+				for (const el of Array.from(menu.querySelectorAll('[title]'))) {
+						el.dataset.zwqmTip = el.getAttribute('title') || '';
+						el.removeAttribute('title');
+				}
+				const tip = document.createElement('div');
+				tip.className = 'zwqmTip';
+				tip.setAttribute('role', 'tooltip');
+				root.append(tip);
+				let current = null;
+				let timer = 0;
+				const hide = () => { window.clearTimeout(timer); current = null; tip.classList.remove('is-show'); };
+				const show = (target) => {
+						tip.textContent = target.dataset.zwqmTip || '';
+						tip.classList.add('is-show');
+						const r = target.getBoundingClientRect(), m = menu.getBoundingClientRect(), base = root.getBoundingClientRect();
+						const w = tip.offsetWidth, h = tip.offsetHeight;
+						let left = m.left - base.left - w - 8;
+						if (m.left - w - 8 < 4) {
+								left = m.right - base.left + 8;
+						} // 左に入らない時は右に出す
+						let top = r.top - base.top;
+						const maxTop = (window.innerHeight - h - 8) - base.top;
+						top = Math.max(8 - base.top, Math.min(top, maxTop));
+						tip.style.left = `${Math.round(left)}px`;
+						tip.style.top = `${Math.round(top)}px`;
+				};
+				menu.addEventListener('mouseover', (e) => {
+						const target = e.target?.closest?.('[data-zwqm-tip]');
+						if (target === current) {
+								return;
+						}
+						window.clearTimeout(timer);
+						current = target;
+						if (!target) {
+								tip.classList.remove('is-show');
+								return;
+						}
+						timer = window.setTimeout(() => { if (current === target) {
+								show(target);
+						} }, 350);
+				});
+				menu.addEventListener('mouseleave', hide);
+				menu.closest('.videoServerTypeMenu')?.addEventListener('focusout', (e) => {
+						if (!menu.contains(e.relatedTarget)) {
+								hide();
+						}
+				});
 		}
 		_onCommandEvent(e) {
 				const command = e.detail.command;
@@ -46566,8 +46619,28 @@ startup.add('VideoControlBar:style', () => {
 	}
 	.zwQualityMenu .zwqm-title { font-weight: bold; font-size: 13px; cursor: help; }
 	.zwQualityMenu .zwqm-help { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; border-radius: 50%; font-size: 11px; background: var(--zt-surface-3, #555); vertical-align: 1px; }
-	.zwQualityMenu [title] { cursor: help; }
-	.zwQualityMenu button[title] { cursor: pointer; }
+	.zwQualityMenu [data-zwqm-tip] { cursor: help; }
+	.zwQualityMenu button[data-zwqm-tip] { cursor: pointer; }
+	/* Task1171: 「画」メニューの説明の吹き出し（操作バーの直下に置き、メニューの左に出す） */
+	.zwqmTip {
+		position: absolute;
+		z-index: 10;
+		display: none;
+		width: 380px;
+		max-width: calc(100vw - 24px);
+		padding: 10px 12px;
+		white-space: pre-wrap;
+		line-height: 1.55;
+		font-size: 12px;
+		text-align: left;
+		color: var(--zt-text-0, #eee);
+		background: var(--zt-surface-1, rgba(20, 20, 24, .97));
+		border: 1px solid var(--zt-border, rgba(255,255,255,.25));
+		border-radius: 6px;
+		box-shadow: 0 4px 16px var(--zt-shadow, rgba(0,0,0,.5));
+		pointer-events: none;
+	}
+	.zwqmTip.is-show { display: block; }
 	.zwQualityMenu button {
 		font: inherit; color: inherit; cursor: pointer;
 		border: 1px solid var(--zt-border, rgba(255,255,255,.28));
@@ -53014,8 +53087,6 @@ class NicoCommentCss3PlayerView extends Emitter {
 		this._inViewTable = new Set();
 		this._inSlotTable = new Set();
 		this._domTable = new Map();
-		this._pendingStart = [];
-		this._pendingTimer = null;
 		this._budgetTable = new Set();
 		this._suppressedTable = new Set();
 		this._historyClassifier = null;
@@ -53305,9 +53376,7 @@ class NicoCommentCss3PlayerView extends Emitter {
 		ClassList(this.commentLayer).remove(name);
 	}
 	_setStall (v) {
-		const was = this.isStalled;
 		this.isStalled = !!v;
-		if (was && !v) { this._schedulePendingStart(); }
 		if (v) {
 			this._addClass('is-stalled');
 		} else {
@@ -53325,7 +53394,6 @@ class NicoCommentCss3PlayerView extends Emitter {
 			this._removeClass('paused');
 		}
 		this._isPaused = false;
-		this._schedulePendingStart();
 	}
 	clear () {
 		if (this.commentLayer) {
@@ -53339,8 +53407,6 @@ class NicoCommentCss3PlayerView extends Emitter {
 			this._style.textContent = '';
 		}
 		this._admissionCursors = {};
-		this._pendingStart = [];
-		if (this._pendingTimer) { clearTimeout(this._pendingTimer); this._pendingTimer = null; }
 		this._inViewTable.clear();
 		this._inSlotTable.clear();
 		this._domTable.clear();
@@ -53401,89 +53467,30 @@ class NicoCommentCss3PlayerView extends Emitter {
 		const domTable = this._domTable;
 		for (let i = 0, len = admitted.length; i < len; i++) {
 			const nicoChat = admitted[i];
+			const type = nicoChat.type;
+			const size = nicoChat.size;
+			const cssText = NicoChatCss3View.buildChatCss(nicoChat, type, ct, playbackRate);
+			const element = NicoChatCss3View.buildChatDom(nicoChat, type, size, cssText, doc);
+			if (this._motionFps && type === NicoChat.TYPE.NAKA) { this._setMotionEasing(element, this._motionFps); }
 			inViewTable.add(nicoChat);
 			inSlotTable.add(nicoChat);
+			domTable.set(nicoChat, element);
 			if (tiers && tiers.get(nicoChat) < 0) {
 				stats.exempt++;
 			} else {
 				this._budgetTable.add(nicoChat);
 				stats.admitted++;
 			}
-			const cssText = NicoChatCss3View.buildChatCss(nicoChat, nicoChat.type, ct, playbackRate);
-			if (NicoCommentCss3PlayerView.startDelayOf(cssText) > NicoCommentCss3PlayerView.START_EARLY) {
-				this._pendingStart.push(nicoChat);
-				continue;
-			}
-			(nicoChat.isSubThread ? subDom : dom).push(this._buildChatElement(nicoChat, cssText, doc));
+			(nicoChat.isSubThread ? subDom : dom).push(element);
 		}
-		if (this._pendingStart.length) { this._takeDueStarts(ct, dom, subDom); }
 		if (this._config.props.motionFrameRate === 'adaptive') { this._updateMotionFrameRate(); }
-		this._schedulePendingStart();
-		if (!dom.length && !subDom.length && !this.removingElements.length) {
+		if (!admitted.length && !this.removingElements.length) {
 			return;
 		}
 		this.isUpdating = true;
 		dom.length    && this.fragment.append(...dom);
 		subDom.length && this.subFragment.append(...subDom);
 		this._updateDom();
-	}
-	static get START_EARLY () { return 0.004; }
-	static startDelayOf (cssText) {
-		const m = /animation-delay:\s*(-?[\d.]+(?:e-?\d+)?)s/.exec(String(cssText || ''));
-		const v = m ? Number(m[1]) : 0;
-		return Number.isFinite(v) ? v : 0;
-	}
-	_buildChatElement (nicoChat, cssText, doc) {
-		const element = NicoChatCss3View.buildChatDom(nicoChat, nicoChat.type, nicoChat.size, cssText, doc);
-		if (this._motionFps && nicoChat.type === NicoChat.TYPE.NAKA) { this._setMotionEasing(element, this._motionFps); }
-		this._domTable.set(nicoChat, element);
-		return element;
-	}
-	_takeDueStarts (ct, dom, subDom) {
-		const keep = [];
-		const doc = this.document, rate = this._playbackRate;
-		for (const nicoChat of this._pendingStart) {
-			if (!this._inSlotTable.has(nicoChat) || this._domTable.has(nicoChat)) { continue; }
-			const cssText = NicoChatCss3View.buildChatCss(nicoChat, nicoChat.type, ct, rate);
-			if (NicoCommentCss3PlayerView.startDelayOf(cssText) > NicoCommentCss3PlayerView.START_EARLY) {
-				keep.push(nicoChat);
-				continue;
-			}
-			(nicoChat.isSubThread ? subDom : dom).push(this._buildChatElement(nicoChat, cssText, doc));
-		}
-		this._pendingStart = keep;
-	}
-	_estimatedMediaTime () {
-		if (this._isPaused || this.isStalled || !this._lastProgressAt) { return this._currentTime; }
-		return this._currentTime + Math.max(0, performance.now() - this._lastProgressAt) / 1000 * this._playbackRate;
-	}
-	_schedulePendingStart () {
-		if (this._pendingTimer) { clearTimeout(this._pendingTimer); this._pendingTimer = null; }
-		if (!this._pendingStart.length || this._isPaused || this.isStalled || !this._isShow) { return; }
-		const ct = this._estimatedMediaTime(), rate = this._playbackRate;
-		let min = Infinity;
-		for (const nicoChat of this._pendingStart) {
-			const d = NicoCommentCss3PlayerView.startDelayOf(NicoChatCss3View.buildChatCss(nicoChat, nicoChat.type, ct, rate));
-			if (d < min) { min = d; }
-		}
-		if (!Number.isFinite(min)) { return; }
-		this._pendingTimer = setTimeout(() => {
-			this._pendingTimer = null;
-			this._flushPendingStart();
-		}, Math.max(0, (min - NicoCommentCss3PlayerView.START_EARLY) * 1000));
-	}
-	_flushPendingStart () {
-		if (!this._pendingStart.length || this._isPaused || this.isStalled || !this._isShow || !this.commentLayer || document.hidden) { return; }
-		if (this.isUpdating) { this._schedulePendingStart(); return; }
-		const dom = [], subDom = [];
-		this._takeDueStarts(this._estimatedMediaTime(), dom, subDom);
-		if (dom.length || subDom.length) {
-			this.isUpdating = true;
-			dom.length    && this.fragment.append(...dom);
-			subDom.length && this.subFragment.append(...subDom);
-			this._updateDom();
-		}
-		this._schedulePendingStart();
 	}
 	_collectExpired (currentTime) {
 		const margin = 2 * NicoChatViewModel.SPEED_RATE;
@@ -78930,6 +78937,14 @@ class NicoVideoPlayerDialog extends Emitter {
 						typeof pending.session?.promote === 'function' &&
 						(!Number.isFinite(pending.expiresAt) || pending.expiresAt > Date.now() + 60000) &&
 						typeof runtime?.bytes?.activate === 'function';
+				if (canAdopt) {
+						this._prefetchCompanions = pending.companions ?
+								Object.assign({ watchId: pending.watchId }, pending.companions) : null;
+				}
+				const earlyComments = !this._videoFilter.isNgVideo(videoInfo);
+				if (earlyComments) {
+						this.loadComment(videoInfo.msgInfo);
+				}
 				let session = null, cachedSessionInfo = null;
 				if (canAdopt) {
 						try {
@@ -78940,8 +78955,6 @@ class NicoVideoPlayerDialog extends Emitter {
 								}
 								runtime.bytes.activate(pending.bytes);
 								pending.adopted = true;
-								this._prefetchCompanions = pending.companions ?
-										Object.assign({ watchId: pending.watchId }, pending.companions) : null;
 								if (this._prefetchTiming && this._prefetchTiming.requestId === this._requestId) {
 										this._prefetchTiming.used = true;
 										this._prefetchTiming.source = pending.sessionInfo?.url;
@@ -79014,7 +79027,9 @@ class NicoVideoPlayerDialog extends Emitter {
 						this._onVideoSessionFail(session.serverType, e);
 				}
 				this._state.videoInfo = videoInfo;
-				this.loadComment(videoInfo.msgInfo);
+				if (!earlyComments) {
+						this.loadComment(videoInfo.msgInfo);
+				}
 				this.emit('loadVideoInfo', videoInfo);
 				this._ngPresets?.onVideo?.((videoInfo.tagList || []).map((t) => t?.tag ?? t?.name ?? t));
 				this._applyNgVideoContext?.(videoInfo);
@@ -94830,16 +94845,24 @@ const replaceRedirectLinks = async () => {
 						Config.props.commentLanguage = Config.props.commentLanguage.replace('_', '-').toLowerCase();
 				}
 				const hoverMenu = earlyHoverMenu || createHoverMenu();
+				const deferPlayer = !isWatch;
 				await Promise.all([
-						NicoComment.offscreenLayer.get(Config),
+						deferPlayer ? null : NicoComment.offscreenLayer.get(Config),
 						global.emitter.promise('lit-html'),
-						searchWorkers || initWorker(!earlyHoverMenu)
+						deferPlayer ? null : (searchWorkers || initWorker(!earlyHoverMenu))
 				]);
-				if (idleSearch) {
+				if (idleSearch && !deferPlayer) {
 						await hoverMenu.waitForPlayerIdle();
 				}
 				document.body.classList.toggle('is-watch', isWatch);
-				const dialog = initializeDialogPlayer(Config);
+				const dialog = deferPlayer ? createLazyDialog(() => {
+						void Promise.resolve(NicoComment.offscreenLayer.get(Config)).catch(() => console.warn('Offscreen layer unavailable'));
+						void Promise.resolve(searchWorkers || initWorker(false)).catch(() => console.warn('Player workers unavailable'));
+						return initializeDialogPlayer(Config, undefined, true);
+				}) : initializeDialogPlayer(Config);
+				if (deferPlayer) {
+						RootDispatcher.initialize(dialog);
+				}
 				hoverMenu.setPlayer(dialog);
  if (externalTrial) dialog.on('close', () => externalTrial.closeOverlay([...dialog._playbackPositionSaves?.values() || []]));
 				officialGuard?.attach(dialog);
@@ -95058,18 +95081,96 @@ const replaceRedirectLinks = async () => {
 				document.body.dataset.domain = hostClass;
 				util.StyleSwitcher.update({ on: `style.domain.${hostClass}` });
 		};
-		const initializeDialogPlayer = (config, offScreenLayer) => {
-				console.log('initializeDialog');
+		const preparePlayerState = (config) => {
 				config = PlayerConfig.getInstance(config);
 				const state = PlayerState.getInstance(config);
 				ZenzaWatch.state.player = state;
+				return { config, state };
+		};
+		const initializeDialogPlayer = (config, offScreenLayer, rootAlreadyBound = false) => {
+				console.log('initializeDialog');
+				const prepared = preparePlayerState(config);
 				const dialog = new NicoVideoPlayerDialog({
 						offScreenLayer,
-						config,
-						state
+						config: prepared.config,
+						state: prepared.state
 				});
-				RootDispatcher.initialize(dialog);
+				if (!rootAlreadyBound) {
+						RootDispatcher.initialize(dialog);
+				}
 				return dialog;
+		};
+		const createLazyDialog = (create) => {
+				let real = null;
+				const pending = [];
+				preparePlayerState(Config);
+				const materialize = () => {
+						if (real) {
+								return real;
+						}
+						real = create();
+						for (const [method, args] of pending.splice(0)) {
+								real[method](...args);
+						}
+						return real;
+				};
+				const proxy = new Proxy({}, {
+						get(_target, key) {
+								if (key === '__zenzaMaterialize') {
+										return materialize;
+								}
+								if (key === '__zenzaIsMaterialized') {
+										return !!real;
+								}
+								if (!real) {
+										if (typeof key === 'symbol' || key === 'then') {
+												return undefined;
+										}
+										if (key === 'on' || key === 'once') {
+												return (...args) => { pending.push([key, args]); return proxy; };
+										}
+										if (key === 'off' || key === 'removeListener') {
+												return (name, fn) => {
+														for (let i = pending.length - 1; i >= 0; i--) {
+																const args = pending[i]?.[1] || [];
+																if (args[0] === name && (fn === undefined || args[1] === fn)) {
+																		pending.splice(i, 1);
+																}
+														}
+														return proxy;
+												};
+										}
+										if (key === 'isOpen' || key === 'isLastOpenedPlayer' || key === 'isPlaying') {
+												return false;
+										}
+										if (key === '_playerConfig') {
+												return PlayerConfig.getInstance(Config);
+										}
+								}
+								const target = materialize();
+								const value = target[key];
+								return typeof value === 'function' ? value.bind(target) : value;
+						},
+						set(_target, key, value) { materialize()[key] = value; return true; },
+						has(_target, key) { return key in materialize(); },
+						defineProperty(target, key, descriptor) {
+								const ok = Reflect.defineProperty(materialize(), key, descriptor);
+								if (ok && descriptor.configurable === false) {
+										Reflect.defineProperty(target, key, descriptor);
+								}
+								return ok;
+						},
+						deleteProperty(_target, key) { return Reflect.deleteProperty(materialize(), key); },
+						getOwnPropertyDescriptor(target, key) {
+								const own = Reflect.getOwnPropertyDescriptor(target, key);
+								if (own) {
+										return own;
+								}
+								const d = Reflect.getOwnPropertyDescriptor(materialize(), key);
+								return d ? { ...d, configurable: true } : undefined;
+						}
+				});
+				return proxy;
 		};
 		return { initialize };
 })();
@@ -100449,7 +100550,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.531-task1170",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:"2.7.532-task1171",hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

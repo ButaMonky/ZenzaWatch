@@ -8,12 +8,12 @@ const manifest=JSON.parse(read('dist-manifest.json'));
 const prefix='https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/';
 const installers='https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/';
 const expected={
- 'ZenzaWatch-dev_BM.user.js':'2.7.537-task1176',
+ 'ZenzaWatch-dev_BM.user.js':'2.7.542-task1185',
  'ZenzaWatch-dev.user.js':'2.7.508-task1137', // Task1138: frozen
  'ZenzaHLS.user.js':'0.1.0-task997',
- 'MylistPocket.user.js':'0.5.108-task1167',
+ 'MylistPocket.user.js':'0.5.111-task1185',
  'ZenzaAdvancedSettings.user.js':'0.4.0-task993',
- 'ZenzaBlogPartsButton.user.js':'1.1.111-task1176'
+ 'ZenzaBlogPartsButton.user.js':'1.1.116-task1185'
 };
 describe('Public promotion: release channel and installer integrity',function(){
  it('preserves 10 active and 4 frozen distribution files',()=>{

@@ -94,8 +94,10 @@ module.exports=function adaptRuntime(base) {
  once('const hoverMenu = global.debug.hoverMenu = new HoverMenu({ playerConfig: Config });',
  'const hoverMenu = externalTrial ? {setPlayer() {}} : (global.debug.hoverMenu = new HoverMenu({ playerConfig: Config }));');
  // Task1170: コメント履歴の部品が1回だけ入るようになった（以前は Settings と Core の2回）
- if(body.split('new this.win.MutationObserver(()=>this._listen())').length!==2)throw Error('Comment observer count changed');
- body=body.replaceAll('new this.win.MutationObserver(()=>this._listen())','new this.win.MutationObserver(records=>{if(!externalTrial || frameTopologyChanged(records))this._listen();})');
+ // Task1181: panel は TypeScript から作るので、矢印の前後に空白が入ることがある（どちらの書き方でも1回だけ）
+ const commentObserver=/new this\.win\.MutationObserver\(\(\)\s*=>\s*this\._listen\(\)\)/g;
+ if((body.match(commentObserver)||[]).length!==1)throw Error('Comment observer count changed');
+ body=body.replace(commentObserver,'new this.win.MutationObserver(records=>{if(!externalTrial || frameTopologyChanged(records))this._listen();})');
  once("replaceRedirectLinks().catch(() => console.warn('Legacy redirect-link enhancement unavailable'));","if(!externalTrial) replaceRedirectLinks().catch(() => console.warn('Legacy redirect-link enhancement unavailable'));");
  once('initializeLastSession(dialog);','if(externalTrial) PlayerSession.init(sessionStorage); else initializeLastSession(dialog);');
  for(const event of ['BeforeZenzaWatchInitialize','ZenzaWatchInitialize']){

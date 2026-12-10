@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/ThumbInfoLoader.ts",
   "runtime": "packages/lib/src/nico/ThumbInfoLoader.js",
-  "sourceSha256": "e059c6e3b879f9fdc6ad4eafe4672b252bfe9579a7ccc5c3f4dd1f60e824cf7b",
-  "runtimeSha256": "d7412e7c857b0b94f9617b66c90a987dcb607c734eabde3bcaf1ee2769ab097a"
+  "sourceSha256": "5e54c9dfd9e9d1211efd55df8d8286649ac570bf8ba0fa3f7b2bb3daabf694c8",
+  "runtimeSha256": "f333c450d6a73918a5ed6858bc3f1fccf7ce57f3f288427be813fce7108798ba"
 }

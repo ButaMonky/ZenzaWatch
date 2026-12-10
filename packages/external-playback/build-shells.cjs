@@ -52,8 +52,6 @@ module.exports=function buildShells({base,legacyBlog,header,runtime,externalModu
 // @match          https://x.com/intent/tweet*
 // @match          https://x.com/compose/post*
 // @grant          GM_addElement
-// @grant          GM_getResourceText
-// @resource       zenzaLodash https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @grant          GM_getValue
 // @grant          GM_setValue
 // @grant          GM_deleteValue
@@ -114,20 +112,22 @@ module.exports=function buildShells({base,legacyBlog,header,runtime,externalModu
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:${JSON.stringify(/@version\s+([^\s]+)/.exec(base)?.[1]||'')},hls:typeof Hls!=='undefined',lodash:typeof _!=='undefined',
+   version:${JSON.stringify(/@version\s+([^\s]+)/.exec(base)?.[1]||'')},hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}
    (${startOrdinaryRuntime})(window, () => {
      // The ordinary player remains in the page realm, with no GM capabilities.
-     // Keep lodash lexical to avoid overwriting the site's own lodash instance.
-     const dependency=GM_getResourceText('zenzaLodash');
-     if(!dependency)throw Error('ZenzaWatch lodash resource unavailable');
+     // Task1182: lodash は本体に同梱（ZenzaLodash、本体の中だけの _）。以前は 73KB の lodash を
+     // @resource で読み、ページ側でも毎回コンパイルしていた。
      // Task1036: sourceURL を付けて、ZenzaWatch 自身のエラーをページのエラーと区別できるようにする（通知履歴のスクリプトエラー記録）。
      const namespace='zenza-optional-'+crypto.getRandomValues(new Uint32Array(2)).join('-')+'-';
      (${providePanels.toString()})(document,namespace,packagedPanels,GM_addElement);
      const pageLoader=${JSON.stringify(panelLoader.toString())};
-     const source='(function(){const module={exports:{}},exports=module.exports;'+dependency+'\\n;const _=module.exports;('+runRuntime.toString()+')(window,null,('+pageLoader+')(document,'+JSON.stringify(namespace)+')).catch(error=>{if(error?.name==="ZenzaWatchStartupError")throw error;console.error("ZenzaWatch initialization failed",error);});})();\\n//# sourceURL=ZenzaWatchRuntime.js';
+     // Task1182: 先頭の //# allFunctionsCalledOnLoad は Chrome（136以降）への「全部すぐ使う」合図。本体の巨大な関数（monkey）を
+     // 初めて呼んだ時にメイン側でコンパイルしていた約80ms が、裏のスレッドでのコンパイルに移る（起動時のメイン側の仕事 約164ms → 約75ms）。
+     // 対応していないブラウザではただのコメント。代わりに使うメモリが約2.4MB増える。
+     const source='//# allFunctionsCalledOnLoad\\n(function(){('+runRuntime.toString()+')(window,null,('+pageLoader+')(document,'+JSON.stringify(namespace)+')).catch(error=>{if(error?.name==="ZenzaWatchStartupError")throw error;console.error("ZenzaWatch initialization failed",error);});})();\\n//# sourceURL=ZenzaWatchRuntime.js';
      // Task1059: 本文を Blob の <script src> で入れる。インラインの <script> はメインスレッドで約3MBを
      // コンパイルするため起動時に画面が固まっていた（手元の計測で長いタスク合計 約290ms → 約110ms）。
      // 外部スクリプト扱いならブラウザが裏のスレッドでコンパイルできる。sourceURL はそのまま効く。

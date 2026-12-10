@@ -390,6 +390,12 @@ const Config = (() => {
     'screenFilter.showDescriptions': true,
     'screenFilter.showAdjustments': true,
     'screenFilter.renderQuality': 'normal',
+    // Task1184: GPU（WebGL）で描く（使えない時は自動で今の方式）。GPU でだけ効く項目
+    'screenFilter.useGpu': true,
+    'screenFilter.vibrance': 0,
+    'screenFilter.shadows': 0,
+    'screenFilter.highlights': 0,
+    'screenFilter.cas': 0,
     'screenFilter.changedOnly': false,
     'screenFilter.splitPosition': 50,
     'screenFilter.presetOrder': '',

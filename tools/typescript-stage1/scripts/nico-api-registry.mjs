@@ -21,12 +21,18 @@ const DECLARATION_MODULES=Object.freeze(['VideoSearch','parseThumbInfo','NicoQue
   'ScreenFilter','TagListView','CommentInputPanel','CommentPanel','NicoVideoPlayer',
   'VideoControlBar','VideoInfoPanel','NicoVideoPlayerDialog','NicoVideoPlayerDialogView','VideoHoverMenu',
   'ShortcutActions','PipPageThumbnail','BaseCommandElement','SettingPanelElement','VideoItemElement','RootDispatcher','initializer','State','CommentPlayer',
-  'DialogElement','VideoHeaderPanel','VideoSearchForm','UaaView','RelatedInfoMenu','VideoMetaInfo','CommentPreview','SeekBarToolTip','SmoothSeekBarPointer','VariablesMapper']);
+  'DialogElement','VideoHeaderPanel','VideoSearchForm','UaaView','RelatedInfoMenu','VideoMetaInfo','CommentPreview','SeekBarToolTip','SmoothSeekBarPointer','VariablesMapper',
+  'ShareClipPreferences','ShareClipQueue','SharePlaybackFile','ShareHlsPreview','ShareClipRenderer','ShareHlsClipSource','ShareClipClipboard','ShareFastClip','ShareClipJobs','ShareClipTimeline','ShareOfficialClip','ShareLocalClip','VideoSharePanel','PlaybackStartupTrace','PlaybackInterruptionTrace',
+  'DataStorage','PocketDescriptionCard',
+  'util','constant','ZenzaContext','boot','DistributionNotice','SafeModeNotice','VideoSeriesLabel','RangeBarElement','modernLazyload','ThumbnailSourcePolicy','ZenzaDetector','GinzaSlayer',
+  'NoWebComponent','dll',
+  'lodashLite',
+  'ScreenFilterGL']);
 // Task966: 'entry' => a userscript entry file without //===BEGIN===. The ==UserScript==
 // header and imports stay JS (read from the runtime file); the body is generated, must keep
 // exactly `topLevel` and the build directives in `directives`, and exports nothing.
 const ENTRY_MODULES=Object.freeze(['UQueryEntry','CapTubeEntry','MaskedWatchEntry','HeatSyncEntry',
-  'GamePadEntry','HlsEntry']);
+  'GamePadEntry','HlsEntry','PocketEntry']);
 function api({name,runtime,originalSha256,preamble,beginLines=[],extraExports=[],task,shape='object',
   topLevel=[],exportNames=[],afterEnd=[],afterEndExports=[],directives=[]}){
   if(shape==='entry'){
@@ -60,7 +66,8 @@ function api({name,runtime,originalSha256,preamble,beginLines=[],extraExports=[]
     throw Error('NICO_API_AFTER_END_INVALID');
   const declarations=shape==='declarations';
   if(declarations!==DECLARATION_MODULES.includes(name)||
-    (declarations?(topLevel.length<2||exportNames.length<1||extraExports.length>0):(topLevel.length||exportNames.length)))
+    // Task1179/1180: modernLazyload と NoWebComponent は何も export しない（置き換え・登録だけをする）
+    (declarations?(topLevel.length<2||(exportNames.length<1&&!['modernLazyload','NoWebComponent'].includes(name))||extraExports.length>0):(topLevel.length||exportNames.length)))
     throw Error('NICO_API_DECLARATIONS_INVALID');
   return Object.freeze({
     id:'nico-'+name,
@@ -1161,7 +1168,8 @@ export const NICO_API_MODULES=Object.freeze([
     name:"ScreenFilter",
     runtime:"packages/zenza/src/videoPlayer/ScreenFilter.js",
     originalSha256:"c47d2b1c3a2ef086000d14a4f14bd1f7baf17ea6de8bc5336b94a56f1fca29ed",
-    preamble:[],
+    // Task1184: GPU で描く部品を使う（上級者設定など同梱しない所では無いので、使う側で有無を確かめる）
+    preamble:["import {ScreenFilterGL} from './ScreenFilterGL';"],
     shape:'declarations',
     topLevel:["/*","const ScreenFilter = (() => {","})();","/*","const ScreenFilterPanel = (() => {","})();"],
     exportNames:["ScreenFilter","ScreenFilterPanel"],
@@ -1604,6 +1612,364 @@ export const NICO_API_MODULES=Object.freeze([
     topLevel:["const { DialogElement, DialogProps } = (() => {","})();"],
     exportNames:["DialogElement","DialogProps"],
     task:'task966'
+  }),
+  // Task1177: clip and share modules, playback traces (dev build).
+  api({
+    name:"ShareClipPreferences",
+    runtime:"src/ShareClipPreferences.js",
+    originalSha256:"02e43e09a6fad16d656acd76f885dcd5357665493e674ffee3e3772cfb6501a8",
+    preamble:[],
+    shape:'declarations',
+    topLevel:["class ShareClipPreferences {","}"],
+    exportNames:["ShareClipPreferences"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareClipQueue",
+    runtime:"src/ShareClipQueue.js",
+    originalSha256:"2474117a68e0e07c90c94720046a77e9baa937e9877a4dd478c521d284ed6620",
+    preamble:[],
+    shape:'declarations',
+    topLevel:["const ShareClipQueue = (() => {","})();"],
+    exportNames:["ShareClipQueue"],
+    task:'task1177'
+  }),
+  api({
+    name:"SharePlaybackFile",
+    runtime:"src/SharePlaybackFile.js",
+    originalSha256:"3adc385cecdddb46177b0327e69138c5cced408ea9416f4081f84f23b82a3f30",
+    preamble:[],
+    shape:'declarations',
+    topLevel:["const SharePlaybackFile = (() => {","})();"],
+    exportNames:["SharePlaybackFile"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareHlsPreview",
+    runtime:"src/ShareHlsPreview.js",
+    originalSha256:"b6cc951e43d1ca0ddf2e07252bd2599e5b7e7a532af20ce37b8ca5f403b4d3f7",
+    preamble:["import {HlsLibrary} from '../packages/zenza/src/hls/HlsLibrary';","import {ShareHlsClipSource} from './ShareHlsClipSource';"],
+    beginLines:["//@require HlsLibrary","//@require ShareHlsClipSource"],
+    shape:'declarations',
+    topLevel:["const ShareHlsPreview = {","};"],
+    exportNames:["ShareHlsPreview"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareClipRenderer",
+    runtime:"src/ShareClipRenderer.js",
+    originalSha256:"b4ae6ebf40aeadaf66f4b1f271813ae1b028f6a5cfda02d368f1fc7486495bde",
+    preamble:["import {CommentDisplayBudget} from '../packages/zenza/src/commentLayer/CommentDisplayBudget';","import {NicoChat} from '../packages/zenza/src/commentLayer/NicoChat';","import {NicoChatViewModel} from '../packages/zenza/src/commentLayer/NicoChatViewModel';","import {CommentPictureInPicture} from '../packages/zenza/src/commentLayer/CommentPictureInPicture';","import {ScreenFilter} from '../packages/zenza/src/videoPlayer/ScreenFilter';"],
+    beginLines:["//@require CommentPictureInPicture","//@require ScreenFilter","//@require CommentDisplayBudget","//@require NicoChat","//@require NicoChatViewModel"],
+    shape:'declarations',
+    topLevel:["const ShareClipRenderer = {","};"],
+    exportNames:["ShareClipRenderer"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareHlsClipSource",
+    runtime:"src/ShareHlsClipSource.js",
+    originalSha256:"0c2741db4769f2b26ce5887758838f95efe5851725c4ff63fb6a14702806576d",
+    preamble:["import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';"],
+    beginLines:["//@require RequestDiagnostics"],
+    shape:'declarations',
+    topLevel:["const ShareHlsClipSource = (() => {","})();"],
+    exportNames:["ShareHlsClipSource"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareClipClipboard",
+    runtime:"src/ShareClipClipboard.js",
+    originalSha256:"d86350f6b9bb60638d69b75df4da876e2fbe906d72dcf8cc7462f45fdd607970",
+    preamble:[],
+    shape:'declarations',
+    topLevel:["const ShareClipClipboard = (() => {","})();"],
+    exportNames:["ShareClipClipboard"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareFastClip",
+    runtime:"src/ShareFastClip.js",
+    originalSha256:"126ff3895150c1e810449776f9c0278fae2f22ca2c2b5637e25512d3e0261ef9",
+    preamble:["import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';","import {ShareHlsClipSource} from './ShareHlsClipSource';","import {ShareClipPreferences} from './ShareClipPreferences';"],
+    beginLines:["//@require RequestDiagnostics","//@require ShareHlsClipSource","//@require ShareClipPreferences"],
+    shape:'declarations',
+    topLevel:["const ShareFastClip = (() => {","})();"],
+    exportNames:["ShareFastClip"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareClipJobs",
+    runtime:"src/ShareClipJobs.js",
+    originalSha256:"69dd1600d8879f2fb997efd416becfabc691f76ad128ff2593be7c4560a92d74",
+    preamble:["import {ShareClipQueue} from './ShareClipQueue';","import {ShareFastClip} from './ShareFastClip';"],
+    beginLines:["//@require ShareFastClip","//@require ShareClipQueue"],
+    shape:'declarations',
+    topLevel:["const ShareClipJobs = (() => {","})();"],
+    exportNames:["ShareClipJobs"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareClipTimeline",
+    runtime:"src/ShareClipTimeline.js",
+    originalSha256:"1479767967244f8914683b2995d73bbe7bda4e765ece1adf9fe187989946484c",
+    preamble:["import {ShareHlsPreview} from './ShareHlsPreview';","import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';"],
+    beginLines:["//@require ShareHlsPreview","//@require RequestDiagnostics"],
+    shape:'declarations',
+    topLevel:["const ShareClipTimeline = (() => {","})();"],
+    exportNames:["ShareClipTimeline"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareOfficialClip",
+    runtime:"src/ShareOfficialClip.js",
+    originalSha256:"068bca62ffdd9ce1e2a1d03d176347bca0a35744dc9fdafd56765f7c653d67c2",
+    preamble:["import {ShareClipQueue} from './ShareClipQueue';","import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';"],
+    beginLines:["//@require RequestDiagnostics","//@require ShareClipQueue"],
+    shape:'declarations',
+    topLevel:["const ShareOfficialClip = (() => {","<p>${sharedEditor ? 'ニコニコが元動画の3〜30秒を切り出し、連携したXに直接投稿します。' : 'ニコニコが元動画の指定区間（3〜30秒）を切り出します。コメントと音声はプレビューで確認し、ここから連携済みのXに投稿できます。'}</p>","<p name=\"account\"></p>","<div class=\"shareRow\">","</div>","<div name=\"editor\" hidden>","<p name=\"license\" hidden></p>","<button type=\"button\" name=\"create\" disabled>プレビューを作成</button>","<div name=\"composer\" hidden>","<video aria-label=\"作成したビデオクリップ\" controls playsinline preload=\"metadata\" hidden></video>","<label>投稿本文<textarea name=\"clipText\" rows=\"3\"></textarea></label>","<div class=\"shareRow\"><button type=\"button\" name=\"post\" disabled>この内容でXに投稿する</button>","<button type=\"button\" name=\"check\" hidden>状態を再確認</button>","<button type=\"button\" name=\"again\" hidden>別のクリップを作成</button>","<button type=\"button\" name=\"discard\" hidden>クリップを削除して選び直す</button></div></div>","</div>","<p role=\"status\" class=\"shareStatus\"></p>","<details name=\"otherReceipts\" hidden><summary>ほかの区間の未確認の投稿</summary><div name=\"receiptActions\"></div></details>","<p name=\"receiptResult\" role=\"status\" hidden></p>","<div class=\"shareRow\"><button name=\"useLocal\" type=\"button\" hidden>この範囲を端末で作成</button>","<a class=\"shareAction\" target=\"_blank\" rel=\"noopener noreferrer\">ニコニコの視聴ページで開く</a></div>`;","})();"],
+    exportNames:["ShareOfficialClip"],
+    task:'task1177'
+  }),
+  api({
+    name:"ShareLocalClip",
+    runtime:"src/ShareLocalClip.js",
+    originalSha256:"1e58b1d6d37a6f85fada7c93915c1ef09401e8301031b6015b59d4c541ee85a0",
+    preamble:["import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';","import {ShareClipClipboard} from './ShareClipClipboard';","import {ShareClipPreferences} from './ShareClipPreferences';","import {ShareClipTimeline} from './ShareClipTimeline';","import {ShareClipQueue} from './ShareClipQueue';","import {ShareClipJobs} from './ShareClipJobs';","import {ShareFastClip} from './ShareFastClip';"],
+    beginLines:["//@require RequestDiagnostics","//@require ShareClipClipboard","//@require ShareClipPreferences","//@require ShareClipTimeline","//@require ShareFastClip","//@require ShareClipQueue","//@require ShareClipJobs"],
+    shape:'declarations',
+    topLevel:["const ShareLocalClip = {","};"],
+    exportNames:["ShareLocalClip"],
+    task:'task1177'
+  }),
+  api({
+    name:"VideoSharePanel",
+    runtime:"src/VideoSharePanel.js",
+    originalSha256:"2cee1c2b72e14af3fe1a681612a8a395c9afa1d663e5e52719ad47e01ec910a4",
+    preamble:["import {PopupMessage} from '../packages/lib/src/ui/PopupMessage';","import {ShareOfficialClip} from './ShareOfficialClip';","import {textUtil} from '../packages/lib/src/text/textUtil';","import {ShareClipRenderer} from './ShareClipRenderer';","import {ShareClipQueue} from './ShareClipQueue';","import {ShareClipClipboard} from './ShareClipClipboard';","import {ShareClipPreferences} from './ShareClipPreferences';","import {ShareClipJobs} from './ShareClipJobs';","import {ShareLocalClip} from './ShareLocalClip';","import {SharePlaybackFile} from './SharePlaybackFile';","import {HlsLibrary} from '../packages/zenza/src/hls/HlsLibrary';"],
+    beginLines:["//@require PopupMessage","//@require HlsLibrary","//@require ShareClipClipboard","//@require ShareClipPreferences","//@require SharePlaybackFile","//@require ShareClipRenderer"],
+    shape:'declarations',
+    topLevel:["function defaultShareText(info) {","}","function createVideoSharePanel() {",".zenzaShare {color-scheme:dark;box-sizing:border-box;width:min(64rem,calc(100vw - 24px));max-width:none;",".zenzaShare::backdrop {background:#090c1066}",".zenzaShare summary {cursor:pointer}",".zenzaShare * {box-sizing:border-box}",".zenzaShare header,.zenzaShare > section {padding:14px 18px}",".zenzaShare header {display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}",".zenzaShare h2 {font:700 19px/1.5 system-ui;margin:0;color:inherit}",".zenzaShare p {margin:6px 0 10px}",".zenzaShare .shareTitle {color:#c3cdd7;padding:0 18px;overflow-wrap:anywhere}",".zenzaShare .shareRow {display:flex;align-items:center;flex-wrap:wrap;gap:8px}",".zenzaShare button,.zenzaShare a {color:#edf3fb;font:inherit;cursor:pointer}",".zenzaShare button,.zenzaShare .shareAction {display:inline-block;background:#313a46;border:1px solid #526175;border-radius:6px;padding:5px 10px;text-decoration:none;line-height:1.5}",".zenzaShare :is(a,button):hover {background:#414d5c}",".zenzaShare :focus-visible {outline:2px solid #85d2ff;outline-offset:2px}",".zenzaShare input,.zenzaShare textarea,.zenzaShare select {font:inherit;color:#f2f5f8;background:#11161c;border:1px solid #697889;border-radius:4px;padding:5px}",".zenzaShare input[type=number] {width:6em}",".zenzaShare input[type=file],.zenzaShare video {max-width:100%}",".zenzaShare video {display:block;width:100%;max-height:190px}",".zenzaShare textarea,.zenzaShare input[readonly] {display:block;width:100%;margin:4px 0 10px}",".zenzaShare textarea {resize:vertical;min-height:4em}",".zenzaShare :disabled {opacity:.55;cursor:default}",".zenzaShare [hidden] {display:none!important}",".zenzaShare .shareTime {margin-bottom:10px}",".zenzaShare .shareStatus {min-height:1.5em;margin:6px 0 0;color:#afdfff}",".zenzaShare header {gap:12px;padding-block:9px 3px}",".zenzaShare header h2,.zenzaShare header button {flex:none}",".zenzaShare header .shareTitle {min-width:0;margin:0 auto 0 0;padding:0;color:#b9c6d5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",".zenzaShare .clipPages {display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}",".zenzaShare .clipPages button {font-size:.9em;line-height:1.25;padding:5px 9px;background:transparent;border-color:transparent}",".zenzaShare .clipPages button[aria-pressed=true] {color:#d7edff;background:#344658;border-color:#6683a0}",".zenzaShare .clipWorkspace {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(15rem,1fr);align-items:start;gap:18px}",".zenzaShare [data-editor-pane] {min-width:0}",".zenzaShare .clipWorkspace [data-role=quality] {display:grid;gap:9px}",".zenzaShare [data-role=quality] label {display:flex;align-items:center;justify-content:space-between;gap:8px}",".zenzaShare [data-role=timeline] {min-width:0}",".zenzaShare .zwClipTimeline .zwClipScreen {max-height:clamp(54px,calc(100dvh - 430px),420px)}",".zenzaShare .clipFooter {border-top:1px solid #465365;margin-top:8px;padding-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}",".zenzaShare .clipFooter .clipActions,.zenzaShare .clipFooter p {margin:0}",".zenzaShare [role=status][data-busy=true]::before {content:\"\";display:inline-block;vertical-align:-.1em;width:.8em;height:.8em;margin-right:.45em;border:2px solid #647382;border-top-color:#b8deff;border-radius:50%;animation:zwShareSpin .85s linear infinite}",".zenzaShare [data-role=clipProgress] {font-size:.85em;font-variant-numeric:tabular-nums;white-space:nowrap}",".zenzaShare [data-role=clipProgress] progress {width:4em;height:.5em;vertical-align:middle;accent-color:#83caff}","@keyframes zwShareSpin {to {transform:rotate(360deg)}}","@media (prefers-reduced-motion:reduce) {.zenzaShare [role=status][data-busy=true]::before {animation:none}}",".zenzaShare [role=status] {overflow-wrap:anywhere}",".zenzaShare [data-role=result] {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:6px 18px}",".zenzaShare [data-role=result] video {grid-row:span 2;max-height:clamp(80px,calc(100dvh - 240px),420px)}",".zenzaShare .zenzaLocalClip:not([data-page=range]) [data-role=timeline],.zenzaShare .zenzaLocalClip:not([data-page=result]) [data-role=result] {display:none}",".zenzaShare .clipSourceName {max-width:100%}",".zenzaShare .shareBody {min-width:0}",".zenzaShare .shareBodyLabel {display:flex;align-items:baseline;gap:5px 8px;flex-wrap:wrap;justify-content:space-between}",".zenzaShare [name=shareFormat] {font-size:.9em;padding:2px 4px}",".zenzaShare:has([data-text-composer]:not([hidden])) {width:min(36rem,calc(100vw - 12px))}",".zenzaShare [data-link-option] {font-size:.9em}",".zenzaShare [data-action=tools] {font-size:.9em}",".zenzaShare [data-text-count] {color:#b9c6d5;font-size:.85em}",".zenzaShare [name=shareText] {display:block;margin:2px 0;resize:vertical;min-height:2em;max-height:9em}",".zenzaShare [data-official-editor] p,.zenzaShare [data-selection-note] {margin:3px 0;overflow-wrap:anywhere}",".zenzaShare .clipFooter [data-action=official-submit] {background:#b8deff;color:#11263c;font-weight:700}",".zenzaShare .clipFooter .clipActions [data-action=create] {background:#313a46;color:#edf3fb;border-color:#65788c;font-weight:500}",".zenzaShare #zenzaShareGuide {flex:0 0 100%;font-size:.9em;color:#d4e4f3}",".zenzaShare [data-page=result] #zenzaShareGuide {display:none}",".zenzaShare #zenzaShareOfficial {margin-top:4px;font-size:.9em}",".zenzaShare:has([data-page=result]) #zenzaShareOfficial {display:none}",".zenzaShare #zenzaShareOfficial summary {width:fit-content;overflow-wrap:anywhere;color:#c9d7e5}",".zenzaShare [data-official-editor] > :is([name=account],[role=status]) {display:none}",".zenzaShare [data-official-editor] > p:first-child {display:none}",".zenzaShare [data-action=x][aria-disabled=true] {opacity:.55;cursor:default}",".zenzaShare [data-share-tools] {margin-top:5px;border-top:1px solid #465365;padding-top:4px}",".zenzaShare [data-share-tools] summary {width:fit-content;color:#c7d5e4}",".zenzaShare .shareToolsGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;align-items:start;padding:5px 0}",".zenzaShare .shareStatus:empty {display:none}",".zenzaShare [name=composer] video {max-height:clamp(58px,calc(100dvh - 355px),240px)}","@media(max-width:559px) {","}","@media(min-width:560px) and (max-height:470px) {","}","@media(max-height:550px),(max-width:500px) {","}","@media(min-width:560px) and (max-height:470px) {","}","@media(max-width:380px) {","}","`;","<style></style>","<header><h2 id=\"zenzaShareHeading\">動画を共有</h2><p class=\"shareTitle\"></p><button type=\"button\" data-action=\"tools\" aria-controls=\"zenzaShareTools\" aria-expanded=\"false\">リンク・埋め込み</button><button type=\"button\" data-action=\"close\" aria-label=\"共有画面を閉じる\">閉じる</button></header>","<section>","<div class=\"shareBody\" data-share-body>","<div class=\"shareBodyLabel\"><label for=\"zenzaShareText\">投稿本文</label><select name=\"shareFormat\" aria-label=\"投稿形式\"><option value=\"clip\">動画付き</option><option value=\"text\">本文のみ</option></select><label data-link-option title=\"下書きに視聴ページのリンクを添える\"><input type=\"checkbox\" name=\"includeLink\" checked> 動画リンク</label><span data-text-count></span></div>","<textarea id=\"zenzaShareText\" name=\"shareText\" rows=\"2\"></textarea></div>","<div id=\"zenzaShareLocal\" data-clip-editor></div>","<div data-text-composer hidden><div data-text-slot></div><p>本文のみの場合は、ニコニコでX連携済みでも、別タブのXで内容を確認して投稿します。</p></div>","<p id=\"zenzaShareGuide\">3〜30秒の区間を連携先のXへ自動投稿します。元のタブを残せば、投稿中もこの画面を閉じられます。</p>","<button type=\"button\" data-action=\"official-submit\" disabled aria-describedby=\"zenzaShareGuide\">ニコニコでXに投稿</button>","<a class=\"shareAction\" data-action=\"x\" target=\"_blank\" rel=\"noopener noreferrer\">本文でX下書き</a>","<div id=\"zenzaShareOfficial\"><p data-selection-note hidden></p>","<details><summary><span aria-live=\"polite\">ニコニコ連携の詳細</span></summary><div data-official-editor></div></details></div>","<div id=\"zenzaShareTools\" data-share-tools hidden></div></section>`;","<div class=\"shareRow shareTime\"><label><input type=\"checkbox\" name=\"includeTime\"> 開始位置を指定</label>","<label><input type=\"number\" name=\"linkStart\" min=\"0\" step=\"0.01\" inputmode=\"decimal\"> 秒から</label></div>","<label>共有リンク<input readonly name=\"link\" aria-label=\"共有リンク\"></label>","<div class=\"shareRow\"><button type=\"button\" data-copy=\"link\">リンクをコピー</button>","<button type=\"button\" data-copy=\"text\">本文とリンクをコピー</button>","<button type=\"button\" data-action=\"system\" hidden>端末で共有</button></div></details>","<details data-embed-tools name=\"zenzaShareCopyTools\"><summary>埋め込みコード</summary>","<label>プレーヤーのサイズ <select name=\"embedSize\"><option value=\"320,180\">小（320 × 180）</option><option value=\"640,360\">中（640 × 360）</option><option value=\"720,480\">大（720 × 480）</option></select></label>","<label>外部プレーヤー<textarea rows=\"2\" name=\"embed\" readonly></textarea></label>","<button type=\"button\" data-copy=\"embed\">プレーヤーのコードをコピー</button>","<label>動画情報とサムネイル<textarea rows=\"2\" name=\"thumb\" readonly></textarea></label>","<button type=\"button\" data-copy=\"thumb\">動画情報のコードをコピー</button></details></div>","<p class=\"shareStatus\" role=\"status\"></p>`;","}","const VideoSharePanel = (() => {","})();"],
+    exportNames:["VideoSharePanel"],
+    task:'task1177'
+  }),
+  api({
+    name:"PlaybackStartupTrace",
+    runtime:"src/PlaybackStartupTrace.js",
+    originalSha256:"395887683bfff17aa5612d427982f92abf775ba1505caf029eee25e8f3167d2f",
+    preamble:["import {NotificationJournal} from './NotificationJournal';","import {PlaybackInterruptionTrace} from './PlaybackInterruptionTrace';"],
+    beginLines:["//@require NotificationJournal","//@require PlaybackInterruptionTrace"],
+    shape:'declarations',
+    topLevel:["const PlaybackStartupTrace = (() => {","})();"],
+    exportNames:["PlaybackStartupTrace"],
+    task:'task1177'
+  }),
+  api({
+    name:"PlaybackInterruptionTrace",
+    runtime:"src/PlaybackInterruptionTrace.js",
+    originalSha256:"6a6de7ba818e230a5fabec56aef5db3feafd31a5d1d7c5f949afeac785664e6b",
+    preamble:["import {NotificationJournal} from './NotificationJournal';"],
+    beginLines:["//@require NotificationJournal"],
+    shape:'declarations',
+    topLevel:["const PlaybackInterruptionTrace = (() => {","})();"],
+    exportNames:["PlaybackInterruptionTrace"],
+    task:'task1177'
+  }),
+  // Task1178: MylistPocket entry, description card and DataStorage (dev build).
+  api({
+    name:"DataStorage",
+    runtime:"packages/lib/src/infra/DataStorage.js",
+    originalSha256:"d1d7a7f2ee3de52b2ab324023cec51adf16d5c3831a96e3a0fe743dacc9ca8d5",
+    preamble:["import {Emitter} from '../Emitter';","import {objUtil} from './objUtil';","import {Observable} from './Observable';","import {bounce} from './bounce';","import {dimport} from './dimport';","import {global} from '../../../../src/ZenzaWatchIndex';"],
+    beginLines:["//@require Observable","//@require bounce"],
+    shape:'declarations',
+    topLevel:["class DataStorage {","}"],
+    exportNames:["DataStorage"],
+    task:'task1178'
+  }),
+  api({
+    name:"PocketDescriptionCard",
+    runtime:"packages/zenza/src/pocket/PocketDescriptionCard.js",
+    originalSha256:"d1a5c37729274045f56a82263c38be8a5cc9ddc0414f9f767e98f1a1e629d7cb",
+    preamble:["// Task950: small, standalone video cards for MylistPocket description links.","// Shares ZenzaWatch's existing ThumbInfo/AdDecoration APIs but has no lit/DLL dependency."],
+    shape:'declarations',
+    topLevel:["const PocketDescriptionCard = (() => {","})();"],
+    exportNames:["PocketDescriptionCard"],
+    task:'task1178'
+  }),
+  api({
+    name:"PocketEntry",
+    runtime:"src/_pocket.js",
+    originalSha256:"87a90343b3d11489a02be74546f6624e7bccfddb2d81570c8d60edf03ebe8998",
+    shape:'entry',
+    topLevel:["AntiPrototypeJs().then(() => {","});"],
+    directives:["//@require AntiPrototypeJs","//@require ZenzaLodash","//@require ThumbnailSourcePolicy","//@require PocketHoverSurface","//@require PocketThumbnail","//@require PocketDescriptionCard","//@require PocketCardMetadataLoader","//@require bounce","//@require css","//@require nicoUtil","//@require netUtil","//@require AdDecorationLoader","//@require textUtil","//@require reg","//@require objUtil","//@require StorageWriter","//@require DataStorage","//@require CrossDomainGate","//@require OwnerSupplement","//@require MylistApiLoader","//@require Emitter","//@require parseThumbInfo","//@require workerUtil","//@require IndexedDbStorage","//@require ThumbInfoCacheDb","//@require gate"],
+    task:'task1178'
+  }),
+  // Task1179: shared utilities, constants, notices, elements and menus (dev build).
+  api({
+    name:"util",
+    runtime:"src/util.js",
+    originalSha256:"485fec24fc00905fda170f7ec9e2343acc6f1b3b582094e31e282eff1c58ad58",
+    preamble:["import {startup} from './ZenzaContext';","import {CONSTANT} from './constant';","import {Emitter} from './baselib';","import {Config} from './Config';","import {browser} from './browser';","import {PRODUCT} from './ZenzaContext';","import {ZenzaWatch} from './ZenzaContext';","import {StyleSwitcher} from '../packages/lib/src/css/StyleSwitcher';","import {dimport} from '../packages/lib/src/infra/dimport';","import {VideoItemObserver} from '../packages/lib/src/nico/VideoItemObserver';","import {NicoQuery} from '../packages/lib/src/nico/NicoQuery';","import {uQuery} from '../packages/lib/src/uQuery';","import {textUtil} from '../packages/lib/src/text/textUtil';","import {nicoUtil} from '../packages/lib/src/nico/nicoUtil';","import {netUtil} from '../packages/lib/src/infra/netUtil';","import {messageUtil} from '../packages/lib/src/message/messageUtil';","import {sleep} from '../packages/lib/src/infra/sleep';","import {bounce} from '../packages/lib/src/infra/bounce';","import {css} from '../packages/lib/src/css/css';","import {reg} from '../packages/lib/src/text/reg';","import {Fullscreen} from '../packages/lib/src/dom/Fullscreen';","import {PopupMessage} from '../packages/lib/src/ui/PopupMessage';","import {RequestAnimationFrame} from '../packages/lib/src/infra/RequestAnimationFrame';","import {env} from '../packages/lib/src/infra/env';","import {Clipboard} from '../packages/lib/src/dom/Clipboard';","import {createVideoElement} from '../packages/zenza/src/videoPlayer/createVideoElement';","import {domEvent} from '../packages/lib/src/dom/domEvent';","import {VideoCaptureUtil} from '../packages/lib/src/dom/VideoCaptureUtil';","import {speech} from '../packages/lib/src/infra/speech';","import {MylistPocketDetector} from '../packages/zenza/src/init/MylistPocketDetector';","import {ShortcutKeyEmitter} from '../packages/zenza/src/ShortcutKeyEmitter';","import {PlayerSession} from '../packages/zenza/src/init/PlayerSession';","import {WatchPageHistory} from '../packages/zenza/src/init/WatchPageHistory';","import {watchResize} from '../packages/lib/src/dom/watchResize';","import {BaseViewComponent} from '../packages/zenza/src/parts/BaseViewComponent';","import {FrameLayer} from '../packages/zenza/src/parts/FrameLayer';","import {saveMymemory} from '../packages/zenza/src/parts/saveMymemory';","","const {navigator, location} = browser.window;","const window = browser.window;","const document = browser.document;","const history = window.history;","let console = window.console;","","Object.assign(window, {","  ZenzaWatch,","});","","let NicoVideoApi = {};","const util = {};","",""],
+    beginLines:["//@require reg"],
+    shape:'declarations',
+    topLevel:["util.reg = reg;","const AsyncEmitter = (() => {","})();","startup.add('util:async-emitter', () => {","});","util.fullscreen = Fullscreen;","const dummyConsole = {};","window.console.timeLog || (window.console.timeLog = () => { });","for (const k of Object.keys(window.console)) {","}","['assert', 'error', 'warn'].forEach(k => dummyConsole[k] = window.console[k].bind(window.console));","startup.add('util:console', () => {","});","Object.assign(util, css);","Object.assign(util, textUtil);","Object.assign(util, nicoUtil);","Object.assign(util, messageUtil);","Object.assign(util, env);","util.copyToClipBoard = Clipboard.copyText;","Object.assign(util, netUtil);","util.videoCapture = VideoCaptureUtil.capture;","util.capTube = VideoCaptureUtil.capTube;","util.saveMymemory = saveMymemory;","util.speak = speech.speak;","util.watchResize = watchResize;","util.sortedLastIndex = (arr, value) => {","};","util.createVideoElement = createVideoElement;","Object.assign(util, domEvent);","util.$ = uQuery;","util.createDom = util.$.html;","util.isTL = util.$.isTL;","util.RequestAnimationFrame = RequestAnimationFrame;","util.StyleSwitcher = StyleSwitcher;","util.dimport = dimport;","util.VideoItemObserver = VideoItemObserver;","util.NicoQuery = NicoQuery;","util.sleep = sleep;","util.bounce = bounce;"],
+    exportNames:["util","console","Config","Fullscreen","AsyncEmitter","ShortcutKeyEmitter","PopupMessage","PlayerSession","WatchPageHistory","RequestAnimationFrame","FrameLayer","MylistPocketDetector","VideoCaptureUtil","BaseViewComponent"],
+    task:'task1179'
+  }),
+  api({
+    name:"constant",
+    runtime:"src/constant.js",
+    originalSha256:"92d69f222241881ad96ff53155c4ae952a9dec92f2cbb05bb5535f0858d5a82f",
+    preamble:[],
+    shape:'declarations',
+    topLevel:["const CONSTANT = {","};","CONSTANT.BASE_CSS_VARS = (() => {","})();","CONSTANT.COMMON_CSS = `","`.trim();","CONSTANT.SCROLLBAR_CSS = `","`.trim();"],
+    exportNames:["CONSTANT"],
+    task:'task1179'
+  }),
+  api({
+    name:"ZenzaContext",
+    runtime:"src/ZenzaContext.js",
+    originalSha256:"626bf492aeb13e3f9f40faf2cdad5538149fbdcc19ef7eafd429ff87a618f222",
+    preamble:["// Task1067（ES モジュール化 第3段階の1）: 起動の関数（_template.js の monkey）の中で作っていた ZenzaWatch と global を、","// ここで「空の入れ物」として先に作る。中身は今までどおり monkey の中の同じ場所で Object.assign で入れる。","// 各部品はこの2つを import すれば、ES モジュールのままでも同じ入れ物を受け取れる（第4段階で import 先をここへ移す）。","// 入れ物の同一性だけが大事なので、ここで新しい値を足したり、作り直したりしないこと。","// Task1068: NICORU（ニコるの画像）・dll（後で lit を入れる）・util（中身は src/util.js などが入れる）もここで作る。","// monkey の先頭（コンソールへの起動表示より前）で読み込まれる。util.js などは読み込んですぐ util を使うため、この位置のままにすること。","// Task1074: startup は「部品を読み込んだ時に動かしていた処理」を登録する所。startup.add(名前, 関数) で登録する。","// 今の配布物（//@require でつなぐビルド）では、登録したその場ですぐ呼ぶ（今までと同じ順番・同じ時機）。","// バンドラでまとめた物では、先に startup.defer() してから部品を読み込み、設定を読み込んだ後で startup.run() で順に呼ぶ。","// 作り直しの手順: docs/handoff/CODEX_STARTUP_REFACTOR.md","// Task1070: PRODUCT（製品名。今までは monkey の引数）と TOKEN（起動ごとの乱数。今までは monkey の中の let）もここで作る。","// 値は今までどおり monkey の引数（名前を _product に変えた。同じ名前を本文で const にすると構文エラーになるため）から受け取る。","// 外部サイト再生の配布物では、引数が 'ZenzaWatchExternalTrial' になることがある（packages/external-playback/runtime-adapter.cjs）。","// ES モジュールにする時（第5段階）は、起動の関数からこの値を渡す形にする。"],
+    shape:'declarations',
+    topLevel:["const PRODUCT = typeof _product === 'string' ? _product : 'ZenzaWatch';","const TOKEN = 'r:' + (Math.random());","const NICORU = 'data:image/png;base64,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';","const dll = {};","const util = {};","const ZenzaWatch = {};","const global = {};","const startup = (() => {","})();"],
+    exportNames:["ZenzaWatch","global","NICORU","dll","util","PRODUCT","TOKEN","startup"],
+    task:'task1179'
+  }),
+  api({
+    name:"boot",
+    runtime:"src/boot.js",
+    originalSha256:"d09bdcf48f4c93e8e3375f1a6487c2080274c0ea2939c779a3fe23596eb270cb",
+    preamble:["import {GateAPI} from '../packages/lib/src/nico/GateAPI';","import {AntiPrototypeJs} from '../packages/lib/src/infra/AntiPrototype-js';",""],
+    shape:'declarations',
+    topLevel:["const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {","};"],
+    exportNames:["boot"],
+    task:'task1179'
+  }),
+  api({
+    name:"DistributionNotice",
+    runtime:"src/DistributionNotice.js",
+    originalSha256:"a287a6bce2f0426d6413f2b0106b9a9d433874bbe6a4e2fa820ee774852e98d4",
+    preamble:["// Task1129: 旧名の配布物（ZenzaWatch DEV版 fix playlist / ZenzaWatch-dev.user.js）を使っている人に、","// 名前を変えた配布物（ZenzaWatch DEV版 (BM ver.) / ZenzaWatch-dev_BM.user.js）への移行を一度だけ案内する。","// 旧名は本家・kphrx版と名前も作者の識別も同じで、両方を入れると上書きになっていた。"],
+    shape:'declarations',
+    topLevel:["const DistributionNotice = (() => {","})();"],
+    exportNames:["DistributionNotice"],
+    task:'task1179'
+  }),
+  api({
+    name:"SafeModeNotice",
+    runtime:"src/SafeModeNotice.js",
+    originalSha256:"02d0d977fd5eb06898d603f03f362290e37d2a3900ccf50b9c4cf818d5f9b997",
+    preamble:["// Task1130: 安全モード中であることを、画面の隅に出し続ける（設定が既定値で動いていることに気づけるように）。","// 安全モードの判定と切り替えは Config（advanced-src/Config.ts）が sessionStorage の同じキーで行う。"],
+    shape:'declarations',
+    topLevel:["const SafeModeNotice = (() => {","})();"],
+    exportNames:["SafeModeNotice"],
+    task:'task1179'
+  }),
+  api({
+    name:"VideoSeriesLabel",
+    runtime:"packages/components/src/element/VideoSeriesLabel.js",
+    originalSha256:"ac328ea4e104011245c44d5704160a62c289f19db48a5e4856868b2e0ad143cf",
+    preamble:["import {BaseCommandElement} from './BaseCommandElement.js';","import {textUtil} from '../../../lib/src/text/textUtil';","// import {util} from '../util/util.js';","// console.info('BaseCommandElement', BaseCommandElement);","const dll = {};"],
+    shape:'declarations',
+    topLevel:["const { VideoSeriesProps, VideoSeriesLabel } = (() => {","})();"],
+    exportNames:["VideoSeriesProps","VideoSeriesLabel"],
+    task:'task1179'
+  }),
+  api({
+    name:"RangeBarElement",
+    runtime:"packages/components/src/element/RangeBarElement.js",
+    originalSha256:"98d47f13b5a682610f9120f4cdf5f119dfc2c426ef25df44ce908e6049415833",
+    preamble:["import {startup} from '../../../../src/ZenzaContext';","import {throttle} from '../../../lib/src/infra/bounce';","import {uq} from '../../../lib/src/uQuery';","import {cssUtil} from '../../../lib/src/css/css';","import {domEvent} from '../../../lib/src/dom/domEvent';"],
+    shape:'declarations',
+    topLevel:["class RangeBarElement extends HTMLElement {","}","startup.add('RangeBarElement:style', () => {","});","if (window.customElements) {","}"],
+    exportNames:["RangeBarElement"],
+    task:'task1179'
+  }),
+  api({
+    name:"modernLazyload",
+    runtime:"packages/lib/src/nico/modernLazyload.js",
+    originalSha256:"de7b574a46457d30cc1005cf337d4b6bd50fc53dda6e571bdceb41c9a4c91d9a",
+    preamble:["// ==UserScript==","// @name         modern lazyload","// @namespace    http://tampermonkey.net/","// @version      0.1","// @description  try to take over the world!","// @author       You","// @match        https://www.nicovideo.jp/*","// @grant        none","// @run-at       document-body","// @noframes","// ==/UserScript==",""],
+    shape:'declarations',
+    topLevel:["(() => {","})();"],
+    exportNames:[],
+    task:'task1179'
+  }),
+  api({
+    name:"ThumbnailSourcePolicy",
+    runtime:"packages/lib/src/nico/ThumbnailSourcePolicy.js",
+    originalSha256:"5de9f5d8955b6967267cefc5a306e5f6bd085fd958c793a3cbcfaaab192c74be",
+    preamble:["// Task952: one pure policy shared by PiP and MylistPocket. No fetch or UI.","// Accepted URL data is never fabricated or modified (signed keys are opaque)."],
+    shape:'declarations',
+    topLevel:["const ThumbnailSourcePolicy = (() => {","})();"],
+    exportNames:["ThumbnailSourcePolicy"],
+    task:'task1179'
+  }),
+  api({
+    name:"ZenzaDetector",
+    runtime:"packages/components/src/util/ZenzaDetector.js",
+    originalSha256:"1681c47082c627c7dd763820be0111117a5f448d7313e8ebf8922ed7ff48cb04",
+    preamble:["import {Emitter} from '../../../../src/baselib.js';","import {MylistPocketDetector} from '../../../zenza/src/init/MylistPocketDetector';"],
+    shape:'declarations',
+    topLevel:["const ZenzaDetector = (() => {","})();"],
+    exportNames:["ZenzaDetector","MylistPocketDetector"],
+    task:'task1179'
+  }),
+  api({
+    name:"GinzaSlayer",
+    runtime:"src/GinzaSlayer.js",
+    originalSha256:"ca3b7a2c01e19245a29e181031da87451182e5f7242f1d8b9410ca9195bb903c",
+    preamble:["import {nicoUtil} from '../packages/lib/src/nico/nicoUtil';","import {uq} from '../packages/lib/src/uQuery';"],
+    shape:'declarations',
+    topLevel:["const initializeGinzaSlayer = (dialog, query) => {","};"],
+    exportNames:["initializeGinzaSlayer"],
+    task:'task1179'
+  }),
+  // Task1180: custom element fallback and the lit renderer holder (dev build).
+  api({
+    name:"NoWebComponent",
+    runtime:"packages/components/src/element/NoWebComponent.js",
+    originalSha256:"79751d89425bb3ba56ce12e1f5cc0897cbe0e46a39d596f99b525ef75baf31b7",
+    preamble:[""],
+    shape:'declarations',
+    topLevel:["if (window.customElements && !customElements.get('no-web-component')) {","}"],
+    exportNames:[],
+    task:'task1180'
+  }),
+  api({
+    name:"dll",
+    runtime:"packages/components/src/dll.js",
+    originalSha256:"baf2d358e9ecb8ba6b2db8cf8039d76fe5568292ce5f9fdce185ab9f13dc0a3a",
+    preamble:["// Shared renderer for the player, its settings, and playlist directives.","import * as lit from 'lit/html.js';","import {repeat} from 'lit/directives/repeat.js';","import {classMap} from 'lit/directives/class-map.js';","","const dll = { directives: {}};"],
+    shape:'declarations',
+    topLevel:["dll.lit = lit;","dll.directives.repeat = repeat;","dll.directives.classMap = classMap;"],
+    exportNames:["dll"],
+    task:'task1180'
+  }),
+  // Task1182: bundled lodash subset (replaces @require lodash) (dev build).
+  api({
+    name:"lodashLite",
+    runtime:"packages/lib/src/infra/lodashLite.js",
+    originalSha256:"c2dcbda0a3cb9adf32d0cfb73bb04f32dc167b15725aa92a263f9a81e1994826",
+    preamble:[],
+    shape:'declarations',
+    topLevel:["const ZenzaLodash = (() => {","})();"],
+    exportNames:["ZenzaLodash"],
+    task:'task1182'
+  }),
+  // Task1184: WebGL screen filter renderer (dev build).
+  api({
+    name:"ScreenFilterGL",
+    runtime:"packages/zenza/src/videoPlayer/ScreenFilterGL.js",
+    originalSha256:"9dede9604973b34b74184ea659ebb7ec7cf2d0d8f03278693ac7a1191bd18f24",
+    preamble:[],
+    shape:'declarations',
+    topLevel:["/*","const ScreenFilterGL = (() => {","in vec2 a_pos;","out vec2 v_uv;","void main() {","}`;","precision highp float;","in vec2 v_uv;","out vec4 outColor;","uniform sampler2D u_src;","uniform sampler2D u_tone;","uniform vec2 u_px;","uniform bool u_useMatrix;","uniform mat3 u_matrix;","uniform vec3 u_offset;","uniform bool u_useTone;","uniform float u_vibrance;","uniform float u_shadows;","uniform float u_highlights;","uniform float u_lod;","uniform float u_sharpen;","uniform int u_radius;","uniform float u_weights[3];","uniform float u_cas;","const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);","float g_local = 0.5;","vec3 tone(vec3 c) {","}","vec3 base(vec2 uv) {","}","void main() {","}`;","precision highp float;","in vec2 v_uv;","out vec4 outColor;","uniform sampler2D u_tex;","uniform float u_slope;","uniform float u_intercept;","void main() {","}`;","precision highp float;","in vec2 v_uv;","out vec4 outColor;","uniform sampler2D u_tex;","uniform vec2 u_dir;","uniform float u_sigma;","uniform int u_radius;","void main() {","}`;","precision highp float;","in vec2 v_uv;","out vec4 outColor;","uniform sampler2D u_tex;","uniform sampler2D u_bloom;","uniform vec2 u_px;","uniform float u_bloomK;","uniform float u_levels;","uniform float u_edge;","uniform bool u_mono;","uniform float u_kernel[9];","uniform float u_bias;","const vec3 SAT0 = vec3(0.213, 0.715, 0.072);","vec3 pre(vec2 uv) {","}","void main() {","}`;","precision highp float;","in vec2 v_uv;","out vec4 outColor;","uniform sampler2D u_tex;","uniform vec2 u_px;","uniform float u_shift;","uniform float u_grain;","uniform float u_grainCell;","uniform float u_scan;","uniform float u_scanPeriod;","uniform float u_scanThick;","uniform float u_height;","float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }","float noise(vec2 p) {","}","float softLight(float b, float s) {","}","void main() {","}`;","})();"],
+    exportNames:["ScreenFilterGL"],
+    task:'task1184'
   })
 ]);
 export const NICO_API_BY_NAME=Object.freeze(

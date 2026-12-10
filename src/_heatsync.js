@@ -15,7 +15,7 @@
 // @exclude     *://ch.nicovideo.jp/tool/*
 // @exclude     *://flapi.nicovideo.jp/*
 // @exclude     *://dic.nicovideo.jp/p/*
-// @version     0.0.25-task1061
+// @version     0.0.26-task1185
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain

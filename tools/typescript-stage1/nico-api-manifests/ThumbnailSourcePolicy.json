@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ThumbnailSourcePolicy.ts",
+  "runtime": "packages/lib/src/nico/ThumbnailSourcePolicy.js",
+  "sourceSha256": "f92aca0105fc458865b624754fdd82d71d62e0c48c926585b72c3772719dc730",
+  "runtimeSha256": "bfe62616ecfed67859a51b0ed9974948bc8fb52fbb5adf50481ae17d7fefd6a4"
+}

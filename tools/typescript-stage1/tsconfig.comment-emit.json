@@ -1,0 +1,23 @@
+{
+  "//": "Task1183: コメント描画（comment-src）の TS から、実行用の JS（packages/zenza/src/commentLayer）を作るための出力。型の検査は各 strict の tsconfig で行う。",
+  "compilerOptions": {
+    "noCheck": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": true,
+    "removeComments": false,
+    "rootDir": "comment-src",
+    "outDir": ".generated/comment",
+    "skipLibCheck": true,
+    "noEmitOnError": false
+  },
+  "files": [
+    "comment-src/CommentArtProtection.ts", "comment-src/CommentDisplayBudget.ts", "comment-src/CommentLayer.ts",
+    "comment-src/CommentLayoutWorker.ts", "comment-src/CommentPictureInPicture.ts", "comment-src/NicoChat.ts",
+    "comment-src/NicoChatCss3View.ts", "comment-src/NicoChatFilter.ts", "comment-src/NicoChatGroup.ts",
+    "comment-src/NicoChatGroupViewModel.ts", "comment-src/NicoChatViewModel.ts", "comment-src/NicoComment.ts",
+    "comment-src/NicoCommentCss3PlayerView.ts", "comment-src/NicoCommentViewModel.ts", "comment-src/NicoScripter.ts",
+    "comment-src/NicoTextParser.ts", "comment-src/OffscreenLayer.ts", "comment-src/SlotLayoutWorker.ts"
+  ]
+}

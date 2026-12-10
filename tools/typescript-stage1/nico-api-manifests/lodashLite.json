@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/lodashLite.ts",
+  "runtime": "packages/lib/src/infra/lodashLite.js",
+  "sourceSha256": "12711234ad243fb6b39f32b7d09aa880c281344cb1634dc91283b99aad4b0ae7",
+  "runtimeSha256": "e84e2ec7e59c67b331a1b32537165f893fc6467293a50195f31f57ff58ff15b5"
+}

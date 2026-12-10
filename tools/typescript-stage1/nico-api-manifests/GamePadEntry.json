@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/GamePadEntry.ts",
   "runtime": "src/_gamepad.js",
-  "sourceSha256": "457dc9963fefbeedc6a63bcfafaf53a98dc3e93e16a787b48c33d86ea5c87c62",
-  "runtimeSha256": "d177602c25bfea03218df734a9e46eec01904722bf30bbef0ad85e91aaf4bba6"
+  "sourceSha256": "20e3d9c80ab66c50e942a8b75df97832d1a960bcac38ae438b09b37f17c05f8f",
+  "runtimeSha256": "8c77ad9b4cbcc22cc813ea0925350be828c564cbb1e50e3eceed2bf57c02ca9b"
 }

@@ -67,7 +67,8 @@ test('normal main bootstrap stays in page realm without granting page code privi
  const store=storage();let product,seen=0;
  const dependency=fs.readFileSync(require.resolve('lodash/lodash.min.js'),'utf8');
  const source=read('ZenzaWatch-dev_BM.user.js').replace('return boot(monkey, PRODUCT, START_PAGE_QUERY, !externalTrial);','window.__seenBoot(PRODUCT, window.ZenzaLib._.VERSION);');
- w.__seenBoot=(p,version)=>{product=p;seen++;assert.equal(version,require('lodash').VERSION);assert.equal(w.GM_xmlhttpRequest,undefined);};
+ // Task1182: lodash は同梱版（ZenzaLodash）。ページの window._ は使わない・書き換えない
+ w.__seenBoot=(p,version)=>{product=p;seen++;assert.equal(version,'zenza-lite-1');assert.equal(w._,undefined);assert.equal(w.GM_xmlhttpRequest,undefined);};
  try{
   execute(w,source,store,{
    GM_getResourceText:()=>dependency,
@@ -92,7 +93,8 @@ test('ordinary startup failure crosses the outer page runtime as an attributable
    GM_getResourceText:()=>fs.readFileSync(require.resolve('lodash/lodash.min.js'),'utf8'),
    GM_addElement:(parent,tag,attrs)=>{
     // Observe the final page promise so this intentional rejection is handled by the test.
-    const observed=attrs.textContent.replace('const _=module.exports;(', 'const _=module.exports;window.fixtureStartup=(');
+    // Task1182: 先頭の合図コメントの後ろ（本体の呼び出し）を観察用に書き換える
+    const observed=attrs.textContent.replace('//# allFunctionsCalledOnLoad\n(function(){(', '//# allFunctionsCalledOnLoad\n(function(){window.fixtureStartup=(');
     assert.notEqual(observed,attrs.textContent);
     w.eval(observed);
     w.fixtureStartup.catch(()=>{});

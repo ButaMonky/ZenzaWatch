@@ -27,7 +27,7 @@ describe('Task211 CA metadata is shared by normal and history view models',()=>{
    assert.ok(first.group);
    assert.strictEqual(first.group, second.group);
  });
- it('history layout uses the identical VM helper before sorting and layout',()=>{const s=read('packages/comment-history/src/renderer.mjs');assert(s.includes('this.#VM.prepareCommentArt'));assert(s.indexOf('this.#VM.prepareCommentArt')<s.indexOf('const sorted=entry.sorted'));});
+ it('history layout uses the identical VM helper before sorting and layout',()=>{const s=read('packages/comment-history/modules-src/renderer.mts')/* Task1181: renderer は TS が正本 */;assert(s.includes('this.#VM.prepareCommentArt'));assert(s.indexOf('this.#VM.prepareCommentArt')<s.indexOf('const sorted=entry.sorted'));});
  it('actual renderer passes group metadata into the finite budget, not a bypass',()=>{const s=read('packages/zenza/src/commentLayer/NicoCommentCss3PlayerView.js');assert(s.includes('groupOf:'));assert(s.includes('commentArtGroup'));});
  it('exposes a boolean advanced switch without modifying the comment-history panel',()=>{assert(read('src/Config.js').includes("'commentLayer.protectCA': true"));assert(read('src/_setting.js').includes('data-setting-name="commentLayer.protectCA"'));assert(!read('packages/comment-history/src/panel.mjs').includes('data-setting-name="commentLayer.protectCA"'));});
 });

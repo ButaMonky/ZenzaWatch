@@ -63,7 +63,6 @@ const header=`// ==UserScript==
 // @connect      nimg.jp
 // @connect      dmc.nico
 // @sandbox      DOM
-// @require      https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @require      https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // ==/UserScript==
 // build: ${/^\/\/ build: (.*)$/m.exec(legacyBlog)?.[1]||'external-playback'}

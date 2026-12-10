@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/initializer.ts",
   "runtime": "src/initializer.js",
-  "sourceSha256": "6a451f6f2c22be2a907519c0b3e189176bd61145ee32bc44b8d06d1eb0f4083d",
-  "runtimeSha256": "2756efa17fa3635dc73bd3c11742ae22c3047d93cce7c1d1cdc12d60daf39ba2"
+  "sourceSha256": "8184d017a5f719444432626b9c8f39d033797fdbd7cc9b44ff912b78e4df85da",
+  "runtimeSha256": "ccb91b452d98c72b997813420f237407b39435942988c44e93f336ac73f98560"
 }

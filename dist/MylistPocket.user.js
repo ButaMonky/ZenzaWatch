@@ -25,19 +25,19 @@
 // @exclude     *://dic.nicovideo.jp/p/*
 // @exclude     *://ext.nicovideo.jp/thumb/*
 // @exclude     *://ext.nicovideo.jp/thumb_channel/*
-// @version     0.5.108-task1167
+// @version     0.5.111-task1185
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
-// @require     https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // ==/UserScript==
-// build: 2026-12-05 15:14Z d2739d85
+// build: 2026-12-10 12:53Z aff30992
 /* eslint-disable */
 
+// GENERATED FROM tools/typescript-stage1/nico-src/PocketEntry.ts (Task1178). Edit the .ts and run npm run nico:sync.
 const AntiPrototypeJs = function () {
 		if (this.promise !== null || !window.Prototype || window.PureArray) {
 				return this.promise || Promise.resolve(window.PureArray || window.Array);
@@ -70,42 +70,298 @@ const AntiPrototypeJs = function () {
 		}).catch(err => console.error(err));
 }.bind({ promise: null });
 AntiPrototypeJs().then(() => {
-  const PRODUCT = 'MylistPocket';
-
-  const monkey = (PRODUCT) => {
-    // The monkey function is stringified and injected into the page world.
-    // Its dependencies must live inside this function, not the outer userscript.
+    const PRODUCT = 'MylistPocket';
+    const monkey = (PRODUCT) => {
+        // The monkey function is stringified and injected into the page world.
+        // Its dependencies must live inside this function, not the outer userscript.
+        // Task1182: 外部の lodash をやめ、使う関数だけを同梱する（ページの window._ には触らない）。
+const ZenzaLodash = (() => {
+		const now = () => Date.now();
+		const debounce = (func, wait = 0, options = {}) => {
+				let lastArgs, lastThis, result, timerId, lastCallTime;
+				let lastInvokeTime = 0;
+				wait = +wait || 0;
+				const leading = !!options.leading;
+				const maxing = 'maxWait' in options && options.maxWait !== undefined;
+				const maxWait = maxing ? Math.max(+(options.maxWait ?? 0) || 0, wait) : 0;
+				const trailing = 'trailing' in options ? !!options.trailing : true;
+				const invokeFunc = (time) => {
+						const args = lastArgs, thisArg = lastThis;
+						lastArgs = lastThis = undefined;
+						lastInvokeTime = time;
+						result = func.apply(thisArg, args);
+						return result;
+				};
+				const remainingWait = (time) => {
+						const sinceCall = time - (lastCallTime ?? 0), sinceInvoke = time - lastInvokeTime;
+						const waiting = wait - sinceCall;
+						return maxing ? Math.min(waiting, maxWait - sinceInvoke) : waiting;
+				};
+				const shouldInvoke = (time) => {
+						const sinceCall = time - (lastCallTime ?? 0), sinceInvoke = time - lastInvokeTime;
+						return lastCallTime === undefined || sinceCall >= wait || sinceCall < 0 || (maxing && sinceInvoke >= maxWait);
+				};
+				const trailingEdge = (time) => {
+						timerId = undefined;
+						if (trailing && lastArgs) {
+								return invokeFunc(time);
+						}
+						lastArgs = lastThis = undefined;
+						return result;
+				};
+				const timerExpired = () => {
+						const time = now();
+						if (shouldInvoke(time)) {
+								return trailingEdge(time);
+						}
+						timerId = setTimeout(timerExpired, remainingWait(time));
+						return undefined;
+				};
+				const leadingEdge = (time) => {
+						lastInvokeTime = time;
+						timerId = setTimeout(timerExpired, wait);
+						return leading ? invokeFunc(time) : result;
+				};
+				const debounced = function (...args) {
+						const time = now(), isInvoking = shouldInvoke(time);
+						lastArgs = args;
+						lastThis = this;
+						lastCallTime = time;
+						if (isInvoking) {
+								if (timerId === undefined) {
+										return leadingEdge(lastCallTime);
+								}
+								if (maxing) {
+										clearTimeout(timerId);
+										timerId = setTimeout(timerExpired, wait);
+										return invokeFunc(lastCallTime);
+								}
+						}
+						if (timerId === undefined) {
+								timerId = setTimeout(timerExpired, wait);
+						}
+						return result;
+				};
+				debounced.cancel = () => {
+						if (timerId !== undefined) {
+								clearTimeout(timerId);
+						}
+						lastInvokeTime = 0;
+						lastArgs = lastCallTime = lastThis = timerId = undefined;
+				};
+				debounced.flush = () => timerId === undefined ? result : trailingEdge(now());
+				return debounced;
+		};
+		const throttle = (func, wait = 0, options = {}) => debounce(func, wait, {
+				leading: 'leading' in options ? !!options.leading : true,
+				maxWait: wait,
+				trailing: 'trailing' in options ? !!options.trailing : true
+		});
+		const hasOwn = (object, key) => object != null && Object.prototype.hasOwnProperty.call(object, key);
+		const isObject = (value) => value != null && (typeof value === 'object' || typeof value === 'function');
+		const tag = (value) => Object.prototype.toString.call(value);
+		const isNumber = (value) => typeof value === 'number' || (typeof value === 'object' && value !== null && tag(value) === '[object Number]');
+		const isBoolean = (value) => value === true || value === false || (typeof value === 'object' && value !== null && tag(value) === '[object Boolean]');
+		const isFunction = (value) => typeof value === 'function';
+		const toArray = (collection) => collection == null ? [] : Array.isArray(collection) ? collection : Object.values(collection);
+		const compareAscending = (value, other) => {
+				if (value !== other) {
+						const valIsDefined = value !== undefined, valIsNull = value === null, valIsReflexive = value === value, valIsSymbol = typeof value === 'symbol';
+						const othIsDefined = other !== undefined, othIsNull = other === null, othIsReflexive = other === other, othIsSymbol = typeof other === 'symbol';
+						const v = value, o = other;
+						if ((!othIsNull && !othIsSymbol && !valIsSymbol && v > o) ||
+								(valIsSymbol && othIsDefined && othIsReflexive && !othIsNull && !othIsSymbol) ||
+								(valIsNull && othIsDefined && othIsReflexive) ||
+								(!valIsDefined && othIsReflexive) ||
+								!valIsReflexive) {
+								return 1;
+						}
+						if ((!valIsNull && !valIsSymbol && !othIsSymbol && v < o) ||
+								(othIsSymbol && valIsDefined && valIsReflexive && !valIsNull && !valIsSymbol) ||
+								(othIsNull && valIsDefined && valIsReflexive) ||
+								(!othIsDefined && valIsReflexive) ||
+								!othIsReflexive) {
+								return -1;
+						}
+				}
+				return 0;
+		};
+		const toIteratee = (iteratee) => typeof iteratee === 'function' ? iteratee : iteratee == null ? ((v) => v) : ((v) => v == null ? undefined : v[iteratee]);
+		const sortBy = (collection, ...iteratees) => {
+				const list = iteratees.flat().map(it => toIteratee(it));
+				if (!list.length) {
+						list.push((v) => v);
+				}
+				return toArray(collection)
+						.map((value, index) => ({ value, index, keys: list.map(fn => fn(value)) }))
+						.sort((a, b) => {
+						for (let i = 0; i < a.keys.length; i++) {
+								const c = compareAscending(a.keys[i], b.keys[i]);
+								if (c) {
+										return c;
+								}
+						}
+						return a.index - b.index;
+				})
+						.map(entry => entry.value);
+		};
+		const shuffle = (collection) => {
+				const result = [...toArray(collection)];
+				for (let i = result.length - 1; i > 0; i--) {
+						const j = Math.floor(Math.random() * (i + 1));
+						[result[i], result[j]] = [result[j], result[i]];
+				}
+				return result;
+		};
+		const defaults = (target, ...sources) => {
+				const object = Object(target);
+				for (const source of sources) {
+						if (source == null) {
+								continue;
+						}
+						for (const key in source) {
+								const value = object[key];
+								if (value === undefined || (value === Object.prototype[key] && !hasOwn(object, key))) {
+										object[key] = source[key];
+								}
+						}
+				}
+				return object;
+		};
+		const sortedLastIndex = (array, value) => {
+				let low = 0, high = array == null ? 0 : array.length;
+				while (low < high) {
+						const mid = (low + high) >>> 1;
+						const computed = array[mid];
+						if (computed !== null && typeof computed !== 'symbol' && computed <= value) {
+								low = mid + 1;
+						}
+						else {
+								high = mid;
+						}
+				}
+				return high;
+		};
+		const pull = (array, ...values) => {
+				if (!array || !array.length || !values.length) {
+						return array;
+				}
+				let w = 0;
+				for (let r = 0; r < array.length; r++) {
+						if (!values.some(v => v === array[r] || (v !== v && array[r] !== array[r]))) {
+								array[w++] = array[r];
+						}
+				}
+				array.length = w;
+				return array;
+		};
+		const size = (collection) => {
+				if (collection == null) {
+						return 0;
+				}
+				if (typeof collection === 'string' || Array.isArray(collection)) {
+						return collection.length;
+				}
+				if (tag(collection) === '[object Map]' || tag(collection) === '[object Set]') {
+						return collection.size;
+				}
+				return Object.keys(collection).length;
+		};
+		const indexOf = (array, value, fromIndex = 0) => {
+				const length = array == null ? 0 : array.length;
+				if (!length) {
+						return -1;
+				}
+				let index = Math.trunc(+fromIndex || 0);
+				if (index < 0) {
+						index = Math.max(length + index, 0);
+				}
+				for (; index < length; index++) {
+						if (array[index] === value || (value !== value && array[index] !== array[index])) {
+								return index;
+						}
+				}
+				return -1;
+		};
+		return Object.freeze({
+				VERSION: 'zenza-lite-1',
+				debounce, throttle,
+				noop: () => undefined,
+				isNumber, isBoolean, isFunction, isObject,
+				isArray: Array.isArray,
+				compact: (array) => array == null ? [] : array.filter(Boolean),
+				uniq: (array) => array == null ? [] : [...new Set(array)],
+				sortBy, shuffle, defaults, sortedLastIndex, pull, size, indexOf,
+				has: (object, path) => {
+						const keys = Array.isArray(path) ? path : String(path).split('.');
+						let current = object;
+						for (const key of keys) {
+								if (!hasOwn(current, key)) {
+										return false;
+								}
+								current = current[key];
+						}
+						return true;
+				},
+				each: (collection, iteratee) => {
+						if (Array.isArray(collection)) {
+								for (let i = 0; i < collection.length; i++) {
+										if (iteratee(collection[i], i, collection) === false) {
+												break;
+										}
+								}
+						}
+						else if (collection != null) {
+								const record = collection;
+								for (const key of Object.keys(record)) {
+										if (iteratee(record[key], key, record) === false) {
+												break;
+										}
+								}
+						}
+						return collection;
+				}
+		});
+})();
+        const _ = ZenzaLodash;
 const ThumbnailSourcePolicy = (() => {
-	const getHost = raw => {
-		if (typeof raw !== 'string' || !raw.trim()) { return null; }
-		try {
-			const url = new URL(raw);
-			return /^https?:$/.test(url.protocol) ? {host: url.hostname.toLowerCase(),
-				secure: url.protocol === 'https:'} : null;
-		} catch (_) { return null; }
-	};
-	const isDirectOriginalOgp = raw => {
-		const parsed = getHost(raw);
-		return !!parsed && parsed.secure && parsed.host === 'img.cdn.nimg.jp';
-	};
-	const isKnownCompositedOgp = raw => {
-		const parsed = getHost(raw);
-		return !!parsed && parsed.host === 'goptim.video.nimg.jp';
-	};
-	const select = (thumbnail, fallback = [], options = {}) => {
-		const thumb = thumbnail && typeof thumbnail === 'object' ? thumbnail : {};
-		const others = Array.isArray(fallback) ? fallback : [];
-		const mode = options.mode === 'legacy' ? 'legacy' : 'smart';
-		const ogp = thumb.ogp;
-		const player = thumb.player;
-		if (mode === 'legacy') { return [ogp, player, ...others]; }
-		const preferred = isDirectOriginalOgp(ogp) ? ogp : null;
-		const backupOgp = options.includeUnknownOgp && !isKnownCompositedOgp(ogp) ?
-			ogp : null;
-		return [preferred, player, ...others, backupOgp]
-			.filter(value => !isKnownCompositedOgp(value));
-	};
-	return {select, isDirectOriginalOgp, isKnownCompositedOgp};
+		const getHost = (raw) => {
+				if (typeof raw !== 'string' || !raw.trim()) {
+						return null;
+				}
+				try {
+						const url = new URL(raw);
+						return /^https?:$/.test(url.protocol) ? { host: url.hostname.toLowerCase(),
+								secure: url.protocol === 'https:' } : null;
+				}
+				catch (_) {
+						return null;
+				}
+		};
+		const isDirectOriginalOgp = (raw) => {
+				const parsed = getHost(raw);
+				return !!parsed && parsed.secure && parsed.host === 'img.cdn.nimg.jp';
+		};
+		const isKnownCompositedOgp = (raw) => {
+				const parsed = getHost(raw);
+				return !!parsed && parsed.host === 'goptim.video.nimg.jp';
+		};
+		const select = (thumbnail, fallback = [], options = {}) => {
+				const thumb = thumbnail && typeof thumbnail === 'object' ? thumbnail : {};
+				const others = Array.isArray(fallback) ? fallback : [];
+				const mode = options.mode === 'legacy' ? 'legacy' : 'smart';
+				const ogp = thumb.ogp;
+				const player = thumb.player;
+				if (mode === 'legacy') {
+						return [ogp, player, ...others];
+				}
+				const preferred = isDirectOriginalOgp(ogp) ? ogp : null;
+				const backupOgp = options.includeUnknownOgp && !isKnownCompositedOgp(ogp) ?
+						ogp : null;
+				return [preferred, player, ...others, backupOgp]
+						.filter(value => !isKnownCompositedOgp(value));
+		};
+		return { select, isDirectOriginalOgp, isKnownCompositedOgp };
 })();
 const PocketHoverSurface = {
 		hide(view) {
@@ -284,306 +540,363 @@ const PocketThumbnail = (() => {
 		return { normalize, metadataUrls, watchUrls, legacyUrls, install, getHighQuality, getPresentation };
 })();
 const PocketDescriptionCard = (() => {
-	const MAX_CONCURRENT = 3;
-	const ownedCards = new WeakSet();
-	const safeId = id => typeof id === 'string' &&
-		/^(?:(?:sm|nm|so|ss)\d{1,16}|\d{1,16})$/.test(id);
-	const formatCount = value => {
-		const n = Number(value);
-		if (value == null || !Number.isFinite(n) || n < 0) { return '不明'; }
-		if (n >= 1e8) { return String(Math.floor(n / 1e7) / 10) + '億'; }
-		if (n >= 1e4) { return String(Math.floor(n / 1e3) / 10) + '万'; }
-		return n.toLocaleString('ja-JP');
-	};
-	const formatDuration = seconds => {
-		const n = Number(seconds);
-		if (!Number.isFinite(n) || n < 0) { return ''; }
-		const t = Math.floor(n), min = Math.floor(t / 60);
-		return min + ':' + String(t % 60).padStart(2, '0');
-	};
-	const CSS = [
-		'#mylistPocket-popup .mpp-video-card { display:grid; grid-template-columns:100px minmax(0,1fr); grid-template-rows:auto; column-gap:9px; align-items:start; min-height:84px; margin:8px 0; padding:5px; background:#303035; border:1px solid #56565c; border-radius:4px; line-height:1.3; color:#ddd; box-sizing:border-box; }',
-		'#mylistPocket-popup .mpp-video-card:hover { background:#393942; }',
-		'#mylistPocket-popup .mpp-video-card.is-ng-wait { outline:1px dotted rgba(192,192,192,.8); }',
-		'#mylistPocket-popup .mpp-video-card.is-ng-queue { outline:2px dotted rgba(192,192,192,.8); }',
-		'#mylistPocket-popup .mpp-video-card.is-ng-current { outline:3px dotted rgba(128,225,128,.8); }',
-		'#mylistPocket-popup .mpp-video-card.is-ng-resolved { outline:0 solid green; }',
-		'#mylistPocket-popup .mpp-video-card.is-fav-favorited { outline:3px dotted orange; outline-offset:3px; }',
-		'#mylistPocket-popup .mpp-video-card.is-ng-rejected { display:none; }',
-		'body.is-ng-disable #mylistPocket-popup .mpp-video-card.is-ng-rejected { display:grid!important; opacity:.5; pointer-events:auto; visibility:visible; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-thumb { position:relative; width:96px; height:72px; display:block; margin:0; padding:0; border:0; overflow:hidden; background:#151515; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-thumb img { display:block; width:96px; height:72px; object-fit:contain; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-duration { position:absolute; right:0; bottom:0; background:#000b; color:#fff; padding:1px 3px; font-size:11px; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-body { min-width:0; display:flex; flex-direction:column; gap:4px; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-title { color:#f4f3e9; font-size:13px; font-weight:bold; overflow-wrap:anywhere; text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-title:hover { text-decoration:underline; color:#fff; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-meta { font-size:11px; color:#aaa; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-counters { font-size:11px; color:#bbb; display:flex; flex-wrap:wrap; gap:1px 8px; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-actions { display:flex; align-items:center; gap:7px; min-width:0; margin-top:auto; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-owner { display:flex; align-items:center; gap:5px; min-width:0; flex:1 1 auto; color:#c6c8cb; text-decoration:none; font-size:11px; line-height:20px; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-owner[href]:hover { color:#f8f8f8; text-decoration:underline; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-owner-icon { width:20px; height:20px; border-radius:50%; object-fit:cover; flex:none; background:#444; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-owner-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-info { margin-left:auto; flex:0 0 auto; white-space:nowrap; border:1px solid #777; background:#444; padding:2px 5px; color:#fff; cursor:pointer; font-size:11px; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-info:hover { background:#666; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-state { font-size:10px; color:#aab; }',
-		'#mylistPocket-popup .mpp-video-card .mpp-card-state:empty { display:none; }',
-		'#mylistPocket-popup .mpp-video-card.is-failed .mpp-card-state { color:#dbb; }',
-		'#mylistPocket-popup .mpp-video-card.is-adDecoration-gold .mpp-card-thumb:after, #mylistPocket-popup .mpp-video-card.is-adDecoration-silver .mpp-card-thumb:after { content:""; position:absolute; top:0; left:0; width:22px; height:22px; z-index:1; background-size:contain; pointer-events:none; }',
-		"#mylistPocket-popup .mpp-video-card.is-adDecoration-gold .mpp-card-thumb:after { background-image:url(\"data:image/svg+xml,%3csvg%20width='50'%20height='50'%20viewBox='0%200%2050%2050'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M48.9979%200H3.00073H1.00024C0.448108%200%200%200.448108%200%201.00024V3.00073V48.9979C0%2049.8911%201.08126%2050.3362%201.71041%2049.702L3.7109%2047.6855C3.89694%2047.4975%204.00097%2047.2444%204.00097%2046.9814V40.0097L40.0097%204.00097H46.9814C47.2454%204.00097%2047.4985%203.89694%2047.6855%203.7109L49.702%201.71041C50.3362%201.08126%2049.8911%200%2048.9979%200Z'%20fill='%23FFD700'/%3e%3cg%20clip-path='url(%23clip0_597_346)'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M10.6963%205.59039C11.2495%205.04209%2012.4718%205.27496%2013.9554%206.08324L13.7742%207.09236C13.0017%206.72641%2012.4028%206.64263%2012.1231%206.92109C11.4725%207.57042%2012.7897%209.93858%2015.0717%2012.2119C17.3524%2014.4839%2019.7293%2015.8011%2020.3811%2015.1505C20.662%2014.8794%2020.5758%2014.2745%2020.2086%2013.5044L21.2141%2013.3245C22.0261%2014.8055%2022.2602%2016.0204%2021.7106%2016.5699C21.5862%2016.687%2021.4321%2016.7695%2021.2658%2016.8102L21.267%2016.8127L9.91263%2019.8486L9.34337%2021.9679C9.32858%2022.032%209.29654%2022.0911%209.24972%2022.1392C8.86405%2022.515%207.63435%2021.9051%206.4909%2020.7641C5.34745%2019.6219%204.7326%2018.3935%205.11211%2018.014C5.16016%2017.9684%205.21931%2017.9364%205.28461%2017.9216L7.4101%2017.3536L10.4499%206.03395C10.4917%205.86638%2010.5768%205.7136%2010.6963%205.59039ZM21.558%2010.6172C21.8389%2010.5421%2022.1272%2010.7084%2022.2024%2010.9881L22.2319%2011.099C22.3071%2011.3787%2022.1408%2011.6658%2021.8598%2011.7409L18.1757%2012.7254C17.8947%2012.8006%2017.6076%2012.6342%2017.5312%2012.3546L17.5017%2012.2437C17.4265%2011.964%2017.5928%2011.6769%2017.8738%2011.6017L21.558%2010.6172ZM19.2388%207.22949C19.4445%207.02496%2019.7772%207.02496%2019.983%207.22949L20.0643%207.31205C20.2701%207.51658%2020.2701%207.84802%2020.0643%208.05256L16.9556%2011.1526C16.7498%2011.3571%2016.4171%2011.3571%2016.2113%2011.1526L16.13%2011.0713C15.9242%2010.8655%2015.9242%2010.5341%2016.13%2010.3295L19.2388%207.22949ZM16.0671%205.00177L16.1607%205.01806L16.2728%205.04763C16.5538%205.12279%2016.7201%205.41111%2016.6449%205.6908L15.6567%209.36256C15.5828%209.64226%2015.2932%209.80859%2015.0135%209.73343L14.9014%209.70386C14.6205%209.6287%2014.4541%209.34162%2014.5293%209.06192L15.5175%205.38893C15.5927%205.10924%2015.8798%204.9429%2016.1607%205.01806L16.0671%205.00177Z'%20fill='%23DCA000'/%3e%3c/g%3e%3cdefs%3e%3cclipPath%20id='clip0_597_346'%3e%3crect%20width='18'%20height='18'%20fill='white'%20transform='translate(5%205)'/%3e%3c/clipPath%3e%3c/defs%3e%3c/svg%3e\"); }",
-		"#mylistPocket-popup .mpp-video-card.is-adDecoration-silver .mpp-card-thumb:after { background-image:url(\"data:image/svg+xml,%3csvg%20width='50'%20height='50'%20viewBox='0%200%2050%2050'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M48.9979%200H3.00073H1.00024C0.448108%200%200%200.448108%200%201.00024V3.00073V48.9979C0%2049.8911%201.08126%2050.3362%201.71041%2049.702L3.7109%2047.6855C3.89694%2047.4975%204.00097%2047.2444%204.00097%2046.9814V40.0097L40.0097%204.00097H46.9814C47.2454%204.00097%2047.4985%203.89694%2047.6855%203.7109L49.702%201.71041C50.3362%201.08126%2049.8911%200%2048.9979%200Z'%20fill='%23BEC8C8'/%3e%3cg%20clip-path='url(%23clip0_597_345)'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M10.6963%205.59039C11.2495%205.04209%2012.4718%205.27496%2013.9554%206.08324L13.7742%207.09236C13.0017%206.72641%2012.4028%206.64263%2012.1231%206.92109C11.4725%207.57042%2012.7897%209.93858%2015.0717%2012.2119C17.3524%2014.4839%2019.7293%2015.8011%2020.3811%2015.1505C20.662%2014.8794%2020.5758%2014.2745%2020.2086%2013.5044L21.2141%2013.3245C22.0261%2014.8055%2022.2602%2016.0204%2021.7106%2016.5699C21.5862%2016.687%2021.4321%2016.7695%2021.2658%2016.8102L21.267%2016.8127L9.91263%2019.8486L9.34337%2021.9679C9.32858%2022.032%209.29654%2022.0911%209.24972%2022.1392C8.86405%2022.515%207.63435%2021.9051%206.4909%2020.7641C5.34745%2019.6219%204.7326%2018.3935%205.11211%2018.014C5.16016%2017.9684%205.21931%2017.9364%205.28461%2017.9216L7.4101%2017.3536L10.4499%206.03395C10.4917%205.86638%2010.5768%205.7136%2010.6963%205.59039ZM21.558%2010.6172C21.8389%2010.5421%2022.1272%2010.7084%2022.2024%2010.9881L22.2319%2011.099C22.3071%2011.3787%2022.1408%2011.6658%2021.8598%2011.7409L18.1757%2012.7254C17.8947%2012.8006%2017.6076%2012.6342%2017.5312%2012.3546L17.5017%2012.2437C17.4265%2011.964%2017.5928%2011.6769%2017.8738%2011.6017L21.558%2010.6172ZM19.2388%207.22949C19.4445%207.02496%2019.7772%207.02496%2019.983%207.22949L20.0643%207.31205C20.2701%207.51658%2020.2701%207.84802%2020.0643%208.05256L16.9556%2011.1526C16.7498%2011.3571%2016.4171%2011.3571%2016.2113%2011.1526L16.13%2011.0713C15.9242%2010.8655%2015.9242%2010.5341%2016.13%2010.3295L19.2388%207.22949ZM16.0671%205.00177L16.1607%205.01806L16.2728%205.04763C16.5538%205.12279%2016.7201%205.41111%2016.6449%205.6908L15.6567%209.36256C15.5828%209.64226%2015.2932%209.80859%2015.0135%209.73343L14.9014%209.70386C14.6205%209.6287%2014.4541%209.34162%2014.5293%209.06192L15.5175%205.38893C15.5927%205.10924%2015.8798%204.9429%2016.1607%205.01806L16.0671%205.00177Z'%20fill='%23889C9C'/%3e%3c/g%3e%3cdefs%3e%3cclipPath%20id='clip0_597_345'%3e%3crect%20width='18'%20height='18'%20fill='white'%20transform='translate(5%205)'/%3e%3c/clipPath%3e%3c/defs%3e%3c/svg%3e\"); }"
-	].join('\n');
-	const enableZenzaLinks = container => {
-		if (!container || typeof container.querySelectorAll !== 'function') { return 0; }
-		const cards = container.classList?.contains('mpp-video-card') ?
-			[container] : Array.from(container.querySelectorAll('.mpp-video-card'));
-		let enabled = 0;
-		for (const card of cards) {
-			if (!ownedCards.has(card)) { continue; }
-			const watchId = card.dataset && card.dataset.watchId;
-			if (!safeId(watchId)) { continue; }
-			for (const link of card.querySelectorAll('a.mpp-card-thumb, a.mpp-card-title')) {
-				link.classList.add('command', 'noHoverMenu');
-				link.dataset.command = 'zenza-open';
-				link.dataset.param = watchId;
-			}
-			enabled++;
-		}
-		return enabled;
-	};
-	const make = (document, watchId, url, originalLabel, useZenza) => {
-		if (!safeId(watchId) || !/^https:\/\/www\.nicovideo\.jp\/(?:watch|shorts)\//.test(url)) { return null; }
-		const node = tag => document.createElement(tag);
-		const root = node('div');
-		root.className = 'mpp-video-card';
-		root.dataset.watchId = watchId;
-		ownedCards.add(root);
-		const thumb = node('a');
-		thumb.className = 'mpp-card-thumb';
-		thumb.href = url;
-		thumb.setAttribute('aria-label', originalLabel || watchId);
-		const image = node('img');
-		image.alt = '';
-		image.loading = 'lazy';
-		thumb.append(image);
-		const duration = node('span');
-		duration.className = 'mpp-card-duration';
-		thumb.append(duration);
-		const body = node('div');
-		body.className = 'mpp-card-body';
-		const title = node('a');
-		title.className = 'mpp-card-title';
-		title.textContent = originalLabel || watchId;
-		title.title = originalLabel || watchId;
-		title.href = url;
-		const meta = node('span'); meta.className = 'mpp-card-meta';
-		const counters = node('span'); counters.className = 'mpp-card-counters';
-		const actions = node('div'); actions.className = 'mpp-card-actions';
-		const ownerLink = node('a'); ownerLink.className = 'mpp-card-owner';
-		const ownerIcon = node('img'); ownerIcon.className = 'mpp-card-owner-icon';
-		ownerIcon.alt = ''; ownerIcon.loading = 'lazy';
-		const ownerName = node('span'); ownerName.className = 'mpp-card-owner-name';
-		ownerName.textContent = '投稿者を確認中…';
-		ownerLink.append(ownerIcon, ownerName);
-		const infoButton = node('button');
-		infoButton.type = 'button';
-		infoButton.className = 'command mpp-card-info';
-		infoButton.dataset.command = 'info';
-		infoButton.dataset.param = watchId;
-		infoButton.textContent = '動画情報';
-		const state = node('span'); state.className = 'mpp-card-state';
-		state.textContent = '取得中…';
-		actions.append(ownerLink, infoButton);
-		body.append(title, meta, counters, state, actions);
-		root.append(thumb, body);
-		if (useZenza) { enableZenzaLinks(root); }
-		return {root, image, title, thumb, duration, meta, counters,
-			ownerLink, ownerIcon, ownerName, infoButton, state, watchId};
-	};
-	const BLANK_ICON = 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg';
-	const isBlank = icon => !icon || /\/defaults\/blank(?:_s)?\.jpg/i.test(icon);
-	const validIcon = icon => typeof icon === 'string' && /^https?:\/\//i.test(icon) ?
-		icon.replace(/^http:/i, 'https:') : BLANK_ICON;
-	const userCdnIcon = owner => {
-		const id = String(owner?.id ?? '');
-		if (owner?.type !== 'user' || !/^[1-9]\d{0,17}$/.test(id)) {
-			return null;
-		}
-		const bucket = id.length > 4 ? id.slice(0, -4) : '0';
-		return `https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/s/${bucket}/${id}.jpg`;
-	};
-	const selectIconSources = owner => {
-		const primary = validIcon(owner?.icon || owner?.iconUrl);
-		const derived = userCdnIcon(owner);
-		const sources = [];
-		if (!isBlank(primary)) { sources.push(primary); }
-		if (derived && !sources.includes(derived)) { sources.push(derived); }
-		sources.push(BLANK_ICON);
-		return sources;
-	};
-	const showOwner = (card, owner) => {
-		if (!card || !card.ownerLink) { return; }
-		const label = typeof owner?.name === 'string' && owner.name.trim() ?
-			owner.name.trim() : '(投稿者情報なし)';
-		const type = owner?.type;
-		const rawId = String(owner?.id ?? '');
-		const id = type === 'channel' ? rawId.replace(/^ch/, '') : rawId;
-		const valid = /^\d{1,18}$/.test(id) &&
-			(type === 'user' || type === 'channel');
-		card.ownerName.textContent = label;
-		card.ownerName.title = label;
-		if (valid) {
-			card.ownerLink.href = type === 'user' ?
-				`https://www.nicovideo.jp/user/${id}` :
-				`https://ch.nicovideo.jp/ch${id}`;
-			card.ownerLink.target = '_blank';
-			card.ownerLink.rel = 'noopener noreferrer';
-			card.ownerLink.title = '投稿者ページ: ' + label;
-		} else {
-			card.ownerLink.removeAttribute('href');
-			card.ownerLink.removeAttribute('target');
-			card.ownerLink.removeAttribute('title');
-		}
-		const img = card.ownerIcon;
-		const sources = selectIconSources(owner);
-		let index = 0;
-		img.onerror = () => {
-			if (index + 1 >= sources.length) {
-				img.onerror = null;
-				img.removeAttribute('src');
-				return;
-			}
-			img.src = sources[++index];
-		};
-		img.src = sources[0];
-	};
-	const applyExtra = (card, extra, {installImage, isCurrent} = {}) => {
-		if (!card || !extra || typeof extra !== 'object') { return false; }
-		if (typeof extra.likeCount === 'number' &&
-				Number.isSafeInteger(extra.likeCount) && extra.likeCount >= 0 &&
-				card.likeCell) {
-			card.likeCell.textContent = 'いいね: ' + formatCount(extra.likeCount);
-			card.likeCell.title = 'いいね: ' + extra.likeCount.toLocaleString('ja-JP');
-		}
-		const previous = card.info?.owner;
-		const isMissing = !previous?.id ||
-			['(投稿者情報なし)', '(非公開ユーザー)'].includes(previous?.name);
-		const alreadyLinked = card.ownerLink?.hasAttribute('href');
-		if (extra.owner && ((isMissing && !alreadyLinked) || (
-			!isMissing && String(previous.id) === String(extra.owner.id) &&
-			isBlank(previous.icon || previous.iconUrl)))) {
-			showOwner(card, isMissing ? extra.owner : {
-				...previous, icon:extra.owner.icon || previous.icon
-			});
-		}
-		if (extra.thumbnail && card.info && typeof installImage === 'function') {
-			installImage(card.image, extra.thumbnail, isCurrent, card.info);
-		}
-		return true;
-	};
-	const applyInfo = (card, info, {installImage, isCurrent} = {}) => {
-		if (!card || !info || info.status !== 'ok') { return false; }
-		if (typeof info.title === 'string' && info.title) {
-			card.title.textContent = info.title;
-			card.title.title = info.title;
-		}
-		if (info.postedAt) { card.meta.textContent = String(info.postedAt); }
-		card.duration.textContent = formatDuration(info.duration);
-		const cells = [['再生', info.viewCount], ['コメ', info.commentCount],
-			['マイ', info.mylistCount], ['いいね', info.likeCount]];
-		card.counters.replaceChildren();
-		for (const [label, val] of cells) {
-			const item = card.root.ownerDocument.createElement('span');
-			item.textContent = label + ': ' + formatCount(val);
-			if (val !== null && val !== undefined && Number.isFinite(Number(val))) {
-				item.title = label + ': ' + Number(val).toLocaleString('ja-JP');
-			}
-			card.counters.append(item);
-			if (label === 'いいね') { card.likeCell = item; }
-		}
-		showOwner(card, info.owner);
-		if (typeof installImage === 'function' && info.thumbnail) {
-			installImage(card.image, info.thumbnail, isCurrent, info);
-		}
-		card.state.textContent = '';
-		card.root.classList.remove('is-failed');
-		return true;
-	};
-	const applyDecoration = (card, decoration) => {
-		if (!card) { return; }
-		card.root.classList.toggle('is-adDecoration-gold', decoration === 'gold');
-		card.root.classList.toggle('is-adDecoration-silver', decoration === 'silver');
-	};
-	const hydrate = async (cards, {loadInfo, loadDecoration, loadExtra, installImage, isCurrent}) => {
-		const safeCards = (cards || []).filter(card => card && safeId(card.watchId));
-		if (!safeCards.length || !isCurrent()) { return; }
-		let cursor = 0;
-		const worker = async () => {
-			while (cursor < safeCards.length && isCurrent()) {
-				const card = safeCards[cursor++];
-				try {
-					const info = await loadInfo(card.watchId);
-					if (!isCurrent() || !card.root.isConnected) { continue; }
-					if (!applyInfo(card, info, {
-						installImage, isCurrent: () => isCurrent() && card.root.isConnected
-					})) {
-						card.root.classList.add('is-failed');
-						card.state.textContent = '動画情報を取得できません';
-						continue;
-					}
-					card.info = info;
-				} catch (_) {
-					if (isCurrent() && card.root.isConnected) {
-						card.root.classList.add('is-failed');
-						card.state.textContent = '詳細情報を取得できません';
-					}
+		const MAX_CONCURRENT = 3;
+		const ownedCards = new WeakSet();
+		const safeId = (id) => typeof id === 'string' &&
+				/^(?:(?:sm|nm|so|ss)\d{1,16}|\d{1,16})$/.test(id);
+		const formatCount = (value) => {
+				const n = Number(value);
+				if (value == null || !Number.isFinite(n) || n < 0) {
+						return '不明';
 				}
-			}
-		};
-		await Promise.all(Array.from({length: Math.min(MAX_CONCURRENT, safeCards.length)}, () => worker()));
-		if (!isCurrent()) { return; }
-		const valid = safeCards.filter(card => card.info && card.info.status === 'ok' && card.root.isConnected);
-		if (!valid.length) { return; }
-		const idOf = card => safeId(card.info.videoId) ? card.info.videoId :
-			safeId(card.info.id) ? card.info.id : card.watchId;
-		const tasks = [];
-		if (typeof loadDecoration === 'function') {
-			tasks.push((async () => {
-				const ids = [...new Set(valid.map(idOf))];
-				try {
-					const grades = await loadDecoration(ids);
-					if (!isCurrent() || !(grades && typeof grades.get === 'function')) { return; }
-					for (const card of valid) {
-						if (card.root.isConnected) { applyDecoration(card, grades.get(idOf(card))); }
-					}
-				} catch (_) {
+				if (n >= 1e8) {
+						return String(Math.floor(n / 1e7) / 10) + '億';
 				}
-			})());
-		}
-		if (typeof loadExtra === 'function') {
-			let index = 0;
-			const extraWorker = async () => {
-				while (index < valid.length && isCurrent()) {
-					const card = valid[index++];
-					try {
-						const extra = await loadExtra(idOf(card));
-						if (isCurrent() && card.root.isConnected) {
-							applyExtra(card, extra, {installImage,
-								isCurrent: () => isCurrent() && card.root.isConnected});
+				if (n >= 1e4) {
+						return String(Math.floor(n / 1e3) / 10) + '万';
+				}
+				return n.toLocaleString('ja-JP');
+		};
+		const formatDuration = (seconds) => {
+				const n = Number(seconds);
+				if (!Number.isFinite(n) || n < 0) {
+						return '';
+				}
+				const t = Math.floor(n), min = Math.floor(t / 60);
+				return min + ':' + String(t % 60).padStart(2, '0');
+		};
+		const CSS = [
+				'#mylistPocket-popup .mpp-video-card { display:grid; grid-template-columns:100px minmax(0,1fr); grid-template-rows:auto; column-gap:9px; align-items:start; min-height:84px; margin:8px 0; padding:5px; background:#303035; border:1px solid #56565c; border-radius:4px; line-height:1.3; color:#ddd; box-sizing:border-box; }',
+				'#mylistPocket-popup .mpp-video-card:hover { background:#393942; }',
+				'#mylistPocket-popup .mpp-video-card.is-ng-wait { outline:1px dotted rgba(192,192,192,.8); }',
+				'#mylistPocket-popup .mpp-video-card.is-ng-queue { outline:2px dotted rgba(192,192,192,.8); }',
+				'#mylistPocket-popup .mpp-video-card.is-ng-current { outline:3px dotted rgba(128,225,128,.8); }',
+				'#mylistPocket-popup .mpp-video-card.is-ng-resolved { outline:0 solid green; }',
+				'#mylistPocket-popup .mpp-video-card.is-fav-favorited { outline:3px dotted orange; outline-offset:3px; }',
+				'#mylistPocket-popup .mpp-video-card.is-ng-rejected { display:none; }',
+				'body.is-ng-disable #mylistPocket-popup .mpp-video-card.is-ng-rejected { display:grid!important; opacity:.5; pointer-events:auto; visibility:visible; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-thumb { position:relative; width:96px; height:72px; display:block; margin:0; padding:0; border:0; overflow:hidden; background:#151515; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-thumb img { display:block; width:96px; height:72px; object-fit:contain; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-duration { position:absolute; right:0; bottom:0; background:#000b; color:#fff; padding:1px 3px; font-size:11px; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-body { min-width:0; display:flex; flex-direction:column; gap:4px; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-title { color:#f4f3e9; font-size:13px; font-weight:bold; overflow-wrap:anywhere; text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-title:hover { text-decoration:underline; color:#fff; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-meta { font-size:11px; color:#aaa; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-counters { font-size:11px; color:#bbb; display:flex; flex-wrap:wrap; gap:1px 8px; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-actions { display:flex; align-items:center; gap:7px; min-width:0; margin-top:auto; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-owner { display:flex; align-items:center; gap:5px; min-width:0; flex:1 1 auto; color:#c6c8cb; text-decoration:none; font-size:11px; line-height:20px; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-owner[href]:hover { color:#f8f8f8; text-decoration:underline; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-owner-icon { width:20px; height:20px; border-radius:50%; object-fit:cover; flex:none; background:#444; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-owner-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-info { margin-left:auto; flex:0 0 auto; white-space:nowrap; border:1px solid #777; background:#444; padding:2px 5px; color:#fff; cursor:pointer; font-size:11px; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-info:hover { background:#666; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-state { font-size:10px; color:#aab; }',
+				'#mylistPocket-popup .mpp-video-card .mpp-card-state:empty { display:none; }',
+				'#mylistPocket-popup .mpp-video-card.is-failed .mpp-card-state { color:#dbb; }',
+				'#mylistPocket-popup .mpp-video-card.is-adDecoration-gold .mpp-card-thumb:after, #mylistPocket-popup .mpp-video-card.is-adDecoration-silver .mpp-card-thumb:after { content:""; position:absolute; top:0; left:0; width:22px; height:22px; z-index:1; background-size:contain; pointer-events:none; }',
+				"#mylistPocket-popup .mpp-video-card.is-adDecoration-gold .mpp-card-thumb:after { background-image:url(\"data:image/svg+xml,%3csvg%20width='50'%20height='50'%20viewBox='0%200%2050%2050'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M48.9979%200H3.00073H1.00024C0.448108%200%200%200.448108%200%201.00024V3.00073V48.9979C0%2049.8911%201.08126%2050.3362%201.71041%2049.702L3.7109%2047.6855C3.89694%2047.4975%204.00097%2047.2444%204.00097%2046.9814V40.0097L40.0097%204.00097H46.9814C47.2454%204.00097%2047.4985%203.89694%2047.6855%203.7109L49.702%201.71041C50.3362%201.08126%2049.8911%200%2048.9979%200Z'%20fill='%23FFD700'/%3e%3cg%20clip-path='url(%23clip0_597_346)'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M10.6963%205.59039C11.2495%205.04209%2012.4718%205.27496%2013.9554%206.08324L13.7742%207.09236C13.0017%206.72641%2012.4028%206.64263%2012.1231%206.92109C11.4725%207.57042%2012.7897%209.93858%2015.0717%2012.2119C17.3524%2014.4839%2019.7293%2015.8011%2020.3811%2015.1505C20.662%2014.8794%2020.5758%2014.2745%2020.2086%2013.5044L21.2141%2013.3245C22.0261%2014.8055%2022.2602%2016.0204%2021.7106%2016.5699C21.5862%2016.687%2021.4321%2016.7695%2021.2658%2016.8102L21.267%2016.8127L9.91263%2019.8486L9.34337%2021.9679C9.32858%2022.032%209.29654%2022.0911%209.24972%2022.1392C8.86405%2022.515%207.63435%2021.9051%206.4909%2020.7641C5.34745%2019.6219%204.7326%2018.3935%205.11211%2018.014C5.16016%2017.9684%205.21931%2017.9364%205.28461%2017.9216L7.4101%2017.3536L10.4499%206.03395C10.4917%205.86638%2010.5768%205.7136%2010.6963%205.59039ZM21.558%2010.6172C21.8389%2010.5421%2022.1272%2010.7084%2022.2024%2010.9881L22.2319%2011.099C22.3071%2011.3787%2022.1408%2011.6658%2021.8598%2011.7409L18.1757%2012.7254C17.8947%2012.8006%2017.6076%2012.6342%2017.5312%2012.3546L17.5017%2012.2437C17.4265%2011.964%2017.5928%2011.6769%2017.8738%2011.6017L21.558%2010.6172ZM19.2388%207.22949C19.4445%207.02496%2019.7772%207.02496%2019.983%207.22949L20.0643%207.31205C20.2701%207.51658%2020.2701%207.84802%2020.0643%208.05256L16.9556%2011.1526C16.7498%2011.3571%2016.4171%2011.3571%2016.2113%2011.1526L16.13%2011.0713C15.9242%2010.8655%2015.9242%2010.5341%2016.13%2010.3295L19.2388%207.22949ZM16.0671%205.00177L16.1607%205.01806L16.2728%205.04763C16.5538%205.12279%2016.7201%205.41111%2016.6449%205.6908L15.6567%209.36256C15.5828%209.64226%2015.2932%209.80859%2015.0135%209.73343L14.9014%209.70386C14.6205%209.6287%2014.4541%209.34162%2014.5293%209.06192L15.5175%205.38893C15.5927%205.10924%2015.8798%204.9429%2016.1607%205.01806L16.0671%205.00177Z'%20fill='%23DCA000'/%3e%3c/g%3e%3cdefs%3e%3cclipPath%20id='clip0_597_346'%3e%3crect%20width='18'%20height='18'%20fill='white'%20transform='translate(5%205)'/%3e%3c/clipPath%3e%3c/defs%3e%3c/svg%3e\"); }",
+				"#mylistPocket-popup .mpp-video-card.is-adDecoration-silver .mpp-card-thumb:after { background-image:url(\"data:image/svg+xml,%3csvg%20width='50'%20height='50'%20viewBox='0%200%2050%2050'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M48.9979%200H3.00073H1.00024C0.448108%200%200%200.448108%200%201.00024V3.00073V48.9979C0%2049.8911%201.08126%2050.3362%201.71041%2049.702L3.7109%2047.6855C3.89694%2047.4975%204.00097%2047.2444%204.00097%2046.9814V40.0097L40.0097%204.00097H46.9814C47.2454%204.00097%2047.4985%203.89694%2047.6855%203.7109L49.702%201.71041C50.3362%201.08126%2049.8911%200%2048.9979%200Z'%20fill='%23BEC8C8'/%3e%3cg%20clip-path='url(%23clip0_597_345)'%3e%3cpath%20fill-rule='evenodd'%20clip-rule='evenodd'%20d='M10.6963%205.59039C11.2495%205.04209%2012.4718%205.27496%2013.9554%206.08324L13.7742%207.09236C13.0017%206.72641%2012.4028%206.64263%2012.1231%206.92109C11.4725%207.57042%2012.7897%209.93858%2015.0717%2012.2119C17.3524%2014.4839%2019.7293%2015.8011%2020.3811%2015.1505C20.662%2014.8794%2020.5758%2014.2745%2020.2086%2013.5044L21.2141%2013.3245C22.0261%2014.8055%2022.2602%2016.0204%2021.7106%2016.5699C21.5862%2016.687%2021.4321%2016.7695%2021.2658%2016.8102L21.267%2016.8127L9.91263%2019.8486L9.34337%2021.9679C9.32858%2022.032%209.29654%2022.0911%209.24972%2022.1392C8.86405%2022.515%207.63435%2021.9051%206.4909%2020.7641C5.34745%2019.6219%204.7326%2018.3935%205.11211%2018.014C5.16016%2017.9684%205.21931%2017.9364%205.28461%2017.9216L7.4101%2017.3536L10.4499%206.03395C10.4917%205.86638%2010.5768%205.7136%2010.6963%205.59039ZM21.558%2010.6172C21.8389%2010.5421%2022.1272%2010.7084%2022.2024%2010.9881L22.2319%2011.099C22.3071%2011.3787%2022.1408%2011.6658%2021.8598%2011.7409L18.1757%2012.7254C17.8947%2012.8006%2017.6076%2012.6342%2017.5312%2012.3546L17.5017%2012.2437C17.4265%2011.964%2017.5928%2011.6769%2017.8738%2011.6017L21.558%2010.6172ZM19.2388%207.22949C19.4445%207.02496%2019.7772%207.02496%2019.983%207.22949L20.0643%207.31205C20.2701%207.51658%2020.2701%207.84802%2020.0643%208.05256L16.9556%2011.1526C16.7498%2011.3571%2016.4171%2011.3571%2016.2113%2011.1526L16.13%2011.0713C15.9242%2010.8655%2015.9242%2010.5341%2016.13%2010.3295L19.2388%207.22949ZM16.0671%205.00177L16.1607%205.01806L16.2728%205.04763C16.5538%205.12279%2016.7201%205.41111%2016.6449%205.6908L15.6567%209.36256C15.5828%209.64226%2015.2932%209.80859%2015.0135%209.73343L14.9014%209.70386C14.6205%209.6287%2014.4541%209.34162%2014.5293%209.06192L15.5175%205.38893C15.5927%205.10924%2015.8798%204.9429%2016.1607%205.01806L16.0671%205.00177Z'%20fill='%23889C9C'/%3e%3c/g%3e%3cdefs%3e%3cclipPath%20id='clip0_597_345'%3e%3crect%20width='18'%20height='18'%20fill='white'%20transform='translate(5%205)'/%3e%3c/clipPath%3e%3c/defs%3e%3c/svg%3e\"); }"
+		].join('\n');
+		const enableZenzaLinks = (container) => {
+				if (!container || typeof container.querySelectorAll !== 'function') {
+						return 0;
+				}
+				const cards = container.classList?.contains('mpp-video-card') ?
+						[container] : Array.from(container.querySelectorAll('.mpp-video-card'));
+				let enabled = 0;
+				for (const card of cards) {
+						if (!ownedCards.has(card)) {
+								continue;
 						}
-					} catch (_) {
-					}
+						const watchId = card.dataset && card.dataset.watchId;
+						if (!safeId(watchId)) {
+								continue;
+						}
+						for (const link of card.querySelectorAll('a.mpp-card-thumb, a.mpp-card-title')) {
+								link.classList.add('command', 'noHoverMenu');
+								link.dataset.command = 'zenza-open';
+								link.dataset.param = watchId;
+						}
+						enabled++;
 				}
-			};
-			tasks.push(Promise.all(Array.from({
-				length:Math.min(MAX_CONCURRENT, valid.length)
-			}, () => extraWorker())));
-		}
-		await Promise.all(tasks);
-	};
-	return {CSS, make, enableZenzaLinks, applyInfo, applyExtra,
-		showOwner, userCdnIcon, selectIconSources, applyDecoration, hydrate,
-		formatCount, formatDuration};
+				return enabled;
+		};
+		const make = (document, watchId, url, originalLabel, useZenza) => {
+				if (!safeId(watchId) || !/^https:\/\/www\.nicovideo\.jp\/(?:watch|shorts)\//.test(url)) {
+						return null;
+				}
+				const node = (tag) => document.createElement(tag);
+				const root = node('div');
+				root.className = 'mpp-video-card';
+				root.dataset.watchId = watchId;
+				ownedCards.add(root);
+				const thumb = node('a');
+				thumb.className = 'mpp-card-thumb';
+				thumb.href = url;
+				thumb.setAttribute('aria-label', originalLabel || watchId);
+				const image = node('img');
+				image.alt = '';
+				image.loading = 'lazy';
+				thumb.append(image);
+				const duration = node('span');
+				duration.className = 'mpp-card-duration';
+				thumb.append(duration);
+				const body = node('div');
+				body.className = 'mpp-card-body';
+				const title = node('a');
+				title.className = 'mpp-card-title';
+				title.textContent = originalLabel || watchId;
+				title.title = originalLabel || watchId;
+				title.href = url;
+				const meta = node('span');
+				meta.className = 'mpp-card-meta';
+				const counters = node('span');
+				counters.className = 'mpp-card-counters';
+				const actions = node('div');
+				actions.className = 'mpp-card-actions';
+				const ownerLink = node('a');
+				ownerLink.className = 'mpp-card-owner';
+				const ownerIcon = node('img');
+				ownerIcon.className = 'mpp-card-owner-icon';
+				ownerIcon.alt = '';
+				ownerIcon.loading = 'lazy';
+				const ownerName = node('span');
+				ownerName.className = 'mpp-card-owner-name';
+				ownerName.textContent = '投稿者を確認中…';
+				ownerLink.append(ownerIcon, ownerName);
+				const infoButton = node('button');
+				infoButton.type = 'button';
+				infoButton.className = 'command mpp-card-info';
+				infoButton.dataset.command = 'info';
+				infoButton.dataset.param = watchId;
+				infoButton.textContent = '動画情報';
+				const state = node('span');
+				state.className = 'mpp-card-state';
+				state.textContent = '取得中…';
+				actions.append(ownerLink, infoButton);
+				body.append(title, meta, counters, state, actions);
+				root.append(thumb, body);
+				if (useZenza) {
+						enableZenzaLinks(root);
+				}
+				return { root, image, title, thumb, duration, meta, counters,
+						ownerLink, ownerIcon, ownerName, infoButton, state, watchId };
+		};
+		const BLANK_ICON = 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg';
+		const isBlank = (icon) => !icon || /\/defaults\/blank(?:_s)?\.jpg/i.test(icon);
+		const validIcon = (icon) => typeof icon === 'string' && /^https?:\/\//i.test(icon) ?
+				icon.replace(/^http:/i, 'https:') : BLANK_ICON;
+		const userCdnIcon = (owner) => {
+				const id = String(owner?.id ?? '');
+				if (owner?.type !== 'user' || !/^[1-9]\d{0,17}$/.test(id)) {
+						return null;
+				}
+				const bucket = id.length > 4 ? id.slice(0, -4) : '0';
+				return `https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/s/${bucket}/${id}.jpg`;
+		};
+		const selectIconSources = (owner) => {
+				const primary = validIcon(owner?.icon || owner?.iconUrl);
+				const derived = userCdnIcon(owner);
+				const sources = [];
+				if (!isBlank(primary)) {
+						sources.push(primary);
+				}
+				if (derived && !sources.includes(derived)) {
+						sources.push(derived);
+				}
+				sources.push(BLANK_ICON);
+				return sources;
+		};
+		const showOwner = (card, owner) => {
+				if (!card || !card.ownerLink) {
+						return;
+				}
+				const label = typeof owner?.name === 'string' && owner.name.trim() ?
+						owner.name.trim() : '(投稿者情報なし)';
+				const type = owner?.type;
+				const rawId = String(owner?.id ?? '');
+				const id = type === 'channel' ? rawId.replace(/^ch/, '') : rawId;
+				const valid = /^\d{1,18}$/.test(id) &&
+						(type === 'user' || type === 'channel');
+				card.ownerName.textContent = label;
+				card.ownerName.title = label;
+				if (valid) {
+						card.ownerLink.href = type === 'user' ?
+								`https://www.nicovideo.jp/user/${id}` :
+								`https://ch.nicovideo.jp/ch${id}`;
+						card.ownerLink.target = '_blank';
+						card.ownerLink.rel = 'noopener noreferrer';
+						card.ownerLink.title = '投稿者ページ: ' + label;
+				}
+				else {
+						card.ownerLink.removeAttribute('href');
+						card.ownerLink.removeAttribute('target');
+						card.ownerLink.removeAttribute('title');
+				}
+				const img = card.ownerIcon;
+				const sources = selectIconSources(owner);
+				let index = 0;
+				img.onerror = () => {
+						if (index + 1 >= sources.length) {
+								img.onerror = null;
+								img.removeAttribute('src');
+								return;
+						}
+						img.src = sources[++index];
+				};
+				img.src = sources[0];
+		};
+		const applyExtra = (card, extra, { installImage, isCurrent } = {}) => {
+				if (!card || !extra || typeof extra !== 'object') {
+						return false;
+				}
+				if (typeof extra.likeCount === 'number' &&
+						Number.isSafeInteger(extra.likeCount) && extra.likeCount >= 0 &&
+						card.likeCell) {
+						card.likeCell.textContent = 'いいね: ' + formatCount(extra.likeCount);
+						card.likeCell.title = 'いいね: ' + extra.likeCount.toLocaleString('ja-JP');
+				}
+				const previous = card.info?.owner;
+				const isMissing = !previous?.id ||
+						['(投稿者情報なし)', '(非公開ユーザー)'].includes(previous?.name);
+				const alreadyLinked = card.ownerLink?.hasAttribute('href');
+				if (extra.owner && ((isMissing && !alreadyLinked) || (!isMissing && String(previous.id) === String(extra.owner.id) &&
+						isBlank(previous.icon || previous.iconUrl)))) {
+						showOwner(card, isMissing ? extra.owner : {
+								...previous, icon: extra.owner.icon || previous.icon
+						});
+				}
+				if (extra.thumbnail && card.info && typeof installImage === 'function') {
+						installImage(card.image, extra.thumbnail, isCurrent, card.info);
+				}
+				return true;
+		};
+		const applyInfo = (card, info, { installImage, isCurrent } = {}) => {
+				if (!card || !info || info.status !== 'ok') {
+						return false;
+				}
+				if (typeof info.title === 'string' && info.title) {
+						card.title.textContent = info.title;
+						card.title.title = info.title;
+				}
+				if (info.postedAt) {
+						card.meta.textContent = String(info.postedAt);
+				}
+				card.duration.textContent = formatDuration(info.duration);
+				const cells = [['再生', info.viewCount], ['コメ', info.commentCount],
+						['マイ', info.mylistCount], ['いいね', info.likeCount]];
+				card.counters.replaceChildren();
+				for (const [label, val] of cells) {
+						const item = card.root.ownerDocument.createElement('span');
+						item.textContent = label + ': ' + formatCount(val);
+						if (val !== null && val !== undefined && Number.isFinite(Number(val))) {
+								item.title = label + ': ' + Number(val).toLocaleString('ja-JP');
+						}
+						card.counters.append(item);
+						if (label === 'いいね') {
+								card.likeCell = item;
+						}
+				}
+				showOwner(card, info.owner);
+				if (typeof installImage === 'function' && info.thumbnail) {
+						installImage(card.image, info.thumbnail, isCurrent, info);
+				}
+				card.state.textContent = '';
+				card.root.classList.remove('is-failed');
+				return true;
+		};
+		const applyDecoration = (card, decoration) => {
+				if (!card) {
+						return;
+				}
+				card.root.classList.toggle('is-adDecoration-gold', decoration === 'gold');
+				card.root.classList.toggle('is-adDecoration-silver', decoration === 'silver');
+		};
+		const hydrate = async (cards, { loadInfo, loadDecoration, loadExtra, installImage, isCurrent }) => {
+				const safeCards = (cards || []).filter((card) => card && safeId(card.watchId));
+				if (!safeCards.length || !isCurrent()) {
+						return;
+				}
+				let cursor = 0;
+				const worker = async () => {
+						while (cursor < safeCards.length && isCurrent()) {
+								const card = safeCards[cursor++];
+								try {
+										const info = await loadInfo(card.watchId);
+										if (!isCurrent() || !card.root.isConnected) {
+												continue;
+										}
+										if (!applyInfo(card, info, {
+												installImage, isCurrent: () => isCurrent() && card.root.isConnected
+										})) {
+												card.root.classList.add('is-failed');
+												card.state.textContent = '動画情報を取得できません';
+												continue;
+										}
+										card.info = info;
+								}
+								catch (_) {
+										if (isCurrent() && card.root.isConnected) {
+												card.root.classList.add('is-failed');
+												card.state.textContent = '詳細情報を取得できません';
+										}
+								}
+						}
+				};
+				await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENT, safeCards.length) }, () => worker()));
+				if (!isCurrent()) {
+						return;
+				}
+				const valid = safeCards.filter((card) => card.info && card.info.status === 'ok' && card.root.isConnected);
+				if (!valid.length) {
+						return;
+				}
+				const idOf = (card) => safeId(card.info.videoId) ? card.info.videoId :
+						safeId(card.info.id) ? card.info.id : card.watchId;
+				const tasks = [];
+				if (typeof loadDecoration === 'function') {
+						tasks.push((async () => {
+								const ids = [...new Set(valid.map(idOf))];
+								try {
+										const grades = await loadDecoration(ids);
+										if (!isCurrent() || !(grades && typeof grades.get === 'function')) {
+												return;
+										}
+										for (const card of valid) {
+												if (card.root.isConnected) {
+														applyDecoration(card, grades.get(idOf(card)));
+												}
+										}
+								}
+								catch (_) {
+								}
+						})());
+				}
+				if (typeof loadExtra === 'function') {
+						let index = 0;
+						const extraWorker = async () => {
+								while (index < valid.length && isCurrent()) {
+										const card = valid[index++];
+										try {
+												const extra = await loadExtra(idOf(card));
+												if (isCurrent() && card.root.isConnected) {
+														applyExtra(card, extra, { installImage,
+																isCurrent: () => isCurrent() && card.root.isConnected });
+												}
+										}
+										catch (_) {
+										}
+								}
+						};
+						tasks.push(Promise.all(Array.from({
+								length: Math.min(MAX_CONCURRENT, valid.length)
+						}, () => extraWorker())));
+				}
+				await Promise.all(tasks);
+		};
+		return { CSS, make, enableZenzaLinks, applyInfo, applyExtra,
+				showOwner, userCdnIcon, selectIconSources, applyDecoration, hydrate,
+				formatCount, formatDuration };
 })();
 const PocketCardMetadataLoader = (() => {
 		const API = 'https://nvapi.nicovideo.jp/v1/videos?watchIds=';
@@ -719,28 +1032,23 @@ const PocketCardMetadataLoader = (() => {
 		};
 		return { load, parse, normalizeOwner, validLike };
 })();
-    const console = window.console;
-    const {workerUtil} = window.MylistPocketLib;
-    //const $ = window.jQuery;
-    console.log(`%c${PRODUCT}`,
-      'font-family: "Apple LiGothic"; padding: 4px; background: red; color: white; font-size: 150%;'
-    );
-    const TOKEN = 'r:' + (Math.random());
-
-    const CONSTANT = {
-      BASE_Z_INDEX: 100000
-    };
-    const MylistPocket = {debug: {}};
-    window.MylistPocket = MylistPocket;
-
-    const protocol = location.protocol;
-    const global = {
-      debug: MylistPocket.debug,
-      TOKEN,
-      PRODUCT
-    };
-
-    const __css__ = (`
+        const console = window.console;
+        const { workerUtil } = window.MylistPocketLib;
+        //const $ = window.jQuery;
+        console.log(`%c${PRODUCT}`, 'font-family: "Apple LiGothic"; padding: 4px; background: red; color: white; font-size: 150%;');
+        const TOKEN = 'r:' + (Math.random());
+        const CONSTANT = {
+            BASE_Z_INDEX: 100000
+        };
+        const MylistPocket = { debug: {} };
+        window.MylistPocket = MylistPocket;
+        const protocol = location.protocol;
+        const global = {
+            debug: MylistPocket.debug,
+            TOKEN,
+            PRODUCT
+        };
+        const __css__ = (`
       ${PocketDescriptionCard.CSS}
       a[href*='watch/'] > g-img {
         position: inherit;
@@ -1034,8 +1342,7 @@ const PocketCardMetadataLoader = (() => {
       body.BaseLayout {
         margin-top: 0 !important;
       }
-      ${
-      location.host === 'www.niovideo.jp' ? `
+      ${location.host === 'www.niovideo.jp' ? `
       #siteHeader {
         position: sticky;
         left: 0 !important;
@@ -1139,8 +1446,7 @@ const PocketCardMetadataLoader = (() => {
               }
       ` : ''}
     `).trim();
-
-    const nicoadHideCss = `
+        const nicoadHideCss = `
       .nicoadVideoItemWrapper {
         display: none;
       }
@@ -1158,20 +1464,17 @@ const PocketCardMetadataLoader = (() => {
         }
       }
     `.trim();
-
-    const responsiveCss = `
+        const responsiveCss = `
       [aria-label="nicovideo-content"]:has([data-anchor-page="ranking_custom"]) > section > div {
         min-width: unset;
       }
     `.trim();
-
-    const hideTagCss = (tagName) => `
+        const hideTagCss = (tagName) => `
       [aria-label="nicovideo-content"] > div > section > div:nth-of-type(2) > div > div:last-of-type > div:first-of-type:has(a[data-anchor-page="ranking_genre"]):has(a[data-anchor-href^="/ranking/genre/"][data-anchor-href$="?tag=${encodeURIComponent(tagName.trim())}"]) > div:nth-of-type(2) {
         display: none;
       }
     `.trim();
-
-    const __tpl__ = (`
+        const __tpl__ = (`
       <div class="mylistPocketHoverMenu scalingUI zen-family">
         <button class="mylistPocketButton command deflist-add wwwZenzaOnly is-need-login" data-command="deflist"
           tooltip="あとで見る">&#x271A;</button>
@@ -2295,8 +2598,7 @@ const PocketCardMetadataLoader = (() => {
         </div>
       </template>
     `).trim();
-
-    const __ng_css__ = `
+        const __ng_css__ = `
       /* [data-decoration-video-id] ランキング  .item 検索 */
 
       [data-decoration-video-id]:has(.is-ng-rejected) {
@@ -2423,278 +2725,323 @@ const PocketCardMetadataLoader = (() => {
           display: none;
         }
     `;
-
-    // TODO: ライブラリ化
-    const util = MylistPocket.util = (() => {
-      const util = {};
-
-      util.mixin = function(self, o) {
-        Object.keys(o).forEach(f => {
-          if (!_.isFunction(o[f])) { return; }
-          if (_.isFunction(self[f])) { return; }
-          self[f] = o[f].bind(o);
-        });
-      };
-      util.attachShadowDom = function({host, tpl, mode = 'open'}) {
-        const root = host.attachShadow ?
-          host.attachShadow({mode}) : host.createShadowRoot();
-        const node = document.importNode(tpl.content, true);
-        root.appendChild(node);
-        return root;
-      };
-      /*
-       * Task 092: 動画の参照（sm/nm/so/ss の ID・/watch/・/shorts/・www./sp. の URL・nico.ms）の「解析」を1か所にまとめ、
-       * 説明文の「リンク化」（httpLink）と、ページ上のリンクからの解決（resolveNicoVideoLink、HoverMenu 等）で同じものを使う。
-       * 以前の httpLink は、sm〜 等を正規表現で <a> にする置換を何回も重ねた後で、既存の <a> を退避していたため、
-       * フルURL・/shorts/ss〜・nico.ms・既にリンクの文字列を混ぜると、二重のリンク化や href の中の置換が起きていた
-       * （例: https://www.nicovideo.jp/shorts/ss123 の中の ss123 が <a> になり、その href の中の ss123 がさらに <a> になる）。
-       * 今は、HTML を一度 DOM（<template> の中なので画像の読み込み等は起きない）にしてから、
-       * <a> の外の文字だけを順に見てリンクにする。文字列の置換で HTML を組み立てることはしない。
-       * ZenzaWatch 本体の説明文（VideoInfoPanel）の Task 074・088 の処理とは別物（MylistPocket の中だけで使う）。
-       */
-      const NICO_VIDEO_ID = /^(?:sm|nm|so|ss)[0-9]+$/;
-      const NICO_VIDEO_HOSTS = ['www.nicovideo.jp', 'sp.nicovideo.jp'];
-      const toVideoReference = (watchId, source) => {
-        const type = watchId.startsWith('ss') ? 'shorts' : 'watch';
-        return {watchId, type, source, canonicalUrl: `https://www.nicovideo.jp/${type}/${watchId}`};
-      };
-      /**
-       * sm123・/watch/sm123・/shorts/ss123・https://(www|sp).nicovideo.jp/(watch|shorts)/…・https://nico.ms/… を解析する。
-       * 動画でなければ null。ss〜 の正規の URL は、今の本家に合わせて /shorts/ss〜。
-       * /watch/ の後ろが数字だけ（スレッドID）のものも、以前と同じく動画として扱う。
-       * @param {string} value
-       * @returns {{watchId: string, type: 'watch'|'shorts', source: string, canonicalUrl: string}|null}
-       */
-      util.parseNicoVideoReference = function(value) {
-        if (typeof value !== 'string') { return null; }
-        const v = value.trim();
-        if (NICO_VIDEO_ID.test(v)) { return toVideoReference(v, 'id'); }
-        let url, source;
-        try {
-          if (/^\/(?:watch|shorts)\//.test(v)) {
-            url = new URL(v, 'https://www.nicovideo.jp/');
-            source = 'path';
-          } else if (/^https?:\/\//i.test(v)) {
-            url = new URL(v);
-            source = 'url';
-          } else {
-            return null;
-          }
-        } catch (e) {
-          return null;
-        }
-        const host = url.hostname.toLowerCase();
-        const path = url.pathname;
-        let m;
-        if (host === 'nico.ms') {
-          m = /^\/((?:sm|nm|so|ss)[0-9]+)\/?$/.exec(path);
-          return m ? toVideoReference(m[1], 'nico.ms') : null;
-        }
-        if (!NICO_VIDEO_HOSTS.includes(host)) { return null; }
-        if ((m = /^\/watch\/((?:sm|nm|so|ss)?[0-9]+)\/?$/.exec(path))) { return toVideoReference(m[1], source); }
-        if ((m = /^\/shorts\/(ss[0-9]+)\/?$/.exec(path))) { return toVideoReference(m[1], source); }
-        return null;
-      };
-
-      // Google のリダイレクト用のリンク（https://www.google.com/url?…&url=… または ?q=…）。1段だけ解く
-      const GOOGLE_HOST = /^(?:www\.)?google\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
-      const unwrapGoogleRedirect = absoluteUrl => {
-        let url;
-        try { url = new URL(absoluteUrl); } catch (e) { return null; }
-        if (!GOOGLE_HOST.test(url.hostname.toLowerCase()) || url.pathname !== '/url') { return null; }
-        const target = url.searchParams.get('url') || url.searchParams.get('q');
-        return target && /^https?:\/\//i.test(target) ? target : null;
-      };
-      const toAbsoluteUrl = href => {
-        try {
-          return new URL(href, document.baseURI || location.href).href;
-        } catch (e) {
-          return null;
-        }
-      };
-      const parseAbsoluteVideoUrl = absoluteUrl => {
-        const ref = absoluteUrl ? util.parseNicoVideoReference(absoluteUrl) : null;
-        return ref && (ref.source === 'url' || ref.source === 'nico.ms') ? ref : null;
-      };
-      /**
-       * ページ上のリンク（または URL の文字列）の最終的なリンク先が、www./sp.nicovideo.jp・nico.ms の動画なら、その解析結果。
-       * data-href → href の順に見る。Google のリダイレクト用リンクは、中の URL が上の3つのホストの時だけ解く
-       * （任意のサイトへのリダイレクトは対象にしない）。
-       * @param {HTMLAnchorElement|Element|string} link
-       */
-      util.resolveNicoVideoLink = function(link) {
-        if (!link) { return null; }
-        const candidates = typeof link === 'string' ? [link] :
-          (link.getAttribute ? [link.getAttribute('data-href'), link.getAttribute('href')] : []);
-        for (const candidate of candidates) {
-          if (!candidate) { continue; }
-          const absoluteUrl = toAbsoluteUrl(candidate);
-          const ref = parseAbsoluteVideoUrl(absoluteUrl) || parseAbsoluteVideoUrl(unwrapGoogleRedirect(absoluteUrl));
-          if (ref) { return ref; }
-        }
-        return null;
-      };
-
-      // Task 088（ZenzaWatch 本体の説明文）と同じ方針: スクリプトとして動き得るものだけを取り除く
-      const UNSAFE_ELEMENTS = 'script,iframe,frame,object,embed,base,meta,link,form,style';
-      const UNSAFE_URL = /^[\s\u0000-\u001f]*(javascript|data|vbscript):/i;
-      const sanitizeFragment = root => {
-        for (const e of root.querySelectorAll(UNSAFE_ELEMENTS)) {
-          e.remove();
-        }
-        for (const e of root.querySelectorAll('*')) {
-          for (const {name, value} of [...e.attributes]) {
-            const n = name.toLowerCase();
-            if (n.startsWith('on') ||
-              (['href', 'src', 'action', 'formaction', 'xlink:href'].includes(n) && UNSAFE_URL.test(value))) {
-              e.removeAttribute(name);
-            }
-          }
-        }
-      };
-
-      const createLink = (href, text, className, isNewWindow) => {
-        const a = document.createElement('a');
-        a.setAttribute('href', href);
-        a.setAttribute('rel', 'noopener');
-        if (isNewWindow) { a.setAttribute('target', '_blank'); }
-        a.setAttribute('class', className);
-        a.textContent = text;
-        return a;
-      };
-      const VIDEO_LINK_CLASS = 'videoLink target-change';
-      // URL の直後に付きがちな句読点・閉じ括弧（対応する開き括弧が URL の中に無いもの）を外す
-      const trimUrl = url => {
-        const count = (s, c) => s.split(c).length - 1;
-        for (;;) {
-          const last = url.slice(-1);
-          if ('.,:;!?\'"'.includes(last) ||
-            (last === ')' && count(url, '(') < count(url, ')')) ||
-            (last === ']' && count(url, '[') < count(url, ']'))) {
-            url = url.slice(0, -1);
-            continue;
-          }
-          return url;
-        }
-      };
-      const linkForUrl = url => {
-        const ref = util.parseNicoVideoReference(url);
-        if (ref) { return createLink(ref.canonicalUrl, url, VIDEO_LINK_CLASS, false); }
-        let m;
-        if ((m = /^https?:\/\/seiga\.nicovideo\.jp\/seiga\/(im[0-9]+)$/i.exec(url))) {
-          return createLink(`https://seiga.nicovideo.jp/seiga/${m[1]}`, url, 'seigaLink', true);
-        }
-        if ((m = /^https?:\/\/com\.nicovideo\.jp\/community\/(co[0-9]+)$/i.exec(url))) {
-          return createLink(`https://com.nicovideo.jp/community/${m[1]}`, url, 'communityLink', true);
-        }
-        if (/^https?:\/\/www\.nicovideo\.jp\/(?:mylist|series|user)\/[0-9]/i.test(url)) {
-          return createLink(url, url, VIDEO_LINK_CLASS, false);
-        }
-        return createLink(url, url, 'otherSite', true);
-      };
-      const linkForWord = word => {
-        if (word.startsWith('@')) {
-          return createLink(`https://twitter.com/${word.slice(1)}`, word, 'twitterLink', true);
-        }
-        if (/^im[0-9]+$/.test(word)) {
-          return createLink(`https://seiga.nicovideo.jp/seiga/${word}`, word, 'seigaLink', true);
-        }
-        if (/^co[0-9]+$/.test(word)) {
-          return createLink(`https://com.nicovideo.jp/community/${word}`, word, 'communityLink', true);
-        }
-        const ref = util.parseNicoVideoReference(word);
-        if (ref) { return createLink(ref.canonicalUrl, word, VIDEO_LINK_CLASS, false); }
-        return createLink(`https://www.nicovideo.jp/${word}`, word, VIDEO_LINK_CLASS, false);
-      };
-      // URL・@ID・watch/数字 等・sm/nm/so/ss/im/co + 数字
-      const TOKEN = /(https?:\/\/[\x21-\x3b\x3d\x3f-\x7e]+)|(@[A-Za-z0-9_]+|(?:watch|shorts|mylist|series|user)\/[0-9]+|(?:sm|nm|so|ss|im|co)[0-9]+)/g;
-      const WORD_CHAR = /[A-Za-z0-9_]/;
-      const linkifyText = text => {
-        const frag = document.createDocumentFragment();
-        let pos = 0, m;
-        TOKEN.lastIndex = 0;
-        while ((m = TOKEN.exec(text)) !== null) {
-          let token = m[0], node;
-          if (m[1]) {
-            const next = token.slice(1).search(/https?:\/\//i);
-            token = trimUrl(next >= 0 ? token.slice(0, next + 1) : token);
-            node = linkForUrl(token);
-          } else {
-            const before = text.charAt(m.index - 1), after = text.charAt(m.index + token.length);
-            if ((before && WORD_CHAR.test(before)) || (after && WORD_CHAR.test(after))) {
-              TOKEN.lastIndex = m.index + 1;
-              continue;
-            }
-            node = linkForWord(token);
-          }
-          if (m.index > pos) { frag.append(text.slice(pos, m.index)); }
-          frag.append(node);
-          pos = m.index + token.length;
-          TOKEN.lastIndex = pos;
-        }
-        if (pos === 0) { return null; }
-        if (pos < text.length) { frag.append(text.slice(pos)); }
-        return frag;
-      };
-
-      /**
-       * 説明文（ニコニコが返す文字列。<a>・<br> を含むこともある）を、リンクを付けた DocumentFragment にする。
-       * 既存の <a> の中は触らない（href も変えない。動画へのリンクなら videoLink の印だけ付ける）。
-       */
-      util.httpLinkFragment = function(html) {
-        const tpl = document.createElement('template');
-        tpl.innerHTML = html === undefined || html === null ? '' : String(html);
-        const root = tpl.content;
-        sanitizeFragment(root);
-        for (const a of root.querySelectorAll('a')) {
-          if (util.resolveNicoVideoLink(a)) {
-            a.classList.add('videoLink', 'target-change');
-          }
-        }
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const texts = [];
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          if (node.parentElement && node.parentElement.closest('a')) { continue; }
-          texts.push(node);
-        }
-        for (const node of texts) {
-          // HTML <br> already survives. Plain LF/CRLF must also become visible
-          // breaks, before URL detection, without guessing inside a URL path.
-          const lines = node.data.split(/\r\n?|\n/);
-          const frag = document.createDocumentFragment();
-          let changed = lines.length > 1;
-          lines.forEach((text, index) => {
-            if (index) { frag.append(document.createElement('br')); }
-            const linked = linkifyText(text);
-            if (linked) { frag.append(linked); changed = true; }
-            else { frag.append(text); }
-          });
-          if (changed) { node.replaceWith(frag); }
-        }
-        return root;
-      };
-      util.httpLink = function(html) {
-        const div = document.createElement('div');
-        div.append(util.httpLinkFragment(html));
-        return div.innerHTML;
-      };
-
-      util.getSleepPromise = function(sleepTime, label = 'sleep') {
-        return function(result) {
-          return new Promise(resolve => {
-            window.setTimeout(() => {
-              return resolve(result);
-            }, sleepTime);
-          });
-        };
-      };
-
-      util.isFirefox = () =>
-        navigator.userAgent.toLowerCase().indexOf('firefox') >= 0;
-
-      return util;
-    })();
+        // TODO: ライブラリ化
+        const util = MylistPocket.util = (() => {
+            const util = {};
+            util.mixin = function (self, o) {
+                Object.keys(o).forEach(f => {
+                    if (!_.isFunction(o[f])) {
+                        return;
+                    }
+                    if (_.isFunction(self[f])) {
+                        return;
+                    }
+                    self[f] = o[f].bind(o);
+                });
+            };
+            util.attachShadowDom = function ({ host, tpl, mode = 'open' }) {
+                const root = host.attachShadow ?
+                    host.attachShadow({ mode }) : host.createShadowRoot();
+                const node = document.importNode(tpl.content, true);
+                root.appendChild(node);
+                return root;
+            };
+            /*
+             * Task 092: 動画の参照（sm/nm/so/ss の ID・/watch/・/shorts/・www./sp. の URL・nico.ms）の「解析」を1か所にまとめ、
+             * 説明文の「リンク化」（httpLink）と、ページ上のリンクからの解決（resolveNicoVideoLink、HoverMenu 等）で同じものを使う。
+             * 以前の httpLink は、sm〜 等を正規表現で <a> にする置換を何回も重ねた後で、既存の <a> を退避していたため、
+             * フルURL・/shorts/ss〜・nico.ms・既にリンクの文字列を混ぜると、二重のリンク化や href の中の置換が起きていた
+             * （例: https://www.nicovideo.jp/shorts/ss123 の中の ss123 が <a> になり、その href の中の ss123 がさらに <a> になる）。
+             * 今は、HTML を一度 DOM（<template> の中なので画像の読み込み等は起きない）にしてから、
+             * <a> の外の文字だけを順に見てリンクにする。文字列の置換で HTML を組み立てることはしない。
+             * ZenzaWatch 本体の説明文（VideoInfoPanel）の Task 074・088 の処理とは別物（MylistPocket の中だけで使う）。
+             */
+            const NICO_VIDEO_ID = /^(?:sm|nm|so|ss)[0-9]+$/;
+            const NICO_VIDEO_HOSTS = ['www.nicovideo.jp', 'sp.nicovideo.jp'];
+            const toVideoReference = (watchId, source) => {
+                const type = watchId.startsWith('ss') ? 'shorts' : 'watch';
+                return { watchId, type, source, canonicalUrl: `https://www.nicovideo.jp/${type}/${watchId}` };
+            };
+            /**
+             * sm123・/watch/sm123・/shorts/ss123・https://(www|sp).nicovideo.jp/(watch|shorts)/…・https://nico.ms/… を解析する。
+             * 動画でなければ null。ss〜 の正規の URL は、今の本家に合わせて /shorts/ss〜。
+             * /watch/ の後ろが数字だけ（スレッドID）のものも、以前と同じく動画として扱う。
+             * @param {string} value
+             * @returns {{watchId: string, type: 'watch'|'shorts', source: string, canonicalUrl: string}|null}
+             */
+            util.parseNicoVideoReference = function (value) {
+                if (typeof value !== 'string') {
+                    return null;
+                }
+                const v = value.trim();
+                if (NICO_VIDEO_ID.test(v)) {
+                    return toVideoReference(v, 'id');
+                }
+                let url, source;
+                try {
+                    if (/^\/(?:watch|shorts)\//.test(v)) {
+                        url = new URL(v, 'https://www.nicovideo.jp/');
+                        source = 'path';
+                    }
+                    else if (/^https?:\/\//i.test(v)) {
+                        url = new URL(v);
+                        source = 'url';
+                    }
+                    else {
+                        return null;
+                    }
+                }
+                catch (e) {
+                    return null;
+                }
+                const host = url.hostname.toLowerCase();
+                const path = url.pathname;
+                let m;
+                if (host === 'nico.ms') {
+                    m = /^\/((?:sm|nm|so|ss)[0-9]+)\/?$/.exec(path);
+                    return m ? toVideoReference(m[1], 'nico.ms') : null;
+                }
+                if (!NICO_VIDEO_HOSTS.includes(host)) {
+                    return null;
+                }
+                if ((m = /^\/watch\/((?:sm|nm|so|ss)?[0-9]+)\/?$/.exec(path))) {
+                    return toVideoReference(m[1], source);
+                }
+                if ((m = /^\/shorts\/(ss[0-9]+)\/?$/.exec(path))) {
+                    return toVideoReference(m[1], source);
+                }
+                return null;
+            };
+            // Google のリダイレクト用のリンク（https://www.google.com/url?…&url=… または ?q=…）。1段だけ解く
+            const GOOGLE_HOST = /^(?:www\.)?google\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
+            const unwrapGoogleRedirect = (absoluteUrl) => {
+                let url;
+                try {
+                    url = new URL(absoluteUrl);
+                }
+                catch (e) {
+                    return null;
+                }
+                if (!GOOGLE_HOST.test(url.hostname.toLowerCase()) || url.pathname !== '/url') {
+                    return null;
+                }
+                const target = url.searchParams.get('url') || url.searchParams.get('q');
+                return target && /^https?:\/\//i.test(target) ? target : null;
+            };
+            const toAbsoluteUrl = (href) => {
+                try {
+                    return new URL(href, document.baseURI || location.href).href;
+                }
+                catch (e) {
+                    return null;
+                }
+            };
+            const parseAbsoluteVideoUrl = (absoluteUrl) => {
+                const ref = absoluteUrl ? util.parseNicoVideoReference(absoluteUrl) : null;
+                return ref && (ref.source === 'url' || ref.source === 'nico.ms') ? ref : null;
+            };
+            /**
+             * ページ上のリンク（または URL の文字列）の最終的なリンク先が、www./sp.nicovideo.jp・nico.ms の動画なら、その解析結果。
+             * data-href → href の順に見る。Google のリダイレクト用リンクは、中の URL が上の3つのホストの時だけ解く
+             * （任意のサイトへのリダイレクトは対象にしない）。
+             * @param {HTMLAnchorElement|Element|string} link
+             */
+            util.resolveNicoVideoLink = function (link) {
+                if (!link) {
+                    return null;
+                }
+                const candidates = typeof link === 'string' ? [link] :
+                    (link.getAttribute ? [link.getAttribute('data-href'), link.getAttribute('href')] : []);
+                for (const candidate of candidates) {
+                    if (!candidate) {
+                        continue;
+                    }
+                    const absoluteUrl = toAbsoluteUrl(candidate);
+                    const ref = parseAbsoluteVideoUrl(absoluteUrl) || parseAbsoluteVideoUrl(unwrapGoogleRedirect(absoluteUrl));
+                    if (ref) {
+                        return ref;
+                    }
+                }
+                return null;
+            };
+            // Task 088（ZenzaWatch 本体の説明文）と同じ方針: スクリプトとして動き得るものだけを取り除く
+            const UNSAFE_ELEMENTS = 'script,iframe,frame,object,embed,base,meta,link,form,style';
+            const UNSAFE_URL = /^[\s\u0000-\u001f]*(javascript|data|vbscript):/i;
+            const sanitizeFragment = (root) => {
+                for (const e of root.querySelectorAll(UNSAFE_ELEMENTS)) {
+                    e.remove();
+                }
+                for (const e of root.querySelectorAll('*')) {
+                    for (const { name, value } of [...e.attributes]) {
+                        const n = name.toLowerCase();
+                        if (n.startsWith('on') ||
+                            (['href', 'src', 'action', 'formaction', 'xlink:href'].includes(n) && UNSAFE_URL.test(value))) {
+                            e.removeAttribute(name);
+                        }
+                    }
+                }
+            };
+            const createLink = (href, text, className, isNewWindow) => {
+                const a = document.createElement('a');
+                a.setAttribute('href', href);
+                a.setAttribute('rel', 'noopener');
+                if (isNewWindow) {
+                    a.setAttribute('target', '_blank');
+                }
+                a.setAttribute('class', className);
+                a.textContent = text;
+                return a;
+            };
+            const VIDEO_LINK_CLASS = 'videoLink target-change';
+            // URL の直後に付きがちな句読点・閉じ括弧（対応する開き括弧が URL の中に無いもの）を外す
+            const trimUrl = (url) => {
+                const count = (s, c) => s.split(c).length - 1;
+                for (;;) {
+                    const last = url.slice(-1);
+                    if ('.,:;!?\'"'.includes(last) ||
+                        (last === ')' && count(url, '(') < count(url, ')')) ||
+                        (last === ']' && count(url, '[') < count(url, ']'))) {
+                        url = url.slice(0, -1);
+                        continue;
+                    }
+                    return url;
+                }
+            };
+            const linkForUrl = (url) => {
+                const ref = util.parseNicoVideoReference(url);
+                if (ref) {
+                    return createLink(ref.canonicalUrl, url, VIDEO_LINK_CLASS, false);
+                }
+                let m;
+                if ((m = /^https?:\/\/seiga\.nicovideo\.jp\/seiga\/(im[0-9]+)$/i.exec(url))) {
+                    return createLink(`https://seiga.nicovideo.jp/seiga/${m[1]}`, url, 'seigaLink', true);
+                }
+                if ((m = /^https?:\/\/com\.nicovideo\.jp\/community\/(co[0-9]+)$/i.exec(url))) {
+                    return createLink(`https://com.nicovideo.jp/community/${m[1]}`, url, 'communityLink', true);
+                }
+                if (/^https?:\/\/www\.nicovideo\.jp\/(?:mylist|series|user)\/[0-9]/i.test(url)) {
+                    return createLink(url, url, VIDEO_LINK_CLASS, false);
+                }
+                return createLink(url, url, 'otherSite', true);
+            };
+            const linkForWord = (word) => {
+                if (word.startsWith('@')) {
+                    return createLink(`https://twitter.com/${word.slice(1)}`, word, 'twitterLink', true);
+                }
+                if (/^im[0-9]+$/.test(word)) {
+                    return createLink(`https://seiga.nicovideo.jp/seiga/${word}`, word, 'seigaLink', true);
+                }
+                if (/^co[0-9]+$/.test(word)) {
+                    return createLink(`https://com.nicovideo.jp/community/${word}`, word, 'communityLink', true);
+                }
+                const ref = util.parseNicoVideoReference(word);
+                if (ref) {
+                    return createLink(ref.canonicalUrl, word, VIDEO_LINK_CLASS, false);
+                }
+                return createLink(`https://www.nicovideo.jp/${word}`, word, VIDEO_LINK_CLASS, false);
+            };
+            // URL・@ID・watch/数字 等・sm/nm/so/ss/im/co + 数字
+            const TOKEN = /(https?:\/\/[\x21-\x3b\x3d\x3f-\x7e]+)|(@[A-Za-z0-9_]+|(?:watch|shorts|mylist|series|user)\/[0-9]+|(?:sm|nm|so|ss|im|co)[0-9]+)/g;
+            const WORD_CHAR = /[A-Za-z0-9_]/;
+            const linkifyText = (text) => {
+                const frag = document.createDocumentFragment();
+                let pos = 0, m;
+                TOKEN.lastIndex = 0;
+                while ((m = TOKEN.exec(text)) !== null) {
+                    let token = m[0], node;
+                    if (m[1]) {
+                        const next = token.slice(1).search(/https?:\/\//i);
+                        token = trimUrl(next >= 0 ? token.slice(0, next + 1) : token);
+                        node = linkForUrl(token);
+                    }
+                    else {
+                        const before = text.charAt(m.index - 1), after = text.charAt(m.index + token.length);
+                        if ((before && WORD_CHAR.test(before)) || (after && WORD_CHAR.test(after))) {
+                            TOKEN.lastIndex = m.index + 1;
+                            continue;
+                        }
+                        node = linkForWord(token);
+                    }
+                    if (m.index > pos) {
+                        frag.append(text.slice(pos, m.index));
+                    }
+                    frag.append(node);
+                    pos = m.index + token.length;
+                    TOKEN.lastIndex = pos;
+                }
+                if (pos === 0) {
+                    return null;
+                }
+                if (pos < text.length) {
+                    frag.append(text.slice(pos));
+                }
+                return frag;
+            };
+            /**
+             * 説明文（ニコニコが返す文字列。<a>・<br> を含むこともある）を、リンクを付けた DocumentFragment にする。
+             * 既存の <a> の中は触らない（href も変えない。動画へのリンクなら videoLink の印だけ付ける）。
+             */
+            util.httpLinkFragment = function (html) {
+                const tpl = document.createElement('template');
+                tpl.innerHTML = html === undefined || html === null ? '' : String(html);
+                const root = tpl.content;
+                sanitizeFragment(root);
+                for (const a of root.querySelectorAll('a')) {
+                    if (util.resolveNicoVideoLink(a)) {
+                        a.classList.add('videoLink', 'target-change');
+                    }
+                }
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                const texts = [];
+                while (walker.nextNode()) {
+                    const node = walker.currentNode;
+                    if (node.parentElement && node.parentElement.closest('a')) {
+                        continue;
+                    }
+                    texts.push(node);
+                }
+                for (const node of texts) {
+                    // HTML <br> already survives. Plain LF/CRLF must also become visible
+                    // breaks, before URL detection, without guessing inside a URL path.
+                    const lines = node.data.split(/\r\n?|\n/);
+                    const frag = document.createDocumentFragment();
+                    let changed = lines.length > 1;
+                    lines.forEach((text, index) => {
+                        if (index) {
+                            frag.append(document.createElement('br'));
+                        }
+                        const linked = linkifyText(text);
+                        if (linked) {
+                            frag.append(linked);
+                            changed = true;
+                        }
+                        else {
+                            frag.append(text);
+                        }
+                    });
+                    if (changed) {
+                        node.replaceWith(frag);
+                    }
+                }
+                return root;
+            };
+            util.httpLink = function (html) {
+                const div = document.createElement('div');
+                div.append(util.httpLinkFragment(html));
+                return div.innerHTML;
+            };
+            util.getSleepPromise = function (sleepTime, label = 'sleep') {
+                return function (result) {
+                    return new Promise(resolve => {
+                        window.setTimeout(() => {
+                            return resolve(result);
+                        }, sleepTime);
+                    });
+                };
+            };
+            util.isFirefox = () => navigator.userAgent.toLowerCase().indexOf('firefox') >= 0;
+            return util;
+        })();
 const bounce = {
 		origin: Symbol('origin'),
 		idle(func, time) {
@@ -2906,8 +3253,8 @@ const css = (() => {
 		return css;
 })();
 const cssUtil = css;
-Object.assign(util, css);
-Object.assign(util, workerUtil);
+        Object.assign(util, css);
+        Object.assign(util, workerUtil);
 const nicoUtil = {
 		parseWatchQuery: (query) => {
 				try {
@@ -3050,7 +3397,7 @@ const nicoUtil = {
 		},
 		getMypageVer: () => document.querySelector('#js-initial-userpage-data') ? 'spa' : 'legacy'
 };
-Object.assign(util, nicoUtil);
+        Object.assign(util, nicoUtil);
 const RequestDiagnostics = (() => {
 		const labels = {
 				'search-count': '検索候補の件数', 'legacy-query': '旧形式の一覧取得', 'watch-tracking': '視聴の記録',
@@ -3943,7 +4290,7 @@ const AdDecorationLoader = (() => {
 		}
 		return new AdDecorationLoader();
 })();
-Object.assign(util, netUtil);
+        Object.assign(util, netUtil);
 const textUtil = {
 		secToTime: (sec) => {
 				return [
@@ -4089,7 +4436,7 @@ const textUtil = {
 		snakeToCamel: (snake) => snake.replace(/-./g, s => s.charAt(1).toUpperCase()),
 		camelToSnake: (camel, separator = '_') => camel.replace(/([A-Z])/g, s => separator + s.toLowerCase())
 };
-Object.assign(util, textUtil);
+        Object.assign(util, textUtil);
 const reg = (() => {
 		const $ = Symbol('$');
 		const undef = Symbol.for('undefined');
@@ -4124,72 +4471,64 @@ const reg = (() => {
 		const scope = (scopeObj = {}) => reg.bind(scopeObj);
 		return Object.assign(reg.bind(self), { $, scope });
 })();
-
-    MylistPocket.emitter = util.emitter = new Emitter();
-
-    const ZenzaDetector = (function() {
-      let isReady = false;
-      let Zenza = null;
-      const emitter = new Emitter();
-
-      const initialize = function() {
-        const onZenzaReady = () => {
-          isReady = true;
-          Zenza = window.ZenzaWatch;
-
-          Zenza.emitter.on('hideHover', () => {
-            util.emitter.emit('hideHover');
-          });
-
-          Zenza.emitter.on('csrfToken', (token) => {
-            util.emitter.emit('csrfToken', token);
-          });
-
-          let popup = document.getElementById('mylistPocket-popup');
-          let defaultContainer = document.getElementById('mylistPocketDomContainer');
-          defaultContainer.classList.add('zen-family');
-          let zenzaContainer;
-          Zenza.emitter.on('fullScreenStatusChange', isFull => {
-            if (isFull) {
-              if (!zenzaContainer) {
-                zenzaContainer = document.querySelector('.zenzaPlayerContainer');
-              }
-              zenzaContainer.appendChild(popup);
-            } else {
-              defaultContainer.appendChild(popup);
-            }
-          });
-          emitter.emit('ready', Zenza);
-        };
-
-        if (window.ZenzaWatch && window.ZenzaWatch.ready) {
-          window.console.log('ZenzaWatch is Ready');
-          onZenzaReady();
-        } else {
-          document.body.addEventListener('ZenzaWatchInitialize', function() {
-            window.console.log('ZenzaWatchInitialize MylistPocket');
-            onZenzaReady();
-          });
-        }
-      };
-
-      const detect = function() {
-        return new Promise(res => {
-          if (isReady) {
-            return res(Zenza);
-          }
-          emitter.on('ready', () => {
-            res(Zenza);
-          });
-        });
-      };
-
-      return {
-        initialize: initialize,
-        detect: detect
-      };
-
-    })();
+        MylistPocket.emitter = util.emitter = new Emitter();
+        const ZenzaDetector = (function () {
+            let isReady = false;
+            let Zenza = null;
+            const emitter = new Emitter();
+            const initialize = function () {
+                const onZenzaReady = () => {
+                    isReady = true;
+                    Zenza = window.ZenzaWatch;
+                    Zenza.emitter.on('hideHover', () => {
+                        util.emitter.emit('hideHover');
+                    });
+                    Zenza.emitter.on('csrfToken', (token) => {
+                        util.emitter.emit('csrfToken', token);
+                    });
+                    let popup = document.getElementById('mylistPocket-popup');
+                    let defaultContainer = document.getElementById('mylistPocketDomContainer');
+                    defaultContainer.classList.add('zen-family');
+                    let zenzaContainer;
+                    Zenza.emitter.on('fullScreenStatusChange', (isFull) => {
+                        if (isFull) {
+                            if (!zenzaContainer) {
+                                zenzaContainer = document.querySelector('.zenzaPlayerContainer');
+                            }
+                            zenzaContainer.appendChild(popup);
+                        }
+                        else {
+                            defaultContainer.appendChild(popup);
+                        }
+                    });
+                    emitter.emit('ready', Zenza);
+                };
+                if (window.ZenzaWatch && window.ZenzaWatch.ready) {
+                    window.console.log('ZenzaWatch is Ready');
+                    onZenzaReady();
+                }
+                else {
+                    document.body.addEventListener('ZenzaWatchInitialize', function () {
+                        window.console.log('ZenzaWatchInitialize MylistPocket');
+                        onZenzaReady();
+                    });
+                }
+            };
+            const detect = function () {
+                return new Promise(res => {
+                    if (isReady) {
+                        return res(Zenza);
+                    }
+                    emitter.on('ready', () => {
+                        res(Zenza);
+                    });
+                });
+            };
+            return {
+                initialize: initialize,
+                detect: detect
+            };
+        })();
 const objUtil = (() => {
 		const isObject = (e) => e !== null && e instanceof Object;
 		const PROPS = Symbol('PROPS');
@@ -4570,562 +4909,581 @@ const WindowResizeObserver = Observable.fromEvent(window, 'resize')
 		.map(o => { return { width: window.innerWidth, height: window.innerHeight }; });
 // already required
 class DataStorage {
-	static create(defaultData, options = {}) {
-		return new DataStorage(defaultData, options);
-	}
-	static clone(dataStorage) {
-		const options = {
-			prefix:  dataStorage.prefix,
-			storage: dataStorage.storage,
-			ignoreExportKeys: dataStorage.options.ignoreExportKeys,
-			readonly: dataStorage.readonly,
-			normalizeImport: dataStorage.options.normalizeImport,
-			validateImport: dataStorage.options.validateImport,
-			preserveInvalidKeys: dataStorage.options.preserveInvalidKeys
-		};
-		return DataStorage.create(dataStorage.default, options);
-	}
-	constructor(defaultData, options = {}) {
-		this.options = options;
-		this.default = defaultData;
-		this._data = Object.assign({}, defaultData);
-		this.prefix = `${options.prefix || 'DATA'}_`;
-		this.storage = options.storage || localStorage;
-		this._ignoreExportKeys = options.ignoreExportKeys || [];
-		this.readonly = options.readonly;
-		this.silently = false;
-		this._changed = new Map();
-		this._onChange = bounce.time(this._onChange.bind(this));
-		objUtil.bridge(this, new Emitter());
-		this.restoreError = null;
-		this.restore().catch(error => {
-			this.restoreError = error;
-			this._data = Object.assign({}, defaultData);
-			window.console.error('DataStorage restore failed; using defaults',
-				{name: error && error.name});
-		}).then(() => {
-			this.props = this._makeProps(defaultData);
-			this.emitResolve('restore');
-		});
-		this.logger = (self || window).console;
-		this.consoleSubscriber = {
-			next: (v, ...args) => this.logger.log('next', v, ...args),
-			error: (e, ...args) => this.logger.warn('error', e, ...args),
-			complete: (c, ...args) => this.logger.log('complete', c, ...args)
-		};
-	}
-	_makeProps(defaultData = {}, namespace = '') {
-		const prefix = namespace ? `${namespace}.` : '';
-		const self = this;
-		const ignore = new Set(this._ignoreExportKeys);
-		const props = {};
-		const def = {};
-		const children = [];
-		for (const key of Object.keys(defaultData).sort()) {
-			if (!key.startsWith(prefix)) { continue; }
-			const k = key.slice(prefix.length);
-			const dot = k.indexOf('.');
-			if (dot >= 0) {
-				const ns = k.slice(0, dot);
-				if (!children.includes(ns)) { children.push(ns); }
-			}
-			def[k] = {
-				enumerable: !ignore.has(key),
-				get() { return self.getValue(key); },
-				set(v) { self.setValue(key, v); }
-			};
+		static create(defaultData, options = {}) {
+				return new DataStorage(defaultData, options);
 		}
-		for (const ns of children) {
-			props[ns] = this._makeProps(defaultData, `${prefix}${ns}`);
+		static clone(dataStorage) {
+				const options = {
+						prefix: dataStorage.prefix,
+						storage: dataStorage.storage,
+						ignoreExportKeys: dataStorage.options.ignoreExportKeys,
+						readonly: dataStorage.readonly,
+						normalizeImport: dataStorage.options.normalizeImport,
+						validateImport: dataStorage.options.validateImport,
+						preserveInvalidKeys: dataStorage.options.preserveInvalidKeys
+				};
+				return DataStorage.create(dataStorage.default, options);
 		}
-		Object.defineProperties(props, def);
-		return props;
-	}
-	_onChange() {
-		const changed = this._changed;
-		this.emit('change', changed);
-		for (const [key, val] of changed) {
-			this.emitAsync(`stored-${this.getNativeKey(key)}`, val);
-			this.emitAsync('update', key, val);
-			this.emitAsync(`update-${key}`, val);
+		constructor(defaultData, options = {}) {
+				this.options = options;
+				this.default = defaultData;
+				this._data = Object.assign({}, defaultData);
+				this.prefix = `${options.prefix || 'DATA'}_`;
+				this.storage = options.storage || localStorage;
+				this._ignoreExportKeys = options.ignoreExportKeys || [];
+				this.readonly = options.readonly;
+				this.silently = false;
+				this._changed = new Map();
+				this._onChange = bounce.time(this._onChange.bind(this));
+				objUtil.bridge(this, new Emitter());
+				this.restoreError = null;
+				this.restore().catch(error => {
+						this.restoreError = error;
+						this._data = Object.assign({}, defaultData);
+						window.console.error('DataStorage restore failed; using defaults', { name: error && error.name });
+				}).then(() => {
+						this.props = this._makeProps(defaultData);
+						this.emitResolve('restore');
+				});
+				this.logger = (self || window).console;
+				this.consoleSubscriber = {
+						next: (v, ...args) => this.logger.log('next', v, ...args),
+						error: (e, ...args) => this.logger.warn('error', e, ...args),
+						complete: (c, ...args) => this.logger.log('complete', c, ...args)
+				};
 		}
-		this._changed.clear();
-	}
-	onkey(key, callback) {
-		this.on(`update-${key}`, callback);
-	}
-	offkey(key, callback) {
-		this.off(`update-${key}`, callback);
-	}
-	async restore(storage) {
-		storage = storage || this.storage;
-		Object.keys(this.default).forEach(key => {
-			const storageKey = this.getStorageKey(key);
-			if (storage.hasOwnProperty(storageKey) || storage[storageKey] !== undefined) {
-				try {
-					this._data[key] = JSON.parse(storage[storageKey]);
-				} catch (e) {
-					console.error('DataStorage restore parse failed for key', key);
-					if (!this.readonly && !this.options?.preserveInvalidKeys?.includes(key)) { delete storage[storageKey]; }
-					this._data[key] = this.default[key];
+		_makeProps(defaultData = {}, namespace = '', sortedKeys = Object.keys(defaultData).sort()) {
+				const prefix = namespace ? `${namespace}.` : '';
+				const self = this;
+				const ignore = new Set(this._ignoreExportKeys);
+				const props = {};
+				const def = {};
+				const children = [];
+				const childKeys = new Map();
+				for (const key of sortedKeys) {
+						if (!key.startsWith(prefix)) {
+								continue;
+						}
+						const k = key.slice(prefix.length);
+						const dot = k.indexOf('.');
+						if (dot >= 0) {
+								const ns = k.slice(0, dot);
+								let list = childKeys.get(ns);
+								if (!list) {
+										children.push(ns);
+										childKeys.set(ns, list = []);
+								}
+								list.push(key);
+						}
+						def[k] = {
+								enumerable: !ignore.has(key),
+								get() { return self.getValue(key); },
+								set(v) { self.setValue(key, v); }
+						};
 				}
-			} else {
-				this._data[key] = this.default[key];
-			}
-		});
-	}
-	getNativeKey(key) {
-		return key;
-	}
-	getStorageKey(key) {
-		return `${this.prefix}${key}`;
-	}
-	async refresh(key, storage) {
-		storage = storage || this.storage;
-		key = this.getNativeKey(key);
-		const storageKey = this.getStorageKey(key);
-		if (storage.hasOwnProperty(storageKey) || storage[storageKey] !== undefined) {
-			try {
-				this._data[key] = JSON.parse(storage[storageKey]);
-			} catch (e) {
-				console.error('DataStorage refresh parse failed for key', key);
-			}
-		}
-		return this._data[key];
-	}
-	getStoredValue(key) { return this._data[key]; }
-	setStoredValue(key, value) { return this.setValue(key, value, true); }
-	onStoredKey(key, callback) { this.on(`stored-${key}`, callback); }
-	offStoredKey(key, callback) { this.off(`stored-${key}`, callback); }
-	getValue(key) {
-		key = this.getNativeKey(key);
-		return this._data[key];
-	}
-	deleteValue(key) {
-		key = this.getNativeKey(key);
-		const storageKey = this.getStorageKey(key);
-		if (!this.readonly) { this.storage.removeItem(storageKey); }
-		this._data[key] = this.default[key];
-	}
-	setValue(key, value, stored = false) {
-		const _key = key;
-		key = stored ? key : this.getNativeKey(key);
-		if (this._data[key] === value || value === undefined) {
-			return;
-		}
-		const storageKey = this.getStorageKey(key);
-		const storage = this.storage;
-		if (!this.readonly) {
-			try {
-				if (typeof value === 'number' && !Number.isFinite(value)) {
-					throw new TypeError('Cannot serialize non-finite DataStorage number');
+				for (const ns of children) {
+						props[ns] = this._makeProps(defaultData, `${prefix}${ns}`, childKeys.get(ns));
 				}
-				const json = JSON.stringify(value);
-				if (json === undefined) {
-					throw new TypeError('Cannot serialize DataStorage value');
-				}
-				storage[storageKey] = json;
-			} catch (e) {
-				window.console.error(e);
-				return false;
-			}
+				Object.defineProperties(props, def);
+				return props;
 		}
-		this._data[key] = value;
-		if (!this.silently) {
-			this.emitAsync(`stored-${key}`, value);
-			const keys = new Set([key, _key]);
-			const base = key.split(':')[0];
-			if (this.getNativeKey(base) === key) keys.add(base);
-			for (const candidate of keys) {
-				if (this.getNativeKey(candidate) === key) this._changed.set(candidate, value);
-			}
-			this._onChange();
+		_onChange() {
+				const changed = this._changed;
+				this.emit('change', changed);
+				for (const [key, val] of changed) {
+						this.emitAsync(`stored-${this.getNativeKey(key)}`, val);
+						this.emitAsync('update', key, val);
+						this.emitAsync(`update-${key}`, val);
+				}
+				this._changed.clear();
 		}
-	}
-	setValueSilently(key, value) {
-		const isSilent = this.silently;
-		this.silently = true;
-		this.setValue(key, value);
-		this.silently = isSilent;
-	}
-	export(isAll = false) {
-		const result = {};
-		const _default = this.default;
-		Object.keys(this.props)
-			.filter(key => isAll || (_default[key] !== this._data[key]))
-			.forEach(key => result[key] = this.getStoredValue(key));
-		return result;
-	}
-	exportJson() {
-		return JSON.stringify(this.export(), null, 2);
-	}
-	import(data, options = {}) {
-		if (!data || typeof data !== 'object' || Array.isArray(data)) {
-			throw new TypeError('設定データはJSONオブジェクトで指定してください。');
+		onkey(key, callback) {
+				this.on(`update-${key}`, callback);
 		}
-		const lenient = !!(options && options.lenient);
-		const skipped = [];
-		const entries = Object.keys(this.default)
-			.filter(key => !this._ignoreExportKeys.includes(key))
-			.map(key => {
-				const raw = Object.prototype.hasOwnProperty.call(data, key) ? data[key] : this.default[key];
-				let value;
-				try {
-					value = this.options.normalizeImport ? this.options.normalizeImport(key, raw) : raw;
-				} catch (_) { value = raw; }
-				const expected = this.default[key];
-				if (typeof value !== typeof expected || value === null && expected !== null ||
-						Array.isArray(value) !== Array.isArray(expected) ||
-						typeof value === 'number' && !Number.isFinite(value) ||
-						this.options.validateImport && !this.options.validateImport(key, value)) {
-					if (lenient) { skipped.push(key); return null; }
-					throw new TypeError(`設定値が不正です: ${key}`);
-				}
-				const json = JSON.stringify(value);
-				if (json === undefined) {
-					if (lenient) { skipped.push(key); return null; }
-					throw new TypeError(`設定値を保存できません: ${key}`);
-				}
-				return {key, value, json, storageKey: this.getStorageKey(key)};
-			}).filter(Boolean);
-		if (!this.readonly) {
-			const written = [];
-			try {
-				for (const entry of entries) {
-					const previous = this.storage[entry.storageKey];
-					this.storage[entry.storageKey] = entry.json;
-					written.push({key: entry.storageKey, previous});
-				}
-			} catch (error) {
-				for (const {key, previous} of written.reverse()) {
-					try {
-						if (previous === undefined) { delete this.storage[key]; }
-						else { this.storage[key] = previous; }
-					} catch (restoreError) { window.console.error('設定の復元に失敗しました', restoreError); }
-				}
-				throw error;
-			}
+		offkey(key, callback) {
+				this.off(`update-${key}`, callback);
 		}
-		for (const {key, value} of entries) { this._data[key] = value; }
-		return {imported: entries.length, skipped};
-	}
-	importJson(json, options = {}) {
-		const text = String(json ?? '').replace(/^\uFEFF/, '');
-		return this.import(JSON.parse(text), options);
-	}
-	getKeys() {
-		return Object.keys(this.props);
-	}
-	clearConfig() {
-		this.silently = true;
-		const storage = this.storage;
-		Object.keys(this.default)
-			.filter(key => !this._ignoreExportKeys.includes(key)).forEach(key => {
+		async restore(storage) {
+				storage = storage || this.storage;
+				Object.keys(this.default).forEach(key => {
+						const storageKey = this.getStorageKey(key);
+						if (storage.hasOwnProperty(storageKey) || storage[storageKey] !== undefined) {
+								try {
+										this._data[key] = JSON.parse(storage[storageKey]);
+								}
+								catch (e) {
+										console.error('DataStorage restore parse failed for key', key);
+										if (!this.readonly && !this.options?.preserveInvalidKeys?.includes(key)) {
+												delete storage[storageKey];
+										}
+										this._data[key] = this.default[key];
+								}
+						}
+						else {
+								this._data[key] = this.default[key];
+						}
+				});
+		}
+		getNativeKey(key) {
+				return key;
+		}
+		getStorageKey(key) {
+				return `${this.prefix}${key}`;
+		}
+		async refresh(key, storage) {
+				storage = storage || this.storage;
+				key = this.getNativeKey(key);
 				const storageKey = this.getStorageKey(key);
-				try {
-					if (!this.readonly && (storage.hasOwnProperty(storageKey) || storage[storageKey] !== undefined)) {
-						console.log('delete storage', storageKey);
-						delete storage[storageKey];
-					}
-					this._data[key] = this.default[key];
-				} catch (e) {}
-		});
-		this.silently = false;
-	}
-	namespace(name) {
-		const namespace = name ? `${name}.` : '';
-		const updateListeners = new Map();
-		const result = {
-			getValue: key => this.getValue(`${namespace}${key}`),
-			setValue: (key, value) => this.setValue(`${namespace}${key}`, value),
-			on: (key, func) => {
-				if (key === 'update') {
-					if (updateListeners.has(func)) { return result; }
-					const onUpdate = (key, value) => {
-						if (key.startsWith(namespace)) {
-							func(key.slice(namespace.length), value);
+				if (storage.hasOwnProperty(storageKey) || storage[storageKey] !== undefined) {
+						try {
+								this._data[key] = JSON.parse(storage[storageKey]);
 						}
-					};
-					updateListeners.set(func, onUpdate);
-					this.on('update', onUpdate);
-					return result;
+						catch (e) {
+								console.error('DataStorage refresh parse failed for key', key);
+						}
 				}
-				return this.onkey(`${namespace}${key}`, func);
-			},
-			off: (key, func) => {
-				if (key === 'update') {
-					if (!func) {
-						for (const listener of updateListeners.values()) {
-							this.off('update', listener);
-						}
-						updateListeners.clear();
-					} else if (updateListeners.has(func)) {
-						this.off('update', updateListeners.get(func));
-						updateListeners.delete(func);
-					}
-					return result;
+				return this._data[key];
+		}
+		getStoredValue(key) { return this._data[key]; }
+		setStoredValue(key, value) { return this.setValue(key, value, true); }
+		onStoredKey(key, callback) { this.on(`stored-${key}`, callback); }
+		offStoredKey(key, callback) { this.off(`stored-${key}`, callback); }
+		getValue(key) {
+				key = this.getNativeKey(key);
+				return this._data[key];
+		}
+		deleteValue(key) {
+				key = this.getNativeKey(key);
+				const storageKey = this.getStorageKey(key);
+				if (!this.readonly) {
+						this.storage.removeItem(storageKey);
 				}
-				return this.offkey(`${namespace}${key}`, func);
-			},
-			onkey: (key, func) => {
-				this.on(`update-${namespace}${key}`, func);
-				return result;
-			},
-			offkey: (key, func) => {
-				this.off(`update-${namespace}${key}`, func);
-				return result;
-			},
-			props: this.props[name],
-			refresh: () => this.refresh(),
-			subscribe: subscriber => {
-				return this.subscribe(subscriber)
-					.filter(changed => changed.keys().some(k => k.startsWith(namespace)))
-					.map(changed => {
-						const result = new Map;
-						for (const k of changed.keys()) {
-							k.startsWith(namespace) && result.set(k, changed.get(k));
+				this._data[key] = this.default[key];
+		}
+		setValue(key, value, stored = false) {
+				const _key = key;
+				key = stored ? key : this.getNativeKey(key);
+				if (this._data[key] === value || value === undefined) {
+						return;
+				}
+				const storageKey = this.getStorageKey(key);
+				const storage = this.storage;
+				if (!this.readonly) {
+						try {
+								if (typeof value === 'number' && !Number.isFinite(value)) {
+										throw new TypeError('Cannot serialize non-finite DataStorage number');
+								}
+								const json = JSON.stringify(value);
+								if (json === undefined) {
+										throw new TypeError('Cannot serialize DataStorage value');
+								}
+								storage[storageKey] = json;
 						}
-						return result;
-					});
-			}
-		};
-		return result;
-	}
-	subscribe(subscriber) {
-		subscriber = subscriber || this.consoleSubscriber;
-		const observable = new Observable(o => {
-			const onChange = changed => o.next(changed);
-			this.on('change', onChange);
-			return () => this.off('change', onChange);
-		});
-		return observable.subscribe(subscriber);
-	}
-	watch() {
-	}
-	unwatch() {
-		this.consoleSubscription && this.consoleSubscription.unsubscribe();
-		this.consoleSubscription = null;
-	}
+						catch (e) {
+								window.console.error(e);
+								return false;
+						}
+				}
+				this._data[key] = value;
+				if (!this.silently) {
+						this.emitAsync(`stored-${key}`, value);
+						const keys = new Set([key, _key]);
+						const base = key.split(':')[0];
+						if (this.getNativeKey(base) === key)
+								keys.add(base);
+						for (const candidate of keys) {
+								if (this.getNativeKey(candidate) === key)
+										this._changed.set(candidate, value);
+						}
+						this._onChange();
+				}
+		}
+		setValueSilently(key, value) {
+				const isSilent = this.silently;
+				this.silently = true;
+				this.setValue(key, value);
+				this.silently = isSilent;
+		}
+		export(isAll = false) {
+				const result = {};
+				const _default = this.default;
+				Object.keys(this.props)
+						.filter(key => isAll || (_default[key] !== this._data[key]))
+						.forEach(key => result[key] = this.getStoredValue(key));
+				return result;
+		}
+		exportJson() {
+				return JSON.stringify(this.export(), null, 2);
+		}
+		import(data, options = {}) {
+				if (!data || typeof data !== 'object' || Array.isArray(data)) {
+						throw new TypeError('設定データはJSONオブジェクトで指定してください。');
+				}
+				const lenient = !!(options && options.lenient);
+				const skipped = [];
+				const entries = Object.keys(this.default)
+						.filter(key => !this._ignoreExportKeys.includes(key))
+						.map(key => {
+						const raw = Object.prototype.hasOwnProperty.call(data, key) ? data[key] : this.default[key];
+						let value;
+						try {
+								value = this.options.normalizeImport ? this.options.normalizeImport(key, raw) : raw;
+						}
+						catch (_) {
+								value = raw;
+						}
+						const expected = this.default[key];
+						if (typeof value !== typeof expected || value === null && expected !== null ||
+								Array.isArray(value) !== Array.isArray(expected) ||
+								typeof value === 'number' && !Number.isFinite(value) ||
+								this.options.validateImport && !this.options.validateImport(key, value)) {
+								if (lenient) {
+										skipped.push(key);
+										return null;
+								}
+								throw new TypeError(`設定値が不正です: ${key}`);
+						}
+						const json = JSON.stringify(value);
+						if (json === undefined) {
+								if (lenient) {
+										skipped.push(key);
+										return null;
+								}
+								throw new TypeError(`設定値を保存できません: ${key}`);
+						}
+						return { key, value, json, storageKey: this.getStorageKey(key) };
+				}).filter(Boolean);
+				if (!this.readonly) {
+						const written = [];
+						try {
+								for (const entry of entries) {
+										const previous = this.storage[entry.storageKey];
+										this.storage[entry.storageKey] = entry.json;
+										written.push({ key: entry.storageKey, previous });
+								}
+						}
+						catch (error) {
+								for (const { key, previous } of written.reverse()) {
+										try {
+												if (previous === undefined) {
+														delete this.storage[key];
+												}
+												else {
+														this.storage[key] = previous;
+												}
+										}
+										catch (restoreError) {
+												window.console.error('設定の復元に失敗しました', restoreError);
+										}
+								}
+								throw error;
+						}
+				}
+				for (const { key, value } of entries) {
+						this._data[key] = value;
+				}
+				return { imported: entries.length, skipped };
+		}
+		importJson(json, options = {}) {
+				const text = String(json ?? '').replace(/^\uFEFF/, '');
+				return this.import(JSON.parse(text), options);
+		}
+		getKeys() {
+				return Object.keys(this.props);
+		}
+		clearConfig() {
+				this.silently = true;
+				const storage = this.storage;
+				Object.keys(this.default)
+						.filter(key => !this._ignoreExportKeys.includes(key)).forEach(key => {
+						const storageKey = this.getStorageKey(key);
+						try {
+								if (!this.readonly && (storage.hasOwnProperty(storageKey) || storage[storageKey] !== undefined)) {
+										console.log('delete storage', storageKey);
+										delete storage[storageKey];
+								}
+								this._data[key] = this.default[key];
+						}
+						catch (e) { }
+				});
+				this.silently = false;
+		}
+		namespace(name) {
+				const namespace = name ? `${name}.` : '';
+				const updateListeners = new Map();
+				const result = {
+						getValue: (key) => this.getValue(`${namespace}${key}`),
+						setValue: (key, value) => this.setValue(`${namespace}${key}`, value),
+						on: (key, func) => {
+								if (key === 'update') {
+										if (updateListeners.has(func)) {
+												return result;
+										}
+										const onUpdate = (key, value) => {
+												if (key.startsWith(namespace)) {
+														func(key.slice(namespace.length), value);
+												}
+										};
+										updateListeners.set(func, onUpdate);
+										this.on('update', onUpdate);
+										return result;
+								}
+								return this.onkey(`${namespace}${key}`, func);
+						},
+						off: (key, func) => {
+								if (key === 'update') {
+										if (!func) {
+												for (const listener of updateListeners.values()) {
+														this.off('update', listener);
+												}
+												updateListeners.clear();
+										}
+										else if (updateListeners.has(func)) {
+												this.off('update', updateListeners.get(func));
+												updateListeners.delete(func);
+										}
+										return result;
+								}
+								return this.offkey(`${namespace}${key}`, func);
+						},
+						onkey: (key, func) => {
+								this.on(`update-${namespace}${key}`, func);
+								return result;
+						},
+						offkey: (key, func) => {
+								this.off(`update-${namespace}${key}`, func);
+								return result;
+						},
+						props: this.props[name],
+						refresh: () => this.refresh(),
+						subscribe: (subscriber) => {
+								return this.subscribe(subscriber)
+										.filter((changed) => changed.keys().some((k) => k.startsWith(namespace)))
+										.map((changed) => {
+										const result = new Map;
+										for (const k of changed.keys()) {
+												k.startsWith(namespace) && result.set(k, changed.get(k));
+										}
+										return result;
+								});
+						}
+				};
+				return result;
+		}
+		subscribe(subscriber) {
+				subscriber = subscriber || this.consoleSubscriber;
+				const observable = new Observable((o) => {
+						const onChange = (changed) => o.next(changed);
+						this.on('change', onChange);
+						return () => this.off('change', onChange);
+				});
+				return observable.subscribe(subscriber);
+		}
+		watch() {
+		}
+		unwatch() {
+				this.consoleSubscription && this.consoleSubscription.unsubscribe();
+				this.consoleSubscription = null;
+		}
 }
-
-    const config = (() => {
-      const DEFAULT_CONFIG = {
-        debug: false,
-
-        'videoInfo.openNewWindow': false,
-        'mylist.enableAutoComment': true, // マイリストコメントに投稿者を入れる
-
-        'responsive.matrix': false,
-
-        'nicoad.hide': false,
-
-        'ng.enable': false,
-        'ng.owner':   '',
-        'ng.word':    '',
-        'ng.tag':     '',
-        'ng.syncZenza': false,
-
-        'fav.owner':   '',
-        'fav.word':    '',
-        'fav.tag':     ''
-      };
-      return new DataStorage(
-        DEFAULT_CONFIG,
-        {
-          prefix: `${PRODUCT}_config`,
-          ignoreExportKeys: [],
-          readonly: !location || location.host !== 'www.nicovideo.jp',
-          storage: localStorage
-        }
-      );
-    })();
-
-    MylistPocket.broadcast = (function(config) {
-      if (!window.BroadcastChannel) { return; }
-      const broadcastChannel = new window.BroadcastChannel(PRODUCT);
-
-      const onBroadcastMessage = async ({data}) => {
-        if (data?.type !== 'config-update' || !Object.hasOwn(config.default, data.key)) { return; }
-        const key = data.key;
-        const previous = config.getValue(key);
-        const value = await config.refresh(key);
-        if (value === previous) { return; }
-        config.emit('update-' + key, value);
-        config.emit('update', key, value, 'broadcast');
-      };
-
-      broadcastChannel.addEventListener('message', onBroadcastMessage);
-
-      return {
-        postMessage: (...args) => { broadcastChannel.postMessage(...args); }
-      };
-
-    })(config);
-    config.on('update', (key, value, source) => {
-      if (source === 'broadcast' || !Object.hasOwn(config.default, key)) { return; }
-      MylistPocket.broadcast?.postMessage(
-        {type: 'config-update', key, value, storage: 'local'}
-      );
-    });
-
-    MylistPocket.config = config;
-
-
-
-    const CacheStorage = (function() {
-      let PREFIX = PRODUCT + '_cache_';
-
-      class CacheStorage {
-
-        constructor(storage, gc = false) {
-          this._storage = storage;
-          this._memory = {};
-          if (gc) { this.gc(); }
-          Object.keys(storage).forEach((key) => {
-            if (key.indexOf(PREFIX) === 0) {
-              this._memory[key] = storage[key];
+        const config = (() => {
+            const DEFAULT_CONFIG = {
+                debug: false,
+                'videoInfo.openNewWindow': false,
+                'mylist.enableAutoComment': true, // マイリストコメントに投稿者を入れる
+                'responsive.matrix': false,
+                'nicoad.hide': false,
+                'ng.enable': false,
+                'ng.owner': '',
+                'ng.word': '',
+                'ng.tag': '',
+                'ng.syncZenza': false,
+                'fav.owner': '',
+                'fav.word': '',
+                'fav.tag': ''
+            };
+            return new DataStorage(DEFAULT_CONFIG, {
+                prefix: `${PRODUCT}_config`,
+                ignoreExportKeys: [],
+                readonly: !location || location.host !== 'www.nicovideo.jp',
+                storage: localStorage
+            });
+        })();
+        MylistPocket.broadcast = (function (config) {
+            if (!window.BroadcastChannel) {
+                return;
             }
-          });
-          this.gc = bounce.time(this.gc.bind(this), 100);
-        }
-
-        _readItem(key) {
-          let item;
-          try {
-            item = JSON.parse(this._storage[key]);
-          } catch (e) {
-            delete this._memory[key];
-            this._storage.removeItem(key);
-            return null;
-          }
-          if (!item || typeof item !== 'object' || Array.isArray(item) ||
-              !Object.prototype.hasOwnProperty.call(item, 'data') ||
-              !(item.expiredAt === '' ||
-                (typeof item.expiredAt === 'number' && Number.isFinite(item.expiredAt)))) {
-            delete this._memory[key];
-            this._storage.removeItem(key);
-            return null;
-          }
-          return item;
-        }
-
-        gc(now = -1) {
-          const storage = this._storage;
-          now = now >= 0 ? now : Date.now();
-          Object.keys(storage).forEach(key => {
-            if (key.indexOf(PREFIX) !== 0) { return; }
-            const item = this._readItem(key);
-            if (!item || item.expiredAt === '' || item.expiredAt > now) { return; }
-            delete this._memory[key];
-            storage.removeItem(key);
-          });
-        }
-
-        setItem(key, data, expireTime) {
-          key = PREFIX + key;
-          const expiredAt =
-            typeof expireTime === 'number' ? (Date.now() + expireTime) : '';
-
-          const cacheData = {
-            data: data,
-            type: typeof data,
-            expiredAt: expiredAt
-          };
-
-          this._memory[key] = cacheData;
-          let serialized;
-          try {
-            serialized = JSON.stringify(cacheData);
-            this._storage[key] = serialized;
-            this.gc();
-          } catch (e) {
-            if (e.name === 'QuotaExceededError' ||
-                e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
-              try {
-                // bounce.time is deferred and has no cancel/flush API.
-                CacheStorage.prototype.gc.call(this);
-                this._storage[key] = serialized;
-                this.gc();
-              } catch (retryError) {
-                // Preserve best-effort persistence and the existing memory envelope.
-              }
+            const broadcastChannel = new window.BroadcastChannel(PRODUCT);
+            const onBroadcastMessage = async ({ data }) => {
+                if (data?.type !== 'config-update' || !Object.hasOwn(config.default, data.key)) {
+                    return;
+                }
+                const key = data.key;
+                const previous = config.getValue(key);
+                const value = await config.refresh(key);
+                if (value === previous) {
+                    return;
+                }
+                config.emit('update-' + key, value);
+                config.emit('update', key, value, 'broadcast');
+            };
+            broadcastChannel.addEventListener('message', onBroadcastMessage);
+            return {
+                postMessage: (...args) => { broadcastChannel.postMessage(...args); }
+            };
+        })(config);
+        config.on('update', (key, value, source) => {
+            if (source === 'broadcast' || !Object.hasOwn(config.default, key)) {
+                return;
             }
-          }
-        }
-
-        getItem(key) {
-          key = PREFIX + key;
-          if (!(this._storage.hasOwnProperty(key) || this._storage[key] !== undefined)) {
-            return null;
-          }
-          const item = this._readItem(key);
-          if (!item) { return null; }
-
-          if (item.expiredAt === '' || item.expiredAt > Date.now()) {
-            return item.data;
-          }
-          return null;
-        }
-
-        removeItem(key) {
-          key = PREFIX + key;
-          delete this._memory[key];
-          if (this._storage.hasOwnProperty(key) || this._storage[key] !== undefined) {
-            this._storage.removeItem(key);
-          }
-        }
-
-        clear() {
-          const storage = this._storage;
-          this._memory = {};
-          Object.keys(storage).forEach((v) => {
-            if (v.indexOf(PREFIX) === 0) {
-              storage.removeItem(v);
+            MylistPocket.broadcast?.postMessage({ type: 'config-update', key, value, storage: 'local' });
+        });
+        MylistPocket.config = config;
+        const CacheStorage = (function () {
+            let PREFIX = PRODUCT + '_cache_';
+            class CacheStorage {
+                constructor(storage, gc = false) {
+                    this._storage = storage;
+                    this._memory = {};
+                    if (gc) {
+                        this.gc();
+                    }
+                    Object.keys(storage).forEach((key) => {
+                        if (key.indexOf(PREFIX) === 0) {
+                            this._memory[key] = storage[key];
+                        }
+                    });
+                    this.gc = bounce.time(this.gc.bind(this), 100);
+                }
+                _readItem(key) {
+                    let item;
+                    try {
+                        item = JSON.parse(this._storage[key]);
+                    }
+                    catch (e) {
+                        delete this._memory[key];
+                        this._storage.removeItem(key);
+                        return null;
+                    }
+                    if (!item || typeof item !== 'object' || Array.isArray(item) ||
+                        !Object.prototype.hasOwnProperty.call(item, 'data') ||
+                        !(item.expiredAt === '' ||
+                            (typeof item.expiredAt === 'number' && Number.isFinite(item.expiredAt)))) {
+                        delete this._memory[key];
+                        this._storage.removeItem(key);
+                        return null;
+                    }
+                    return item;
+                }
+                gc(now = -1) {
+                    const storage = this._storage;
+                    now = now >= 0 ? now : Date.now();
+                    Object.keys(storage).forEach(key => {
+                        if (key.indexOf(PREFIX) !== 0) {
+                            return;
+                        }
+                        const item = this._readItem(key);
+                        if (!item || item.expiredAt === '' || item.expiredAt > now) {
+                            return;
+                        }
+                        delete this._memory[key];
+                        storage.removeItem(key);
+                    });
+                }
+                setItem(key, data, expireTime) {
+                    key = PREFIX + key;
+                    const expiredAt = typeof expireTime === 'number' ? (Date.now() + expireTime) : '';
+                    const cacheData = {
+                        data: data,
+                        type: typeof data,
+                        expiredAt: expiredAt
+                    };
+                    this._memory[key] = cacheData;
+                    let serialized;
+                    try {
+                        serialized = JSON.stringify(cacheData);
+                        this._storage[key] = serialized;
+                        this.gc();
+                    }
+                    catch (e) {
+                        if (e.name === 'QuotaExceededError' ||
+                            e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+                            try {
+                                // bounce.time is deferred and has no cancel/flush API.
+                                CacheStorage.prototype.gc.call(this);
+                                this._storage[key] = serialized;
+                                this.gc();
+                            }
+                            catch (retryError) {
+                                // Preserve best-effort persistence and the existing memory envelope.
+                            }
+                        }
+                    }
+                }
+                getItem(key) {
+                    key = PREFIX + key;
+                    if (!(this._storage.hasOwnProperty(key) || this._storage[key] !== undefined)) {
+                        return null;
+                    }
+                    const item = this._readItem(key);
+                    if (!item) {
+                        return null;
+                    }
+                    if (item.expiredAt === '' || item.expiredAt > Date.now()) {
+                        return item.data;
+                    }
+                    return null;
+                }
+                removeItem(key) {
+                    key = PREFIX + key;
+                    delete this._memory[key];
+                    if (this._storage.hasOwnProperty(key) || this._storage[key] !== undefined) {
+                        this._storage.removeItem(key);
+                    }
+                }
+                clear() {
+                    const storage = this._storage;
+                    this._memory = {};
+                    Object.keys(storage).forEach((v) => {
+                        if (v.indexOf(PREFIX) === 0) {
+                            storage.removeItem(v);
+                        }
+                    });
+                }
             }
-          });
-        }
-      }
-      return CacheStorage;
-    })();
-    MylistPocket.debug.sessionCache = new CacheStorage(sessionStorage, true);
-    MylistPocket.debug.localCache   = new CacheStorage(localStorage, true);
-
-    const WindowMessageEmitter = (function() {
-      const emitter = new Emitter();
-      const knownSource = [];
-
-      const onMessage = (event) => {
-        if (_.indexOf(knownSource, event.source) < 0 //&&
-            //event.origin !== location.protocol + '//ext.nicovideo.jp'
-            ) { return; }
-
-        try {
-          let data = JSON.parse(event.data);
-          if (data.id !== PRODUCT) { return; }
-
-          emitter.emit('onMessage', data.body, data.type);
-        } catch (e) {
-          console.log(
-            '%cMylistPocket.Error: window.onMessage  - ',
-            'color: red; background: yellow',
-            e,
-            event
-          );
-          console.log('%corigin: ', 'background: yellow;', event.origin);
-          console.log('%cdata: ',   'background: yellow;', event.data);
-          console.trace();
-        }
-      };
-
-      emitter.addKnownSource = (win) => {
-        knownSource.push(win);
-      };
-
-      window.addEventListener('message', onMessage);
-
-      return emitter;
-    })();
-
+            return CacheStorage;
+        })();
+        MylistPocket.debug.sessionCache = new CacheStorage(sessionStorage, true);
+        MylistPocket.debug.localCache = new CacheStorage(localStorage, true);
+        const WindowMessageEmitter = (function () {
+            const emitter = new Emitter();
+            const knownSource = [];
+            const onMessage = (event) => {
+                if (_.indexOf(knownSource, event.source) < 0 //&&
+                //event.origin !== location.protocol + '//ext.nicovideo.jp'
+                ) {
+                    return;
+                }
+                try {
+                    let data = JSON.parse(event.data);
+                    if (data.id !== PRODUCT) {
+                        return;
+                    }
+                    emitter.emit('onMessage', data.body, data.type);
+                }
+                catch (e) {
+                    console.log('%cMylistPocket.Error: window.onMessage  - ', 'color: red; background: yellow', e, event);
+                    console.log('%corigin: ', 'background: yellow;', event.origin);
+                    console.log('%cdata: ', 'background: yellow;', event.data);
+                    console.trace();
+                }
+            };
+            emitter.addKnownSource = (win) => {
+                knownSource.push(win);
+            };
+            window.addEventListener('message', onMessage);
+            return emitter;
+        })();
 class CrossDomainGate extends Emitter {
 		static get hostReg() {
 				return /^[a-z0-9]*\.nicovideo\.jp$/;
@@ -5554,66 +5912,56 @@ class CrossDomainGate extends Emitter {
 				return result;
 		}
 }
-
-    const CsrfTokenLoader = (() => {
-      const cacheStorage = new CacheStorage(
-        location.host === 'www.nicovideo.jp' ? localStorage : sessionStorage);
-      const TIMEOUT = 10 * 1000;
-      const CACHE_EXPIRE_TIME = 60 * 30 * 1000;
-
-      class CsrfTokenLoader {
-        static load() {
-          return new Promise((resolve, reject) => {
-            const cache = cacheStorage.getItem('csrfToken');
-            if (cacheStorage.getItem('csrfToken')) {
-              return resolve(cache);
+        const CsrfTokenLoader = (() => {
+            const cacheStorage = new CacheStorage(location.host === 'www.nicovideo.jp' ? localStorage : sessionStorage);
+            const TIMEOUT = 10 * 1000;
+            const CACHE_EXPIRE_TIME = 60 * 30 * 1000;
+            class CsrfTokenLoader {
+                static load() {
+                    return new Promise((resolve, reject) => {
+                        const cache = cacheStorage.getItem('csrfToken');
+                        if (cacheStorage.getItem('csrfToken')) {
+                            return resolve(cache);
+                        }
+                        let timeoutTimer = window.setTimeout(() => {
+                            reject('timeout');
+                        }, TIMEOUT);
+                        return CsrfTokenLoader._getToken().then((token) => {
+                            window.clearTimeout(timeoutTimer);
+                            CsrfTokenLoader.saveToCache(token);
+                            resolve(token);
+                        }, (error) => {
+                            window.clearTimeout(timeoutTimer);
+                            reject(error);
+                        });
+                    });
+                }
+                static saveToCache(token) {
+                    cacheStorage.setItem('csrfToken', token, CACHE_EXPIRE_TIME);
+                }
+                static _getToken() {
+                    const url = 'https://www.nicovideo.jp/mylist_add/video/sm9';
+                    const tokenReg = /NicoAPI\.token *= *["']([a-z0-9-]+)["'];/;
+                    let m;
+                    return fetch(url, { credentials: 'include', _format: 'text' })
+                        .then(res => res.text())
+                        .then(result => {
+                        if ((m = tokenReg.exec(result))) {
+                            const token = m[1];
+                            return Promise.resolve(token);
+                        }
+                        else {
+                            return Promise.reject('token parse error');
+                        }
+                    });
+                }
             }
-
-            let timeoutTimer = window.setTimeout(() => {
-              reject('timeout');
-            }, TIMEOUT);
-
-            return CsrfTokenLoader._getToken().then((token) => {
-              window.clearTimeout(timeoutTimer);
-              CsrfTokenLoader.saveToCache(token);
-              resolve(token);
-            }, (error) => {
-              window.clearTimeout(timeoutTimer);
-              reject(error);
+            util.emitter.on('csrfToken', (token) => {
+                CsrfTokenLoader.saveToCache(token);
             });
-          });
-        }
-
-        static saveToCache(token) {
-          cacheStorage.setItem('csrfToken', token, CACHE_EXPIRE_TIME);
-        }
-
-        static _getToken() {
-          const url = 'https://www.nicovideo.jp/mylist_add/video/sm9';
-          const tokenReg = /NicoAPI\.token *= *["']([a-z0-9-]+)["'];/;
-          let m;
-          return fetch(url, { credentials: 'include', _format: 'text'})
-            .then(res => res.text())
-            .then(result => {
-            if ((m = tokenReg.exec(result))) {
-              const token = m[1];
-              return Promise.resolve(token);
-            } else {
-              return Promise.reject('token parse error');
-            }
-          });
-        }
-      }
-
-      util.emitter.on('csrfToken', (token) => {
-        CsrfTokenLoader.saveToCache(token);
-      });
-
-      return CsrfTokenLoader;
-    })();
-
-    MylistPocket.debug.CsrfTokenLoader = CsrfTokenLoader;
-
+            return CsrfTokenLoader;
+        })();
+        MylistPocket.debug.CsrfTokenLoader = CsrfTokenLoader;
 // already required
 const OwnerSupplement = (() => {
 		const BLANK_ICON = 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg';
@@ -5685,152 +6033,200 @@ const OwnerSupplement = (() => {
 		};
 		return { supplementThumbInfo, loadFromNicoad };
 })();
-    const ThumbInfoLoader = (() => {
-      // Task1147: ext.nicovideo.jp のトップは www へ転送されるようになったので、窓は /robots.txt に置く
-      const GATE_URL = 'https://ext.nicovideo.jp/robots.txt';
-      const BASE_URL = 'https://ext.nicovideo.jp/';
-      const MESSAGE_ORIGIN = 'https://ext.nicovideo.jp/';
-      const GATE_WAIT_MS = 8000;
-      // Task1147: 窓がつながらない時の代わり（本体の ThumbInfoLoader と同じ。nvapi の動画情報を getthumbinfo の形にする）
-      const loadThumbInfoByNvapi = async watchId => {
-        if (!/(^|\.)nicovideo\.jp$/.test(location.hostname)) {
-          return {status: 'fail', code: 'FALLBACK_UNAVAILABLE', message: 'nvapi fallback is only available on nicovideo.jp'};
-        }
-        const res = await fetch(`https://nvapi.nicovideo.jp/v1/videos?watchIds=${encodeURIComponent(watchId)}`, {
-          credentials: 'include', headers: {'X-Frontend-Id': '6', 'X-Frontend-Version': '0'}
-        });
-        const json = await res.json().catch(() => null);
-        const v = json && json.data && json.data.items && json.data.items[0] && json.data.items[0].video;
-        if (!res.ok || !v || typeof v.id !== 'string') {
-          return {status: 'fail', code: res.status === 404 ? 'NOT_FOUND' : 'FALLBACK_FAILED', message: `nvapi videos ${res.status}`};
-        }
-        const pad = n => String(n).padStart(2, '0');
-        const date = new Date(v.registeredAt);
-        const postedAt = Number.isNaN(date.getTime()) ? '' :
-          `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-        const owner = v.owner || {};
-        const isChannel = v.id.startsWith('so') || owner.ownerType === 'channel' || !!v.isChannelVideo;
-        const ownerId = String(owner.id == null ? '' : owner.id).replace(/^ch/, '');
-        const blank = 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg';
-        const thumbnail = (v.thumbnail && (v.thumbnail.url || v.thumbnail.middleUrl)) || '';
-        const count = v.count || {};
-        const result = {
-          status: 'ok', _format: 'thumbInfo', _source: 'nvapi',
-          v: isChannel ? v.id : watchId, id: v.id, videoId: v.id, watchId: isChannel ? v.id : watchId,
-          originalVideoId: (!isChannel && watchId !== v.id) ? v.id : '', isChannel,
-          title: typeof v.title === 'string' ? v.title : null,
-          description: typeof v.shortDescription === 'string' ? v.shortDescription : '',
-          thumbnail: String(thumbnail), movieType: null,
-          lastResBody: typeof v.latestCommentSummary === 'string' ? v.latestCommentSummary : '',
-          duration: Number(v.duration) || 0, postedAt,
-          mylistCount: Number(count.mylist) || 0, viewCount: Number(count.view) || 0, commentCount: Number(count.comment) || 0,
-          tagList: []
-        };
-        if (ownerId) {
-          result.owner = isChannel ? {
-            type: 'channel', id: ownerId, linkId: `ch${ownerId}`, name: owner.name || '(非公開チャンネル)',
-            url: `https://ch.nicovideo.jp/ch${ownerId}`, icon: owner.iconUrl || blank
-          } : {
-            type: 'user', id: ownerId, linkId: `user/${ownerId}`, name: owner.name || '(非公開ユーザー)',
-            url: `https://www.nicovideo.jp/user/${ownerId}`, icon: owner.iconUrl || blank
-          };
-        }
-        return result;
-      };
-      const CACHE_EXPIRE_TIME = 60 * 60 * 1000;
-      //const CACHE_EXPIRE_TIME = 60 * 1000;
-      let gate = null;
-      let cacheStorage = new CacheStorage(sessionStorage, true);
-      let failedResult = {};
-
-      class ThumbInfoLoader {
-
-        constructor() {
-          this._emitter = new Emitter();
-
-          gate = new CrossDomainGate({
-            baseUrl: GATE_URL,
-            origin: MESSAGE_ORIGIN,
-            type: 'thumbInfo',
-            messager: WindowMessageEmitter
-          });
-        }
-
-        _onMessage(data, type) {
-          if (type !== 'videoInfoLoader') { return; }
-          const info = data.message;
-
-          this.emit('load', info, 'THUMB_WATCH');
-        }
-
-        _parseXml(xmlText) {
-          return parseThumbInfo(xmlText);
-        }
-
-        async load(watchId, options = {}) {
-          const cacheKey = `thumbInfo_${watchId}`;
-          const cache = cacheStorage.getItem(cacheKey);
-
-          if (failedResult[`${watchId}`]) {
-            return Promise.reject({data: failedResult[`${watchId}`], watchId});
-          }
-          if (cache) {
-            // 修正前にキャッシュされた投稿者情報の無いデータにも補完を適用する
-            return OwnerSupplement.supplementThumbInfo(cache);
-          }
-
-          const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ?
-            AbortSignal.timeout(GATE_WAIT_MS) : undefined;
-          const thumbInfo =
-            await gate.fetch(`${BASE_URL}api/getthumbinfo/${watchId}`, signal ? {...options, signal} : options)
-              .catch(async e => {
-                // Task1147: 窓がつながらない・時間切れの時は nvapi から取る
-                const fallback = await loadThumbInfoByNvapi(watchId).catch(() => null);
-                if (fallback && fallback.status === 'ok') { return fallback; }
-                return {status: 'fail', message: e.message || `gate.fetch('${watchId}') failed` };
-              });
-          thumbInfo.fromCache = !!cache;
-          if (thumbInfo.status !== 'ok') {
-            failedResult[`${watchId}`] = thumbInfo;
-            return Promise.reject(thumbInfo);
-          }
-          // Task 069: 投稿者が退会・非公開扱い等の動画は getthumbinfo に user_id 等が無く、
-          // 表示処理（投稿者アイコンの src 設定）で例外になって「読み込み中」のまま
-          // 終わらなかった。広告APIから投稿者ID・名前を補い、補えなくても表示できる形にする。
-          await OwnerSupplement.supplementThumbInfo(thumbInfo);
-          cacheStorage.setItem(cacheKey, thumbInfo, CACHE_EXPIRE_TIME);
-          return thumbInfo;
-        }
-      }
-
-      const loader = new ThumbInfoLoader();
-      return {
-        load: watchId => loader.load(watchId),
-        loadOwnerInfo: async watchId => {
-          const info = await loader.load(watchId);
-          const owner = info.owner;
-          if (!owner) {
-            return {};
-          }
-
-          const lang = util.getPageLanguage();
-          const prefix = owner.type === 'user' ? '投稿者: ' : '提供: ';
-          const suffix =
-            (owner.type === 'user' && lang.startsWith('ja')) ? ' さん' : '';
-          owner.linkId =
-            owner.id ?
-              (owner.type === 'user' ? `user/${owner.id}` : `ch${owner.id}`) :
-              '';
-          owner.localeName = `${prefix}${owner.name}${suffix}`;
-          return owner;
-        }
-      };
-
-    })();
-
-    MylistPocket.debug.ThumbInfoLoader = ThumbInfoLoader;
-
-const emitter = util.emitter;
+        const ThumbInfoLoader = (() => {
+            // Task1147: ext.nicovideo.jp のトップは www へ転送されるようになったので、窓は /robots.txt に置く
+            const GATE_URL = 'https://ext.nicovideo.jp/robots.txt';
+            const BASE_URL = 'https://ext.nicovideo.jp/';
+            const MESSAGE_ORIGIN = 'https://ext.nicovideo.jp/';
+            const GATE_WAIT_MS = 8000;
+            // Task1147: 窓がつながらない時の代わり（本体の ThumbInfoLoader と同じ。nvapi の動画情報を getthumbinfo の形にする）
+            const loadThumbInfoByNvapi = async (watchId) => {
+                if (!/(^|\.)nicovideo\.jp$/.test(location.hostname)) {
+                    return { status: 'fail', code: 'FALLBACK_UNAVAILABLE', message: 'nvapi fallback is only available on nicovideo.jp' };
+                }
+                const res = await fetch(`https://nvapi.nicovideo.jp/v1/videos?watchIds=${encodeURIComponent(watchId)}`, {
+                    credentials: 'include', headers: { 'X-Frontend-Id': '6', 'X-Frontend-Version': '0' }
+                });
+                const json = await res.json().catch(() => null);
+                const v = json && json.data && json.data.items && json.data.items[0] && json.data.items[0].video;
+                if (!res.ok || !v || typeof v.id !== 'string') {
+                    return { status: 'fail', code: res.status === 404 ? 'NOT_FOUND' : 'FALLBACK_FAILED', message: `nvapi videos ${res.status}` };
+                }
+                const pad = (n) => String(n).padStart(2, '0');
+                const date = new Date(v.registeredAt);
+                const postedAt = Number.isNaN(date.getTime()) ? '' :
+                    `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+                const owner = v.owner || {};
+                const isChannel = v.id.startsWith('so') || owner.ownerType === 'channel' || !!v.isChannelVideo;
+                const ownerId = String(owner.id == null ? '' : owner.id).replace(/^ch/, '');
+                const blank = 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg';
+                const thumbnail = (v.thumbnail && (v.thumbnail.url || v.thumbnail.middleUrl)) || '';
+                const count = v.count || {};
+                const result = {
+                    status: 'ok', _format: 'thumbInfo', _source: 'nvapi',
+                    v: isChannel ? v.id : watchId, id: v.id, videoId: v.id, watchId: isChannel ? v.id : watchId,
+                    originalVideoId: (!isChannel && watchId !== v.id) ? v.id : '', isChannel,
+                    title: typeof v.title === 'string' ? v.title : null,
+                    description: typeof v.shortDescription === 'string' ? v.shortDescription : '',
+                    thumbnail: String(thumbnail), movieType: null,
+                    lastResBody: typeof v.latestCommentSummary === 'string' ? v.latestCommentSummary : '',
+                    duration: Number(v.duration) || 0, postedAt,
+                    mylistCount: Number(count.mylist) || 0, viewCount: Number(count.view) || 0, commentCount: Number(count.comment) || 0,
+                    tagList: []
+                };
+                if (ownerId) {
+                    result.owner = isChannel ? {
+                        type: 'channel', id: ownerId, linkId: `ch${ownerId}`, name: owner.name || '(非公開チャンネル)',
+                        url: `https://ch.nicovideo.jp/ch${ownerId}`, icon: owner.iconUrl || blank
+                    } : {
+                        type: 'user', id: ownerId, linkId: `user/${ownerId}`, name: owner.name || '(非公開ユーザー)',
+                        url: `https://www.nicovideo.jp/user/${ownerId}`, icon: owner.iconUrl || blank
+                    };
+                }
+                return result;
+            };
+            const CACHE_EXPIRE_TIME = 60 * 60 * 1000;
+            //const CACHE_EXPIRE_TIME = 60 * 1000;
+            let gate = null;
+            let cacheStorage = new CacheStorage(sessionStorage, true);
+            let failedResult = {};
+            // Task1185: Firefox では窓（ext の robots.txt）でスクリプトが動かず、毎回 8 秒待っていた（本体の ThumbInfoLoader と同じ直し方）。
+            //  窓が使えるか分からない間は 1.5 秒で nvapi も同時に取って早い方を使い、窓が時間切れになったら以後は nvapi から取る。
+            const FAST_FALLBACK_MS = 1500;
+            let gateState = 'unknown';
+            const fetchByGate = (watchId, options = {}) => {
+                const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ?
+                    AbortSignal.timeout(GATE_WAIT_MS) : undefined;
+                return gate.fetch(`${BASE_URL}api/getthumbinfo/${watchId}`, signal ? { ...options, signal } : options)
+                    .then((result) => { gateState = 'ok'; return result; }, (error) => { if (gateState !== 'ok') {
+                    gateState = 'broken';
+                } throw error; });
+            };
+            const fetchByNvapi = async (watchId) => {
+                const result = await loadThumbInfoByNvapi(watchId);
+                if (!result || result.status !== 'ok') {
+                    throw result || { status: 'fail', code: 'FALLBACK_FAILED' };
+                }
+                return result;
+            };
+            const fetchThumbInfo = (watchId, options = {}) => {
+                if (gateState === 'broken') {
+                    return fetchByNvapi(watchId).catch(() => fetchByGate(watchId, options));
+                }
+                if (gateState === 'ok') {
+                    return fetchByGate(watchId, options).catch(async (e) => {
+                        const fallback = await fetchByNvapi(watchId).catch(() => null);
+                        if (fallback) {
+                            return fallback;
+                        }
+                        throw e;
+                    });
+                }
+                return new Promise((resolve, reject) => {
+                    let settled = false, gateError = null, nvapiStarted = false, nvapiDone = false, gateDone = false;
+                    const startNvapi = () => {
+                        if (nvapiStarted || settled) {
+                            return;
+                        }
+                        nvapiStarted = true;
+                        fetchByNvapi(watchId).then(result => { if (!settled) {
+                            settled = true;
+                            resolve(result);
+                        } }, () => { nvapiDone = true; if (gateDone && !settled) {
+                            settled = true;
+                            reject(gateError);
+                        } });
+                    };
+                    const timer = setTimeout(startNvapi, FAST_FALLBACK_MS);
+                    fetchByGate(watchId, options).then((result) => {
+                        clearTimeout(timer);
+                        if (!settled) {
+                            settled = true;
+                            resolve(result);
+                        }
+                    }, (error) => {
+                        clearTimeout(timer);
+                        gateDone = true;
+                        gateError = error;
+                        if (!nvapiStarted) {
+                            startNvapi();
+                            return;
+                        }
+                        if (nvapiDone && !settled) {
+                            settled = true;
+                            reject(error);
+                        }
+                    });
+                });
+            };
+            class ThumbInfoLoader {
+                constructor() {
+                    this._emitter = new Emitter();
+                    gate = new CrossDomainGate({
+                        baseUrl: GATE_URL,
+                        origin: MESSAGE_ORIGIN,
+                        type: 'thumbInfo',
+                        messager: WindowMessageEmitter
+                    });
+                }
+                _onMessage(data, type) {
+                    if (type !== 'videoInfoLoader') {
+                        return;
+                    }
+                    const info = data.message;
+                    this.emit('load', info, 'THUMB_WATCH');
+                }
+                _parseXml(xmlText) {
+                    return parseThumbInfo(xmlText);
+                }
+                async load(watchId, options = {}) {
+                    const cacheKey = `thumbInfo_${watchId}`;
+                    const cache = cacheStorage.getItem(cacheKey);
+                    if (failedResult[`${watchId}`]) {
+                        return Promise.reject({ data: failedResult[`${watchId}`], watchId });
+                    }
+                    if (cache) {
+                        // 修正前にキャッシュされた投稿者情報の無いデータにも補完を適用する
+                        return OwnerSupplement.supplementThumbInfo(cache);
+                    }
+                    const thumbInfo = await fetchThumbInfo(watchId, options)
+                        .catch((e) => ({ status: 'fail', message: (e && e.message) || `gate.fetch('${watchId}') failed` }));
+                    thumbInfo.fromCache = !!cache;
+                    if (thumbInfo.status !== 'ok') {
+                        failedResult[`${watchId}`] = thumbInfo;
+                        return Promise.reject(thumbInfo);
+                    }
+                    // Task 069: 投稿者が退会・非公開扱い等の動画は getthumbinfo に user_id 等が無く、
+                    // 表示処理（投稿者アイコンの src 設定）で例外になって「読み込み中」のまま
+                    // 終わらなかった。広告APIから投稿者ID・名前を補い、補えなくても表示できる形にする。
+                    await OwnerSupplement.supplementThumbInfo(thumbInfo);
+                    cacheStorage.setItem(cacheKey, thumbInfo, CACHE_EXPIRE_TIME);
+                    return thumbInfo;
+                }
+            }
+            const loader = new ThumbInfoLoader();
+            return {
+                load: (watchId) => loader.load(watchId),
+                loadOwnerInfo: async (watchId) => {
+                    const info = await loader.load(watchId);
+                    const owner = info.owner;
+                    if (!owner) {
+                        return {};
+                    }
+                    const lang = util.getPageLanguage();
+                    const prefix = owner.type === 'user' ? '投稿者: ' : '提供: ';
+                    const suffix = (owner.type === 'user' && lang.startsWith('ja')) ? ' さん' : '';
+                    owner.linkId =
+                        owner.id ?
+                            (owner.type === 'user' ? `user/${owner.id}` : `ch${owner.id}`) :
+                            '';
+                    owner.localeName = `${prefix}${owner.name}${suffix}`;
+                    return owner;
+                }
+            };
+        })();
+        MylistPocket.debug.ThumbInfoLoader = ThumbInfoLoader;
+        const emitter = util.emitter;
 // already required
 const MylistApiLoader = (() => {
 		const createMylistError = (message, { status = 'fail', result, code, cause } = {}) => {
@@ -6151,1781 +6547,1702 @@ const MylistApiLoader = (() => {
 		}
 		return new MylistApiLoader();
 })();
-
-
-    class HoverMenu extends Emitter {
-      constructor() {
-        super();
-        this._init();
-      }
-
-      _init() {
-        this._view = document.querySelector('.mylistPocketHoverMenu');
-
-        this._view.addEventListener('click', this._onClick.bind(this));
-        this._view.addEventListener('auxclick', this._onClick.bind(this));
-        if (location.host.includes('google')) {
-          this._view.addEventListener('mouseup', this._onContextMenu.bind(this));
-        }
-        document.addEventListener('scroll', () => this.hide(), true);
-        window.addEventListener('resize', () => this.hide());
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { this.hide(); } });
-        this._view.addEventListener('mousedown', this._onMousedown.bind(this));
-        this._view.addEventListener('contextmenu', this._onContextMenu.bind(this));
-
-        this._onHoverEnd = bounce.time(this._onHoverEnd.bind(this), 500);
-        document.body.addEventListener(
-          'mouseover', this._onHover.bind(this), {passive: true});
-        document.body.addEventListener(
-          'mouseout',  this._onMouseout.bind(this), {passive: true});
-        document.body.addEventListener(
-          'mouseover', this._onHoverEnd, {passive: true});
-        document.body.addEventListener(
-          'click', () => { this.hide(); }, {passive: true});
-
-
-        util.emitter.on('hideHover', () => this.hide());
-
-        this._x = this._y = 0;
-
-        ZenzaDetector.detect().then(ZenzaWatch => {
-          this._isZenzaReady = true;
-          this.addClass('is-zenzaReady');
-          ZenzaWatch.emitter.on('DialogPlayerOpen', bounce.time(() => {
-            this.hide();
-          }, 1000));
-        });
-
-        this.toggleClass('is-otherDomain', location.host !== 'www.nicovideo.jp');
-        this.toggleClass('is-guest', !util.isLogin());
-        this._deflistButton = this._view.querySelector('.mylistPocketButton.deflist-add');
-        MylistPocket.debug.hoverMenu = this._view;
-      }
-
-      toggleClass(className, v) {
-        className.split(/ +/).forEach((c) => {
-          this._view.classList.toggle(c, v);
-        });
-      }
-
-      addClass(className)    { this.toggleClass(className, true); }
-      removeClass(className) { this.toggleClass(className, false); }
-
-      hide() {
-        this._hoverElement = null;
-        PocketHoverSurface.hide(this._view);
-        this.removeClass('is-show');
-      }
-
-      show() {
-        this.addClass('is-show');
-      }
-
-      moveTo(x, y) {
-        this._x = x;
-        this._y = y;
-        this._view.style.left = x + 'px';
-        this._view.style.top  = y + 'px';
-      }
-
-      _onClick(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const info = e.target.closest?.('[data-command="info"]');
-        if (info && this._view.contains(info)) {
-          this._videoInfo(this._watchId);
-          this.hide();
-        }
-      }
-
-      _onContextMenu(e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-
-      _onMousedown(e) {
-        const watchId = this._watchId;
-        const target = e.target?.closest?.('.command');
-        if (!target || !this._view.contains(target)) { return; }
-        const command = target.getAttribute('data-command');
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (command === 'info') { return; }
-        if (command === 'playlist-queue') {
-          this.emit('playlist-queue', watchId, this);
-        } else {
-          if (e.button !== 0 || e.shiftKey) {
-            this._deflistRemove(watchId);
-          } else {
-            this._deflist(watchId);
-          }
-        }
-      }
-
-      _videoInfo(watchId) {
-        this.emit('info', watchId || this._watchId, this);
-      }
-
-      _deflist(watchId) {
-        this.emit('deflist-add', watchId || this._watchId, this);
-      }
-
-      _deflistRemove(watchId) {
-        this.emit('deflist-remove', watchId || this._watchId, this);
-      }
-
-      _onHover(e) {
-        if (this._view.contains(e.target)) { return; }
-        const target = this._isTargetElement(e);
-        if (!target) { return; }
-
-        this._hoverElement = target;
-      }
-
-      _onHoverEnd(e) {
-        const target =
-          e.target.tagName === 'A' ? e.target : e.target.closest('a');
-        if (!target || this._hoverElement !== target) { return; }
-        // Task 092: data-href・href・Google のリダイレクト用リンクから、最終的なリンク先の動画を解決する
-        const ref = util.resolveNicoVideoLink(target);
-        if (!ref) { return; }
-        const watchId = target.dataset.nicoVideoId || ref.watchId;
-        const offset = target.getBoundingClientRect();
-        if (target.classList.contains('noHoverMenu')) { return; }
-        if (!watchId || !watchId.match(/^[a-z0-9]+$/)) { return; }
-        if (watchId.indexOf('lv') === 0) { return; }
-
-        this._watchId = watchId;
-        this.show();
-        PocketHoverSurface.attach(this._view, target);
-        const bounds = this._view.getBoundingClientRect();
-        this.moveTo(
-          offset.right - bounds.width / 2,
-          offset.top + offset.height / 2 - bounds.height / 2
-        );
-      }
-
-      _onMouseout(e) {
-        if (this._hoverElement?.contains(e.relatedTarget)) { return; }
-        const target = this._isTargetElement(e);
-        if (!target) { return; }
-
-        if (this._hoverElement === e.target) {
-          this._hoverElement = null;
-        }
-      }
-
-      _isTargetElement(e) {
-        const target =
-          e.target.tagName === 'A' ? e.target : e.target.closest('a');
-        if (!target) { return false; }
-        // Task 092: 以前は href の文字列のどこかに watch/〜・shorts/〜・nico.ms/〜 があれば対象にしていた
-        // （Google の検索リンクの q= の中などでも当たる）。リンク先のホストとパスで判定する
-        return util.resolveNicoVideoLink(target) ? target : false;
-      }
-
-      set isBusy(v) {
-        this._isBusy = v;
-        this.toggleClass('is-busy', v);
-      }
-
-      get isBusy() {
-        return !!this._isBusy;
-      }
-
-      notifyBeginDeflistUpdate(/*watchId*/) {
-        this.addClass('is-deflistUpdating');
-      }
-
-      notifyEndDeflistUpdate(result) {
-        this.addClass('is-deflistSuccess');
-        window.setTimeout(() => { this.removeClass('is-deflistSuccess'); }, 3000);
-
-        this._deflistButton.setAttribute('data-result', result.message || '登録しました');
-        this.removeClass('is-deflistUpdating');
-      }
-
-      notifyFailDeflistUpdate(result) {
-        this.addClass('is-deflistFail');
-        window.setTimeout(() => { this.removeClass('is-deflistFail'); }, 3000);
-
-        this._deflistButton.setAttribute('data-result', result.message || '登録失敗');
-        this.removeClass('is-deflistUpdating');
-      }
-    }
-
-
-    class VideoInfoView extends Emitter {
-      constructor({host, tpl}) {
-        super();
-        this._host = host;
-        this._tpl = tpl;
-        this._slot = {};
-
-        this._baseConfig = config;
-        this._config    = config.namespace('videoInfo');
-        this._mylistConfig = config.namespace('mylist');
-        const ngConfig  = this._ngConfig  = config.namespace('ng');
-        const favConfig = this._favConfig = config.namespace('fav');
-        this._nicoadConfig = config.namespace('nicoad');
-
-        const {ngChecker, favChecker} = initNgChecker({ngConfig, favConfig});
-        this._ngChecker  = ngChecker;
-        this._favChecker = favChecker;
-      }
-
-      _initialize() {
-        if (this._isInitialized) { return; }
-        const host = this._host;
-        const tpl = this._tpl;
-
-        this._shadowRoot = util.attachShadowDom({host, tpl});
-        Array.prototype.forEach.call(this._host.querySelectorAll('*'), (elm) => {
-          //this._host.querySelectorAll('*').forEach((elm) => {
-          const slot = elm.getAttribute('slot');
-          if (!slot) { return; }
-          //const type = elm.getAttribute('data-type') || 'string';
-          this._slot[slot] = elm;
-        });
-
-        this._rootDom = this._shadowRoot.querySelector('.root');
-        this._hostDom = this._host;
-
-        this._rootDom.addEventListener('mousedown', e => { e.stopPropagation(); });
-        this._shadowRoot.addEventListener('mousedown', e => { e.stopPropagation(); });
-        this._rootDom.querySelector('.setting-panel-main').addEventListener('click', e => {
-          e.stopPropagation();
-        });
-
-        this._initSettingPanel();
-
-        const updateNgEnable = v => { this.toggleClass('is-ng-enable', v); };
-        updateNgEnable(this._ngConfig.props.enable);
-        this._ngConfig.onkey('enable', updateNgEnable);
-
-        this._rootDom.addEventListener('click', this._onClick.bind(this));
-
-        this._boundOnBodyMouseDown = this._onBodyMouseDown.bind(this);
-
-        MylistPocket.debug.view = this;
-
-        util.emitter.on('hideHover', () => {
-          this.hide();
-        });
-
-        const debUpdateFavNg = bounce.time(this._updateFavNg.bind(this), 100);
-        this._ngConfig    .on('update', debUpdateFavNg);
-        this._favConfig   .on('update', debUpdateFavNg);
-        //this._mylistConfig.on('update', debUpdateFavNg);
-
-        ZenzaDetector.detect().then(() => {
-          this._isZenzaReady = true;
-          this.addClass('is-zenzaReady');
-          // Card metadata can arrive before ZenzaWatch is ready; preserve
-          // existing DOM and upgrade its native links as soon as it is.
-          PocketDescriptionCard.enableZenzaLinks(this._hostDom);
-          window.ZenzaWatch.emitter.on('DialogPlayerOpen', bounce.time(() => {
-            this.hide();
-          }, 1000));
-        });
-
-        this._videoInfoArea = this._rootDom.querySelector('.video-info');
-        this._deflistButton =
-          this._rootDom.querySelector('.mylistPocketButton.deflist-add');
-
-        this.toggleClass('is-otherDomain', location.host !== 'www.nicovideo.jp');
-        this.toggleClass('is-firefox', util.isFirefox());
-
-        // Task 079: 念のため、連携部品がまだ無い時は飛ばす（初期化の失敗で
-        // 情報パネル全体が開けなくなるのを防ぐ）。
-        // The old description used a.videoLink. Task950 now replaces each
-        // linked video with one .mpp-video-card, so keep the optional NG/fav
-        // observer attached to both representations (one match per video).
-        MylistPocket.external && MylistPocket.external.observe({
-          query: 'a.videoLink, .mpp-video-card',
-          container: this._hostDom.querySelector('.description'),
-        });
-
-        this._isInitialized = true;
-      }
-
-      _initSettingPanel() {
-        const onSettingFormChange = this._onSettingFormChange.bind(this);
-
-        const refresh = () => {
-          Array.from(this._rootDom.querySelectorAll('.setting-form')).forEach(elm => {
-            const name = elm.getAttribute('data-config-name');
-            if (!name) { return; }
-            const namespace = elm.getAttribute('data-config-namespace') || '';
-            let config = this._config;
-            switch (namespace) {
-              case 'ng':
-                config = this._ngConfig;
-                break;
-              case 'fav':
-                config = this._favConfig;
-                break;
-              case 'mylist':
-                config = this._mylistConfig;
-                break;
-              case 'nicoad':
-                config = this._nicoadConfig;
-                break;
-              default:
-                config = this._baseConfig;
+        class HoverMenu extends Emitter {
+            constructor() {
+                super();
+                this._init();
             }
-            const tagName = (elm.tagName.toLowerCase()).toLowerCase();
-            if (tagName === 'input') {
-              const type = (elm.type || '').toLowerCase();
-              switch (type) {
-                case 'checkbox':
-                  elm.checked = !!config.props[name];
-                  break;
-                default:
-                  elm.value   = config.props[name];
-                  break;
-              }
-            } else if (tagName === 'select' || tagName === 'textarea') {
-              elm.value = config.props[name];
+            _init() {
+                this._view = document.querySelector('.mylistPocketHoverMenu');
+                this._view.addEventListener('click', this._onClick.bind(this));
+                this._view.addEventListener('auxclick', this._onClick.bind(this));
+                if (location.host.includes('google')) {
+                    this._view.addEventListener('mouseup', this._onContextMenu.bind(this));
+                }
+                document.addEventListener('scroll', () => this.hide(), true);
+                window.addEventListener('resize', () => this.hide());
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') {
+                    this.hide();
+                } });
+                this._view.addEventListener('mousedown', this._onMousedown.bind(this));
+                this._view.addEventListener('contextmenu', this._onContextMenu.bind(this));
+                this._onHoverEnd = bounce.time(this._onHoverEnd.bind(this), 500);
+                document.body.addEventListener('mouseover', this._onHover.bind(this), { passive: true });
+                document.body.addEventListener('mouseout', this._onMouseout.bind(this), { passive: true });
+                document.body.addEventListener('mouseover', this._onHoverEnd, { passive: true });
+                document.body.addEventListener('click', () => { this.hide(); }, { passive: true });
+                util.emitter.on('hideHover', () => this.hide());
+                this._x = this._y = 0;
+                ZenzaDetector.detect().then(ZenzaWatch => {
+                    this._isZenzaReady = true;
+                    this.addClass('is-zenzaReady');
+                    ZenzaWatch.emitter.on('DialogPlayerOpen', bounce.time(() => {
+                        this.hide();
+                    }, 1000));
+                });
+                this.toggleClass('is-otherDomain', location.host !== 'www.nicovideo.jp');
+                this.toggleClass('is-guest', !util.isLogin());
+                this._deflistButton = this._view.querySelector('.mylistPocketButton.deflist-add');
+                MylistPocket.debug.hoverMenu = this._view;
             }
-
-            elm.removeEventListener('change', onSettingFormChange);
-            elm.addEventListener('change', onSettingFormChange);
-          });
-        };
-
-        const onUpdate = bounce.time(refresh, 100);
-
-        const syncZenza = bounce.time(() => {
-          if (!this._ngConfig.props.syncZenza || !this._isZenzaReady) { return; }
-          window.ZenzaWatch.config.setValue('videoTagFilter', this._ngConfig.props.tag);
-          window.ZenzaWatch.config.setValue('videoOwnerFilter', this._ngConfig.props.owner);
-        }, 1000);
-
-        refresh();
-
-        this._config.onkey('openNewWindow', () => this._updateLinkTargets());
-        this._config.on('update',  onUpdate);
-        this._favConfig.on('update', onUpdate);
-        this._ngConfig.on('update', () => {
-          onUpdate();
-          syncZenza();
-        });
-
-      }
-
-      _onSettingFormChange(e) {
-        const elm = e.target;
-        const name = elm.getAttribute('data-config-name');
-        if (!name) { return; }
-        const namespace = elm.getAttribute('data-config-namespace') || '';
-        let config = this._config;
-        switch (namespace) {
-          case 'ng':
-            config = this._ngConfig;
-            break;
-          case 'fav':
-            config = this._favConfig;
-            break;
-          case 'mylist':
-            config = this._mylistConfig;
-            break;
-          case 'nicoad':
-            config = this._nicoadConfig;
-            break;
-          default:
-            config = this._baseConfig;
-        }
-
-        const tagName = (elm.tagName.toLowerCase()).toLowerCase();
-        if (tagName === 'input') {
-          const type = (elm.type || '').toLowerCase();
-          switch (type) {
-            case 'checkbox':
-              config.props[name] = elm.checked;
-              break;
-            default:
-              config.props[name] = elm.value;
-              break;
-          }
-        } else if (tagName === 'select' || tagName === 'textarea') {
-          config.props[name] = elm.value;
-        }
-      }
-
-      toggleClass(className, v) {
-        className.split(/ +/).forEach((c) => {
-          this._rootDom.classList.toggle(c, v);
-          this._hostDom.classList.toggle(c, v);
-        });
-      }
-
-      addClass(className)    { this.toggleClass(className, true); }
-      removeClass(className) { this.toggleClass(className, false); }
-
-      bind(videoInfo) {
-        this._videoInfo = videoInfo;
-        if (videoInfo.status === 'ok') {
-          this._bindSuccess(videoInfo);
-        } else {
-          this._bindFail(videoInfo);
-        }
-        window.setTimeout(() => {
-          this.removeClass('is-loading');
-        }, 0);
-      }
-
-      _onClick(e) {
-        const t = e.target;
-        const elm =
-          t.classList.contains('command') ?
-            t : e.target.closest('.command');
-        if (!elm) { return; }
-
-        // 簡易 throttle
-        if (elm.classList.contains('is-active')) { return; }
-        elm.classList.add('is-active');
-        window.setTimeout(() => { elm.classList.remove('is-active'); }, 500);
-
-        e.preventDefault();
-        e.stopPropagation();
-        const command = elm.getAttribute('data-command');
-        const param   = elm.getAttribute('data-param');
-        switch (command) {
-          case 'toggle-setting':
-            this.toggleSettingPanel();
-            break;
-          case 'add-ng-tag':    case 'add-fav-tag':
-          case 'toggle-ng-tag': case 'toggle-fav-tag': {
-              const tag = elm.getAttribute('data-tag') || '';
-              if (!tag) { break; }
-              this.emit('command', command, {
-                watchId: this._videoInfo.watchId,
-                value: tag
-              }, this);
+            toggleClass(className, v) {
+                className.split(/ +/).forEach((c) => {
+                    this._view.classList.toggle(c, v);
+                });
             }
-            break;
-          case 'add-ng-owner':    case 'add-fav-owner':
-          case 'toggle-ng-owner': case 'toggle-fav-owner': {
-              let owner =
-                (this._videoInfo.isChannel ? 'ch' : '') +
-                 this._videoInfo.ownerId + '#' + this._videoInfo.ownerName;
-              this.emit('command', command, {
-                watchId: this._videoInfo.watchId,
-                value: owner
-              }, this);
+            addClass(className) { this.toggleClass(className, true); }
+            removeClass(className) { this.toggleClass(className, false); }
+            hide() {
+                this._hoverElement = null;
+                PocketHoverSurface.hide(this._view);
+                this.removeClass('is-show');
             }
-            break;
-          case 'mylist-comment-open':
-            this.emit('command', command, this._videoInfo.watchId);
-            break;
-          case 'close':
-            this.hide();
-            break;
-           default:
-            this.emit('command', command, param, this);
-        }
-      }
-
-      _updateFavNg() {
-        if (!this._isInitialized) { return; }
-        if (!this._videoInfo  || this._videoInfo.status !== 'ok') { return; }
-
-        const videoInfo = this._videoInfo;
-        const ownerInfo = this._rootDom.querySelector('.owner-info');
-        ownerInfo.classList.toggle('is-favorited',
-          this._favChecker.isMatchOwner(videoInfo.owner));
-        ownerInfo.classList.toggle('is-ng',
-          this._ngChecker .isMatchOwner(videoInfo.owner));
-
-        Array.prototype.forEach.call(
-          this._rootDom.querySelectorAll('.tag-container'),
-          (elm) => {
-            const tag = elm.getAttribute('data-tag');
-            elm.classList.toggle('is-favorited', this._favChecker.isMatchTag(tag));
-            elm.classList.toggle('is-ng',        this._ngChecker.isMatchTag(tag));
-          });
-      }
-
-      toggleSettingPanel() {
-        this.toggleClass('is-setting');
-      }
-
-      _onBodyMouseDown() {
-        document.body.removeEventListener('mousedown', this._boundOnBodyMouseDown);
-        this.hide();
-      }
-
-      reset() {
-        this._descriptionCardsGeneration = (this._descriptionCardsGeneration || 0) + 1;
-        this._initialize();
-        window.setTimeout(() => { this._videoInfoArea.scrollTop = 0; }, 0);
-        this.removeClass('noclip');
-        this.addClass('is-loading');
-      }
-
-      show() {
-        this.addClass('show');
-        document.body.addEventListener('mousedown', this._boundOnBodyMouseDown);
-      }
-
-      hide() {
-        this._descriptionCardsGeneration = (this._descriptionCardsGeneration || 0) + 1;
-        this._videoInfoArea.scrollTop = 0;
-        this.removeClass('show is-ok is-fail noclip is-setting');
-      }
-
-      _bindSuccess(videoInfo) {
-        const toCamel = p => {
-          return p.replace(/-./g, s => { return s.charAt(1).toUpperCase(); });
-        };
-
-        Object.keys(this._slot).forEach((key) => {
-          const camelKey = toCamel(key);
-          const data = videoInfo[camelKey];
-
-          const elm = this._slot[key];
-          const type = elm.getAttribute('data-type') || 'string';
-          switch (type) {
-            case 'html':
-              this._createDescription(elm, data);
-              break;
-            case 'int': {
-              let i = parseInt(data, 10);
-              i = i.toLocaleString ? i.toLocaleString() : i;
-              elm.textContent = i;
+            show() {
+                this.addClass('is-show');
             }
-              break;
-            case 'link':
-              elm.href = data;
-              break;
-            case 'image':
-              // Task 069: data が無い場合に例外で表示処理全体が止まらないようにする
-              elm.src = (data || 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg').replace('http:', 'https:');
-              break;
-            case 'date':
-              elm.textContent = data.toLocaleString();
-              break;
-            default:
-              elm.textContent = data;
-          }
-        });
-
-        const df = document.createDocumentFragment();
-        //Array.prototype.forEach.call(this._host.querySelectorAll('.tag'), t => { t.remove(); });
-        videoInfo.tags.forEach(tag => {
-          df.appendChild((this._createTagSlot(tag, videoInfo)));
-        });
-        const videoTags = this._rootDom.querySelector('.video-tags');
-        videoTags.innerHTML = '';
-        videoTags.appendChild(df);
-        this._updateNicodicMarks(videoInfo.tags, videoTags);
-
-        Array.prototype.forEach.call(this._rootDom.querySelectorAll('.command-watch-id'), elm => {
-          elm.setAttribute('data-param', videoInfo.watchId);
-        });
-        Array.prototype.forEach.call(this._rootDom.querySelectorAll('.command-video-id'), elm => {
-          elm.setAttribute('data-param', videoInfo.videoId);
-        });
-
-        this._updateLinkTargets();
-
-        this._updateFavNg();
-
-        this.toggleClass('is-channel', videoInfo.isChannel);
-        this.addClass('is-ok');
-        this.removeClass('is-fail');
-        window.setTimeout(() => { this.addClass('noclip'); }, 800);
-      }
-
-      _updateLinkTargets() {
-        const target = this._config.props.openNewWindow ? '_blank' : '_self';
-        for (const link of this._host.querySelectorAll('a.target-change')) {
-          link.target = target;
-          link.relList.add('noopener');
+            moveTo(x, y) {
+                this._x = x;
+                this._y = y;
+                this._view.style.left = x + 'px';
+                this._view.style.top = y + 'px';
+            }
+            _onClick(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const info = e.target.closest?.('[data-command="info"]');
+                if (info && this._view.contains(info)) {
+                    this._videoInfo(this._watchId);
+                    this.hide();
+                }
+            }
+            _onContextMenu(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            _onMousedown(e) {
+                const watchId = this._watchId;
+                const target = e.target?.closest?.('.command');
+                if (!target || !this._view.contains(target)) {
+                    return;
+                }
+                const command = target.getAttribute('data-command');
+                e.preventDefault();
+                e.stopPropagation();
+                if (command === 'info') {
+                    return;
+                }
+                if (command === 'playlist-queue') {
+                    this.emit('playlist-queue', watchId, this);
+                }
+                else {
+                    if (e.button !== 0 || e.shiftKey) {
+                        this._deflistRemove(watchId);
+                    }
+                    else {
+                        this._deflist(watchId);
+                    }
+                }
+            }
+            _videoInfo(watchId) {
+                this.emit('info', watchId || this._watchId, this);
+            }
+            _deflist(watchId) {
+                this.emit('deflist-add', watchId || this._watchId, this);
+            }
+            _deflistRemove(watchId) {
+                this.emit('deflist-remove', watchId || this._watchId, this);
+            }
+            _onHover(e) {
+                if (this._view.contains(e.target)) {
+                    return;
+                }
+                const target = this._isTargetElement(e);
+                if (!target) {
+                    return;
+                }
+                this._hoverElement = target;
+            }
+            _onHoverEnd(e) {
+                const target = e.target.tagName === 'A' ? e.target : e.target.closest('a');
+                if (!target || this._hoverElement !== target) {
+                    return;
+                }
+                // Task 092: data-href・href・Google のリダイレクト用リンクから、最終的なリンク先の動画を解決する
+                const ref = util.resolveNicoVideoLink(target);
+                if (!ref) {
+                    return;
+                }
+                const watchId = target.dataset.nicoVideoId || ref.watchId;
+                const offset = target.getBoundingClientRect();
+                if (target.classList.contains('noHoverMenu')) {
+                    return;
+                }
+                if (!watchId || !watchId.match(/^[a-z0-9]+$/)) {
+                    return;
+                }
+                if (watchId.indexOf('lv') === 0) {
+                    return;
+                }
+                this._watchId = watchId;
+                this.show();
+                PocketHoverSurface.attach(this._view, target);
+                const bounds = this._view.getBoundingClientRect();
+                this.moveTo(offset.right - bounds.width / 2, offset.top + offset.height / 2 - bounds.height / 2);
+            }
+            _onMouseout(e) {
+                if (this._hoverElement?.contains(e.relatedTarget)) {
+                    return;
+                }
+                const target = this._isTargetElement(e);
+                if (!target) {
+                    return;
+                }
+                if (this._hoverElement === e.target) {
+                    this._hoverElement = null;
+                }
+            }
+            _isTargetElement(e) {
+                const target = e.target.tagName === 'A' ? e.target : e.target.closest('a');
+                if (!target) {
+                    return false;
+                }
+                // Task 092: 以前は href の文字列のどこかに watch/〜・shorts/〜・nico.ms/〜 があれば対象にしていた
+                // （Google の検索リンクの q= の中などでも当たる）。リンク先のホストとパスで判定する
+                return util.resolveNicoVideoLink(target) ? target : false;
+            }
+            set isBusy(v) {
+                this._isBusy = v;
+                this.toggleClass('is-busy', v);
+            }
+            get isBusy() {
+                return !!this._isBusy;
+            }
+            notifyBeginDeflistUpdate( /*watchId*/) {
+                this.addClass('is-deflistUpdating');
+            }
+            notifyEndDeflistUpdate(result) {
+                this.addClass('is-deflistSuccess');
+                window.setTimeout(() => { this.removeClass('is-deflistSuccess'); }, 3000);
+                this._deflistButton.setAttribute('data-result', result.message || '登録しました');
+                this.removeClass('is-deflistUpdating');
+            }
+            notifyFailDeflistUpdate(result) {
+                this.addClass('is-deflistFail');
+                window.setTimeout(() => { this.removeClass('is-deflistFail'); }, 3000);
+                this._deflistButton.setAttribute('data-result', result.message || '登録失敗');
+                this.removeClass('is-deflistUpdating');
+            }
         }
-        for (const link of this._rootDom.querySelectorAll('a.tag')) { link.target = target; }
-      }
-
-      updateDescription(videoInfo, html) {
-        const elm = this._slot && this._slot.description;
-        if (this._videoInfo !== videoInfo || typeof html !== 'string' ||
-            !elm || !elm.isConnected || !this._hostDom.classList.contains('show')) { return; }
-        if (videoInfo._rawData) { videoInfo._rawData.description = html; }
-        this._createDescription(elm, html);
-      }
-
-      _createDescription(elm, data) {
-        // The description uses DOM links (Task092). Reuse the playlist-style
-        // metadata layout, not the old hard-coded "video deleted" thumbnails.
-        const generation = (this._descriptionCardsGeneration || 0) + 1;
-        this._descriptionCardsGeneration = generation;
-        const ownerVideoInfo = this._videoInfo;
-        elm.textContent = '';
-        elm.append(util.httpLinkFragment(data));
-        const cards = [];
-        for (const link of Array.from(elm.querySelectorAll('a.videoLink'))) {
-          const ref = util.resolveNicoVideoLink(link);
-          if (!ref) { continue; }
-          const card = PocketDescriptionCard.make(
-            document, ref.watchId, ref.canonicalUrl, link.textContent, this._isZenzaReady);
-          if (!card) { continue; }
-          link.replaceWith(card.root);
-          cards.push(card);
-        }
-        // An old popup's response must never change a newer popup's cards.
-        // Fetch only after a user opened information, max 3 thumb requests
-        // concurrently; one existing NicoAd batch serves all successful cards.
-        const isCurrent = () => generation === this._descriptionCardsGeneration &&
-          this._videoInfo === ownerVideoInfo && elm.isConnected &&
-          this._hostDom.classList.contains('show');
-        PocketDescriptionCard.hydrate(cards, {
-          loadInfo: id => ThumbInfoLoader.load(id),
-          loadDecoration: ids => AdDecorationLoader.load(ids),
-          loadExtra: id => PocketCardMetadataLoader.load(id),
-          installImage: (image, thumbnail, owned, info) => PocketThumbnail.install(
-            image, PocketThumbnail.metadataUrls(thumbnail, PocketThumbnail.legacyUrls(
-              info.thumbnail, util.hasLargeThumbnail(info.videoId || info.id || ''))), owned),
-          isCurrent
-        }).catch(error => window.console.warn('MylistPocket: 説明文カードの取得に失敗', error));
-      }
-
-      /**
-       * Task 079b: タグの「？」を、大百科の記事があるタグだけ別の色にする。
-       * ZenzaWatch本体のタグ欄（TagListView._updateNicodicIcons, Task 044〜047）と
-       * 同じ仕組み。記事の有無は ZenzaWatch が公開している NicodicArticleLoader
-       * （大百科の記事ページのHTTPステータスで判定・1日キャッシュ）に問い合わせ、
-       * 分かったものから <zenza-tag-item-menu> の data-has-nicodic を書き換える
-       * （この要素は属性の変化を拾って見た目を変える）。ZenzaWatch が無い時は何もしない。
-       */
-      _updateNicodicMarks(tags = [], container = null) {
-        const loader = window.ZenzaWatch && window.ZenzaWatch.api &&
-          window.ZenzaWatch.api.NicodicArticleLoader;
-        if (!loader || !container || !tags.length) { return; }
-        const generation = (this._nicodicGeneration = (this._nicodicGeneration || 0) + 1);
-        const names = tags.map(tag => tag.text).filter(name => name);
-        Promise.resolve(loader.checkAll(names, (name, hasDic) => {
-          if (generation !== this._nicodicGeneration || !hasDic) { return; }
-          for (const item of container.querySelectorAll('.tag-container')) {
-            if (item.getAttribute('data-tag') !== name) { continue; }
-            const menu = item.querySelector('.tagItemMenu');
-            if (menu) { menu.dataset.hasNicodic = '1'; }
-          }
-        })).catch(e => window.console.warn('MylistPocket: 大百科の有無を調べられませんでした', e));
-      }
-
-      _bindFail(videoInfo) {
-        this._slot['error-description'].textContent =
-          `動画情報の取得に失敗しました (${videoInfo.description})`;
-        this.addClass('is-fail');
-        this.removeClass('is-ok');
-      }
-
-
-      _createTagSlot(tag, {isChannel, owner}) {
-        const text = tag.text;
-        const lock = tag.isLocked ? 'is-locked' : '';
-        const span = document.createElement('span');
-        const ownerId = owner ? owner.id : '';
-
-        const a = document.createElement('a');
-        const target = this._config.props.openNewWindow ? '_blank' : '_self';
-        a.textContent = tag.text;
-        a.className = `tag ${lock}`;
-        a.target    = target;
-        a.rel       = 'noopener';
-        a.href      = `https://www.nicovideo.jp/tag/${encodeURIComponent(text)}`;
-        span.appendChild(a);
-
-        if (isChannel) {
-          const ch = document.createElement('a');
-          const target = this._config.props.openNewWindow ? '_blank' : '_self';
-          ch.textContent = '[ch]';
-          ch.className = `tag ${lock} channel-search`;
-          ch.target    = target;
-          ch.rel       = 'noopener';
-          ch.title     = 'チャンネル検索';
-          //ch.href      = `http://ch.nicovideo.jp/search/${encodeURIComponent(text)}?channel_id=ch${ownerId}&type=video&mode=t`;
-          ch.href      = `https://ch.nicovideo.jp/search/${encodeURIComponent(text)}?type=video&mode=t`;
-          span.appendChild(ch);
-        }
-
-        const fav = document.createElement('button');
-        fav.className = 'add-fav-button command';
-        fav.setAttribute('data-command', 'toggle-fav-tag');
-        fav.setAttribute('data-tag', tag.text);
-        fav.innerHTML = '★'; //'&#8416;'; // &#x2716;
-        span.appendChild(fav);
-
-        const bt = document.createElement('button');
-        bt.className = 'add-ng-button command';
-        bt.setAttribute('data-command', 'toggle-ng-tag');
-        bt.setAttribute('data-tag', tag.text);
-        bt.innerHTML = '&#x2716;'; //'&#8416;'; // &#x2716;
-        span.appendChild(bt);
-
-        // Task1165: ロックされたタグは、本体と同じく大百科の四角の外側1pxを黄色にする（部品の data-locked で切り替わる）
-        const menu = `<zenza-tag-item-menu
+        class VideoInfoView extends Emitter {
+            constructor({ host, tpl }) {
+                super();
+                this._host = host;
+                this._tpl = tpl;
+                this._slot = {};
+                this._baseConfig = config;
+                this._config = config.namespace('videoInfo');
+                this._mylistConfig = config.namespace('mylist');
+                const ngConfig = this._ngConfig = config.namespace('ng');
+                const favConfig = this._favConfig = config.namespace('fav');
+                this._nicoadConfig = config.namespace('nicoad');
+                const { ngChecker, favChecker } = initNgChecker({ ngConfig, favConfig });
+                this._ngChecker = ngChecker;
+                this._favChecker = favChecker;
+            }
+            _initialize() {
+                if (this._isInitialized) {
+                    return;
+                }
+                const host = this._host;
+                const tpl = this._tpl;
+                this._shadowRoot = util.attachShadowDom({ host, tpl });
+                Array.prototype.forEach.call(this._host.querySelectorAll('*'), (elm) => {
+                    //this._host.querySelectorAll('*').forEach((elm) => {
+                    const slot = elm.getAttribute('slot');
+                    if (!slot) {
+                        return;
+                    }
+                    //const type = elm.getAttribute('data-type') || 'string';
+                    this._slot[slot] = elm;
+                });
+                this._rootDom = this._shadowRoot.querySelector('.root');
+                this._hostDom = this._host;
+                this._rootDom.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+                this._shadowRoot.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+                this._rootDom.querySelector('.setting-panel-main').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+                this._initSettingPanel();
+                const updateNgEnable = (v) => { this.toggleClass('is-ng-enable', v); };
+                updateNgEnable(this._ngConfig.props.enable);
+                this._ngConfig.onkey('enable', updateNgEnable);
+                this._rootDom.addEventListener('click', this._onClick.bind(this));
+                this._boundOnBodyMouseDown = this._onBodyMouseDown.bind(this);
+                MylistPocket.debug.view = this;
+                util.emitter.on('hideHover', () => {
+                    this.hide();
+                });
+                const debUpdateFavNg = bounce.time(this._updateFavNg.bind(this), 100);
+                this._ngConfig.on('update', debUpdateFavNg);
+                this._favConfig.on('update', debUpdateFavNg);
+                //this._mylistConfig.on('update', debUpdateFavNg);
+                ZenzaDetector.detect().then(() => {
+                    this._isZenzaReady = true;
+                    this.addClass('is-zenzaReady');
+                    // Card metadata can arrive before ZenzaWatch is ready; preserve
+                    // existing DOM and upgrade its native links as soon as it is.
+                    PocketDescriptionCard.enableZenzaLinks(this._hostDom);
+                    window.ZenzaWatch.emitter.on('DialogPlayerOpen', bounce.time(() => {
+                        this.hide();
+                    }, 1000));
+                });
+                this._videoInfoArea = this._rootDom.querySelector('.video-info');
+                this._deflistButton =
+                    this._rootDom.querySelector('.mylistPocketButton.deflist-add');
+                this.toggleClass('is-otherDomain', location.host !== 'www.nicovideo.jp');
+                this.toggleClass('is-firefox', util.isFirefox());
+                // Task 079: 念のため、連携部品がまだ無い時は飛ばす（初期化の失敗で
+                // 情報パネル全体が開けなくなるのを防ぐ）。
+                // The old description used a.videoLink. Task950 now replaces each
+                // linked video with one .mpp-video-card, so keep the optional NG/fav
+                // observer attached to both representations (one match per video).
+                MylistPocket.external && MylistPocket.external.observe({
+                    query: 'a.videoLink, .mpp-video-card',
+                    container: this._hostDom.querySelector('.description'),
+                });
+                this._isInitialized = true;
+            }
+            _initSettingPanel() {
+                const onSettingFormChange = this._onSettingFormChange.bind(this);
+                const refresh = () => {
+                    Array.from(this._rootDom.querySelectorAll('.setting-form')).forEach(elm => {
+                        const name = elm.getAttribute('data-config-name');
+                        if (!name) {
+                            return;
+                        }
+                        const namespace = elm.getAttribute('data-config-namespace') || '';
+                        let config = this._config;
+                        switch (namespace) {
+                            case 'ng':
+                                config = this._ngConfig;
+                                break;
+                            case 'fav':
+                                config = this._favConfig;
+                                break;
+                            case 'mylist':
+                                config = this._mylistConfig;
+                                break;
+                            case 'nicoad':
+                                config = this._nicoadConfig;
+                                break;
+                            default:
+                                config = this._baseConfig;
+                        }
+                        const tagName = (elm.tagName.toLowerCase()).toLowerCase();
+                        if (tagName === 'input') {
+                            const type = (elm.type || '').toLowerCase();
+                            switch (type) {
+                                case 'checkbox':
+                                    elm.checked = !!config.props[name];
+                                    break;
+                                default:
+                                    elm.value = config.props[name];
+                                    break;
+                            }
+                        }
+                        else if (tagName === 'select' || tagName === 'textarea') {
+                            elm.value = config.props[name];
+                        }
+                        elm.removeEventListener('change', onSettingFormChange);
+                        elm.addEventListener('change', onSettingFormChange);
+                    });
+                };
+                const onUpdate = bounce.time(refresh, 100);
+                const syncZenza = bounce.time(() => {
+                    if (!this._ngConfig.props.syncZenza || !this._isZenzaReady) {
+                        return;
+                    }
+                    window.ZenzaWatch.config.setValue('videoTagFilter', this._ngConfig.props.tag);
+                    window.ZenzaWatch.config.setValue('videoOwnerFilter', this._ngConfig.props.owner);
+                }, 1000);
+                refresh();
+                this._config.onkey('openNewWindow', () => this._updateLinkTargets());
+                this._config.on('update', onUpdate);
+                this._favConfig.on('update', onUpdate);
+                this._ngConfig.on('update', () => {
+                    onUpdate();
+                    syncZenza();
+                });
+            }
+            _onSettingFormChange(e) {
+                const elm = e.target;
+                const name = elm.getAttribute('data-config-name');
+                if (!name) {
+                    return;
+                }
+                const namespace = elm.getAttribute('data-config-namespace') || '';
+                let config = this._config;
+                switch (namespace) {
+                    case 'ng':
+                        config = this._ngConfig;
+                        break;
+                    case 'fav':
+                        config = this._favConfig;
+                        break;
+                    case 'mylist':
+                        config = this._mylistConfig;
+                        break;
+                    case 'nicoad':
+                        config = this._nicoadConfig;
+                        break;
+                    default:
+                        config = this._baseConfig;
+                }
+                const tagName = (elm.tagName.toLowerCase()).toLowerCase();
+                if (tagName === 'input') {
+                    const type = (elm.type || '').toLowerCase();
+                    switch (type) {
+                        case 'checkbox':
+                            config.props[name] = elm.checked;
+                            break;
+                        default:
+                            config.props[name] = elm.value;
+                            break;
+                    }
+                }
+                else if (tagName === 'select' || tagName === 'textarea') {
+                    config.props[name] = elm.value;
+                }
+            }
+            toggleClass(className, v) {
+                className.split(/ +/).forEach((c) => {
+                    this._rootDom.classList.toggle(c, v);
+                    this._hostDom.classList.toggle(c, v);
+                });
+            }
+            addClass(className) { this.toggleClass(className, true); }
+            removeClass(className) { this.toggleClass(className, false); }
+            bind(videoInfo) {
+                this._videoInfo = videoInfo;
+                if (videoInfo.status === 'ok') {
+                    this._bindSuccess(videoInfo);
+                }
+                else {
+                    this._bindFail(videoInfo);
+                }
+                window.setTimeout(() => {
+                    this.removeClass('is-loading');
+                }, 0);
+            }
+            _onClick(e) {
+                const t = e.target;
+                const elm = t.classList.contains('command') ?
+                    t : e.target.closest('.command');
+                if (!elm) {
+                    return;
+                }
+                // 簡易 throttle
+                if (elm.classList.contains('is-active')) {
+                    return;
+                }
+                elm.classList.add('is-active');
+                window.setTimeout(() => { elm.classList.remove('is-active'); }, 500);
+                e.preventDefault();
+                e.stopPropagation();
+                const command = elm.getAttribute('data-command');
+                const param = elm.getAttribute('data-param');
+                switch (command) {
+                    case 'toggle-setting':
+                        this.toggleSettingPanel();
+                        break;
+                    case 'add-ng-tag':
+                    case 'add-fav-tag':
+                    case 'toggle-ng-tag':
+                    case 'toggle-fav-tag':
+                        {
+                            const tag = elm.getAttribute('data-tag') || '';
+                            if (!tag) {
+                                break;
+                            }
+                            this.emit('command', command, {
+                                watchId: this._videoInfo.watchId,
+                                value: tag
+                            }, this);
+                        }
+                        break;
+                    case 'add-ng-owner':
+                    case 'add-fav-owner':
+                    case 'toggle-ng-owner':
+                    case 'toggle-fav-owner':
+                        {
+                            let owner = (this._videoInfo.isChannel ? 'ch' : '') +
+                                this._videoInfo.ownerId + '#' + this._videoInfo.ownerName;
+                            this.emit('command', command, {
+                                watchId: this._videoInfo.watchId,
+                                value: owner
+                            }, this);
+                        }
+                        break;
+                    case 'mylist-comment-open':
+                        this.emit('command', command, this._videoInfo.watchId);
+                        break;
+                    case 'close':
+                        this.hide();
+                        break;
+                    default:
+                        this.emit('command', command, param, this);
+                }
+            }
+            _updateFavNg() {
+                if (!this._isInitialized) {
+                    return;
+                }
+                if (!this._videoInfo || this._videoInfo.status !== 'ok') {
+                    return;
+                }
+                const videoInfo = this._videoInfo;
+                const ownerInfo = this._rootDom.querySelector('.owner-info');
+                ownerInfo.classList.toggle('is-favorited', this._favChecker.isMatchOwner(videoInfo.owner));
+                ownerInfo.classList.toggle('is-ng', this._ngChecker.isMatchOwner(videoInfo.owner));
+                Array.prototype.forEach.call(this._rootDom.querySelectorAll('.tag-container'), (elm) => {
+                    const tag = elm.getAttribute('data-tag');
+                    elm.classList.toggle('is-favorited', this._favChecker.isMatchTag(tag));
+                    elm.classList.toggle('is-ng', this._ngChecker.isMatchTag(tag));
+                });
+            }
+            toggleSettingPanel() {
+                this.toggleClass('is-setting');
+            }
+            _onBodyMouseDown() {
+                document.body.removeEventListener('mousedown', this._boundOnBodyMouseDown);
+                this.hide();
+            }
+            reset() {
+                this._descriptionCardsGeneration = (this._descriptionCardsGeneration || 0) + 1;
+                this._initialize();
+                window.setTimeout(() => { this._videoInfoArea.scrollTop = 0; }, 0);
+                this.removeClass('noclip');
+                this.addClass('is-loading');
+            }
+            show() {
+                this.addClass('show');
+                document.body.addEventListener('mousedown', this._boundOnBodyMouseDown);
+            }
+            hide() {
+                this._descriptionCardsGeneration = (this._descriptionCardsGeneration || 0) + 1;
+                this._videoInfoArea.scrollTop = 0;
+                this.removeClass('show is-ok is-fail noclip is-setting');
+            }
+            _bindSuccess(videoInfo) {
+                const toCamel = (p) => {
+                    return p.replace(/-./g, (s) => { return s.charAt(1).toUpperCase(); });
+                };
+                Object.keys(this._slot).forEach((key) => {
+                    const camelKey = toCamel(key);
+                    const data = videoInfo[camelKey];
+                    const elm = this._slot[key];
+                    const type = elm.getAttribute('data-type') || 'string';
+                    switch (type) {
+                        case 'html':
+                            this._createDescription(elm, data);
+                            break;
+                        case 'int':
+                            {
+                                let i = parseInt(data, 10);
+                                i = (i.toLocaleString ? i.toLocaleString() : i);
+                                elm.textContent = i;
+                            }
+                            break;
+                        case 'link':
+                            elm.href = data;
+                            break;
+                        case 'image':
+                            // Task 069: data が無い場合に例外で表示処理全体が止まらないようにする
+                            elm.src = (data || 'https://secure-dcdn.cdn.nimg.jp/nicoaccount/usericon/defaults/blank.jpg').replace('http:', 'https:');
+                            break;
+                        case 'date':
+                            elm.textContent = data.toLocaleString();
+                            break;
+                        default:
+                            elm.textContent = data;
+                    }
+                });
+                const df = document.createDocumentFragment();
+                //Array.prototype.forEach.call(this._host.querySelectorAll('.tag'), t => { t.remove(); });
+                videoInfo.tags.forEach((tag) => {
+                    df.appendChild((this._createTagSlot(tag, videoInfo)));
+                });
+                const videoTags = this._rootDom.querySelector('.video-tags');
+                videoTags.innerHTML = '';
+                videoTags.appendChild(df);
+                this._updateNicodicMarks(videoInfo.tags, videoTags);
+                Array.prototype.forEach.call(this._rootDom.querySelectorAll('.command-watch-id'), elm => {
+                    elm.setAttribute('data-param', videoInfo.watchId);
+                });
+                Array.prototype.forEach.call(this._rootDom.querySelectorAll('.command-video-id'), elm => {
+                    elm.setAttribute('data-param', videoInfo.videoId);
+                });
+                this._updateLinkTargets();
+                this._updateFavNg();
+                this.toggleClass('is-channel', videoInfo.isChannel);
+                this.addClass('is-ok');
+                this.removeClass('is-fail');
+                window.setTimeout(() => { this.addClass('noclip'); }, 800);
+            }
+            _updateLinkTargets() {
+                const target = this._config.props.openNewWindow ? '_blank' : '_self';
+                for (const link of this._host.querySelectorAll('a.target-change')) {
+                    link.target = target;
+                    link.relList.add('noopener');
+                }
+                for (const link of this._rootDom.querySelectorAll('a.tag')) {
+                    link.target = target;
+                }
+            }
+            updateDescription(videoInfo, html) {
+                const elm = this._slot && this._slot.description;
+                if (this._videoInfo !== videoInfo || typeof html !== 'string' ||
+                    !elm || !elm.isConnected || !this._hostDom.classList.contains('show')) {
+                    return;
+                }
+                if (videoInfo._rawData) {
+                    videoInfo._rawData.description = html;
+                }
+                this._createDescription(elm, html);
+            }
+            _createDescription(elm, data) {
+                // The description uses DOM links (Task092). Reuse the playlist-style
+                // metadata layout, not the old hard-coded "video deleted" thumbnails.
+                const generation = (this._descriptionCardsGeneration || 0) + 1;
+                this._descriptionCardsGeneration = generation;
+                const ownerVideoInfo = this._videoInfo;
+                elm.textContent = '';
+                elm.append(util.httpLinkFragment(data));
+                const cards = [];
+                for (const link of Array.from(elm.querySelectorAll('a.videoLink'))) {
+                    const ref = util.resolveNicoVideoLink(link);
+                    if (!ref) {
+                        continue;
+                    }
+                    const card = PocketDescriptionCard.make(document, ref.watchId, ref.canonicalUrl, link.textContent, this._isZenzaReady);
+                    if (!card) {
+                        continue;
+                    }
+                    link.replaceWith(card.root);
+                    cards.push(card);
+                }
+                // An old popup's response must never change a newer popup's cards.
+                // Fetch only after a user opened information, max 3 thumb requests
+                // concurrently; one existing NicoAd batch serves all successful cards.
+                const isCurrent = () => generation === this._descriptionCardsGeneration &&
+                    this._videoInfo === ownerVideoInfo && elm.isConnected &&
+                    this._hostDom.classList.contains('show');
+                PocketDescriptionCard.hydrate(cards, {
+                    loadInfo: (id) => ThumbInfoLoader.load(id),
+                    loadDecoration: (ids) => AdDecorationLoader.load(ids),
+                    loadExtra: (id) => PocketCardMetadataLoader.load(id),
+                    installImage: (image, thumbnail, owned, info) => PocketThumbnail.install(image, PocketThumbnail.metadataUrls(thumbnail, PocketThumbnail.legacyUrls(info.thumbnail, util.hasLargeThumbnail(info.videoId || info.id || ''))), owned),
+                    isCurrent
+                }).catch((error) => window.console.warn('MylistPocket: 説明文カードの取得に失敗', error));
+            }
+            /**
+             * Task 079b: タグの「？」を、大百科の記事があるタグだけ別の色にする。
+             * ZenzaWatch本体のタグ欄（TagListView._updateNicodicIcons, Task 044〜047）と
+             * 同じ仕組み。記事の有無は ZenzaWatch が公開している NicodicArticleLoader
+             * （大百科の記事ページのHTTPステータスで判定・1日キャッシュ）に問い合わせ、
+             * 分かったものから <zenza-tag-item-menu> の data-has-nicodic を書き換える
+             * （この要素は属性の変化を拾って見た目を変える）。ZenzaWatch が無い時は何もしない。
+             */
+            _updateNicodicMarks(tags = [], container = null) {
+                const loader = window.ZenzaWatch && window.ZenzaWatch.api &&
+                    window.ZenzaWatch.api.NicodicArticleLoader;
+                if (!loader || !container || !tags.length) {
+                    return;
+                }
+                const generation = (this._nicodicGeneration = (this._nicodicGeneration || 0) + 1);
+                const names = tags.map(tag => tag.text).filter(name => name);
+                Promise.resolve(loader.checkAll(names, (name, hasDic) => {
+                    if (generation !== this._nicodicGeneration || !hasDic) {
+                        return;
+                    }
+                    for (const item of container.querySelectorAll('.tag-container')) {
+                        if (item.getAttribute('data-tag') !== name) {
+                            continue;
+                        }
+                        const menu = item.querySelector('.tagItemMenu');
+                        if (menu) {
+                            menu.dataset.hasNicodic = '1';
+                        }
+                    }
+                })).catch(e => window.console.warn('MylistPocket: 大百科の有無を調べられませんでした', e));
+            }
+            _bindFail(videoInfo) {
+                this._slot['error-description'].textContent =
+                    `動画情報の取得に失敗しました (${videoInfo.description})`;
+                this.addClass('is-fail');
+                this.removeClass('is-ok');
+            }
+            _createTagSlot(tag, { isChannel, owner }) {
+                const text = tag.text;
+                const lock = tag.isLocked ? 'is-locked' : '';
+                const span = document.createElement('span');
+                const ownerId = owner ? owner.id : '';
+                const a = document.createElement('a');
+                const target = this._config.props.openNewWindow ? '_blank' : '_self';
+                a.textContent = tag.text;
+                a.className = `tag ${lock}`;
+                a.target = target;
+                a.rel = 'noopener';
+                a.href = `https://www.nicovideo.jp/tag/${encodeURIComponent(text)}`;
+                span.appendChild(a);
+                if (isChannel) {
+                    const ch = document.createElement('a');
+                    const target = this._config.props.openNewWindow ? '_blank' : '_self';
+                    ch.textContent = '[ch]';
+                    ch.className = `tag ${lock} channel-search`;
+                    ch.target = target;
+                    ch.rel = 'noopener';
+                    ch.title = 'チャンネル検索';
+                    //ch.href      = `http://ch.nicovideo.jp/search/${encodeURIComponent(text)}?channel_id=ch${ownerId}&type=video&mode=t`;
+                    ch.href = `https://ch.nicovideo.jp/search/${encodeURIComponent(text)}?type=video&mode=t`;
+                    span.appendChild(ch);
+                }
+                const fav = document.createElement('button');
+                fav.className = 'add-fav-button command';
+                fav.setAttribute('data-command', 'toggle-fav-tag');
+                fav.setAttribute('data-tag', tag.text);
+                fav.innerHTML = '★'; //'&#8416;'; // &#x2716;
+                span.appendChild(fav);
+                const bt = document.createElement('button');
+                bt.className = 'add-ng-button command';
+                bt.setAttribute('data-command', 'toggle-ng-tag');
+                bt.setAttribute('data-tag', tag.text);
+                bt.innerHTML = '&#x2716;'; //'&#8416;'; // &#x2716;
+                span.appendChild(bt);
+                // Task1165: ロックされたタグは、本体と同じく大百科の四角の外側1pxを黄色にする（部品の data-locked で切り替わる）
+                const menu = `<zenza-tag-item-menu
           class="tagItemMenu"
           data-text="${encodeURIComponent(text)}"
           data-has-nicodic="0"${tag.isLocked ? `
           data-locked="1"` : ''}
         ></zenza-tag-item-menu>`;
-        span.insertAdjacentHTML('afterbegin', menu);
-
-        span.className = 'tag-container';
-        span.setAttribute('data-tag', tag.text);
-        span.slot = 'tag';
-        return span;
-      }
-
-      notifyBeginDeflistUpdate(/*watchId*/) {
-        this.addClass('is-deflistUpdating');
-      }
-
-      notifyEndDeflistUpdate(result) {
-        this.addClass('is-deflistSuccess');
-        window.setTimeout(() => { this.removeClass('is-deflistSuccess'); }, 3000);
-
-        this._deflistButton.setAttribute('data-result', result.message || '登録しました');
-        this.removeClass('is-deflistUpdating');
-      }
-
-      notifyFailDeflistUpdate(result) {
-        this.addClass('is-deflistFail');
-        window.setTimeout(() => { this.removeClass('is-deflistFail'); }, 3000);
-
-        this._deflistButton.setAttribute('data-result', result.message || '登録失敗');
-        this.removeClass('is-deflistUpdating');
-      }
-    }
-
-
-    class VideoInfo {
-      static createByThumbInfo(thumbInfo) {
-        const candidates = PocketThumbnail.legacyUrls(
-          thumbInfo.thumbnail, util.hasLargeThumbnail(thumbInfo.videoId));
-        const thumbnail = candidates[0] || thumbInfo.thumbnail || '';
-        const owner = thumbInfo.owner || {};
-        const isChannel = thumbInfo.isChannel;
-        const rawData = {
-          status:  thumbInfo.status,
-          videoId: thumbInfo.id,
-          watchId: thumbInfo.v,
-          videoTitle: thumbInfo.title,
-          videoThumbnail: thumbnail,
-          uploadDate:     thumbInfo.postedAt,
-          duration:       textUtil.secToTime(thumbInfo.duration),
-          viewCounter:    thumbInfo.viewCount,
-          mylistCounter:  thumbInfo.mylistCount,
-          commentCounter: thumbInfo.commentCount,
-          description:    thumbInfo.description,
-          lastResBody:    thumbInfo.lastResBody,
-          isChannel,
-          ownerId:   owner.id,
-          ownerName: owner.name,
-          ownerIcon: owner.icon,
-          tags: thumbInfo.tagList.map(tag => { return {text: tag.text, isLocked: tag.lock}; })
-        };
-
-        return new VideoInfo(rawData);
-      }
-
-      constructor(rawData) {
-        this._rawData = rawData;
-      }
-
-      get status()           { return this._rawData.status; }
-      get videoId()          { return this._rawData.videoId; }
-      get watchId()          { return this._rawData.watchId; }
-      get originalVideoId() {
-        return (!this.isChannel && this.videoId !== this.watchId) ? this.videoId : '';
-      }
-      get videoTitle()       { return this._rawData.videoTitle; }
-      get videoThumbnail()   { return this._rawData.videoThumbnail; }
-      get description()      { return this._rawData.description; }
-      get duration()         { return this._rawData.duration; }
-      get owner() {
-        return {
-          type: this.isChannel ? 'channel' : 'user',
-          id:   this.ownerId,
-          linkId: this.ownerId ? (this.isChannel ? `ch${this.ownerId}` : `user/${this.ownerId}`) : 'xx',
-          name: this.ownerName,
-          icon: this.ownerIcon
-        };
-      }
-
-      get ownerPageLink()  {
-        const ownerId = this.ownerId;
-        if (!ownerId) {
-          return '#';
-        }
-        if (this.isChannel) {
-          return `${protocol}//ch.nicovideo.jp/ch${ownerId}`;
-        } else {
-          return `${protocol}//www.nicovideo.jp/user/${ownerId}`;
-        }
-      }
-      get ownerIcon()      { return this._rawData.ownerIcon; }
-      get ownerName()      { return this._rawData.ownerName; }
-      get localeOwnerName() {
-        if (this.isChannel) {
-          return this.ownerName;
-        } else {
-          // TODO: 言語依存
-          if (!this.ownerId) {
-            return this.ownerName || '(投稿者情報なし)';
-          }
-          return this.ownerName + ' さん';
-        }
-      }
-      get ownerId()        { return this._rawData.ownerId; }
-      get isChannel()      { return this._rawData.isChannel; }
-      get uploadDate()     { return new Date(this._rawData.uploadDate); }
-
-      get viewCounter()    { return this._rawData.viewCounter; }
-      get mylistCounter()  { return this._rawData.mylistCounter; }
-      get commentCounter() { return this._rawData.commentCounter; }
-
-      get lastResBody()    { return this._rawData.lastResBody; }
-      get tags() { return this._rawData.tags; }
-    }
-
-
-
-    const deflistAdd = (watchId) => {
-      const enableAutoComment = config.props.mylist.enableAutoComment;
-      if (location.host === 'www.nicovideo.jp') {
-        return (() => {
-          if (!enableAutoComment) { return Promise.resolve({}); }
-          return ThumbInfoLoader.load(watchId);
-        })().then((info) => {
-          const originalVideoId = info.originalVideoId ?
-            `元動画: ${info.originalVideoId}` : '';
-          const description = enableAutoComment ?
-            `投稿者: ${info.owner.name} ${info.owner.linkId} ${originalVideoId}` : '';
-          return MylistApiLoader.addDeflistItem(watchId, description)
-        });
-      }
-
-      let zenza;
-      // The authenticated Zenza bridge uses the current watch-later API.
-      // Its add/remove requests do not use the retired mylist-page CSRF token.
-      return ZenzaDetector.detect().then((z) => {
-        zenza = z;
-      }).then(() => {
-        if (!enableAutoComment) { return {}; }
-        return ThumbInfoLoader.load(watchId);
-      }).then((info) => {
-        if (!enableAutoComment) {
-          return zenza.external.deflistAdd({watchId});
-        }
-
-        const originalVideoId = info.originalVideoId ?
-          `元動画: ${info.originalVideoId}` : '';
-        const description = enableAutoComment ?
-          `投稿者: ${info.owner.name} ${info.owner.linkId} ${originalVideoId}` : '';
-        return zenza.external.deflistAdd({watchId, description});
-      });
-    };
-
-    const deflistRemove = (watchId) => {
-      if (location.host === 'www.nicovideo.jp') {
-        return MylistApiLoader.removeDeflistItem(watchId);
-      }
-
-      let zenza;
-      // The authenticated Zenza bridge uses the current watch-later API.
-      // Its add/remove requests do not use the retired mylist-page CSRF token.
-      return ZenzaDetector.detect().then((z) => {
-        zenza = z;
-      }).then(() => {
-        return zenza.external.deflistRemove({watchId});
-      });
-
-    };
-
-
-
-    class MatchChecker {
-      constructor({word = '', tag = '', owner = ''}) {
-        this.init({word, tag, owner});
-      }
-
-      init({word, tag, owner}) {
-        this._tag = [];
-        tag.split(/[\r\n]+/).forEach((t) => {
-          if (t) { this._tag.push(t.trim()); }
-        });
-        this._tag = _.uniq(this._tag);
-
-        let wordTmp = [];
-        this._word = null;
-        word.split(/[\r\n]+/).forEach((w) => {
-          if (w) { wordTmp.push(util.escapeRegs(w.trim())); }
-        });
-        wordTmp = _.uniq(wordTmp);
-        if (wordTmp.length > 0) {
-          this._word = new RegExp('(' + wordTmp.join('|') + ')', 'i');
-        }
-
-        this._userId    = [];
-        this._channelId = [];
-        owner.split(/[\r\n]+/).forEach((o) => {
-          if (typeof o === 'string') {
-            const id = o.split('#')[0].trim();
-            if (id.startsWith('ch')) {
-              this._channelId.push(parseInt(id.substring(2)));
-            } else {
-              this._userId.push(parseInt(id));
+                span.insertAdjacentHTML('afterbegin', menu);
+                span.className = 'tag-container';
+                span.setAttribute('data-tag', tag.text);
+                span.slot = 'tag';
+                return span;
             }
-          }
-        });
-        this._userId    = _.uniq(this._userId);
-        this._channelId = _.uniq(this._channelId);
-
-      }
-
-      isMatch(data) {
-        if (this._isMatchTag(data.tagList)) { return true; }
-        if (this._isMatchOwner(data.owner)) { return true; }
-        if (this._isMatchWord({title: data.title, description: data.description})) { return true; }
-      }
-
-      _isMatchTag(tagList = []) {
-        if (this._tag.length < 1) { return false; }
-
-        const tagTmp = [];
-        tagList.forEach(t => { if (t) { tagTmp.push(util.escapeRegs(t.trim ? t.trim() : t.text.trim())); } });
-        const tagReg = new RegExp(' (' + tagTmp.join('|') + ') ', 'i');
-        const _tag = ' ' + this._tag.join(' ') + ' ';
-        return tagReg.test(_tag);
-      }
-
-      _isMatchOwner(owner) {
-        const _id = owner.type === 'user' ? this._userId : this._channelId;
-        return _id.includes(parseInt(owner.id, 10));
-      }
-
-      _isMatchWord({title, description}) {
-        if (!this._word) { return false; }
-        return this._word.test(title) || this._word.test(description);
-      }
-
-      isMatchTag(tag) {
-        return this._isMatchTag([tag]);
-      }
-
-      isMatchOwner(owner) {
-        return this._isMatchOwner(owner);
-      }
-    }
-
-    class NgChecker extends MatchChecker {
-      isNg(data) {
-        return super.isMatch(data);
-      }
-    }
-
-    const initDom = () => {
-      util.addStyle(__css__);
-      const f = document.createElement('div');
-      f.id = 'mylistPocketDomContainer';
-      f.innerHTML = __tpl__;
-      document.body.appendChild(f);
-    };
-
-    const initZenzaBridge = () => {
-      ZenzaDetector.initialize();
-    };
-
-    const createVideoInfoView = () => {
-      const host = document.getElementById('mylistPocket-popup');
-      const tpl  = document.getElementById('mylistPocket-popup-template');
-      const vv = new VideoInfoView({host, tpl});
-      return vv;
-    };
-
-    const createVideoInfoLoader = vv => {
-      let requestGeneration = 0;
-
-      const onVideoInfoLoad = (thumbInfo, requestedWatchId, generation) => {
-        if (generation !== requestGeneration) { return; }
-        const vi = VideoInfo.createByThumbInfo(thumbInfo);
-        vv.bind(vi);
-
-        const image = vv._slot && vv._slot['video-thumbnail'];
-        if (!image) { return; }
-        const hasLarge = util.hasLargeThumbnail(thumbInfo.videoId || thumbInfo.id || requestedWatchId);
-        const legacy = PocketThumbnail.legacyUrls(thumbInfo.thumbnail, hasLarge);
-        const isCurrent = () => generation === requestGeneration &&
-          vv._videoInfo === vi && image.isConnected &&
-          (!vv._hostDom || vv._hostDom.classList.contains('show'));
-        // The old thumbnail remains visible immediately. High-quality metadata
-        // is requested only for an explicitly opened popup, not for all cards.
-        PocketThumbnail.install(image, legacy, isCurrent);
-        PocketThumbnail.getPresentation(
-          vi.watchId || requestedWatchId,
-          (url, options) => netUtil.fetch(url, options),
-          location.hostname
-        ).then(metadata => {
-          if (!isCurrent()) { return; }
-          if (metadata.urls.length) {
-            PocketThumbnail.install(image, [...metadata.urls, ...legacy], isCurrent);
-          }
-          // getthumbinfo removes both <br> and anchor boundaries. Render the
-          // original watch description via the existing sanitizer/linkifier.
-          if (metadata.description !== null) { vv.updateDescription(vi, metadata.description); }
-        }).catch(() => {});
-      };
-
-      const onVideoInfoFail = generation => {
-        if (generation !== requestGeneration) { return; }
-        vv.bind({status: 'fail', description: '通信失敗'});
-      };
-
-      return watchId => {
-        const generation = ++requestGeneration;
-        vv.reset();
-        vv.show();
-        return ThumbInfoLoader.load(watchId, {expireTime: 60 * 60 * 1000})
-          .then(thumbInfo => onVideoInfoLoad(thumbInfo, watchId, generation))
-          // A synchronous display failure in the resolved handler must also
-          // dismiss the loading state, not leave the information popup spinning.
-          .catch(() => onVideoInfoFail(generation));
-      };
-    };
-
-    const createCommandDispatcher = ({infoView}) => {
-      const info = createVideoInfoLoader(infoView);
-
-      const ngConfig  = config.namespace('ng');
-      const favConfig = config.namespace('fav');
-      const {ngChecker, favChecker} = initNgChecker({ngConfig, favConfig});
-
-      const toggleFavNg = (command, param) => {
-        let [cmd, namespace, key] = command.split('-');
-        let _config = namespace === 'fav' ? favConfig : ngConfig;
-        _config.refresh();
-        const value = param.value.trim();
-        let ngs = _config.props[key].trim().split(/[\r\n]/);
-        const isContain = ngs.includes(value);
-
-        if (cmd === 'remove' || (cmd === 'toggle' && isContain)) {
-          ngs = ngs.filter((line) => {
-            if (line === value) {
-              window.console.info('%c-%s:%s', 'background: cyan', key, value);
+            notifyBeginDeflistUpdate( /*watchId*/) {
+                this.addClass('is-deflistUpdating');
             }
-            return line !== value;
-          });
-          cmd = 'remove';
-        } else {
-          ngs.push(value);
-          window.console.info('%c+%s:%s', 'background: cyan', key, value);
-          cmd = 'add';
+            notifyEndDeflistUpdate(result) {
+                this.addClass('is-deflistSuccess');
+                window.setTimeout(() => { this.removeClass('is-deflistSuccess'); }, 3000);
+                this._deflistButton.setAttribute('data-result', result.message || '登録しました');
+                this.removeClass('is-deflistUpdating');
+            }
+            notifyFailDeflistUpdate(result) {
+                this.addClass('is-deflistFail');
+                window.setTimeout(() => { this.removeClass('is-deflistFail'); }, 3000);
+                this._deflistButton.setAttribute('data-result', result.message || '登録失敗');
+                this.removeClass('is-deflistUpdating');
+            }
         }
-
-        ngs = _.uniq(ngs);
-
-        _config.props[key] = ngs.join('\n').trim();
-
-        const className = namespace === 'fav' ? 'is-fav-favorited' : 'is-ng-rejected';
-        Array.prototype.forEach.call(
-          document.querySelectorAll(`[data-watch-id="${CSS.escape(String(param.watchId))}"]`),
-          item => { item.classList.toggle(className, cmd === 'add'); });
-      };
-
-      return (command, param, src) => {
-        switch(command) {
-          case 'info':
-            return info(param);
-          case 'load':
-            return QueueLoader.load(param);
-          case 'fav-status':
-            return QueueLoader.load(param).then((result) => {
-              if (!result || result.status === 'fail' || result.code === 'DELETED') {
-                return Promise.reject({status: 'unknown', result});
-              }
-              if (ngChecker.isMatch(result)) {
-                return {status: 'ng', result};
-              }
-              if (favChecker.isMatch(result)) {
-                return {status: 'favorite', result};
-              }
-              return {status: 'default', result};
+        class VideoInfo {
+            static createByThumbInfo(thumbInfo) {
+                const candidates = PocketThumbnail.legacyUrls(thumbInfo.thumbnail, util.hasLargeThumbnail(thumbInfo.videoId));
+                const thumbnail = candidates[0] || thumbInfo.thumbnail || '';
+                const owner = thumbInfo.owner || {};
+                const isChannel = thumbInfo.isChannel;
+                const rawData = {
+                    status: thumbInfo.status,
+                    videoId: thumbInfo.id,
+                    watchId: thumbInfo.v,
+                    videoTitle: thumbInfo.title,
+                    videoThumbnail: thumbnail,
+                    uploadDate: thumbInfo.postedAt,
+                    duration: textUtil.secToTime(thumbInfo.duration),
+                    viewCounter: thumbInfo.viewCount,
+                    mylistCounter: thumbInfo.mylistCount,
+                    commentCounter: thumbInfo.commentCount,
+                    description: thumbInfo.description,
+                    lastResBody: thumbInfo.lastResBody,
+                    isChannel,
+                    ownerId: owner.id,
+                    ownerName: owner.name,
+                    ownerIcon: owner.icon,
+                    tags: thumbInfo.tagList.map((tag) => { return { text: tag.text, isLocked: tag.lock }; })
+                };
+                return new VideoInfo(rawData);
+            }
+            constructor(rawData) {
+                this._rawData = rawData;
+            }
+            get status() { return this._rawData.status; }
+            get videoId() { return this._rawData.videoId; }
+            get watchId() { return this._rawData.watchId; }
+            get originalVideoId() {
+                return (!this.isChannel && this.videoId !== this.watchId) ? this.videoId : '';
+            }
+            get videoTitle() { return this._rawData.videoTitle; }
+            get videoThumbnail() { return this._rawData.videoThumbnail; }
+            get description() { return this._rawData.description; }
+            get duration() { return this._rawData.duration; }
+            get owner() {
+                return {
+                    type: this.isChannel ? 'channel' : 'user',
+                    id: this.ownerId,
+                    linkId: this.ownerId ? (this.isChannel ? `ch${this.ownerId}` : `user/${this.ownerId}`) : 'xx',
+                    name: this.ownerName,
+                    icon: this.ownerIcon
+                };
+            }
+            get ownerPageLink() {
+                const ownerId = this.ownerId;
+                if (!ownerId) {
+                    return '#';
+                }
+                if (this.isChannel) {
+                    return `${protocol}//ch.nicovideo.jp/ch${ownerId}`;
+                }
+                else {
+                    return `${protocol}//www.nicovideo.jp/user/${ownerId}`;
+                }
+            }
+            get ownerIcon() { return this._rawData.ownerIcon; }
+            get ownerName() { return this._rawData.ownerName; }
+            get localeOwnerName() {
+                if (this.isChannel) {
+                    return this.ownerName;
+                }
+                else {
+                    // TODO: 言語依存
+                    if (!this.ownerId) {
+                        return this.ownerName || '(投稿者情報なし)';
+                    }
+                    return this.ownerName + ' さん';
+                }
+            }
+            get ownerId() { return this._rawData.ownerId; }
+            get isChannel() { return this._rawData.isChannel; }
+            get uploadDate() { return new Date(this._rawData.uploadDate); }
+            get viewCounter() { return this._rawData.viewCounter; }
+            get mylistCounter() { return this._rawData.mylistCounter; }
+            get commentCounter() { return this._rawData.commentCounter; }
+            get lastResBody() { return this._rawData.lastResBody; }
+            get tags() { return this._rawData.tags; }
+        }
+        const deflistAdd = (watchId) => {
+            const enableAutoComment = config.props.mylist.enableAutoComment;
+            if (location.host === 'www.nicovideo.jp') {
+                return (() => {
+                    if (!enableAutoComment) {
+                        return Promise.resolve({});
+                    }
+                    return ThumbInfoLoader.load(watchId);
+                })().then((info) => {
+                    const originalVideoId = info.originalVideoId ?
+                        `元動画: ${info.originalVideoId}` : '';
+                    const description = enableAutoComment ?
+                        `投稿者: ${info.owner.name} ${info.owner.linkId} ${originalVideoId}` : '';
+                    return MylistApiLoader.addDeflistItem(watchId, description);
+                });
+            }
+            let zenza;
+            // The authenticated Zenza bridge uses the current watch-later API.
+            // Its add/remove requests do not use the retired mylist-page CSRF token.
+            return ZenzaDetector.detect().then((z) => {
+                zenza = z;
+            }).then(() => {
+                if (!enableAutoComment) {
+                    return {};
+                }
+                return ThumbInfoLoader.load(watchId);
+            }).then((info) => {
+                if (!enableAutoComment) {
+                    return zenza.external.deflistAdd({ watchId });
+                }
+                const originalVideoId = info.originalVideoId ?
+                    `元動画: ${info.originalVideoId}` : '';
+                const description = enableAutoComment ?
+                    `投稿者: ${info.owner.name} ${info.owner.linkId} ${originalVideoId}` : '';
+                return zenza.external.deflistAdd({ watchId, description });
             });
-          case 'mylist-window':
-            window.open(
-             protocol + '//www.nicovideo.jp/mylist_add/video/' + param,
-             'nicomylistadd',
-             'width=500, height=400, menubar=no, scrollbars=no');
-            break;
-          case 'twitter-hash-open':
-            window.open('https://twitter.com/hashtag/' + param + '?src=hash');
-            break;
-          case 'open-mylist-open':
-            window.open(protocol + '//www.nicovideo.jp/openlist/' + param);
-            break;
-          case 'mylist-comment-open':
-            window.open(protocol + '//www.nicovideo.jp/mylistcomment/video/' + param);
-            break;
-           case 'zenza-open-now':
-            if (window.ZenzaWatch.config &&
-              window.ZenzaWatch.config.getValue('enableSingleton')) {
-              window.ZenzaWatch.external.sendOrExecCommand('openNow', param);
-            } else {
-              window.ZenzaWatch.external.execCommand('openNow', param);
+        };
+        const deflistRemove = (watchId) => {
+            if (location.host === 'www.nicovideo.jp') {
+                return MylistApiLoader.removeDeflistItem(watchId);
             }
-            break;
-          case 'zenza-open':
-            if (window.ZenzaWatch.config.getValue('enableSingleton')) {
-              window.ZenzaWatch.external.sendOrOpen(param);
-            } else {
-              window.ZenzaWatch.external.open(param);
-            }
-            break;
-          case 'playlist-inert':
-            window.ZenzaWatch.external.playlist.insert(param);
-            break;
-          case 'playlist-queue':
-            window.ZenzaWatch.external.playlist.add(param);
-            break;
-          case 'deflist-add':
-            src.notifyBeginDeflistUpdate('is-deflistUpdating');
-
-            return deflistAdd(param)
-              .then(util.getSleepPromise(1000, 'deflist-add'))
-              .then((result) => {
-                src.notifyEndDeflistUpdate(result);
-              }, (err) => {
-                console.error('deflist-add-result', err);
-                src.notifyFailDeflistUpdate(err);
-              });
-          case 'deflist-remove':
-            src.notifyBeginDeflistUpdate('is-deflistUpdating');
-
-            return deflistRemove(param)
-              .then(util.getSleepPromise(1000, 'deflist-remove'))
-              .then(() => {
-                src.notifyEndDeflistUpdate({message: '削除しました'});
-              }, (err) => {
-                console.error('deflist-remove-result', err);
-                src.notifyFailDeflistUpdate(err);
-              });
-          case 'add-ng-word':  case 'add-ng-tag':  case 'add-ng-owner':
-          case 'add-fav-word': case 'add-fav-tag': case 'add-fav-owner':
-          case 'remove-ng-word':  case 'remove-ng-tag':  case 'remove-ng-owner':
-          case 'remove-fav-word': case 'remove-fav-tag': case 'remove-fav-owner':
-          case 'toggle-ng-word':  case 'toggle-ng-tag':  case 'toggle-ng-owner':
-          case 'toggle-fav-word': case 'toggle-fav-tag': case 'toggle-fav-owner':
-            toggleFavNg(command, param);
-            break;
-        }
-      };
-    };
-
-    const initExternal = (dispatcher, hoverMenu, infoView, ngLifecycle) => {
-      MylistPocket.external = {
-        info: watchId => { return dispatcher('info', watchId); },
-        load: watchId => { return dispatcher('load', watchId, {expireTime: 60 * 60 * 1000}); },
-        getFavStatus: (watchId) => { return dispatcher('fav-status', watchId); },
-        observe: (params /*{query, container, closest}*/) => { ngLifecycle.observe(params); },
-        hide: () => {
-          hoverMenu.hide();
-          infoView.hide();
-        }
-      };
-
-      MylistPocket.isReady = true;
-
-      const ev = new CustomEvent('MylistPocketInitialized', { detail: { MylistPocket } });
-      document.body.dispatchEvent(ev);
-      // 過去の互換用
-      if (window.jQuery) {
-        window.jQuery('body').trigger('MylistPocketReady', MylistPocket);
-      }
-    };
-
-
-    /*
-     * Task 092: 同時に読み込む数を本当に MAX_LOAD（6）件以下にする。
-     * 以前は6個の Promise の配列を Promise.race で待っていたため、完了時間がばらつくと、
-     * 「どれか1つが終わった」ことで待っていた多くの要求が同時に動き始め、6件を超えていた
-     * （再現試験で最大13〜16件）。今は、動いている数を数えて、空いた分だけ待ち行列の先頭から始める（先に来た順）。
-     * 1件の成功後の50ms・失敗後の1000msの待ちは、以前と同じくその枠の中で待つ。
-     * 1件が失敗・例外になっても枠は必ず戻し、残りの要求は止めない。
-     */
-    const QueueLoader = (() => {
-      const MAX_LOAD = 6;
-      const waiting = [];
-      let active = 0;
-
-      const startNext = () => {
-        while (active < MAX_LOAD && waiting.length > 0) {
-          const {run, resolve, reject} = waiting.shift();
-          active++;
-          let promise;
-          try {
-            promise = Promise.resolve(run());
-          } catch (e) {
-            promise = Promise.reject(e);
-          }
-          promise
-            .then(resolve, reject)
-            .then(() => {
-              active--;
-              startNext();
+            let zenza;
+            // The authenticated Zenza bridge uses the current watch-later API.
+            // Its add/remove requests do not use the retired mylist-page CSRF token.
+            return ZenzaDetector.detect().then((z) => {
+                zenza = z;
+            }).then(() => {
+                return zenza.external.deflistRemove({ watchId });
             });
-        }
-      };
-
-      const load = function(watchId, item, isCancelled) {
-        // Optional per-NG-session cancellation. Shared hover/favourite calls
-        // without this argument keep their existing queue behavior.
-        const cancelled = () => typeof isCancelled === 'function' && isCancelled();
-        const onLoad = info => {
-          if (cancelled()) { return {status: 'cancelled'}; }
-          if (item) {
-            watchId = info.watchId;
-            item.setAttribute('data-watch-id', watchId);
-            item.setAttribute('data-thumb-info', JSON.stringify(info));
-          }
-          const sleepTime = info.fromCache ? 0 : 50;
-          return (util.getSleepPromise(sleepTime,  'success-' + watchId))(info);
         };
-        const onFail = error => cancelled() ?
-          {status: 'cancelled'} :
-          util.getSleepPromise(1000, 'fail-' + watchId)(error);
-
-        return new Promise((resolve, reject) => {
-          waiting.push({
-            run: () => {
-              if (cancelled()) { return {status: 'cancelled'}; }
-              if (item) { item.classList.add('is-ng-current'); }
-              return ThumbInfoLoader.load(watchId).then(onLoad, onFail);
-            },
-            resolve,
-            reject
-          });
-          startNext();
-        });
-      };
-
-      return {
-        load,
-        MAX_LOAD,
-        get activeCount() { return active; },
-        get waitingCount() { return waiting.length; }
-      };
-    })();
-
-    const waitForDom = async (query, timeout = 30000) => {
-      const deadline = Date.now() + timeout;
-      while (Date.now() < deadline) {
-        const dom = document.querySelector(query);
-        if (dom) { return dom; }
-        await new Promise(resolve => setTimeout(resolve, 1000));
-      }
-      throw new Error('timeout');
-    };
-
-    const getNgEnv = async () => {
-      if (location.host === 'www.nicovideo.jp' &&
-         (location.pathname.startsWith('/tag') ||
-          location.pathname.startsWith('/search')) &&
-         (await window.cookieStore?.get('new_search').catch(() => null))?.value === "false"
-      ) {
-        return {
-          query: '.item[data-video-id]:not(.is-ng-wait)',
-          container: Array.from(document.querySelectorAll('.contentBody .videoListInner')),
-          subtree: false
-        };
-      }
-      if (location.host === 'www.nicovideo.jp' &&
-         (location.pathname.startsWith('/tag') ||
-          location.pathname.startsWith('/search') ||
-          location.pathname.startsWith('/ranking'))
-      ) {
-        await waitForDom('[data-anchor-page="tag"],[data-anchor-page="search"],[data-anchor-page^="ranking_"]');
-        return {
-          query: '[href*="watch/"]:is([data-anchor-page="tag"],[data-anchor-page="search"],[data-anchor-page^="ranking_"]):not(.is-ng-wait)',
-          container: document.querySelector('[aria-label="nicovideo-content"]'),
-          subtree: true
-        };
-      }
-      if (location.host === 'www.nicovideo.jp' &&
-          document.querySelector('#MyPageNicorepoApp, #UserPageNicorepoApp')) {
-        return {
-          query: '.NicorepoTimelineItem:not(.is-ng-wait)',
-          container: document.querySelector('#MyPageNicorepoApp, #UserPageNicorepoApp'),
-        };
-      }
-
-      if (location.host === 'ch.nicovideo.jp' &&
-          location.pathname.startsWith('/search')) {
-        return {
-          query: '.item:not(.is-ng-wait)',
-          container: document.querySelector('.site_body')
-        };
-      }
-
-      if (location.host === 'search.nicovideo.jp') {
-        return {
-          query: '.video:not(.is-ng-wait)',
-          container: document.querySelector('#row-results')
-        };
-      }
-
-
-      return {query: null, container: null};
-    };
-
-    const initRankingNgStyle = ngConfig => {
-      // One stylesheet follows live configuration, including OFF-at-startup and
-      // ranking cards inserted by later SPA navigation.
-      const style = document.createElement('style');
-      document.head.appendChild(style);
-      const update = () => {
-        const tags = ngConfig.props.enable ? String(ngConfig.props.tag || '') : '';
-        style.textContent = [...new Set(tags.split(/[\r\n]/).map(tag => tag.trim()).filter(Boolean))]
-          .map(hideTagCss).join('\n');
-      };
-      ngConfig.onkey('enable', update);
-      ngConfig.onkey('tag', update);
-      update();
-    };
-
-    const initNgConfig = onEnable => {
-      const ngConfig = config.namespace('ng');
-      const favConfig = config.namespace('fav');
-      // Keep the subscription alive even when NG is OFF at startup.
-      const updateEnable = v => {
-        const enabled = !!v;
-        document.body.classList.toggle('is-ng-disable', !enabled);
-        if (typeof onEnable === 'function') { onEnable(enabled); }
-      };
-      ngConfig.onkey('enable', updateEnable);
-      updateEnable(ngConfig.props.enable);
-      return {ngConfig, favConfig};
-    };
-
-    const initNgChecker = ({ngConfig, favConfig}) => {
-      const ngChecker = new NgChecker({
-        word:  ngConfig.props.word,
-        tag:   ngConfig.props.tag,
-        owner: ngConfig.props.owner
-      });
-
-      ngConfig.on('update', bounce.time(({key, value}) => {
-        ngChecker.init({
-          word:  ngConfig.props.word,
-          tag:   ngConfig.props.tag,
-          owner: ngConfig.props.owner
-        });
-      }, 100));
-
-
-      const favChecker = new MatchChecker({
-        word:  favConfig.props.word,
-        tag:   favConfig.props.tag,
-        owner: favConfig.props.owner
-      });
-
-      favConfig.on('update', bounce.time(({key, value}) => {
-        favChecker.init({
-          word:  favConfig.props.word,
-          tag:   favConfig.props.tag,
-          owner: favConfig.props.owner
-        });
-      }, 100));
-
-       return {ngChecker, favChecker};
-    };
-
-    const initIntersectionObserver = onInview => {
-
-      const onItemInview = item => {
-        let watchId = item.dataset.id ||
-          item.dataset.videoId ||
-          item.dataset.watchId ||
-          item.dataset.decorationVideoId;
-        const ignore = () => item.classList.add('is-ng-ignore');
-        if (!watchId) {
-          const a = item instanceof HTMLAnchorElement ? item : item.querySelector('a[href*=\'watch/\'],a[href*="shorts/"]');
-          let m;
-          if (a != null &&
-              a.hostname === 'www.nicovideo.jp' &&
-              (m = /^\/(watch|shorts)\/([a-z0-9]+)/.exec(a.pathname)) !== null) {
-            watchId = m[2];
-          }
-        }
-
-        if (!watchId) {
-          item.classList.add('no-watch-id');
-          return ignore();
-        }
-
-        item.classList.add('is-ng-queue');
-        onInview(item, watchId);
-      };
-
-      const intersectionObserver = new window.IntersectionObserver(entries => {
-        entries.filter(entry => entry.isIntersecting).forEach(entry => {
-          const item = entry.target;
-          intersectionObserver.unobserve(item);
-          onItemInview(item);
-        });
-      }, { rootMargin: '400px'});
-
-      return intersectionObserver;
-    };
-
-    const initNgDom = ({intersectionObserver, query, closest, container, subtree}) => {
-      subtree = typeof subtree !== 'boolean' ? false : subtree;
-      if (!container) { return () => {}; }
-      // NG can be enabled repeatedly; do not append another style sheet.
-      if (!initNgDom._styleAdded) {
-        util.addStyle(__ng_css__);
-        initNgDom._styleAdded = true;
-      }
-      const observed = new Set();
-
-      const update = container => {
-        let items = (container || document).querySelectorAll(query);
-        if (!items || items.length < 1) { return; }
-        if (closest) {
-          let tmp = [];
-          [...items].forEach(item => {
-            const c = item.closest(closest);
-            if (c && !tmp.includes(c)) {
-              tmp.push(c);
+        class MatchChecker {
+            constructor({ word = '', tag = '', owner = '' }) {
+                this.init({ word, tag, owner });
             }
-          });
-          items = tmp;
-        }
-        if (!items || items.length < 1) { return; }
-        [...items].forEach(item => {
-          //if (item.offsetLeft < 0) { return; }
-          if (item.classList.contains('is-ng-ignore')) { return; }
-          item.classList.add('is-ng-wait');
-          observed.add(item);
-          intersectionObserver.observe(item);
-        });
-      };
-      update();
-
-      const mutationObserver = new MutationObserver(mutations => {
-        for (const record of mutations) {
-          const container = record.target;
-          // A long-lived page can replace whole result lists without toggling NG.
-          // Release removed cards instead of retaining every past DOM subtree.
-          for (const removed of record.removedNodes || []) {
-            for (const item of observed) {
-              if (removed === item || removed.contains?.(item)) {
-                intersectionObserver.unobserve(item);
-                observed.delete(item);
-                item.classList.remove('is-ng-wait', 'is-ng-queue', 'is-ng-current');
-              }
+            init({ word, tag, owner }) {
+                this._tag = [];
+                tag.split(/[\r\n]+/).forEach((t) => {
+                    if (t) {
+                        this._tag.push(t.trim());
+                    }
+                });
+                this._tag = _.uniq(this._tag);
+                let wordTmp = [];
+                this._word = null;
+                word.split(/[\r\n]+/).forEach((w) => {
+                    if (w) {
+                        wordTmp.push(util.escapeRegs(w.trim()));
+                    }
+                });
+                wordTmp = _.uniq(wordTmp);
+                if (wordTmp.length > 0) {
+                    this._word = new RegExp('(' + wordTmp.join('|') + ')', 'i');
+                }
+                this._userId = [];
+                this._channelId = [];
+                owner.split(/[\r\n]+/).forEach((o) => {
+                    if (typeof o === 'string') {
+                        const id = o.split('#')[0].trim();
+                        if (id.startsWith('ch')) {
+                            this._channelId.push(parseInt(id.substring(2)));
+                        }
+                        else {
+                            this._userId.push(parseInt(id));
+                        }
+                    }
+                });
+                this._userId = _.uniq(this._userId);
+                this._channelId = _.uniq(this._channelId);
             }
-          }
-          if (record.addedNodes && record.addedNodes.length) {
-            update(container);
-          }
+            isMatch(data) {
+                if (this._isMatchTag(data.tagList)) {
+                    return true;
+                }
+                if (this._isMatchOwner(data.owner)) {
+                    return true;
+                }
+                if (this._isMatchWord({ title: data.title, description: data.description })) {
+                    return true;
+                }
+            }
+            _isMatchTag(tagList = []) {
+                if (this._tag.length < 1) {
+                    return false;
+                }
+                const tagTmp = [];
+                tagList.forEach(t => { if (t) {
+                    tagTmp.push(util.escapeRegs(t.trim ? t.trim() : t.text.trim()));
+                } });
+                const tagReg = new RegExp(' (' + tagTmp.join('|') + ') ', 'i');
+                const _tag = ' ' + this._tag.join(' ') + ' ';
+                return tagReg.test(_tag);
+            }
+            _isMatchOwner(owner) {
+                const _id = owner.type === 'user' ? this._userId : this._channelId;
+                return _id.includes(parseInt(owner.id, 10));
+            }
+            _isMatchWord({ title, description }) {
+                if (!this._word) {
+                    return false;
+                }
+                return this._word.test(title) || this._word.test(description);
+            }
+            isMatchTag(tag) {
+                return this._isMatchTag([tag]);
+            }
+            isMatchOwner(owner) {
+                return this._isMatchOwner(owner);
+            }
         }
-      });
-
-      const containers = Array.isArray(container) ? container : [container];
-      containers.forEach(container => {
-        container.dataset.isWatching = 1;
-        mutationObserver.observe(
-          container,
-          {childList: true, characterData: false, attributes: false, subtree}
-        );
-      });
-
-      return () => {
-        mutationObserver.disconnect();
-        intersectionObserver.disconnect();
-        containers.forEach(container => {
-          delete container.dataset.isWatching;
-        });
-        // A later ON cycle must be allowed to scan these existing DOM nodes.
-        observed.forEach(item => {
-          item.classList.remove('is-ng-wait', 'is-ng-queue', 'is-ng-current');
-        });
-        observed.clear();
-      };
-    };
-
-    const initNg = async (params, isCurrent = () => true, ngContext) => {
-      if (!window.IntersectionObserver || !isCurrent()) { return; }
-
-      let {query, container, closest, subtree, callback} = params ? params : await getNgEnv();
-
-      // Discovery may await page DOM while NG is toggled OFF.
-      if (!isCurrent() || !query || !container ||
-          (Array.isArray(container) && !container.length)) { return; }
-
-      const {ngConfig, favConfig} = ngContext || initNgConfig();
-      if (!ngConfig || !ngConfig.props.enable || !isCurrent()) { return; }
-
-      const {ngChecker, favChecker} = ngContext?.checkers ||
-        initNgChecker({ngConfig, favConfig});
-
-      // Each card owns only its newest NG request within this observer session.
-      const cardRequests = new WeakMap();
-      const failedCodeClasses = new WeakMap();
-      const onItemInview = (item, watchId) => {
-        if (!isCurrent() || !ngConfig.props.enable) { return; }
-        const requestId = (cardRequests.get(item) || 0) + 1;
-        cardRequests.set(item, requestId);
-        const owned = () => cardRequests.get(item) === requestId;
-        const cancelled = () => !owned() || !isCurrent() || !ngConfig.props.enable;
-        const clearFailure = () => {
-          item.classList.remove('is-ng-failed');
-          const code = failedCodeClasses.get(item);
-          if (code) { item.classList.remove(code); }
-          failedCodeClasses.delete(item);
+        class NgChecker extends MatchChecker {
+            isNg(data) {
+                return super.isMatch(data);
+            }
+        }
+        const initDom = () => {
+            util.addStyle(__css__);
+            const f = document.createElement('div');
+            f.id = 'mylistPocketDomContainer';
+            f.innerHTML = __tpl__;
+            document.body.appendChild(f);
         };
-
-        const loadLazy = () => {
-          const lazyImage = item.querySelector('.jsLazyImage');
-          if (lazyImage) {
-            const origImage = lazyImage.getAttribute('data-original');
-            if (origImage) {
-              lazyImage.src = origImage;
-              lazyImage.classList.remove('jsLazyImage');
-            }
-          }
+        const initZenzaBridge = () => {
+            ZenzaDetector.initialize();
         };
-
-        QueueLoader.load(watchId, item, cancelled).then(
-          info => {
-            // An older result must not clear the newer request's loading state.
-            if (!owned()) { return; }
-            item.classList.remove('is-ng-current');
-            if (!isCurrent() || !ngConfig.props.enable ||
-                info?.status === 'cancelled') {
-              loadLazy();
-              return;
+        const createVideoInfoView = () => {
+            const host = document.getElementById('mylistPocket-popup');
+            const tpl = document.getElementById('mylistPocket-popup-template');
+            const vv = new VideoInfoView({ host, tpl });
+            return vv;
+        };
+        const createVideoInfoLoader = (vv) => {
+            let requestGeneration = 0;
+            const onVideoInfoLoad = (thumbInfo, requestedWatchId, generation) => {
+                if (generation !== requestGeneration) {
+                    return;
+                }
+                const vi = VideoInfo.createByThumbInfo(thumbInfo);
+                vv.bind(vi);
+                const image = vv._slot && vv._slot['video-thumbnail'];
+                if (!image) {
+                    return;
+                }
+                const hasLarge = util.hasLargeThumbnail(thumbInfo.videoId || thumbInfo.id || requestedWatchId);
+                const legacy = PocketThumbnail.legacyUrls(thumbInfo.thumbnail, hasLarge);
+                const isCurrent = () => generation === requestGeneration &&
+                    vv._videoInfo === vi && image.isConnected &&
+                    (!vv._hostDom || vv._hostDom.classList.contains('show'));
+                // The old thumbnail remains visible immediately. High-quality metadata
+                // is requested only for an explicitly opened popup, not for all cards.
+                PocketThumbnail.install(image, legacy, isCurrent);
+                PocketThumbnail.getPresentation(vi.watchId || requestedWatchId, (url, options) => netUtil.fetch(url, options), location.hostname).then((metadata) => {
+                    if (!isCurrent()) {
+                        return;
+                    }
+                    if (metadata.urls.length) {
+                        PocketThumbnail.install(image, [...metadata.urls, ...legacy], isCurrent);
+                    }
+                    // getthumbinfo removes both <br> and anchor boundaries. Render the
+                    // original watch description via the existing sanitizer/linkifier.
+                    if (metadata.description !== null) {
+                        vv.updateDescription(vi, metadata.description);
+                    }
+                }).catch(() => { });
+            };
+            const onVideoInfoFail = (generation) => {
+                if (generation !== requestGeneration) {
+                    return;
+                }
+                vv.bind({ status: 'fail', description: '通信失敗' });
+            };
+            return (watchId) => {
+                const generation = ++requestGeneration;
+                vv.reset();
+                vv.show();
+                return ThumbInfoLoader.load(watchId, { expireTime: 60 * 60 * 1000 })
+                    .then((thumbInfo) => onVideoInfoLoad(thumbInfo, watchId, generation))
+                    // A synchronous display failure in the resolved handler must also
+                    // dismiss the loading state, not leave the information popup spinning.
+                    .catch(() => onVideoInfoFail(generation));
+            };
+        };
+        const createCommandDispatcher = ({ infoView }) => {
+            const info = createVideoInfoLoader(infoView);
+            const ngConfig = config.namespace('ng');
+            const favConfig = config.namespace('fav');
+            const { ngChecker, favChecker } = initNgChecker({ ngConfig, favConfig });
+            const toggleFavNg = (command, param) => {
+                let [cmd, namespace, key] = command.split('-');
+                let _config = namespace === 'fav' ? favConfig : ngConfig;
+                _config.refresh();
+                const value = param.value.trim();
+                let ngs = _config.props[key].trim().split(/[\r\n]/);
+                const isContain = ngs.includes(value);
+                if (cmd === 'remove' || (cmd === 'toggle' && isContain)) {
+                    ngs = ngs.filter((line) => {
+                        if (line === value) {
+                            window.console.info('%c-%s:%s', 'background: cyan', key, value);
+                        }
+                        return line !== value;
+                    });
+                    cmd = 'remove';
+                }
+                else {
+                    ngs.push(value);
+                    window.console.info('%c+%s:%s', 'background: cyan', key, value);
+                    cmd = 'add';
+                }
+                ngs = _.uniq(ngs);
+                _config.props[key] = ngs.join('\n').trim();
+                const className = namespace === 'fav' ? 'is-fav-favorited' : 'is-ng-rejected';
+                Array.prototype.forEach.call(document.querySelectorAll(`[data-watch-id="${CSS.escape(String(param.watchId))}"]`), item => { item.classList.toggle(className, cmd === 'add'); });
+            };
+            return (command, param, src) => {
+                switch (command) {
+                    case 'info':
+                        return info(param);
+                    case 'load':
+                        return QueueLoader.load(param);
+                    case 'fav-status':
+                        return QueueLoader.load(param).then((result) => {
+                            if (!result || result.status === 'fail' || result.code === 'DELETED') {
+                                return Promise.reject({ status: 'unknown', result });
+                            }
+                            if (ngChecker.isMatch(result)) {
+                                return { status: 'ng', result };
+                            }
+                            if (favChecker.isMatch(result)) {
+                                return { status: 'favorite', result };
+                            }
+                            return { status: 'default', result };
+                        });
+                    case 'mylist-window':
+                        window.open(protocol + '//www.nicovideo.jp/mylist_add/video/' + param, 'nicomylistadd', 'width=500, height=400, menubar=no, scrollbars=no');
+                        break;
+                    case 'twitter-hash-open':
+                        window.open('https://twitter.com/hashtag/' + param + '?src=hash');
+                        break;
+                    case 'open-mylist-open':
+                        window.open(protocol + '//www.nicovideo.jp/openlist/' + param);
+                        break;
+                    case 'mylist-comment-open':
+                        window.open(protocol + '//www.nicovideo.jp/mylistcomment/video/' + param);
+                        break;
+                    case 'zenza-open-now':
+                        if (window.ZenzaWatch.config &&
+                            window.ZenzaWatch.config.getValue('enableSingleton')) {
+                            window.ZenzaWatch.external.sendOrExecCommand('openNow', param);
+                        }
+                        else {
+                            window.ZenzaWatch.external.execCommand('openNow', param);
+                        }
+                        break;
+                    case 'zenza-open':
+                        if (window.ZenzaWatch.config.getValue('enableSingleton')) {
+                            window.ZenzaWatch.external.sendOrOpen(param);
+                        }
+                        else {
+                            window.ZenzaWatch.external.open(param);
+                        }
+                        break;
+                    case 'playlist-inert':
+                        window.ZenzaWatch.external.playlist.insert(param);
+                        break;
+                    case 'playlist-queue':
+                        window.ZenzaWatch.external.playlist.add(param);
+                        break;
+                    case 'deflist-add':
+                        src.notifyBeginDeflistUpdate('is-deflistUpdating');
+                        return deflistAdd(param)
+                            .then(util.getSleepPromise(1000, 'deflist-add'))
+                            .then((result) => {
+                            src.notifyEndDeflistUpdate(result);
+                        }, (err) => {
+                            console.error('deflist-add-result', err);
+                            src.notifyFailDeflistUpdate(err);
+                        });
+                    case 'deflist-remove':
+                        src.notifyBeginDeflistUpdate('is-deflistUpdating');
+                        return deflistRemove(param)
+                            .then(util.getSleepPromise(1000, 'deflist-remove'))
+                            .then(() => {
+                            src.notifyEndDeflistUpdate({ message: '削除しました' });
+                        }, (err) => {
+                            console.error('deflist-remove-result', err);
+                            src.notifyFailDeflistUpdate(err);
+                        });
+                    case 'add-ng-word':
+                    case 'add-ng-tag':
+                    case 'add-ng-owner':
+                    case 'add-fav-word':
+                    case 'add-fav-tag':
+                    case 'add-fav-owner':
+                    case 'remove-ng-word':
+                    case 'remove-ng-tag':
+                    case 'remove-ng-owner':
+                    case 'remove-fav-word':
+                    case 'remove-fav-tag':
+                    case 'remove-fav-owner':
+                    case 'toggle-ng-word':
+                    case 'toggle-ng-tag':
+                    case 'toggle-ng-owner':
+                    case 'toggle-fav-word':
+                    case 'toggle-fav-tag':
+                    case 'toggle-fav-owner':
+                        toggleFavNg(command, param);
+                        break;
+                }
+            };
+        };
+        const initExternal = (dispatcher, hoverMenu, infoView, ngLifecycle) => {
+            MylistPocket.external = {
+                info: (watchId) => { return dispatcher('info', watchId); },
+                load: (watchId) => { return dispatcher('load', watchId, { expireTime: 60 * 60 * 1000 }); },
+                getFavStatus: (watchId) => { return dispatcher('fav-status', watchId); },
+                observe: (params /*{query, container, closest}*/) => { ngLifecycle.observe(params); },
+                hide: () => {
+                    hoverMenu.hide();
+                    infoView.hide();
+                }
+            };
+            MylistPocket.isReady = true;
+            const ev = new CustomEvent('MylistPocketInitialized', { detail: { MylistPocket } });
+            document.body.dispatchEvent(ev);
+            // 過去の互換用
+            if (window.jQuery) {
+                window.jQuery('body').trigger('MylistPocketReady', MylistPocket);
             }
-            const malformed = !info || typeof info !== 'object' ||
-              Object.prototype.toString.call(info) === '[object Error]' ||
-              !info.owner || typeof info.owner !== 'object';
-            if (malformed || info.status === 'fail' || info.code === 'DELETED') {
-              const code = typeof info?.code === 'string' &&
-                /^[a-z0-9_-]{1,48}$/i.test(info.code) ? info.code : 'is-no-data';
-              clearFailure();
-              // Do not show both a previous NG verdict and a new failure.
-              item.classList.remove('is-ng-rejected', 'is-ng-resolved', 'is-fav-favorited');
-              if (!malformed && info.code !== 'COMMUNITY') {
-                console.warn('NG thumbnail unavailable', watchId, code);
-              }
-              item.classList.add('is-ng-failed', code);
-              failedCodeClasses.set(item, code);
-            } else {
-              clearFailure();
-              if (callback) {
-                return callback(item,
-                  {watchId, info, isNg: ngChecker.isNg(info), isFav: favChecker.isMatch(info)});
-              }
-              // Re-enabling NG may classify a previously processed card again.
-              // Never leave conflicting old and new result classes attached.
-              const rejected = !!ngChecker.isNg(info);
-              item.classList.toggle('is-ng-rejected', rejected);
-              item.classList.toggle('is-ng-resolved', !rejected);
-              item.classList.toggle('is-fav-favorited', !!favChecker.isMatch(info));
-
-              for (let img of item.querySelectorAll('img.videoThumbnail.preview')) {
-                // Reuse known candidates with the shared source policy; do not
-                // fetch watch pages merely because an item entered the list.
-                PocketThumbnail.install(img, PocketThumbnail.metadataUrls(info.thumbnail,
-                  PocketThumbnail.legacyUrls(info.thumbnail,
-                    util.hasLargeThumbnail(info.id || info.watchId || watchId))), isCurrent);
-              }
-
-              let label = item.querySelector('.label');
-              item.dataset.title = info.title;
-              // チャンネル動画のリンクを watch/so〜 に置き換える
-              if (!(info.id || '').startsWith('so')) { return; }
-              if (label &&
-                  item.classList.contains('videoLink')
-              ) {
-                label.textContent = info.id;
-                item.dataset.param = item.dataset.videoId = info.id;
-                item.href = `https://www.nicovideo.jp/watch/${info.id}`;
-              }
-              for (let a of item.querySelectorAll(`a[href*="watch/${watchId}"]`)) {
-                let href = a.getAttribute('href');
-                href = href.replace(/watch\/([0-9]+)/, `watch/${info.id}`);
-                a.setAttribute('href', href.replace(/^http:/, 'https:'));
-              }
-              for (let a of item.querySelectorAll(`a[href*="shorts/${watchId}"]`)) {
-                let href = a.getAttribute('href');
-                href = href.replace(/shorts\/([0-9]+)/, `shorts/${info.id}`);
-                a.setAttribute('href', href.replace(/^http:/, 'https:'));
-              }
+        };
+        /*
+         * Task 092: 同時に読み込む数を本当に MAX_LOAD（6）件以下にする。
+         * 以前は6個の Promise の配列を Promise.race で待っていたため、完了時間がばらつくと、
+         * 「どれか1つが終わった」ことで待っていた多くの要求が同時に動き始め、6件を超えていた
+         * （再現試験で最大13〜16件）。今は、動いている数を数えて、空いた分だけ待ち行列の先頭から始める（先に来た順）。
+         * 1件の成功後の50ms・失敗後の1000msの待ちは、以前と同じくその枠の中で待つ。
+         * 1件が失敗・例外になっても枠は必ず戻し、残りの要求は止めない。
+         */
+        const QueueLoader = (() => {
+            const MAX_LOAD = 6;
+            const waiting = [];
+            let active = 0;
+            const startNext = () => {
+                while (active < MAX_LOAD && waiting.length > 0) {
+                    const { run, resolve, reject } = waiting.shift();
+                    active++;
+                    let promise;
+                    try {
+                        promise = Promise.resolve(run());
+                    }
+                    catch (e) {
+                        promise = Promise.reject(e);
+                    }
+                    promise
+                        .then(resolve, reject)
+                        .then(() => {
+                        active--;
+                        startNext();
+                    });
+                }
+            };
+            const load = function (watchId, item, isCancelled) {
+                // Optional per-NG-session cancellation. Shared hover/favourite calls
+                // without this argument keep their existing queue behavior.
+                const cancelled = () => typeof isCancelled === 'function' && isCancelled();
+                const onLoad = (info) => {
+                    if (cancelled()) {
+                        return { status: 'cancelled' };
+                    }
+                    if (item) {
+                        watchId = info.watchId;
+                        item.setAttribute('data-watch-id', watchId);
+                        item.setAttribute('data-thumb-info', JSON.stringify(info));
+                    }
+                    const sleepTime = info.fromCache ? 0 : 50;
+                    return (util.getSleepPromise(sleepTime, 'success-' + watchId))(info);
+                };
+                const onFail = (error) => cancelled() ?
+                    { status: 'cancelled' } :
+                    util.getSleepPromise(1000, 'fail-' + watchId)(error);
+                return new Promise((resolve, reject) => {
+                    waiting.push({
+                        run: () => {
+                            if (cancelled()) {
+                                return { status: 'cancelled' };
+                            }
+                            if (item) {
+                                item.classList.add('is-ng-current');
+                            }
+                            return ThumbInfoLoader.load(watchId).then(onLoad, onFail);
+                        },
+                        resolve,
+                        reject
+                    });
+                    startNext();
+                });
+            };
+            return {
+                load,
+                MAX_LOAD,
+                get activeCount() { return active; },
+                get waitingCount() { return waiting.length; }
+            };
+        })();
+        const waitForDom = async (query, timeout = 30000) => {
+            const deadline = Date.now() + timeout;
+            while (Date.now() < deadline) {
+                const dom = document.querySelector(query);
+                if (dom) {
+                    return dom;
+                }
+                await new Promise(resolve => setTimeout(resolve, 1000));
             }
-
-            loadLazy();
-          }
-        ).catch(() => {
-          if (!owned()) { return; }
-          item.classList.remove('is-ng-current');
-          if (isCurrent() && ngConfig.props.enable) {
-            clearFailure();
-            item.classList.remove('is-ng-rejected', 'is-ng-resolved', 'is-fav-favorited');
-            item.classList.add('is-ng-failed');
-          }
-          loadLazy();
-        });
-      };
-
-      const intersectionObserver = initIntersectionObserver(onItemInview);
-
-      return initNgDom({intersectionObserver, query, container, closest, subtree});
-    };
-
-    const createNgLifecycle = () => {
-      const scopes = [];
-      let generation = 0;
-      let enabled = false;
-      let context;
-
-      const startScope = scope => {
-        if (scope.startedIn === generation) {
-          return scope.pending || Promise.resolve();
-        }
-        scope.startedIn = generation;
-        const session = generation;
-        const isCurrent = () => enabled && generation === session;
-        scope.pending = Promise.resolve()
-          .then(() => initNg(scope.params, isCurrent, context))
-          .then(dispose => {
-            if (!isCurrent()) {
-              if (typeof dispose === 'function') { dispose(); }
-              return;
+            throw new Error('timeout');
+        };
+        const getNgEnv = async () => {
+            if (location.host === 'www.nicovideo.jp' &&
+                (location.pathname.startsWith('/tag') ||
+                    location.pathname.startsWith('/search')) &&
+                (await window.cookieStore?.get('new_search').catch(() => null))?.value === "false") {
+                return {
+                    query: '.item[data-video-id]:not(.is-ng-wait)',
+                    container: Array.from(document.querySelectorAll('.contentBody .videoListInner')),
+                    subtree: false
+                };
             }
-            scope.stop = typeof dispose === 'function' ? dispose : null;
-          })
-          .catch(error => {
-            if (isCurrent()) {
-              window.console.warn('Optional NG observer failed', error);
+            if (location.host === 'www.nicovideo.jp' &&
+                (location.pathname.startsWith('/tag') ||
+                    location.pathname.startsWith('/search') ||
+                    location.pathname.startsWith('/ranking'))) {
+                await waitForDom('[data-anchor-page="tag"],[data-anchor-page="search"],[data-anchor-page^="ranking_"]');
+                return {
+                    query: '[href*="watch/"]:is([data-anchor-page="tag"],[data-anchor-page="search"],[data-anchor-page^="ranking_"]):not(.is-ng-wait)',
+                    container: document.querySelector('[aria-label="nicovideo-content"]'),
+                    subtree: true
+                };
             }
-          });
-        return scope.pending;
-      };
-
-      const updateEnabled = value => {
-        const next = !!value;
-        if (enabled === next) { return; }
-        enabled = next;
-        generation++;
-        for (const scope of scopes) {
-          if (scope.stop) { scope.stop(); scope.stop = null; }
-          scope.startedIn = null;
-        }
-        if (enabled) {
-          for (const scope of scopes) { startScope(scope); }
-        }
-      };
-
-      // Exactly one enable listener, even when initially OFF.
-      context = initNgConfig(updateEnabled);
-      context.checkers = initNgChecker(context);
-
-      return {
-        ngConfig: context.ngConfig,
-        observe(params) {
-          const existing = scopes.find(scope => scope.params === params);
-          if (existing) { return existing.pending || Promise.resolve(); }
-          const scope = {params, stop: null, pending: null, startedIn: null};
-          scopes.push(scope);
-          return enabled ? startScope(scope) : Promise.resolve();
-        }
-      };
+            if (location.host === 'www.nicovideo.jp' &&
+                document.querySelector('#MyPageNicorepoApp, #UserPageNicorepoApp')) {
+                return {
+                    query: '.NicorepoTimelineItem:not(.is-ng-wait)',
+                    container: document.querySelector('#MyPageNicorepoApp, #UserPageNicorepoApp'),
+                };
+            }
+            if (location.host === 'ch.nicovideo.jp' &&
+                location.pathname.startsWith('/search')) {
+                return {
+                    query: '.item:not(.is-ng-wait)',
+                    container: document.querySelector('.site_body')
+                };
+            }
+            if (location.host === 'search.nicovideo.jp') {
+                return {
+                    query: '.video:not(.is-ng-wait)',
+                    container: document.querySelector('#row-results')
+                };
+            }
+            return { query: null, container: null };
+        };
+        const initRankingNgStyle = (ngConfig) => {
+            // One stylesheet follows live configuration, including OFF-at-startup and
+            // ranking cards inserted by later SPA navigation.
+            const style = document.createElement('style');
+            document.head.appendChild(style);
+            const update = () => {
+                const tags = ngConfig.props.enable ? String(ngConfig.props.tag || '') : '';
+                style.textContent = [...new Set(tags.split(/[\r\n]/).map(tag => tag.trim()).filter(Boolean))]
+                    .map(hideTagCss).join('\n');
+            };
+            ngConfig.onkey('enable', update);
+            ngConfig.onkey('tag', update);
+            update();
+        };
+        const initNgConfig = (onEnable) => {
+            const ngConfig = config.namespace('ng');
+            const favConfig = config.namespace('fav');
+            // Keep the subscription alive even when NG is OFF at startup.
+            const updateEnable = (v) => {
+                const enabled = !!v;
+                document.body.classList.toggle('is-ng-disable', !enabled);
+                if (typeof onEnable === 'function') {
+                    onEnable(enabled);
+                }
+            };
+            ngConfig.onkey('enable', updateEnable);
+            updateEnable(ngConfig.props.enable);
+            return { ngConfig, favConfig };
+        };
+        const initNgChecker = ({ ngConfig, favConfig }) => {
+            const ngChecker = new NgChecker({
+                word: ngConfig.props.word,
+                tag: ngConfig.props.tag,
+                owner: ngConfig.props.owner
+            });
+            ngConfig.on('update', bounce.time(({ key, value }) => {
+                ngChecker.init({
+                    word: ngConfig.props.word,
+                    tag: ngConfig.props.tag,
+                    owner: ngConfig.props.owner
+                });
+            }, 100));
+            const favChecker = new MatchChecker({
+                word: favConfig.props.word,
+                tag: favConfig.props.tag,
+                owner: favConfig.props.owner
+            });
+            favConfig.on('update', bounce.time(({ key, value }) => {
+                favChecker.init({
+                    word: favConfig.props.word,
+                    tag: favConfig.props.tag,
+                    owner: favConfig.props.owner
+                });
+            }, 100));
+            return { ngChecker, favChecker };
+        };
+        const initIntersectionObserver = (onInview) => {
+            const onItemInview = (item) => {
+                let watchId = item.dataset.id ||
+                    item.dataset.videoId ||
+                    item.dataset.watchId ||
+                    item.dataset.decorationVideoId;
+                const ignore = () => item.classList.add('is-ng-ignore');
+                if (!watchId) {
+                    const a = item instanceof HTMLAnchorElement ? item : item.querySelector('a[href*=\'watch/\'],a[href*="shorts/"]');
+                    let m;
+                    if (a != null &&
+                        a.hostname === 'www.nicovideo.jp' &&
+                        (m = /^\/(watch|shorts)\/([a-z0-9]+)/.exec(a.pathname)) !== null) {
+                        watchId = m[2];
+                    }
+                }
+                if (!watchId) {
+                    item.classList.add('no-watch-id');
+                    return ignore();
+                }
+                item.classList.add('is-ng-queue');
+                onInview(item, watchId);
+            };
+            const intersectionObserver = new window.IntersectionObserver(entries => {
+                entries.filter(entry => entry.isIntersecting).forEach(entry => {
+                    const item = entry.target;
+                    intersectionObserver.unobserve(item);
+                    onItemInview(item);
+                });
+            }, { rootMargin: '400px' });
+            return intersectionObserver;
+        };
+        const initNgDom = ({ intersectionObserver, query, closest, container, subtree }) => {
+            subtree = typeof subtree !== 'boolean' ? false : subtree;
+            if (!container) {
+                return () => { };
+            }
+            // NG can be enabled repeatedly; do not append another style sheet.
+            if (!initNgDom._styleAdded) {
+                util.addStyle(__ng_css__);
+                initNgDom._styleAdded = true;
+            }
+            const observed = new Set();
+            const update = (container) => {
+                let items = (container || document).querySelectorAll(query);
+                if (!items || items.length < 1) {
+                    return;
+                }
+                if (closest) {
+                    let tmp = [];
+                    [...items].forEach(item => {
+                        const c = item.closest(closest);
+                        if (c && !tmp.includes(c)) {
+                            tmp.push(c);
+                        }
+                    });
+                    items = tmp;
+                }
+                if (!items || items.length < 1) {
+                    return;
+                }
+                [...items].forEach(item => {
+                    //if (item.offsetLeft < 0) { return; }
+                    if (item.classList.contains('is-ng-ignore')) {
+                        return;
+                    }
+                    item.classList.add('is-ng-wait');
+                    observed.add(item);
+                    intersectionObserver.observe(item);
+                });
+            };
+            update();
+            const mutationObserver = new MutationObserver(mutations => {
+                for (const record of mutations) {
+                    const container = record.target;
+                    // A long-lived page can replace whole result lists without toggling NG.
+                    // Release removed cards instead of retaining every past DOM subtree.
+                    for (const removed of record.removedNodes || []) {
+                        for (const item of observed) {
+                            if (removed === item || removed.contains?.(item)) {
+                                intersectionObserver.unobserve(item);
+                                observed.delete(item);
+                                item.classList.remove('is-ng-wait', 'is-ng-queue', 'is-ng-current');
+                            }
+                        }
+                    }
+                    if (record.addedNodes && record.addedNodes.length) {
+                        update(container);
+                    }
+                }
+            });
+            const containers = Array.isArray(container) ? container : [container];
+            containers.forEach(container => {
+                container.dataset.isWatching = 1;
+                mutationObserver.observe(container, { childList: true, characterData: false, attributes: false, subtree });
+            });
+            return () => {
+                mutationObserver.disconnect();
+                intersectionObserver.disconnect();
+                containers.forEach(container => {
+                    delete container.dataset.isWatching;
+                });
+                // A later ON cycle must be allowed to scan these existing DOM nodes.
+                observed.forEach(item => {
+                    item.classList.remove('is-ng-wait', 'is-ng-queue', 'is-ng-current');
+                });
+                observed.clear();
+            };
+        };
+        const initNg = async (params, isCurrent = () => true, ngContext) => {
+            if (!window.IntersectionObserver || !isCurrent()) {
+                return;
+            }
+            let { query, container, closest, subtree, callback } = params ? params : await getNgEnv();
+            // Discovery may await page DOM while NG is toggled OFF.
+            if (!isCurrent() || !query || !container ||
+                (Array.isArray(container) && !container.length)) {
+                return;
+            }
+            const { ngConfig, favConfig } = ngContext || initNgConfig();
+            if (!ngConfig || !ngConfig.props.enable || !isCurrent()) {
+                return;
+            }
+            const { ngChecker, favChecker } = ngContext?.checkers ||
+                initNgChecker({ ngConfig, favConfig });
+            // Each card owns only its newest NG request within this observer session.
+            const cardRequests = new WeakMap();
+            const failedCodeClasses = new WeakMap();
+            const onItemInview = (item, watchId) => {
+                if (!isCurrent() || !ngConfig.props.enable) {
+                    return;
+                }
+                const requestId = (cardRequests.get(item) || 0) + 1;
+                cardRequests.set(item, requestId);
+                const owned = () => cardRequests.get(item) === requestId;
+                const cancelled = () => !owned() || !isCurrent() || !ngConfig.props.enable;
+                const clearFailure = () => {
+                    item.classList.remove('is-ng-failed');
+                    const code = failedCodeClasses.get(item);
+                    if (code) {
+                        item.classList.remove(code);
+                    }
+                    failedCodeClasses.delete(item);
+                };
+                const loadLazy = () => {
+                    const lazyImage = item.querySelector('.jsLazyImage');
+                    if (lazyImage) {
+                        const origImage = lazyImage.getAttribute('data-original');
+                        if (origImage) {
+                            lazyImage.src = origImage;
+                            lazyImage.classList.remove('jsLazyImage');
+                        }
+                    }
+                };
+                QueueLoader.load(watchId, item, cancelled).then(info => {
+                    // An older result must not clear the newer request's loading state.
+                    if (!owned()) {
+                        return;
+                    }
+                    item.classList.remove('is-ng-current');
+                    if (!isCurrent() || !ngConfig.props.enable ||
+                        info?.status === 'cancelled') {
+                        loadLazy();
+                        return;
+                    }
+                    const malformed = !info || typeof info !== 'object' ||
+                        Object.prototype.toString.call(info) === '[object Error]' ||
+                        !info.owner || typeof info.owner !== 'object';
+                    if (malformed || info.status === 'fail' || info.code === 'DELETED') {
+                        const code = typeof info?.code === 'string' &&
+                            /^[a-z0-9_-]{1,48}$/i.test(info.code) ? info.code : 'is-no-data';
+                        clearFailure();
+                        // Do not show both a previous NG verdict and a new failure.
+                        item.classList.remove('is-ng-rejected', 'is-ng-resolved', 'is-fav-favorited');
+                        if (!malformed && info.code !== 'COMMUNITY') {
+                            console.warn('NG thumbnail unavailable', watchId, code);
+                        }
+                        item.classList.add('is-ng-failed', code);
+                        failedCodeClasses.set(item, code);
+                    }
+                    else {
+                        clearFailure();
+                        if (callback) {
+                            return callback(item, { watchId, info, isNg: ngChecker.isNg(info), isFav: favChecker.isMatch(info) });
+                        }
+                        // Re-enabling NG may classify a previously processed card again.
+                        // Never leave conflicting old and new result classes attached.
+                        const rejected = !!ngChecker.isNg(info);
+                        item.classList.toggle('is-ng-rejected', rejected);
+                        item.classList.toggle('is-ng-resolved', !rejected);
+                        item.classList.toggle('is-fav-favorited', !!favChecker.isMatch(info));
+                        for (let img of item.querySelectorAll('img.videoThumbnail.preview')) {
+                            // Reuse known candidates with the shared source policy; do not
+                            // fetch watch pages merely because an item entered the list.
+                            PocketThumbnail.install(img, PocketThumbnail.metadataUrls(info.thumbnail, PocketThumbnail.legacyUrls(info.thumbnail, util.hasLargeThumbnail(info.id || info.watchId || watchId))), isCurrent);
+                        }
+                        let label = item.querySelector('.label');
+                        item.dataset.title = info.title;
+                        // チャンネル動画のリンクを watch/so〜 に置き換える
+                        if (!(info.id || '').startsWith('so')) {
+                            return;
+                        }
+                        if (label &&
+                            item.classList.contains('videoLink')) {
+                            label.textContent = info.id;
+                            item.dataset.param = item.dataset.videoId = info.id;
+                            item.href = `https://www.nicovideo.jp/watch/${info.id}`;
+                        }
+                        for (let a of item.querySelectorAll(`a[href*="watch/${watchId}"]`)) {
+                            let href = a.getAttribute('href');
+                            href = href.replace(/watch\/([0-9]+)/, `watch/${info.id}`);
+                            a.setAttribute('href', href.replace(/^http:/, 'https:'));
+                        }
+                        for (let a of item.querySelectorAll(`a[href*="shorts/${watchId}"]`)) {
+                            let href = a.getAttribute('href');
+                            href = href.replace(/shorts\/([0-9]+)/, `shorts/${info.id}`);
+                            a.setAttribute('href', href.replace(/^http:/, 'https:'));
+                        }
+                    }
+                    loadLazy();
+                }).catch(() => {
+                    if (!owned()) {
+                        return;
+                    }
+                    item.classList.remove('is-ng-current');
+                    if (isCurrent() && ngConfig.props.enable) {
+                        clearFailure();
+                        item.classList.remove('is-ng-rejected', 'is-ng-resolved', 'is-fav-favorited');
+                        item.classList.add('is-ng-failed');
+                    }
+                    loadLazy();
+                });
+            };
+            const intersectionObserver = initIntersectionObserver(onItemInview);
+            return initNgDom({ intersectionObserver, query, container, closest, subtree });
+        };
+        const createNgLifecycle = () => {
+            const scopes = [];
+            let generation = 0;
+            let enabled = false;
+            let context;
+            const startScope = (scope) => {
+                if (scope.startedIn === generation) {
+                    return scope.pending || Promise.resolve();
+                }
+                scope.startedIn = generation;
+                const session = generation;
+                const isCurrent = () => enabled && generation === session;
+                scope.pending = Promise.resolve()
+                    .then(() => initNg(scope.params, isCurrent, context))
+                    .then(dispose => {
+                    if (!isCurrent()) {
+                        if (typeof dispose === 'function') {
+                            dispose();
+                        }
+                        return;
+                    }
+                    scope.stop = typeof dispose === 'function' ? dispose : null;
+                })
+                    .catch(error => {
+                    if (isCurrent()) {
+                        window.console.warn('Optional NG observer failed', error);
+                    }
+                });
+                return scope.pending;
+            };
+            const updateEnabled = (value) => {
+                const next = !!value;
+                if (enabled === next) {
+                    return;
+                }
+                enabled = next;
+                generation++;
+                for (const scope of scopes) {
+                    if (scope.stop) {
+                        scope.stop();
+                        scope.stop = null;
+                    }
+                    scope.startedIn = null;
+                }
+                if (enabled) {
+                    for (const scope of scopes) {
+                        startScope(scope);
+                    }
+                }
+            };
+            // Exactly one enable listener, even when initially OFF.
+            context = initNgConfig(updateEnabled);
+            context.checkers = initNgChecker(context);
+            return {
+                ngConfig: context.ngConfig,
+                observe(params) {
+                    const existing = scopes.find((scope) => scope.params === params);
+                    if (existing) {
+                        return existing.pending || Promise.resolve();
+                    }
+                    const scope = { params, stop: null, pending: null, startedIn: null };
+                    scopes.push(scope);
+                    return enabled ? startScope(scope) : Promise.resolve();
+                }
+            };
+        };
+        // 通常クリックをサイトの画面遷移より先に処理する。動的に追加されたリンクも対象。
+        const openPocketLinkInNewTab = (event) => {
+            if (!config.props.videoInfo.openNewWindow || event.defaultPrevented ||
+                event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            const path = event.composedPath();
+            const link = path.find((node) => node.matches?.('a[href]'));
+            if (!link || link.hasAttribute('download') || !/^https?:$/.test(link.protocol)) {
+                return;
+            }
+            const inPopup = path.some((node) => node.id === 'mylistPocket-popup');
+            const inControl = path.some((node) => node.matches?.('button, input, select, textarea, [role="button"], [contenteditable="true"], .mylistPocketHoverMenu, .zenzaVideoPlayerDialog'));
+            if (inControl) {
+                return;
+            }
+            if (!inPopup) {
+                if (location.hostname !== 'www.nicovideo.jp' || link.origin !== location.origin ||
+                    !/^\/(watch|shorts|tag)\/[^/]+/.test(link.pathname) ||
+                    path.some((node) => node.matches?.('.command, .zenzaHoverMenu, .nrn-card-tools, .nrn-action-pane, .nrn-movie-info-toggle, .nrn-movie-info-container, .nrn-description, .nrn-compact-owner'))) {
+                    return;
+                }
+            }
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            window.open(link.href, '_blank', 'noopener,noreferrer');
+        };
+        const init = async () => {
+            window.console.log('%cMylistPocket 0.5.111-task1185', 'background: #ccf;');
+            await config.promise('restore');
+            window.addEventListener('click', openPocketLinkInNewTab, true);
+            initDom();
+            initZenzaBridge();
+            const infoView = createVideoInfoView();
+            const dispatcher = createCommandDispatcher({ infoView });
+            infoView.on('command', dispatcher);
+            const hoverMenu = new HoverMenu();
+            hoverMenu.on('info', (watchId) => {
+                hoverMenu.isBusy = true;
+                // Task 079: 以前は成功時(.then)だけ is-busy を外していたため、情報パネルの
+                // 表示処理が例外や失敗で終わると、ホバーメニューが透明・クリック不可の
+                // まま二度と戻らなかった（「？を押すと消えて、それ以降現れない」の正体）。
+                // 成功・失敗・同期例外のどれでも必ず外す。
+                Promise.resolve()
+                    .then(() => dispatcher('info', watchId))
+                    .catch(err => { window.console.error('MylistPocket: 動画情報の表示に失敗', err); })
+                    .finally(() => { hoverMenu.isBusy = false; });
+            });
+            hoverMenu.on('deflist-add', (watchId, src) => {
+                dispatcher('deflist-add', watchId, src);
+            });
+            hoverMenu.on('deflist-remove', (watchId, src) => {
+                dispatcher('deflist-remove', watchId, src);
+            });
+            hoverMenu.on('playlist-queue', (watchId, src) => {
+                dispatcher('playlist-queue', watchId, src);
+            });
+            MylistPocket.debug.hoverMenu = hoverMenu;
+            const ngLifecycle = createNgLifecycle();
+            const ngConfig = ngLifecycle.ngConfig;
+            initRankingNgStyle(ngConfig);
+            await ngLifecycle.observe().catch(() => {
+                console.warn('Optional NG initialization unavailable');
+            });
+            if (config.props.nicoad.hide) {
+                util.addStyle(nicoadHideCss);
+            }
+            if (document.querySelector('a[data-anchor-page^="ranking_"]') != null) {
+                if (config.props.responsive.matrix) {
+                    util.addStyle(responsiveCss);
+                }
+            }
+            initExternal(dispatcher, hoverMenu, infoView, ngLifecycle);
+        };
+        init();
     };
-
-    // 通常クリックをサイトの画面遷移より先に処理する。動的に追加されたリンクも対象。
-    const openPocketLinkInNewTab = event => {
-      if (!config.props.videoInfo.openNewWindow || event.defaultPrevented ||
-          event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) { return; }
-      const path = event.composedPath();
-      const link = path.find(node => node.matches?.('a[href]'));
-      if (!link || link.hasAttribute('download') || !/^https?:$/.test(link.protocol)) { return; }
-      const inPopup = path.some(node => node.id === 'mylistPocket-popup');
-      const inControl = path.some(node => node.matches?.(
-        'button, input, select, textarea, [role="button"], [contenteditable="true"], .mylistPocketHoverMenu, .zenzaVideoPlayerDialog'));
-      if (inControl) { return; }
-      if (!inPopup) {
-        if (location.hostname !== 'www.nicovideo.jp' || link.origin !== location.origin ||
-            !/^\/(watch|shorts|tag)\/[^/]+/.test(link.pathname) ||
-            path.some(node => node.matches?.('.command, .zenzaHoverMenu, .nrn-card-tools, .nrn-action-pane, .nrn-movie-info-toggle, .nrn-movie-info-container, .nrn-description, .nrn-compact-owner'))) { return; }
-      }
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      window.open(link.href, '_blank', 'noopener,noreferrer');
-    };
-
-    const init = async () => {
-      window.console.log('%cMylistPocket 0.5.108-task1167', 'background: #ccf;');
-      await config.promise('restore');
-      window.addEventListener('click', openPocketLinkInNewTab, true);
-      initDom();
-      initZenzaBridge();
-
-      const infoView = createVideoInfoView();
-      const dispatcher = createCommandDispatcher({infoView});
-
-      infoView.on('command', dispatcher);
-
-      const hoverMenu = new HoverMenu();
-      hoverMenu.on('info', (watchId) => {
-        hoverMenu.isBusy = true;
-
-        // Task 079: 以前は成功時(.then)だけ is-busy を外していたため、情報パネルの
-        // 表示処理が例外や失敗で終わると、ホバーメニューが透明・クリック不可の
-        // まま二度と戻らなかった（「？を押すと消えて、それ以降現れない」の正体）。
-        // 成功・失敗・同期例外のどれでも必ず外す。
-        Promise.resolve()
-          .then(() => dispatcher('info', watchId))
-          .catch(err => { window.console.error('MylistPocket: 動画情報の表示に失敗', err); })
-          .finally(() => { hoverMenu.isBusy = false; });
-      });
-      hoverMenu.on('deflist-add', (watchId, src) => {
-        dispatcher('deflist-add', watchId, src);
-      });
-      hoverMenu.on('deflist-remove', (watchId, src) => {
-        dispatcher('deflist-remove', watchId, src);
-      });
-      hoverMenu.on('playlist-queue', (watchId, src) => {
-        dispatcher('playlist-queue', watchId, src);
-      });
-      MylistPocket.debug.hoverMenu = hoverMenu;
-
-      const ngLifecycle = createNgLifecycle();
-      const ngConfig = ngLifecycle.ngConfig;
-      initRankingNgStyle(ngConfig);
-      await ngLifecycle.observe().catch(() => {
-        console.warn('Optional NG initialization unavailable');
-      });
-
-      if (config.props.nicoad.hide) {
-        util.addStyle(nicoadHideCss);
-      }
-
-      if (document.querySelector('a[data-anchor-page^="ranking_"]') != null) {
-        if (config.props.responsive.matrix) {
-          util.addStyle(responsiveCss);
-        }
-      }
-
-      initExternal(dispatcher, hoverMenu, infoView, ngLifecycle);
-    };
-
-    init();
-  };
 function EmitterInitFunc() {
 		class Handler {
 				constructor(...args) {
@@ -9477,10 +9794,10 @@ const ThumbInfoCacheDb = (() => {
 		};
 		return { open };
 })();
-window.MylistPocketLib = {
-  workerUtil
-};
-const thumbInfoApi = async function() {
+    window.MylistPocketLib = {
+        workerUtil
+    };
+    const thumbInfoApi = async function () {
 const gate = () => {
 		const post = function (body, { type, token, sessionId, origin } = {}) {
 				sessionId = sessionId || '';
@@ -9671,74 +9988,74 @@ const gate = () => {
 		};
 		return { post, parseUrl, isNicoServiceHost, isWhiteHost, uFetch, xFetch, init };
 };
-  const {post, parseUrl, uFetch, init} = gate();
-  // Finish asynchronous setup before advertising readiness: the parent sends its
-  // first request as soon as init() opens the already-started message port.
-  const db = await ThumbInfoCacheDb.open().catch(() => null);
-  const {port, TOKEN} = init({prefix: `thumbInfo${PRODUCT}`, type: 'thumbInfo'});
-  port.addEventListener('message', async e => {
-    const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-    const {body, sessionId, token} = data;
-    const {command, params} = body;
-    if (command !== 'fetch') { return; }
-    const p = parseUrl(params.url);
-    if (TOKEN !== token ||
-      p.hostname !== location.host ||
-      !p.pathname.startsWith('/api/getthumbinfo/')) {
-      console.log('invalid msg: ', {origin: e.origin, tokenMatches: TOKEN === token, command: body && body.command});
-      return;
-    }
-    params.options = params.options || {};
-
-    const watchId = params.url.split('/').reverse()[0];
-    const expiresAt = Date.now() - (params.options.expireTime || 0);
-    const cache = db ? await db.get(watchId).catch(() => null) : null;
-    if (cache && cache.thumbInfo.status === 'ok' && cache.updatedAt > expiresAt) {
-      return post({status: 'ok', command, params: cache.thumbInfo}, {sessionId});
-    }
-
-
-    delete params.options.credentials;
-    return uFetch(params, sessionId)
-      .then(res => res.text())
-      .then(async xmlText => {
-        let thumbInfo = parseThumbInfo(xmlText);
-        if (thumbInfo.status === 'ok') {
-          if (db) db.put(xmlText, thumbInfo).catch(() => console.warn('Thumbnail cache write failed'));
-        } else if (cache && cache.thumbInfo.status === 'ok') {
-          thumbInfo = cache.thumbInfo;
-        }
-        const result = {status: 'ok', command, params: thumbInfo};
-        post(result, {sessionId});
-      }).catch(({status, message}) => {
-        if (cache && cache.thumbInfo.status === 'ok') {
-          return post({status: 'ok', command, params: cache.thumbInfo}, {sessionId});
-        }
-        return post({status, message, command}, {sessionId});
-      });
-  });
-};
-
-  const loadGm = () => {
-    const script = document.createElement('script');
-    script.id = `${PRODUCT}Loader`;
-    script.setAttribute('type', 'text/javascript');
-    script.setAttribute('charset', 'UTF-8');
-    script.append(`
+        const { post, parseUrl, uFetch, init } = gate();
+        // Finish asynchronous setup before advertising readiness: the parent sends its
+        // first request as soon as init() opens the already-started message port.
+        const db = await ThumbInfoCacheDb.open().catch(() => null);
+        const { port, TOKEN } = init({ prefix: `thumbInfo${PRODUCT}`, type: 'thumbInfo' });
+        port.addEventListener('message', async (e) => {
+            const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+            const { body, sessionId, token } = data;
+            const { command, params } = body;
+            if (command !== 'fetch') {
+                return;
+            }
+            const p = parseUrl(params.url);
+            if (TOKEN !== token ||
+                p.hostname !== location.host ||
+                !p.pathname.startsWith('/api/getthumbinfo/')) {
+                console.log('invalid msg: ', { origin: e.origin, tokenMatches: TOKEN === token, command: body && body.command });
+                return;
+            }
+            params.options = params.options || {};
+            const watchId = params.url.split('/').reverse()[0];
+            const expiresAt = Date.now() - (params.options.expireTime || 0);
+            const cache = db ? await db.get(watchId).catch(() => null) : null;
+            if (cache && cache.thumbInfo.status === 'ok' && cache.updatedAt > expiresAt) {
+                return post({ status: 'ok', command, params: cache.thumbInfo }, { sessionId });
+            }
+            delete params.options.credentials;
+            return uFetch(params, sessionId)
+                .then((res) => res.text())
+                .then(async (xmlText) => {
+                let thumbInfo = parseThumbInfo(xmlText);
+                if (thumbInfo.status === 'ok') {
+                    if (db)
+                        db.put(xmlText, thumbInfo).catch(() => console.warn('Thumbnail cache write failed'));
+                }
+                else if (cache && cache.thumbInfo.status === 'ok') {
+                    thumbInfo = cache.thumbInfo;
+                }
+                const result = { status: 'ok', command, params: thumbInfo };
+                post(result, { sessionId });
+            }).catch(({ status, message }) => {
+                if (cache && cache.thumbInfo.status === 'ok') {
+                    return post({ status: 'ok', command, params: cache.thumbInfo }, { sessionId });
+                }
+                return post({ status, message, command }, { sessionId });
+            });
+        });
+    };
+    const loadGm = () => {
+        const script = document.createElement('script');
+        script.id = `${PRODUCT}Loader`;
+        script.setAttribute('type', 'text/javascript');
+        script.setAttribute('charset', 'UTF-8');
+        script.append(`
     (() => {
       const {Handler, PromiseHandler, Emitter} = (${EmitterInitFunc.toString()})();
       ${parseThumbInfo.toString()}
 
       (${monkey.toString()})("${PRODUCT}");
     })();`);
-    (document.head || document.documentElement).append(script);
-  };
-
-  const host = window.location.host || '';
-  if (host === 'ext.nicovideo.jp' &&
-      window.name.indexOf(`thumbInfo${PRODUCT}Loader`) >= 0) {
-    thumbInfoApi();
-  } else if (window === top) {
-    loadGm();
-  }
+        (document.head || document.documentElement).append(script);
+    };
+    const host = window.location.host || '';
+    if (host === 'ext.nicovideo.jp' &&
+        window.name.indexOf(`thumbInfo${PRODUCT}Loader`) >= 0) {
+        thumbInfoApi();
+    }
+    else if (window === top) {
+        loadGm();
+    }
 });

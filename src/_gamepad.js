@@ -3,7 +3,7 @@
 // @namespace   https://github.com/segabito/
 // @description ZenzaWatchをゲームパッドで操作
 // @include     *://*.nicovideo.jp/*
-// @version     1.5.6-task966
+// @version     1.5.7-task1181
 // @author      segabito macmoto
 // @license     public domain
 // @grant       none

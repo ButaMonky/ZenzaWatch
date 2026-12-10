@@ -1,3 +1,4 @@
+import {ScreenFilterGL} from './ScreenFilterGL';
 // GENERATED FROM tools/typescript-stage1/nico-src/ScreenFilter.ts (Task963). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 /*
@@ -244,6 +245,7 @@ const ScreenFilter = (() => {
      * 表示もこの配列から作るので、項目を足す時はここに1つ足せばよい。
      *   group: 'basic' 色と明るさ / 'tone' 明暗の細かい調整 / 'style' 雰囲気
      *   heavy: true … 周りの画素を見る処理で重い（説明に書く）
+     *   gpu: true … GPU（WebGL）で描く時だけ効く（Task1184。GPU を使えない時は効かない）
      */
     const PARAMS = [
         {
@@ -262,6 +264,12 @@ const ScreenFilter = (() => {
             key: 'saturate', label: '彩度（色の濃さ）', group: 'basic',
             min: 0, max: 300, step: 1, def: 100, unit: '%',
             desc: '色の濃さです。0 で白黒、100 が元のまま、上げると色が鮮やかになります。'
+        },
+        {
+            key: 'vibrance', label: 'ヴァイブランス（くすんだ色だけ鮮やかに）', group: 'basic', gpu: true,
+            min: -100, max: 100, step: 1, def: 0, unit: '', signed: true,
+            desc: '色の薄い所ほど強く鮮やかにします。もともと鮮やかな所や肌の色はあまり変えないので、彩度より自然です。' +
+                'マイナスにすると落ち着いた色になります。GPU（WebGL）で描く時だけ効きます。'
         },
         {
             key: 'temperature', label: '色温度', group: 'basic',
@@ -309,6 +317,17 @@ const ScreenFilter = (() => {
                 'プラスにすると明るい部分がより明るくなります。'
         },
         {
+            key: 'shadows', label: 'シャドウ（暗い所だけ明るく）', group: 'tone', gpu: true,
+            min: 0, max: 100, step: 1, def: 0, unit: '',
+            desc: '画面の暗い場所だけを明るくします（明るい場所はそのまま）。暗くて見えにくい場面に。' +
+                'ガンマと違い、明るい所が白っぽくなりません。GPU（WebGL）で描く時だけ効きます。'
+        },
+        {
+            key: 'highlights', label: 'ハイライト（明るすぎる所を抑える）', group: 'tone', gpu: true,
+            min: 0, max: 100, step: 1, def: 0, unit: '',
+            desc: '画面の明るい場所だけを少し暗くし、白っぽく飛んだ所の模様を見やすくします。GPU（WebGL）で描く時だけ効きます。'
+        },
+        {
             key: 'autoLevels', label: '自動レベル補正', group: 'tone', type: 'boolean', def: false,
             desc: '動画ごとに、いちばん暗い所が黒・いちばん明るい所が白になるよう自動で合わせます（0.5秒ごとに少しずつ）。' +
                 '白っぽくかすんだ動画や、全体が暗い動画に効きます。処理はとても軽いです。'
@@ -318,6 +337,12 @@ const ScreenFilter = (() => {
             min: 0, max: 100, step: 1, def: 0, unit: '',
             desc: '輪郭をくっきりさせます。ぼやけた低画質の動画に。20〜40 くらいがおすすめです。' +
                 '周りの画素を調べる処理なので、この項目だけは少し重めです（グラフィックボードの無いパソコンで動画がカクつく時は 0 に）。'
+        },
+        {
+            key: 'cas', label: 'CAS シャープ（自然な輪郭強調）', group: 'tone', gpu: true,
+            min: 0, max: 100, step: 1, def: 0, unit: '',
+            desc: 'AMD の CAS という方式のシャープです。もともとくっきりした所は強めず、ぼやけた所だけを強めるので、' +
+                '輪郭のまわりに白いふちが出にくく自然です。50 前後がおすすめ。GPU（WebGL）で描く時だけ効きます。'
         },
         {
             key: 'blur', label: 'ぼかし', group: 'style',
@@ -763,6 +788,11 @@ const ScreenFilter = (() => {
         (auto.black > 0.004 || auto.white < 0.996);
     /** 明るさの曲線（自動レベル→黒/白レベル→ガンマ→着色）を1枚の対応表にする。何もしない時は null */
     const buildToneTables = (values) => {
+        const arrays = buildToneArrays(values);
+        return arrays ? arrays.map(t => t.join(' ')) : null;
+    };
+    /** 対応表の数（R・G・B それぞれ 65 個）。SVG と GPU（Task1184）で同じものを使う */
+    const buildToneArrays = (values) => {
         const levels = !isDefaultValue('blackLevel', values.blackLevel) || !isDefaultValue('whiteLevel', values.whiteLevel);
         const gamma = !isDefaultValue('gamma', values.gamma);
         const colorize = values.colorize !== 'none' && COLORIZE_MAPS[values.colorize];
@@ -784,7 +814,7 @@ const ScreenFilter = (() => {
                 tables[ch].push(+(colorize ? lerpColor(colorize, x, ch) : x).toFixed(4));
             }
         }
-        return tables.map((t) => t.join(' '));
+        return tables;
     };
     /*
      * シャープ: アンシャープマスク。出力 = (1 + a) × 元の絵 − a × ぼかした絵。
@@ -888,6 +918,35 @@ const ScreenFilter = (() => {
         }
         return parts.join('');
     };
+    /**
+     * Task1184: GPU（WebGL）で描く時の加工の中身。SVG フィルター・CSS の blur と同じ値・同じ順番になるように作る。
+     * 長さ（px）は画面の CSS px のまま渡し、描く側で canvas の倍率を掛ける。
+     */
+    const buildGlParams = (values) => {
+        const n = (key) => normalize(key, values[key]);
+        const off = (key) => isDefaultValue(key, values[key]);
+        const threshold = n('bloomThreshold') / 100;
+        const levels = n('posterize');
+        return {
+            matrix: buildColorMatrix(values),
+            tone: buildToneArrays(values),
+            sharpen: off('sharpen') ? 0 : +(values.sharpen / 100 * SHARPEN_GAIN).toFixed(3),
+            cas: n('cas') / 100,
+            vibrance: n('vibrance') / 100,
+            shadows: n('shadows') / 100,
+            highlights: n('highlights') / 100,
+            bloom: n('bloom') > 0 ? { k: n('bloom') / 100 * 1.5, slope: 1 / (1 - threshold), intercept: -threshold / (1 - threshold),
+                radius: n('bloomRadius') } : null,
+            posterize: levels > 0 ? Math.max(2, levels) : 0,
+            edge: n('edge') > 0 ? { amount: n('edge') / 100, style: n('edgeStyle') } : null,
+            rgbShift: n('rgbShift'),
+            grain: n('grain') > 0 ? { amount: n('grain') / 100, size: n('grainSize') } : null,
+            scanlines: n('scanlines') > 0 ? { opacity: n('scanlines') / 100 * 0.85, period: n('scanlineSpacing') } : null,
+            blur: off('blur') ? 0 : n('blur')
+        };
+    };
+    /** GPU でしか効かない項目が変わっているか（GPU を使えない時に「効いていない」と出すため） */
+    const usesGpuOnly = (values) => PARAMS.some(p => p.gpu && !isDefaultValue(p.key, values[p.key]));
     /** SVG フィルターを画面外に1つだけ置き、値に合わせて中身を差し替える */
     const ensureSvg = (markup) => {
         if (typeof document === 'undefined') {
@@ -1007,6 +1066,52 @@ const ScreenFilter = (() => {
         }
         lowPowerRenderer?.update({ enabled, filter, flipH: !!prop('flipH'), flipV: !!prop('flipV') });
     };
+    // ---- Task1184: GPU（WebGL）で描く。使えない時・この映像を読めない時は今の CSS／SVG の方式に戻す ----
+    let gpuStatus = 'off';
+    let gpuReason = '';
+    let gpuOverlay = null;
+    const gpuModule = () => typeof ScreenFilterGL !== 'undefined' ? ScreenFilterGL : null;
+    /** 設定で GPU を使う（既定）かつ、GPU が使えるか。使えない理由は gpuReason に入れる */
+    const gpuAvailable = () => {
+        if (prop('useGpu') === false) {
+            gpuReason = 'setting';
+            return false;
+        }
+        const gl = gpuModule();
+        if (!gl) {
+            gpuReason = 'missing';
+            return false;
+        }
+        const result = gl.probe();
+        gpuReason = result.ok ? '' : result.reason;
+        return result.ok;
+    };
+    /** GPU で描くかを決めて、重ねる canvas を動かす。GPU が今まさに描いているなら true（CSS の加工は外す） */
+    const updateGpu = (values) => {
+        const wanted = !bypass && isActive(values) && gpuAvailable();
+        if (!wanted) {
+            gpuOverlay?.update({ enabled: false });
+            return false;
+        }
+        if (!gpuOverlay) {
+            gpuOverlay = gpuModule().createOverlay({
+                getVideo: () => document.querySelector('.zenzaWatchVideoElement'),
+                onStatus: (status) => {
+                    const was = gpuStatus === 'active';
+                    gpuStatus = status;
+                    // 描き始めた／描けなくなった時は CSS の加工を付け外しし直す
+                    if (was !== (status === 'active')) {
+                        scheduleApply();
+                    }
+                    else {
+                        emitChange();
+                    }
+                }
+            });
+        }
+        gpuOverlay.update({ enabled: true, params: buildGlParams(values), flipH: !!prop('flipH'), flipV: !!prop('flipV') });
+        return gpuStatus === 'active';
+    };
     /** Reflect settings; light mode downsamples before SVG work instead of filtering the full video. */
     const apply = (values = read(), { notify = true } = {}) => {
         applyScheduled = false;
@@ -1014,12 +1119,20 @@ const ScreenFilter = (() => {
             return 'none';
         }
         ensureStyle();
-        const css = bypass ? 'none' : buildFilter(values);
+        const svgCss = bypass ? 'none' : buildFilter(values);
+        // GPU が描いている間は、下の <video> には何も掛けない（同じ加工を二重にしない）
+        const gpuDrawing = updateGpu(values);
+        const css = gpuDrawing ? 'none' : svgCss;
         if (css !== lastCss) {
             lastCss = css;
             document.documentElement.style.setProperty(CSS_VAR, css);
         }
-        updateLowPower(values, css);
+        if (gpuDrawing) {
+            lowPowerRenderer?.update({ enabled: false });
+        }
+        else {
+            updateLowPower(values, svgCss);
+        }
         applyVignette(vignetteAlpha(values));
         updateAutoLevelsTimer(values);
         notify && emitChange();
@@ -1300,10 +1413,41 @@ const ScreenFilter = (() => {
      */
     const getCanvasStyle = (target) => {
         const use = isCanvasTarget(target);
+        const values = read();
+        // Task1184: GPU を使える時は、画面と同じ GPU の加工（新しい効果も含む）を canvas にも掛ける
+        const gl = use && !bypass && isActive(values) && gpuAvailable() ? buildGlParams(values) : null;
         return { filter: use && !bypass ? buildFilter() : 'none', flipH: use && !!prop('flipH'),
-            flipV: use && !!prop('flipV'), alpha: use ? vignetteAlpha() : 0 };
+            flipV: use && !!prop('flipV'), alpha: use ? vignetteAlpha() : 0, gl };
     };
-    const drawCanvas = (ctx, source, dx, dy, w, h, { filter, flipH, flipV, alpha }) => {
+    // スクリーンショット・コメント付きPiP・クリップ用の GPU の部品（画面に重ねる canvas とは別）
+    let canvasProcessor = null;
+    let canvasProcessorBroken = false;
+    /** GPU で加工した絵の canvas を返す。描けない時は null（呼び出し側は今の方式で描く） */
+    const glProcess = (source, w, h, params) => {
+        if (canvasProcessorBroken || !gpuModule()) {
+            return null;
+        }
+        try {
+            if (canvasProcessor?.lost) {
+                canvasProcessor.dispose();
+                canvasProcessor = null;
+            }
+            canvasProcessor ||= gpuModule().createProcessor();
+            canvasProcessor.render(source, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), params, 1);
+            return canvasProcessor.canvas;
+        }
+        catch (error) {
+            // 読めない映像（配信元の許可が無い）だけならこの絵だけ今の方式。それ以外は GPU を使わない
+            if (!/SecurityError|cross-origin|tainted/i.test(String(error?.name) + String(error?.message))) {
+                canvasProcessorBroken = true;
+            }
+            return null;
+        }
+    };
+    const drawCanvas = (ctx, original, dx, dy, w, h, { filter: svgFilter, flipH, flipV, alpha, gl }) => {
+        const processed = gl ? glProcess(original, w, h, gl) : null;
+        const source = processed || original;
+        const filter = processed ? 'none' : svgFilter;
         ctx.save();
         ctx.beginPath();
         ctx.rect(dx, dy, w, h);
@@ -1363,7 +1507,7 @@ const ScreenFilter = (() => {
             return canvas;
         }
         const filter = bypass ? 'none' : buildFilter();
-        if (filter === 'none' && !prop('flipH') && !prop('flipV') && !vignetteAlpha()) {
+        if (filter === 'none' && !prop('flipH') && !prop('flipV') && !vignetteAlpha() && !getCanvasStyle(target).gl) {
             return canvas;
         }
         const out = document.createElement('canvas');
@@ -1686,6 +1830,10 @@ const ScreenFilter = (() => {
         resetAutoLevels,
         get autoLevelsAvailable() { return auto.available; },
         get renderStatus() { return lowPowerStatus; },
+        // Task1184: GPU（WebGL）で描いているか。'active' で描画中。gpuReason は使えない理由
+        get gpuStatus() { return gpuStatus; },
+        get gpuReason() { gpuAvailable(); return gpuReason; },
+        get usesGpuOnly() { return usesGpuOnly(read()); },
         get flipH() { return !!prop('flipH'); },
         get flipV() { return !!prop('flipV'); },
         /** （旧）押している間だけ元の映像。Task 080 からパネルでは使っていない */
@@ -1937,6 +2085,8 @@ const ScreenFilterPanel = (() => {
     .zenzaScreenFilterPanel .sfQuality{flex-shrink:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
     .zenzaScreenFilterPanel .sfQuality select{background:#111;color:#ddd;border:1px solid #555;padding:3px;font:inherit;max-width:100%}
     .zenzaScreenFilterPanel [data-render-status]{color:#ffcf99;font-size:11px}
+    .zenzaScreenFilterPanel [data-gpu-status]{color:#9fe3c8;font-size:11px;margin-right:10px}
+    .zenzaScreenFilterPanel .sfGpuBadge{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid currentColor;border-radius:4px;font-size:10px;line-height:15px;opacity:.75;vertical-align:1px}
     .zenzaScreenFilterPanel .sfAdjustColumn{padding-left:16px;border-left:1px solid rgba(255,255,255,.12)}
     .zenzaScreenFilterPanel .sfRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:6px 18px;align-items:start}
     .zenzaScreenFilterPanel .sfRow{min-width:0}
@@ -1992,7 +2142,7 @@ const ScreenFilterPanel = (() => {
         return `
       <div class="sfRow" data-key="${p.key}">
         <div class="sfRowHead">
-          <span class="sfLabel">${esc(p.label)}</span>
+          <span class="sfLabel">${esc(p.label)}${p.gpu ? '<span class="sfGpuBadge" title="GPU（WebGL）で描く時だけ効きます">GPU</span>' : ''}</span>
           <span class="sfValue">
             <input type="number" class="sfNum" data-num="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" title="数字を直接入力できます（Enterで決定）">
             <span class="sfUnit">${esc(p.unit || '')}</span>
@@ -2200,7 +2350,7 @@ const ScreenFilterPanel = (() => {
             presets.append(view.querySelector('.sfIntro'));
             const quality = document.createElement('div');
             quality.className = 'sfQuality';
-            quality.innerHTML = '<label>追加エフェクトの描画品質 <select data-render-quality><option value="normal">通常（元の解像度）</option><option value="light">軽量（最大480p・30fps）</option></select></label><span data-render-status role="status" aria-live="polite"></span>';
+            quality.innerHTML = '<label class="sfCheck" title="GPU（グラフィック）で映像を描き直します。GPU を使えない時は自動で通常の方法に戻ります"><input type="checkbox" data-use-gpu> GPU（WebGL）で描く</label><span data-gpu-status role="status" aria-live="polite"></span><label>追加エフェクトの描画品質 <select data-render-quality><option value="normal">通常（元の解像度）</option><option value="light">軽量（最大480p・30fps）</option></select></label><span data-render-status role="status" aria-live="polite"></span>';
             header.after(quality);
             const sections = Array.from(view.querySelectorAll(':scope > .sfSection'));
             for (const [index, section] of sections.entries()) {
@@ -2253,6 +2403,22 @@ const ScreenFilterPanel = (() => {
                 }
             });
             view.addEventListener('change', e => {
+                if (e.target.hasAttribute('data-use-gpu')) {
+                    try {
+                        const value = e.target.checked;
+                        if (this.config.readonly)
+                            throw new Error();
+                        this.config.props['screenFilter.useGpu'] = value;
+                        if (this.config.props['screenFilter.useGpu'] !== value)
+                            throw new Error();
+                        ScreenFilter.apply();
+                        this._refresh();
+                    }
+                    catch {
+                        view.querySelector('[data-gpu-status]').textContent = 'GPU の設定を保存できませんでした。';
+                    }
+                    return;
+                }
                 if (e.target.hasAttribute('data-render-quality')) {
                     try {
                         const value = e.target.value;
@@ -2522,6 +2688,34 @@ const ScreenFilterPanel = (() => {
                 unavailable: '軽量描画を実行できませんでした。元の映像を表示しています。'
             };
             this.view.querySelector('[data-render-status]').textContent = qualityStatus[ScreenFilter.renderStatus] || '';
+            // Task1184: GPU（WebGL）の状態
+            const useGpu = props['screenFilter.useGpu'] !== false;
+            this.view.querySelector('[data-use-gpu]').checked = useGpu;
+            const reason = ScreenFilter.gpuReason;
+            const gpuText = {
+                active: 'GPU で描画中',
+                waiting: 'GPU で描く映像を待っています。',
+                hidden: '',
+                unsupported: 'この映像は GPU で読めないため、通常の方法で描いています。',
+                unavailable: 'GPU で描けなくなったため、通常の方法で描いています。'
+            };
+            const reasonText = {
+                software: 'GPU が使えない（ソフトウェア描画の）ため、通常の方法で描いています。',
+                'no-webgl2': 'このブラウザでは WebGL2 が使えないため、通常の方法で描いています。',
+                error: 'GPU を確かめられなかったため、通常の方法で描いています。',
+                missing: ''
+            };
+            let gpuMessage = '';
+            if (useGpu && reason) {
+                gpuMessage = reasonText[reason] ?? '';
+            }
+            else if (useGpu && ScreenFilter.isActive()) {
+                gpuMessage = gpuText[ScreenFilter.gpuStatus] || '';
+            }
+            if (ScreenFilter.usesGpuOnly && ScreenFilter.gpuStatus !== 'active' && ScreenFilter.isActive()) {
+                gpuMessage += (gpuMessage ? ' ' : '') + '「GPU」の付いた項目は今は効いていません。';
+            }
+            this.view.querySelector('[data-gpu-status]').textContent = gpuMessage;
             const changedOnly = !!props['screenFilter.changedOnly'];
             const changedButton = this.view.querySelector('[data-action="toggle-changed-only"]');
             changedButton.hidden = !showAdjustments;

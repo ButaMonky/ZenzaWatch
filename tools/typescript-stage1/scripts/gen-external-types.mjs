@@ -12,6 +12,7 @@ import {spawnSync} from 'node:child_process';
 
 const STAGE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(STAGE, 'nico-src/external');
+const REPO = path.resolve(STAGE, '..', '..');
 export const EXTERNAL_TYPES = [
   'advanced-src/UiVisibilityRegistry.ts',
   'advanced-src/RelatedMenuOrder.ts',
@@ -28,6 +29,11 @@ export const EXTERNAL_TYPES = [
   'comment-src/OffscreenLayer.ts',
   'comment-src/CommentPictureInPicture.ts',
   'comment-src/CommentLayoutWorker.ts',
+  // Task1181: マイリストポケット（src/_pocket.js）とクリップのプレビューが使う部品
+  '../../packages/zenza/src/pocket/PocketThumbnail.ts',
+  '../../packages/zenza/src/pocket/PocketHoverSurface.ts',
+  '../../packages/zenza/src/pocket/PocketCardMetadataLoader.ts',
+  'hls-src/HlsLibrary.ts',
   'p12-src/ManualBookmarkStore.ts',
   'p12-src/ManualBookmarkDock.ts',
 ];
@@ -41,7 +47,8 @@ const emit = () => {
       compilerOptions: {
         target: 'ES2022', module: 'ES2022', moduleResolution: 'Bundler', lib: ['ES2022', 'DOM'], types: [],
         strict: true, declaration: true, emitDeclarationOnly: true, noEmitOnError: false, skipLibCheck: true,
-        rootDir: STAGE, outDir: path.join(tmp, 'out'),
+        // Task1181: リポジトリの別の場所（packages/zenza/src/pocket）の TS も含めるので、根はリポジトリ全体
+        rootDir: REPO, outDir: path.join(tmp, 'out'),
       },
       files: EXTERNAL_TYPES.map(rel => path.join(STAGE, rel)),
     };
@@ -51,7 +58,7 @@ const emit = () => {
       {cwd: STAGE, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
     const out = new Map();
     for (const rel of EXTERNAL_TYPES) {
-      if (!fs.existsSync(path.join(tmp, 'out', rel.replace(/\.ts$/, '.d.ts')))) {
+      if (!fs.existsSync(path.join(tmp, 'out', path.relative(REPO, path.join(STAGE, rel)).replace(/\.ts$/, '.d.ts')))) {
         throw new Error(`${rel}: 型の書き出しに失敗\n${r.stdout}${r.stderr}`);
       }
     }
@@ -60,7 +67,7 @@ const emit = () => {
     const walk = dir => fs.readdirSync(dir, {withFileTypes: true}).flatMap(d =>
       d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]);
     for (const p of walk(path.join(tmp, 'out')).filter(p => p.endsWith('.d.ts')).sort()) {
-      const rel = path.relative(path.join(tmp, 'out'), p).replace(/\.d\.ts$/, '.ts').split(path.sep).join('/');
+      const rel = path.relative(STAGE, path.join(REPO, path.relative(path.join(tmp, 'out'), p))).replace(/\.d\.ts$/, '.ts').split(path.sep).join('/');
       const name = path.basename(p);
       if (out.has(name)) { throw new Error(`同じ名前の型ファイルが2つある: ${name}`); }
       // comment-src は packages/zenza/src/commentLayer の位置を前提に Emitter を相対 import している。

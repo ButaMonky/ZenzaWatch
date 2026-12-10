@@ -5,10 +5,13 @@ function storage() {
   const source = read('packages/zenza/src/hls/HlsStorage.js');
   const start = source.indexOf('    const Storage = {', source.indexOf('    const createWebWorker'));
   // The storage owner is generated from TypeScript; match any indent.
-  const tail = /\n[ \t]+try \{\n[ \t]+Storage\.worker =/g;
+  // Task1182: worker は最初の依頼で作るようにしたので、`try { Storage.worker = ... startWorker()` は
+  // コメント付きの `Storage.worker = null;` だけになった。どちらの形でも Storage の終わりを見つける。
+  const tail = /\n[ \t]+(?:\/\/ Task1182[^\n]*\n[ \t]+)?(?:try \{\n[ \t]+)?Storage\.worker =/g;
   tail.lastIndex = start;
   const found = tail.exec(source);
-  const end = found ? found.index : -1;
+  assert(found, 'Storage の終わりが見つからない');
+  const end = found.index;
   const timers = new Map(); let sequence = 0;
   const c = createContext({performance: {now: () => sequence++},
     setTimeout: fn => { timers.set(++sequence, fn); return sequence; },

@@ -12,6 +12,7 @@
 // 値は今までどおり monkey の引数（名前を _product に変えた。同じ名前を本文で const にすると構文エラーになるため）から受け取る。
 // 外部サイト再生の配布物では、引数が 'ZenzaWatchExternalTrial' になることがある（packages/external-playback/runtime-adapter.cjs）。
 // ES モジュールにする時（第5段階）は、起動の関数からこの値を渡す形にする。
+// GENERATED FROM tools/typescript-stage1/nico-src/ZenzaContext.ts (Task1179). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 const PRODUCT = typeof _product === 'string' ? _product : 'ZenzaWatch';
 const TOKEN = 'r:' + (Math.random());
@@ -21,19 +22,35 @@ const util = {};
 const ZenzaWatch = {};
 const global = {};
 const startup = (() => {
-  const queue = [];
-  let deferred = false;
-  return {
-    add(name, fn) {
-      if (deferred) { queue.push([name, fn]); } else { fn(); }
-    },
-    defer() { deferred = true; },
-    run() {
-      deferred = false;
-      while (queue.length) { queue.shift()[1](); }
-    },
-    get pending() { return queue.map(([name]) => name); }
-  };
+    const queue = [];
+    let deferred = false;
+    return {
+        add(name, fn) {
+            if (deferred) {
+                queue.push([name, fn]);
+            }
+            else {
+                fn();
+            }
+        },
+        defer() { deferred = true; },
+        run() {
+            deferred = false;
+            while (queue.length) {
+                queue.shift()[1]();
+            }
+        },
+        get pending() { return queue.map(([name]) => name); }
+    };
 })();
 //===END===
-export {ZenzaWatch, global, NICORU, dll, util, PRODUCT, TOKEN, startup};
+export {
+  ZenzaWatch,
+  global,
+  NICORU,
+  dll,
+  util,
+  PRODUCT,
+  TOKEN,
+  startup
+};

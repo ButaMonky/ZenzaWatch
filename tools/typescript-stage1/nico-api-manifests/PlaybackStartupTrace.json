@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/PlaybackStartupTrace.ts",
+  "runtime": "src/PlaybackStartupTrace.js",
+  "sourceSha256": "0296ca052c7d20ffd5c75cfdce41ad94234d5111612678fc138e694c1f9c060a",
+  "runtimeSha256": "af7fa1cb7fb332763e5da9b27fd4f45017c495438986826d7ba28cae2c3b61fd"
+}

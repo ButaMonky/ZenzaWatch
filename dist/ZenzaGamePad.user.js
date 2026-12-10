@@ -3,7 +3,7 @@
 // @namespace   https://github.com/segabito/
 // @description ZenzaWatchをゲームパッドで操作
 // @include     *://*.nicovideo.jp/*
-// @version     1.5.6-task966
+// @version     1.5.7-task1181
 // @author      segabito macmoto
 // @license     public domain
 // @grant       none
@@ -13,7 +13,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaGamePad.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaGamePad.user.js
 // ==/UserScript==
-// build: 2026-11-15 16:05Z 3c3e39f
+// build: 2026-12-06 14:05Z 4dec811a
 /* eslint-disable */
 
 
@@ -1713,16 +1713,15 @@
         document.head.append(script);
     };
 const ZenzaDetector = (() => {
-	const promise =
-		(window.ZenzaWatch && window.ZenzaWatch.ready) ?
-			Promise.resolve(window.ZenzaWatch) :
-			new Promise(resolve => {
-				[window, (document.body || document.documentElement)]
-					.forEach(e => e.addEventListener('ZenzaWatchInitialize', () => {
-						resolve(window.ZenzaWatch);
-					}));
-			});
-	return {detect: () => promise};
+		const promise = (window.ZenzaWatch && window.ZenzaWatch.ready) ?
+				Promise.resolve(window.ZenzaWatch) :
+				new Promise(resolve => {
+						[window, (document.body || document.documentElement)]
+								.forEach(e => e.addEventListener('ZenzaWatchInitialize', () => {
+								resolve(window.ZenzaWatch);
+						}));
+				});
+		return { detect: () => promise };
 })();
     await ZenzaDetector.detect();
     loadMonkey();

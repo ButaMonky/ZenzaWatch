@@ -64,10 +64,11 @@ describe('Task1131 NG whitelist users', () => {
 
   it('the TypeScript source and the runtime JS carry the same whitelist logic', () => {
     for (const file of ['tools/typescript-stage1/comment-src/NicoChatFilter.ts', 'packages/zenza/src/commentLayer/NicoChatFilter.js']) {
-      const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      // Task1183: JS は TS から作るので、改行・空白の違いは気にしない
+      const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\s+/g, '');
       for (const needle of ['addUserIdWhitelist', 'removeUserIdWhitelist', 'set userIdWhitelist', '_isWhiteUser',
         '||this._isWhiteUser(chat)', 'if (this._isWhiteUser(chat)) { continue; }']) {
-        assert(text.includes(needle), file + ': ' + needle);
+        assert(text.includes(needle.replace(/\s+/g, '')), file + ': ' + needle);
       }
     }
   });

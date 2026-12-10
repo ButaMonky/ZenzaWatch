@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ShareClipPreferences.ts",
+  "runtime": "src/ShareClipPreferences.js",
+  "sourceSha256": "5de0cb3389250238f937c65c0c5418817609cf7796c58fecba13eab6fb4b044f",
+  "runtimeSha256": "1a1175114c4ec0354ae54a077ca3d5a95c4407eabc3f7497514e2be518726dd3"
+}

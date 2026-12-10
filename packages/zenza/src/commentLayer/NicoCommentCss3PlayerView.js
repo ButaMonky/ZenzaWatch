@@ -1,21 +1,22 @@
+// GENERATED FROM tools/typescript-stage1/comment-src/NicoCommentCss3PlayerView.ts (Task1183). TypeScript を直して npm run comment:sync を実行する（この JS は手で直さない）。
 import {startup} from '../../../../src/ZenzaContext';
-import {Emitter} from '../../../lib/src/Emitter';
-import {NicoChatFilter} from './NicoChatFilter';
-import {ZenzaWatch, global} from '../../../../src/ZenzaContext';
-import {Config} from '../../../../src/Config';
-import {bounce, throttle} from '../../../lib/src/infra/bounce';
-import {NicoChat} from './NicoChat';
-import {NicoComment} from './NicoComment';
-import {NicoTextParser} from './NicoTextParser';
-import {env} from '../../../lib/src/infra/env';
-import {PopupMessage} from '../../../lib/src/ui/PopupMessage';
-import {VideoCaptureUtil} from '../../../lib/src/dom/VideoCaptureUtil';
-import {NicoChatCss3View} from './NicoChatCss3View';
-import {NicoChatViewModel} from './NicoChatViewModel';
-import {watchResize} from '../../../lib/src/dom/watchResize';
-import {cssUtil} from '../../../lib/src/css/css';
-import {ClassList} from '../../../lib/src/dom/ClassListWrapper';
-import {CommentDisplayBudget} from './CommentDisplayBudget';
+import { Emitter } from '../../../lib/src/Emitter';
+import { NicoChatFilter } from './NicoChatFilter';
+import { ZenzaWatch, global } from '../../../../src/ZenzaContext';
+import { Config } from '../../../../src/Config';
+import { bounce, throttle } from '../../../lib/src/infra/bounce';
+import { NicoChat } from './NicoChat';
+import { NicoComment } from './NicoComment';
+import { NicoTextParser } from './NicoTextParser';
+import { env } from '../../../lib/src/infra/env';
+import { PopupMessage } from '../../../lib/src/ui/PopupMessage';
+import { VideoCaptureUtil } from '../../../lib/src/dom/VideoCaptureUtil';
+import { NicoChatCss3View } from './NicoChatCss3View';
+import { NicoChatViewModel } from './NicoChatViewModel';
+import { watchResize } from '../../../lib/src/dom/watchResize';
+import { cssUtil } from '../../../lib/src/css/css';
+import { ClassList } from '../../../lib/src/dom/ClassListWrapper';
+import { CommentDisplayBudget } from './CommentDisplayBudget';
 //===BEGIN===
 //@require CommentDisplayBudget
 /**
@@ -25,658 +26,640 @@ import {CommentDisplayBudget} from './CommentDisplayBudget';
  * DOM的に隔離されたiframeの領域内で描画する
  */
 class NicoCommentCss3PlayerView extends Emitter {
-  constructor(params) {
-    super();
-
-    this._viewModel = params.viewModel;
-    this._isMediaPlaying = params.isMediaPlaying;
-
-    this._viewModel.on('setData', this._onSetData.bind(this));
-    this._viewModel.on('currentTime', this._onCurrentTime.bind(this));
-
-    this._lastCurrentTime = 0;
-    this._isShow = params.show !== false;
-
-    this._aspectRatio = 9 / 16;
-
-    // Task 206: 表示ライフサイクルの管理表（不変条件）
-    //   _inViewTable   = 採否を決めたコメント = _inSlotTable ∪ _suppressedTable
-    //   _inSlotTable   = 表示中（DOMあり）。キーは _domTable と常に一致
-    //   _budgetTable   = 表示中のうち同時表示上限に数えるもの（owner/自分の投稿は除く）
-    //   _suppressedTable = 上限のため表示前に見送ったもの。寿命が終わるまで再判定しない
-    this._inViewTable = new Set();
-    this._inSlotTable = new Set();
-    this._domTable = new Map();
-    this._budgetTable = new Set();
-    this._suppressedTable = new Set();
-    this._historyClassifier = null;
-    this._motionFps = 0;
-    this._denseMotion = false;
-    this._resetDisplayStats();
-    this._playbackRate = params.playbackRate || 1.0;
-
-    this._isPaused = undefined;
-
-    this._retryGetIframeCount = 0;
-
-    console.log('NicoCommentCss3PlayerView playbackRate', this._playbackRate);
-
-    this._initializeView(params, 0);
-
-    this._config = Config.namespace('commentLayer');
-
-    this._updateDom = throttle.raf(this._updateDom.bind(this));
-
-    // ウィンドウが非表示の時にブラウザが描画をサボっているので、
-    // 表示になったタイミングで粛正する
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        this.refresh();
-        this._adjust();
-      }
-    });
-    global.debug.css3Player = this;
-  }
-  _initializeView (params, retryCount) {
-    if (retryCount === 0) {
-      console.time('initialize NicoCommentCss3PlayerView');
+    constructor(params) {
+        super();
+        this._viewModel = params.viewModel;
+        this._isMediaPlaying = params.isMediaPlaying;
+        this._viewModel.on('setData', this._onSetData.bind(this));
+        this._viewModel.on('currentTime', this._onCurrentTime.bind(this));
+        this._lastCurrentTime = 0;
+        this._isShow = params.show !== false;
+        this._aspectRatio = 9 / 16;
+        // Task 206: 表示ライフサイクルの管理表（不変条件）
+        //   _inViewTable   = 採否を決めたコメント = _inSlotTable ∪ _suppressedTable
+        //   _inSlotTable   = 表示中（DOMあり）。キーは _domTable と常に一致
+        //   _budgetTable   = 表示中のうち同時表示上限に数えるもの（owner/自分の投稿は除く）
+        //   _suppressedTable = 上限のため表示前に見送ったもの。寿命が終わるまで再判定しない
+        this._inViewTable = new Set();
+        this._inSlotTable = new Set();
+        this._domTable = new Map();
+        this._budgetTable = new Set();
+        this._suppressedTable = new Set();
+        this._historyClassifier = null;
+        this._motionFps = 0;
+        this._denseMotion = false;
+        this._resetDisplayStats();
+        this._playbackRate = params.playbackRate || 1.0;
+        this._isPaused = undefined;
+        this._retryGetIframeCount = 0;
+        console.log('NicoCommentCss3PlayerView playbackRate', this._playbackRate);
+        this._initializeView(params, 0);
+        this._config = Config.namespace('commentLayer');
+        this._updateDom = throttle.raf(this._updateDom.bind(this));
+        // ウィンドウが非表示の時にブラウザが描画をサボっているので、
+        // 表示になったタイミングで粛正する
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                this.refresh();
+                this._adjust();
+            }
+        });
+        global.debug.css3Player = this;
     }
-    this._style = null;
-    this.commentLayer = null;
-    this._view = null;
-    const iframe = this._getIframe();
-    iframe.loading = 'eager';
-    iframe.setAttribute('sandbox', 'allow-same-origin');
-
-    iframe.className = 'commentLayerFrame';
-
-    const html =
-      NicoCommentCss3PlayerView.__TPL__
-        .replace('%CSS%', '').replace('%MSG%', '')
-        .replace('%LAYOUT_CSS%', NicoTextParser.__css__)
-        .replace('%OPTION_CSS%', '');
-
-
-    const onload = () => {
-      let win, doc;
-      iframe.onload = null;
-      try {
-        win = iframe.contentWindow;
-        doc = iframe.contentWindow.document;
-      } catch (e) {
-        self.console.error(e);
-        console.log('変な広告に乗っ取られました');
-        iframe.remove();
+    _initializeView(params, retryCount) {
+        if (retryCount === 0) {
+            console.time('initialize NicoCommentCss3PlayerView');
+        }
+        this._style = null;
+        this.commentLayer = null;
         this._view = null;
-        global.debug.commentLayer = null;
-        if (retryCount < 3) {
-          this._initializeView(params, retryCount + 1);
-        } else {
-          PopupMessage.alert('コメントレイヤーの生成に失敗');
+        const iframe = this._getIframe();
+        iframe.loading = 'eager';
+        iframe.setAttribute('sandbox', 'allow-same-origin');
+        iframe.className = 'commentLayerFrame';
+        const html = NicoCommentCss3PlayerView.__TPL__
+            .replace('%CSS%', '').replace('%MSG%', '')
+            .replace('%LAYOUT_CSS%', NicoTextParser.__css__)
+            .replace('%OPTION_CSS%', '');
+        const onload = () => {
+            let win, doc;
+            iframe.onload = null;
+            try {
+                win = iframe.contentWindow;
+                doc = iframe.contentWindow.document;
+            }
+            catch (e) {
+                self.console.error(e);
+                console.log('変な広告に乗っ取られました');
+                iframe.remove();
+                this._view = null;
+                global.debug.commentLayer = null;
+                if (retryCount < 3) {
+                    this._initializeView(params, retryCount + 1);
+                }
+                else {
+                    PopupMessage.alert('コメントレイヤーの生成に失敗');
+                }
+                return;
+            }
+            // cssUtil.registerProps(
+            //   {name: '--dokaben-scale', syntax: '<number>', initialValue: 1, inherits: true, window: win},
+            //   {name: '--chat-trans-x', syntax: '<length-percentage>', initialValue: 0, inherits: false, window: win},
+            //   {name: '--chat-trans-y', syntax: '<length-percentage>', initialValue: 0, inherits: false, window: win},
+            //   {name: '--chat-scale-x', syntax: '<number>', initialValue: 1, inherits: false, window: win},
+            //   {name: '--chat-scale-y', syntax: '<number>', initialValue: 1, inherits: false, window: win},
+            //   {name: '--layer-scale',  syntax: '<number>', initialValue: 1, inherits: false, window: win}
+            // );
+            this.window = win;
+            this.document = doc;
+            this.fragment = doc.createDocumentFragment();
+            this.subFragment = doc.createDocumentFragment();
+            this.removingElements = win.Array();
+            this._optionStyle = doc.getElementById('optionCss');
+            this._style = doc.getElementById('nicoChatAnimationDefinition');
+            const commentLayer = this.commentLayer = doc.getElementById('commentLayer');
+            const commentLayerOuter = doc.getElementById('commentLayerOuter');
+            const subLayer = this.subLayer = doc.createElement('div');
+            subLayer.className = 'subLayer';
+            commentLayer.append(subLayer);
+            // Config直接参照してるのは手抜き
+            ClassList(doc.body).toggle('debug', Config.props.debug);
+            Config.onkey('debug', v => ClassList(doc.body).toggle('debug', v));
+            // 手抜きその2
+            NicoComment.offscreenLayer.get().then(layer => { this._optionStyle.innerHTML = layer.optionCss; });
+            global.emitter.on('updateOptionCss', newCss => {
+                this._optionStyle.innerHTML = newCss;
+            });
+            global.debug.getInViewElements = () => doc.getElementsByClassName('nicoChat');
+            const onResize = () => {
+                const w = win.innerWidth, h = win.innerHeight;
+                if (!w || !h) {
+                    return;
+                }
+                // 基本は元動画の縦幅合わせだが、16:9より横長にはならない
+                const aspectRatio = Math.max(this._aspectRatio, 9 / 16);
+                const targetHeight = Math.min(h, w * aspectRatio);
+                const scale = targetHeight / 384;
+                cssUtil.setProps([commentLayerOuter, '--layer-scale', cssUtil.number(scale)]);
+            };
+            const chkSizeInit = () => {
+                const h = win.innerHeight;
+                if (!h) {
+                    window.setTimeout(chkSizeInit, 500);
+                }
+                else {
+                    watchResize(iframe, _.throttle(onResize, 100));
+                    this.onResize = onResize;
+                    onResize();
+                }
+            };
+            global.emitter.on('fullscreenStatusChange', _.debounce(onResize, 2000));
+            window.setTimeout(chkSizeInit, 100);
+            if (this._isPaused) {
+                this.pause();
+            }
+            const updateTextShadow = type => {
+                const types = ['shadow-type2', 'shadow-type3', 'shadow-stroke', 'shadow-dokaben'];
+                const cl = ClassList(doc.body);
+                types.forEach(t => cl.toggle(t, t === type));
+            };
+            updateTextShadow(this._config.props.textShadowType);
+            const updateMotion = () => this._updateMotionFrameRate();
+            updateMotion();
+            this._config.onkey('motionFrameRate', updateMotion);
+            this._config.onkey('denseFrameRate', updateMotion);
+            this._config.onkey('textShadowType', _.debounce(updateTextShadow, 100));
+            // Task1161: 自分のコメントの枠を付けるかどうか（大百科 2641）
+            const updateMineBorder = (v) => ClassList(doc.body).toggle('is-noMineBorder', v === false);
+            updateMineBorder(this._config.props.mineBorder);
+            this._config.onkey('mineBorder', updateMineBorder);
+            // Task1162: ニコったコメントの枠を付けるかどうか
+            const updateNicoruBorder = (v) => ClassList(doc.body).toggle('is-noNicoruBorder', v === false);
+            updateNicoruBorder(this._config.props.nicoruBorder);
+            this._config.onkey('nicoruBorder', updateNicoruBorder);
+            this._config.onkey('easyCommentOpacity', _.debounce(v => {
+                console.log('update easyCommentOpacity', v, this._config.easyCommentOpacity, commentLayerOuter);
+                cssUtil.setProps([commentLayerOuter, '--easy-comment-opacity', cssUtil.number(v * 1)]);
+            }, 100));
+            this._config.onkey('aiCommentOpacity', _.debounce(v => {
+                console.log('update aiCommentOpacity', v, this._config.aiCommentOpacity, commentLayerOuter);
+                cssUtil.setProps([commentLayerOuter, '--ai-comment-opacity', cssUtil.number(v * 1)]);
+            }, 100));
+            console.timeEnd('initialize NicoCommentCss3PlayerView');
+        };
+        this._view = iframe;
+        if (this._node) {
+            this._node.append(iframe);
         }
-        return;
-      }
-      // cssUtil.registerProps(
-      //   {name: '--dokaben-scale', syntax: '<number>', initialValue: 1, inherits: true, window: win},
-      //   {name: '--chat-trans-x', syntax: '<length-percentage>', initialValue: 0, inherits: false, window: win},
-      //   {name: '--chat-trans-y', syntax: '<length-percentage>', initialValue: 0, inherits: false, window: win},
-      //   {name: '--chat-scale-x', syntax: '<number>', initialValue: 1, inherits: false, window: win},
-      //   {name: '--chat-scale-y', syntax: '<number>', initialValue: 1, inherits: false, window: win},
-      //   {name: '--layer-scale',  syntax: '<number>', initialValue: 1, inherits: false, window: win}
-      // );
-
-      this.window = win;
-      this.document = doc;
-      this.fragment = doc.createDocumentFragment();
-      this.subFragment = doc.createDocumentFragment();
-      this.removingElements = win.Array();
-      this._optionStyle = doc.getElementById('optionCss');
-      this._style = doc.getElementById('nicoChatAnimationDefinition');
-      const commentLayer = this.commentLayer = doc.getElementById('commentLayer');
-      const commentLayerOuter = doc.getElementById('commentLayerOuter');
-      const subLayer = this.subLayer = doc.createElement('div');
-      subLayer.className = 'subLayer';
-      commentLayer.append(subLayer);
-      // Config直接参照してるのは手抜き
-      ClassList(doc.body).toggle('debug', Config.props.debug);
-      Config.onkey('debug', v => ClassList(doc.body).toggle('debug', v));
-      // 手抜きその2
-      NicoComment.offscreenLayer.get().then(layer => { this._optionStyle.innerHTML = layer.optionCss; });
-      global.emitter.on('updateOptionCss', newCss => {
-        this._optionStyle.innerHTML = newCss;
-      });
-
-      global.debug.getInViewElements = () => doc.getElementsByClassName('nicoChat');
-
-      const onResize = () => {
-        const w = win.innerWidth, h = win.innerHeight;
-        if (!w || !h) { return; }
-        // 基本は元動画の縦幅合わせだが、16:9より横長にはならない
-        const aspectRatio = Math.max(this._aspectRatio, 9 / 16);
-        const targetHeight = Math.min(h, w * aspectRatio);
-        const scale = targetHeight / 384;
-        cssUtil.setProps([commentLayerOuter, '--layer-scale', cssUtil.number(scale)]);
-      };
-
-      const chkSizeInit = () => {
-        const h = win.innerHeight;
-        if (!h) {
-          window.setTimeout(chkSizeInit, 500);
-        } else {
-          watchResize(iframe, _.throttle(onResize, 100));
-          this.onResize = onResize;
-          onResize();
+        if (iframe.srcdocType === 'string') {
+            iframe.onload = onload;
+            iframe.srcdoc = html;
         }
-      };
-      global.emitter.on('fullscreenStatusChange', _.debounce(onResize, 2000));
-      window.setTimeout(chkSizeInit, 100);
-
-      if (this._isPaused) {
-        this.pause();
-      }
-
-      const updateTextShadow = type => {
-        const types = ['shadow-type2', 'shadow-type3', 'shadow-stroke', 'shadow-dokaben'];
-        const cl = ClassList(doc.body);
-        types.forEach(t => cl.toggle(t, t === type));
-      };
-      updateTextShadow(this._config.props.textShadowType);
-      const updateMotion = () => this._updateMotionFrameRate();
-      updateMotion();
-      this._config.onkey('motionFrameRate', updateMotion);
-      this._config.onkey('denseFrameRate', updateMotion);
-      this._config.onkey('textShadowType', _.debounce(updateTextShadow, 100));
-      // Task1161: 自分のコメントの枠を付けるかどうか（大百科 2641）
-      const updateMineBorder = v => ClassList(doc.body).toggle('is-noMineBorder', v === false);
-      updateMineBorder(this._config.props.mineBorder);
-      this._config.onkey('mineBorder', updateMineBorder);
-      // Task1162: ニコったコメントの枠を付けるかどうか
-      const updateNicoruBorder = v => ClassList(doc.body).toggle('is-noNicoruBorder', v === false);
-      updateNicoruBorder(this._config.props.nicoruBorder);
-      this._config.onkey('nicoruBorder', updateNicoruBorder);
-      this._config.onkey('easyCommentOpacity',
-        _.debounce(
-          v => {
-            console.log('update easyCommentOpacity', v, this._config.easyCommentOpacity, commentLayerOuter);
-            cssUtil.setProps(
-            [commentLayerOuter, '--easy-comment-opacity', cssUtil.number(v * 1)]);
-          }
-        , 100)
-      );
-      this._config.onkey('aiCommentOpacity',
-        _.debounce(
-          v => {
-            console.log('update aiCommentOpacity', v, this._config.aiCommentOpacity, commentLayerOuter);
-            cssUtil.setProps(
-            [commentLayerOuter, '--ai-comment-opacity', cssUtil.number(v * 1)]);
-          }
-        , 100)
-      );
-      console.timeEnd('initialize NicoCommentCss3PlayerView');
-    };
-
-    this._view = iframe;
-    if (this._node) {
-      this._node.append(iframe);
-    }
-
-    if (iframe.srcdocType === 'string') {
-      iframe.onload = onload;
-      iframe.srcdoc = html;
-    } else {
-      // MS IE/Edge用
-      if (!this._node) {
-        this._msEdge = true;
-        // ここに直接書いてるのは掟破り。 動かないよりはマシということで・・・
-        document.querySelector('.zenzaPlayerContainer').append(iframe);
-      }
-      const icd = iframe.contentWindow.document;
-      icd.open();
-      icd.write(html);
-      icd.close();
-      window.setTimeout(onload, 0);
-    }
-
-    global.debug.commentLayer = iframe;
-    if (!params.show) {
-      this.hide();
-    }
-  }
-  _getIframe () {
-    const iframe = document.createElement('iframe');
-    iframe.srcdocType = iframe.srcdocType || (typeof iframe.srcdoc);
-    iframe.srcdoc = '<html></html>';
-    return iframe;
-  }
-  _onCommand (command, param) {
-    this.emit('command', command, param);
-  }
-  _adjust () {
-    if (!this._view) {
-      return;
-    }
-    if (typeof this.onResize === 'function') {
-      return this.onResize();
-    }
-  }
-  getView () {
-    return this._view;
-  }
-  set playbackRate (playbackRate) {
-    // let isSpeedUp = this._playbackRate < playbackRate;
-    this._playbackRate = Math.min(Math.max(playbackRate, 0.01), 10);
-    if (!Config.props.autoCommentSpeedRate || this._playbackRate <= 1) {
-      this.refresh();
-    }
-  }
-  get playbackRate() { return this._playbackRate; }
-  setAspectRatio (ratio) {
-    this._aspectRatio = ratio;
-    this._adjust();
-  }
-  _onSetData () {
-    this.clear();
-    this._resetDisplayStats();
-  }
-  _resetDisplayStats () {
-    this._displayStats = {admitted: 0, exempt: 0, expired: 0, suppressed: {limit: 0, reserve: 0}};
-  }
-  /**
-   * 増量(過去コメント)由来かどうかの判定を外から受け取る。
-   * NicoChatに永続フラグは持たせず、CommentHistoryRendererの保持情報を参照する。
-   */
-  setHistoryClassifier (fn) {
-    this._historyClassifier = typeof fn === 'function' ? fn : null;
-  }
-  _isHistoryChat (nicoChat) {
-    if (!this._historyClassifier) { return false; }
-    try {
-      return !!this._historyClassifier(nicoChat);
-    } catch (e) {
-      return false;
-    }
-  }
-  get displayLimit () {
-    const props = this._config && this._config.props;
-    return CommentDisplayBudget.normalizeLimit(props ? props.maxDisplayComment : undefined);
-  }
-  _updateMotionFrameRate () {
-    const {motionFrameRate, denseFrameRate} = this._config.props;
-    let fps = 0;
-    if (motionFrameRate === 'adaptive') {
-      let active = 0;
-      const time = this._currentTime;
-      for (const chat of this._inSlotTable) {
-        if (chat.type === NicoChat.TYPE.NAKA && chat.beginLeftTiming <= time && time < chat.endRightTiming) {
-          if (++active >= 60) { break; }
+        else {
+            // MS IE/Edge用
+            if (!this._node) {
+                this._msEdge = true;
+                // ここに直接書いてるのは掟破り。 動かないよりはマシということで・・・
+                document.querySelector('.zenzaPlayerContainer').append(iframe);
+            }
+            const icd = iframe.contentWindow.document;
+            icd.open();
+            icd.write(html);
+            icd.close();
+            window.setTimeout(onload, 0);
         }
-      }
-      if (active >= 60) { this._denseMotion = true; }
-      if (active <= 40) { this._denseMotion = false; }
-      if (this._denseMotion) { fps = ['15','30','60'].includes(denseFrameRate) ? Number(denseFrameRate) : 30; }
-    } else {
-      this._denseMotion = false;
-      if (['15','30','60','120'].includes(motionFrameRate)) { fps = Number(motionFrameRate); }
+        global.debug.commentLayer = iframe;
+        if (!params.show) {
+            this.hide();
+        }
     }
-    if (fps === this._motionFps) { return; }
-    this._motionFps = fps;
-    for (const [chat, element] of this._domTable) {
-      if (chat.type === NicoChat.TYPE.NAKA) { this._setMotionEasing(element, fps); }
+    _getIframe() {
+        const iframe = document.createElement('iframe');
+        iframe.srcdocType = iframe.srcdocType || (typeof iframe.srcdoc);
+        iframe.srcdoc = '<html></html>';
+        return iframe;
     }
-  }
-  _setMotionEasing (element, fps) {
-    // The inline duration already includes playback speed and both widescreen margins.
-    const seconds = parseFloat(element.style.animationDuration);
-    element.style.animationTimingFunction = fps && Number.isFinite(seconds) && seconds > 0 ?
-      `steps(${Math.max(1, Math.round(seconds * fps))}, end)` : '';
-  }
-  /** 診断用: 取得数ではなく「描画側」の数と、見送り・終了の理由別の累計 */
-  get displayStats () {
-    const s = this._displayStats;
-    return {
-      limit: this.displayLimit,
-      live: this._budgetTable.size,
-      dom: this._domTable.size,
-      suppressedNow: this._suppressedTable.size,
-      admitted: s.admitted,
-      exempt: s.exempt,
-      expired: s.expired,
-      suppressed: {limit: s.suppressed.limit, reserve: s.suppressed.reserve}
-    };
-  }
-  _onCurrentTime (sec) {
-    const REFRESH_THRESHOLD = 1;
-    this._lastCurrentTime = this._currentTime;
-    this._currentTime = sec;
-    if (!this._isShow) { return; }
-
-    if (this._lastCurrentTime === sec) {
-      // currentTime can be rounded to 100 ms of media time. Allow that interval
-      // at the current speed plus one poll, only while the source can play.
-      const graceMs = 100 / this._playbackRate + 100;
-      if (!this._isPaused && (!this._isMediaPlaying?.() ||
-          performance.now() - this._lastProgressAt >= graceMs)) {
-        this._setStall(true);
-      }
-      return;
+    _onCommand(command, param) {
+        this.emit('command', command, param);
     }
-    this._lastProgressAt = performance.now();
-    if (this._currentTime < this._lastCurrentTime ||
-      Math.abs(this._currentTime - this._lastCurrentTime) > REFRESH_THRESHOLD) {
-      // 後方へのシーク、または 境界値以上の前方シーク時は全体を再描画
-      if (this.isStalled && this._isMediaPlaying?.()) { this._setStall(false); }
-      this.refresh();
-    } else {
-      this._setStall(false);
-      this._updateInviewElements();
+    _adjust() {
+        if (!this._view) {
+            return;
+        }
+        if (typeof this.onResize === 'function') {
+            return this.onResize();
+        }
     }
-  }
-  _addClass (name) {
-    if (!this.commentLayer) {
-      return;
+    getView() {
+        return this._view;
     }
-    ClassList(this.commentLayer).add(name);
-  }
-  _removeClass (name) {
-    if (!this.commentLayer) {
-      return;
+    set playbackRate(playbackRate) {
+        // let isSpeedUp = this._playbackRate < playbackRate;
+        this._playbackRate = Math.min(Math.max(playbackRate, 0.01), 10);
+        if (!Config.props.autoCommentSpeedRate || this._playbackRate <= 1) {
+            this.refresh();
+        }
     }
-    ClassList(this.commentLayer).remove(name);
-  }
-  _setStall (v) {
-    this.isStalled = !!v;
-    if (v) {
-      this._addClass('is-stalled');
-    } else {
-      this._removeClass('is-stalled');
+    get playbackRate() { return this._playbackRate; }
+    setAspectRatio(ratio) {
+        this._aspectRatio = ratio;
+        this._adjust();
     }
-  }
-  pause () {
-    if (this.commentLayer) {
-      this._addClass('paused');
+    _onSetData() {
+        this.clear();
+        this._resetDisplayStats();
     }
-    this._isPaused = true;
-  }
-  play () {
-    if (this.commentLayer) {
-      this._removeClass('paused');
+    _resetDisplayStats() {
+        this._displayStats = { admitted: 0, exempt: 0, expired: 0, suppressed: { limit: 0, reserve: 0 } };
     }
-    this._isPaused = false;
-  }
-  clear () {
-    if (this.commentLayer) {
-      this.commentLayer.textContent = '';
-      this.subLayer.textContent = '';
-      this.commentLayer.append(this.subLayer);
-      this.fragment.textContent = '';
-      this.subFragment.textContent = '';
+    /**
+     * 増量(過去コメント)由来かどうかの判定を外から受け取る。
+     * NicoChatに永続フラグは持たせず、CommentHistoryRendererの保持情報を参照する。
+     */
+    setHistoryClassifier(fn) {
+        this._historyClassifier = typeof fn === 'function' ? fn : null;
     }
-    if (this._style) {
-      this._style.textContent = '';
+    _isHistoryChat(nicoChat) {
+        if (!this._historyClassifier) {
+            return false;
+        }
+        try {
+            return !!this._historyClassifier(nicoChat);
+        }
+        catch (e) {
+            return false;
+        }
     }
-
-    this._admissionCursors = {};
-    this._inViewTable.clear();
-    this._inSlotTable.clear();
-    this._domTable.clear();
-    this._budgetTable.clear();
-    this._suppressedTable.clear();
-    this._denseMotion = false;
-    if (this.removingElements) {
-      // textContent=''で既に外れているので、古い削除予約を次の世代へ持ち越さない
-      this.removingElements.length = 0;
+    get displayLimit() {
+        const props = this._config && this._config.props;
+        return CommentDisplayBudget.normalizeLimit(props ? props.maxDisplayComment : undefined);
     }
-    this.isUpdating = false;
-  }
-  refresh () {
-    this.clear();
-    this._updateInviewElements();
-  }
-  _updateInviewElements () {
-    if (this.isUpdating || !this.commentLayer || !this._style || !this._isShow || document.hidden) {
-      return;
+    _updateMotionFrameRate() {
+        const { motionFrameRate, denseFrameRate } = this._config.props;
+        let fps = 0;
+        if (motionFrameRate === 'adaptive') {
+            let active = 0;
+            const time = this._currentTime;
+            for (const chat of this._inSlotTable) {
+                if (chat.type === NicoChat.TYPE.NAKA && chat.beginLeftTiming <= time && time < chat.endRightTiming) {
+                    if (++active >= 60) {
+                        break;
+                    }
+                }
+            }
+            if (active >= 60) {
+                this._denseMotion = true;
+            }
+            if (active <= 40) {
+                this._denseMotion = false;
+            }
+            if (this._denseMotion) {
+                fps = ['15', '30', '60'].includes(denseFrameRate) ? Number(denseFrameRate) : 30;
+            }
+        }
+        else {
+            this._denseMotion = false;
+            if (['15', '30', '60', '120'].includes(motionFrameRate)) {
+                fps = Number(motionFrameRate);
+            }
+        }
+        if (fps === this._motionFps) {
+            return;
+        }
+        this._motionFps = fps;
+        for (const [chat, element] of this._domTable) {
+            if (chat.type === NicoChat.TYPE.NAKA) {
+                this._setMotionEasing(element, fps);
+            }
+        }
     }
-
-    const vm = this._viewModel;
-    const dom = [], subDom = [], candidates = [];
-    const inSlotTable = this._inSlotTable, inViewTable = this._inViewTable;
-    const ct = this._currentTime;
-
-    // Task 206: 新着の有無に関係なく、先に寿命の終わったものを回収する。
-    // 容量判定より前に行うので、終わったDOMが有効な新着を押し出すことはない。
-    this._collectExpired(ct);
-
-    const cursors = this._admissionCursors || (this._admissionCursors = {});
-    for (const type of [NicoChat.TYPE.NAKA, NicoChat.TYPE.BOTTOM, NicoChat.TYPE.TOP]) {
-      const group = vm.getGroup(type);
-      const start = candidates.length;
-      if (group.appendNewInViewMembers) {
-        group.appendNewInViewMembers(ct, cursors[type] || (cursors[type] = {next:0}), candidates);
-      } else {
-        for (const chat of group.inViewMembers) candidates.push(chat);
-      }
-      let write = start;
-      for (let i = start; i < candidates.length; i++) {
-        if (!inViewTable.has(candidates[i])) candidates[write++] = candidates[i];
-      }
-      candidates.length = write;
+    _setMotionEasing(element, fps) {
+        // The inline duration already includes playback speed and both widescreen margins.
+        const seconds = parseFloat(element.style.animationDuration);
+        element.style.animationTimingFunction = fps && Number.isFinite(seconds) && seconds > 0 ?
+            `steps(${Math.max(1, Math.round(seconds * fps))}, end)` : '';
     }
-
-    // 上限判定は「新しく表示を開始する直前」だけ。表示中の要素は追い出さない。
-    const stats = this._displayStats;
-    const {admitted, suppressed, tiers} = candidates.length ?
-      CommentDisplayBudget.admit(candidates, {
-        liveCount: this._budgetTable.size,
-        limit: this.displayLimit,
-        tierOf: nicoChat => CommentDisplayBudget.tierOf(nicoChat, this._isHistoryChat(nicoChat)),
-        order: NicoChat.SORT_FUNCTION,
-        groupOf: nicoChat => nicoChat.commentArtGroup
-      }) : {admitted: candidates, suppressed: [], tiers: null};
-    for (const {chat, reason} of suppressed) {
-      inViewTable.add(chat);
-      this._suppressedTable.add(chat);
-      stats.suppressed[reason] = (stats.suppressed[reason] || 0) + 1;
+    /** 診断用: 取得数ではなく「描画側」の数と、見送り・終了の理由別の累計 */
+    get displayStats() {
+        const s = this._displayStats;
+        return {
+            limit: this.displayLimit,
+            live: this._budgetTable.size,
+            dom: this._domTable.size,
+            suppressedNow: this._suppressedTable.size,
+            admitted: s.admitted,
+            exempt: s.exempt,
+            expired: s.expired,
+            suppressed: { limit: s.suppressed.limit, reserve: s.suppressed.reserve }
+        };
     }
-
-    if (admitted.length > 1) {
-      admitted.sort(NicoChat.SORT_FUNCTION);
+    _onCurrentTime(sec) {
+        const REFRESH_THRESHOLD = 1;
+        this._lastCurrentTime = this._currentTime;
+        this._currentTime = sec;
+        if (!this._isShow) {
+            return;
+        }
+        if (this._lastCurrentTime === sec) {
+            // currentTime can be rounded to 100 ms of media time. Allow that interval
+            // at the current speed plus one poll, only while the source can play.
+            const graceMs = 100 / this._playbackRate + 100;
+            if (!this._isPaused && (!this._isMediaPlaying?.() ||
+                performance.now() - this._lastProgressAt >= graceMs)) {
+                this._setStall(true);
+            }
+            return;
+        }
+        this._lastProgressAt = performance.now();
+        if (this._currentTime < this._lastCurrentTime ||
+            Math.abs(this._currentTime - this._lastCurrentTime) > REFRESH_THRESHOLD) {
+            // 後方へのシーク、または 境界値以上の前方シーク時は全体を再描画
+            if (this.isStalled && this._isMediaPlaying?.()) {
+                this._setStall(false);
+            }
+            this.refresh();
+        }
+        else {
+            this._setStall(false);
+            this._updateInviewElements();
+        }
     }
-
-    const doc = this.document, playbackRate = this._playbackRate;
-    const domTable = this._domTable;
-    for (let i = 0, len = admitted.length; i < len; i++) {
-      const nicoChat = admitted[i];
-      const type = nicoChat.type;
-      const size = nicoChat.size;
-      const cssText = NicoChatCss3View.buildChatCss(nicoChat, type, ct, playbackRate);
-      const element = NicoChatCss3View.buildChatDom(nicoChat, type, size, cssText, doc);
-      if (this._motionFps && type === NicoChat.TYPE.NAKA) { this._setMotionEasing(element, this._motionFps); }
-      inViewTable.add(nicoChat);
-      inSlotTable.add(nicoChat);
-      domTable.set(nicoChat, element);
-      if (tiers && tiers.get(nicoChat) < 0) {
-        stats.exempt++;
-      } else {
-        this._budgetTable.add(nicoChat);
-        stats.admitted++;
-      }
-      (nicoChat.isSubThread ? subDom : dom).push(element);
+    _addClass(name) {
+        if (!this.commentLayer) {
+            return;
+        }
+        ClassList(this.commentLayer).add(name);
     }
-
-    if (this._config.props.motionFrameRate === 'adaptive') { this._updateMotionFrameRate(); }
-    if (!admitted.length && !this.removingElements.length) {
-      return;
+    _removeClass(name) {
+        if (!this.commentLayer) {
+            return;
+        }
+        ClassList(this.commentLayer).remove(name);
     }
-    this.isUpdating = true;
-    dom.length    && this.fragment.append(...dom);
-    subDom.length && this.subFragment.append(...subDom);
-    this._updateDom();
-  }
-  /**
-   * 寿命の終わったコメントを全ての管理表から外し、DOMを削除予約する。
-   * 見送ったコメントも寿命が終われば表から外す（同じ寿命の間は再判定しない）。
-   */
-  _collectExpired (currentTime) {
-    const margin = 2 * NicoChatViewModel.SPEED_RATE;
-    const domTable = this._domTable, inViewTable = this._inViewTable;
-    for (const nicoChat of this._inSlotTable) {
-      if (currentTime - margin < nicoChat.endRightTiming) {
-        continue;
-      }
-      const elm = domTable.get(nicoChat);
-      elm && this.removingElements.push(elm);
-      this._inSlotTable.delete(nicoChat);
-      this._budgetTable.delete(nicoChat);
-      domTable.delete(nicoChat);
-      inViewTable.delete(nicoChat);
-      this._displayStats.expired++;
+    _setStall(v) {
+        this.isStalled = !!v;
+        if (v) {
+            this._addClass('is-stalled');
+        }
+        else {
+            this._removeClass('is-stalled');
+        }
     }
-    for (const nicoChat of this._suppressedTable) {
-      if (currentTime - margin < nicoChat.endRightTiming) {
-        continue;
-      }
-      this._suppressedTable.delete(nicoChat);
-      inViewTable.delete(nicoChat);
+    pause() {
+        if (this.commentLayer) {
+            this._addClass('paused');
+        }
+        this._isPaused = true;
     }
-  }
-
-  _updateDom() {
-    // performance.mark('updateDom:start-add');
-    // this._removeOutviewElements(outViewChats);
-    if (this.fragment.firstElementChild) {
-      this.commentLayer.append(this.fragment);
+    play() {
+        if (this.commentLayer) {
+            this._removeClass('paused');
+        }
+        this._isPaused = false;
     }
-    if (this.subFragment.firstElementChild) {
-      this.subLayer.append(this.subFragment);
+    clear() {
+        if (this.commentLayer) {
+            this.commentLayer.textContent = '';
+            this.subLayer.textContent = '';
+            this.commentLayer.append(this.subLayer);
+            this.fragment.textContent = '';
+            this.subFragment.textContent = '';
+        }
+        if (this._style) {
+            this._style.textContent = '';
+        }
+        this._admissionCursors = {};
+        this._inViewTable.clear();
+        this._inSlotTable.clear();
+        this._domTable.clear();
+        this._budgetTable.clear();
+        this._suppressedTable.clear();
+        this._denseMotion = false;
+        if (this.removingElements) {
+            // textContent=''で既に外れているので、古い削除予約を次の世代へ持ち越さない
+            this.removingElements.length = 0;
+        }
+        this.isUpdating = false;
     }
-    // Task 206: 旧_gcInviewElements（40件超過で表示中を古い順に削除）は廃止。
-    // ここで消すのは寿命が終わったものだけ。
-    if (this.removingElements.length) {
-      for (const e of this.removingElements) { e.remove(); }
-      this.removingElements.length = 0;
+    refresh() {
+        this.clear();
+        this._updateInviewElements();
     }
-    for (const e of this.commentLayer.querySelectorAll('.hidden')) {
-      e.classList.remove('hidden');
-      e.style.contentVisibility = 'visible';
+    _updateInviewElements() {
+        if (this.isUpdating || !this.commentLayer || !this._style || !this._isShow || document.hidden) {
+            return;
+        }
+        const vm = this._viewModel;
+        const dom = [], subDom = [], candidates = [];
+        const inSlotTable = this._inSlotTable, inViewTable = this._inViewTable;
+        const ct = this._currentTime;
+        // Task 206: 新着の有無に関係なく、先に寿命の終わったものを回収する。
+        // 容量判定より前に行うので、終わったDOMが有効な新着を押し出すことはない。
+        this._collectExpired(ct);
+        const cursors = this._admissionCursors || (this._admissionCursors = {});
+        for (const type of [NicoChat.TYPE.NAKA, NicoChat.TYPE.BOTTOM, NicoChat.TYPE.TOP]) {
+            const group = vm.getGroup(type);
+            const start = candidates.length;
+            if (group.appendNewInViewMembers) {
+                group.appendNewInViewMembers(ct, cursors[type] || (cursors[type] = { next: 0 }), candidates);
+            }
+            else {
+                for (const chat of group.inViewMembers)
+                    candidates.push(chat);
+            }
+            let write = start;
+            for (let i = start; i < candidates.length; i++) {
+                if (!inViewTable.has(candidates[i]))
+                    candidates[write++] = candidates[i];
+            }
+            candidates.length = write;
+        }
+        // 上限判定は「新しく表示を開始する直前」だけ。表示中の要素は追い出さない。
+        const stats = this._displayStats;
+        const { admitted, suppressed, tiers } = candidates.length ?
+            CommentDisplayBudget.admit(candidates, {
+                liveCount: this._budgetTable.size,
+                limit: this.displayLimit,
+                tierOf: nicoChat => CommentDisplayBudget.tierOf(nicoChat, this._isHistoryChat(nicoChat)),
+                order: NicoChat.SORT_FUNCTION,
+                groupOf: nicoChat => nicoChat.commentArtGroup
+            }) : { admitted: candidates, suppressed: [], tiers: null };
+        for (const { chat, reason } of suppressed) {
+            inViewTable.add(chat);
+            this._suppressedTable.add(chat);
+            stats.suppressed[reason] = (stats.suppressed[reason] || 0) + 1;
+        }
+        if (admitted.length > 1) {
+            admitted.sort(NicoChat.SORT_FUNCTION);
+        }
+        const doc = this.document, playbackRate = this._playbackRate;
+        const domTable = this._domTable;
+        for (let i = 0, len = admitted.length; i < len; i++) {
+            const nicoChat = admitted[i];
+            const type = nicoChat.type;
+            const size = nicoChat.size;
+            const cssText = NicoChatCss3View.buildChatCss(nicoChat, type, ct, playbackRate);
+            const element = NicoChatCss3View.buildChatDom(nicoChat, type, size, cssText, doc);
+            if (this._motionFps && type === NicoChat.TYPE.NAKA) {
+                this._setMotionEasing(element, this._motionFps);
+            }
+            inViewTable.add(nicoChat);
+            inSlotTable.add(nicoChat);
+            domTable.set(nicoChat, element);
+            if (tiers && tiers.get(nicoChat) < 0) {
+                stats.exempt++;
+            }
+            else {
+                this._budgetTable.add(nicoChat);
+                stats.admitted++;
+            }
+            (nicoChat.isSubThread ? subDom : dom).push(element);
+        }
+        if (this._config.props.motionFrameRate === 'adaptive') {
+            this._updateMotionFrameRate();
+        }
+        if (!admitted.length && !this.removingElements.length) {
+            return;
+        }
+        this.isUpdating = true;
+        dom.length && this.fragment.append(...dom);
+        subDom.length && this.subFragment.append(...subDom);
+        this._updateDom();
     }
-    this.isUpdating = false;
-    // performance.mark('updateDom:end-add');
-    // performance.mark('updateDom:start-remove');
-    // performance.mark('updateDom:end-remove');
-    // performance.measure('updateDom');
-  }
-  buildHtml (currentTime) {
-    console.time('buildHtml');
-
-    const vm = this._viewModel;
-    currentTime = currentTime || vm.currentTime;
-    const members = [
-      vm.getGroup(NicoChat.TYPE.NAKA).members,
-      vm.getGroup(NicoChat.TYPE.BOTTOM).members,
-      vm.getGroup(NicoChat.TYPE.TOP).members
-    ].flat();
-
-    members.sort(NicoChat.SORT_FUNCTION);
-
-    const html = [];
-    html.push(this._buildGroupHtml(members, currentTime));
-
-    const tpl = NicoCommentCss3PlayerView.__TPL__
-      .replace('%LAYOUT_CSS%', NicoTextParser.__css__)
-      .replace('%OPTION_CSS%', NicoComment.offscreenLayer.optionCss)
-      .replace('%CSS%', '')
-      .replace('%MSG%', html.join(''));
-
-    console.timeEnd('buildHtml');
-    return tpl;
-  }
-  _buildGroupHtml (m, currentTime = 0) {
-    const result = [];
-
-    for (let i = 0, len = m.length; i < len; i++) {
-      const chat = m[i];
-      const type = chat.type;
-      const cssText = NicoChatCss3View.buildChatCss(chat, type, currentTime);
-      const element = NicoChatCss3View.buildChatHtml(chat, type, cssText, this.document);
-      result.push(element);
+    /**
+     * 寿命の終わったコメントを全ての管理表から外し、DOMを削除予約する。
+     * 見送ったコメントも寿命が終われば表から外す（同じ寿命の間は再判定しない）。
+     */
+    _collectExpired(currentTime) {
+        const margin = 2 * NicoChatViewModel.SPEED_RATE;
+        const domTable = this._domTable, inViewTable = this._inViewTable;
+        for (const nicoChat of this._inSlotTable) {
+            if (currentTime - margin < nicoChat.endRightTiming) {
+                continue;
+            }
+            const elm = domTable.get(nicoChat);
+            elm && this.removingElements.push(elm);
+            this._inSlotTable.delete(nicoChat);
+            this._budgetTable.delete(nicoChat);
+            domTable.delete(nicoChat);
+            inViewTable.delete(nicoChat);
+            this._displayStats.expired++;
+        }
+        for (const nicoChat of this._suppressedTable) {
+            if (currentTime - margin < nicoChat.endRightTiming) {
+                continue;
+            }
+            this._suppressedTable.delete(nicoChat);
+            inViewTable.delete(nicoChat);
+        }
     }
-    return result.join('\n');
-  }
-  _buildGroupCss (m, currentTime) {
-    const result = [];
-
-    for (let i = 0, len = m.length; i < len; i++) {
-      const chat = m[i];
-      const type = chat.type;
-      result.push(NicoChatCss3View.buildChatCss(chat, type, currentTime));
+    _updateDom() {
+        // performance.mark('updateDom:start-add');
+        // this._removeOutviewElements(outViewChats);
+        if (this.fragment.firstElementChild) {
+            this.commentLayer.append(this.fragment);
+        }
+        if (this.subFragment.firstElementChild) {
+            this.subLayer.append(this.subFragment);
+        }
+        // Task 206: 旧_gcInviewElements（40件超過で表示中を古い順に削除）は廃止。
+        // ここで消すのは寿命が終わったものだけ。
+        if (this.removingElements.length) {
+            for (const e of this.removingElements) {
+                e.remove();
+            }
+            this.removingElements.length = 0;
+        }
+        for (const e of this.commentLayer.querySelectorAll('.hidden')) {
+            e.classList.remove('hidden');
+            e.style.contentVisibility = 'visible';
+        }
+        this.isUpdating = false;
+        // performance.mark('updateDom:end-add');
+        // performance.mark('updateDom:start-remove');
+        // performance.mark('updateDom:end-remove');
+        // performance.measure('updateDom');
     }
-    return result.join('\n');
-  }
-  show () {
-    if (!this._isShow) {
-      this._isShow = true;
-      this._lastProgressAt = performance.now();
-      this._setStall(!!this._isMediaPlaying && !this._isMediaPlaying());
-      this.refresh();
+    buildHtml(currentTime) {
+        console.time('buildHtml');
+        const vm = this._viewModel;
+        currentTime = currentTime || vm.currentTime;
+        const members = [
+            vm.getGroup(NicoChat.TYPE.NAKA).members,
+            vm.getGroup(NicoChat.TYPE.BOTTOM).members,
+            vm.getGroup(NicoChat.TYPE.TOP).members
+        ].flat();
+        members.sort(NicoChat.SORT_FUNCTION);
+        const html = [];
+        html.push(this._buildGroupHtml(members, currentTime));
+        const tpl = NicoCommentCss3PlayerView.__TPL__
+            .replace('%LAYOUT_CSS%', NicoTextParser.__css__)
+            .replace('%OPTION_CSS%', NicoComment.offscreenLayer.optionCss)
+            .replace('%CSS%', '')
+            .replace('%MSG%', html.join(''));
+        console.timeEnd('buildHtml');
+        return tpl;
     }
-  }
-  hide () {
-    this.clear();
-    this._isShow = false;
-  }
-  appendTo (node) {
-    if (this._msEdge) {
-      return;
-    } // MS IE/Edge...
-    this._node = node;
-    node.append(this._view);
-  }
-  /**
-   * exportで、コメントを静的なCSS3アニメーションHTMLとして出力する。
-   * 生成されたHTMLを開くだけで、スクリプトもなにもないのに
-   * ニコニコ動画のプレイヤーのようにコメントが流れる。 ふしぎ！
-   */
-  export () {
-    return this.buildHtml(0)
-      .replace('<html', '<html class="saved"');
-  }
-
-  getCurrentScreenHtml () {
-    const win = this.window;
-    if (!win) {
-      return null;
+    _buildGroupHtml(m, currentTime = 0) {
+        const result = [];
+        for (let i = 0, len = m.length; i < len; i++) {
+            const chat = m[i];
+            const type = chat.type;
+            const cssText = NicoChatCss3View.buildChatCss(chat, type, currentTime);
+            const element = NicoChatCss3View.buildChatHtml(chat, type, cssText, this.document);
+            result.push(element);
+        }
+        return result.join('\n');
     }
-    this.refresh();
-    const body = win.document.body;
-    body.classList.add('in-capture');
-    let html = win.document.querySelector('html').outerHTML;
-    body.classList.remove('in-capture');
-    html = html
-      .replace('<html ', '<html xmlns="http://www.w3.org/1999/xhtml" ')
-      .replace(/<meta.*?>/g, '')
-      .replace(/data-meta=".*?"/g, '')
-      .replace(/<br>/g, '<br/>');
-    return html;
-  }
-
-  getCurrentScreenSvg () {
-    const win = this.window;
-    if (!win) {
-      return null;
+    _buildGroupCss(m, currentTime) {
+        const result = [];
+        for (let i = 0, len = m.length; i < len; i++) {
+            const chat = m[i];
+            const type = chat.type;
+            result.push(NicoChatCss3View.buildChatCss(chat, type, currentTime));
+        }
+        return result.join('\n');
     }
-
-    this.refresh();
-    let body = win.document.body;
-    body.classList.add('in-capture');
-    let style = win.document.querySelector('style').innerHTML;
-
-    const w = 682, h = 382;
-    const head =
-      (`<svg
+    show() {
+        if (!this._isShow) {
+            this._isShow = true;
+            this._lastProgressAt = performance.now();
+            this._setStall(!!this._isMediaPlaying && !this._isMediaPlaying());
+            this.refresh();
+        }
+    }
+    hide() {
+        this.clear();
+        this._isShow = false;
+    }
+    appendTo(node) {
+        if (this._msEdge) {
+            return;
+        } // MS IE/Edge...
+        this._node = node;
+        node.append(this._view);
+    }
+    /**
+     * exportで、コメントを静的なCSS3アニメーションHTMLとして出力する。
+     * 生成されたHTMLを開くだけで、スクリプトもなにもないのに
+     * ニコニコ動画のプレイヤーのようにコメントが流れる。 ふしぎ！
+     */
+    export() {
+        return this.buildHtml(0)
+            .replace('<html', '<html class="saved"');
+    }
+    getCurrentScreenHtml() {
+        const win = this.window;
+        if (!win) {
+            return null;
+        }
+        this.refresh();
+        const body = win.document.body;
+        body.classList.add('in-capture');
+        let html = win.document.querySelector('html').outerHTML;
+        body.classList.remove('in-capture');
+        html = html
+            .replace('<html ', '<html xmlns="http://www.w3.org/1999/xhtml" ')
+            .replace(/<meta.*?>/g, '')
+            .replace(/data-meta=".*?"/g, '')
+            .replace(/<br>/g, '<br/>');
+        return html;
+    }
+    getCurrentScreenSvg() {
+        const win = this.window;
+        if (!win) {
+            return null;
+        }
+        this.refresh();
+        let body = win.document.body;
+        body.classList.add('in-capture');
+        let style = win.document.querySelector('style').innerHTML;
+        const w = 682, h = 382;
+        const head = (`<svg
   xmlns="http://www.w3.org/2000/svg"
   version="1.1">
 `);
-    const defs = `
+        const defs = `
 <defs>
   <style type="text/css" id="layoutCss"><![CDATA[
     ${style}
@@ -688,30 +671,25 @@ class NicoCommentCss3PlayerView extends Emitter {
   </style>
 </defs>
 `.trim();
-
-    const textList = [];
-    Array.from(win.document.querySelectorAll('.nicoChat')).forEach(chat => {
-      let j = JSON.parse(chat.getAttribute('data-meta'));
-      chat.removeAttribute('data-meta');
-      chat.setAttribute('y', j.ypos);
-      let c = chat.outerHTML;
-      c = c.replace(/<span/g, '<text');
-      c = c.replace(/<\/span>$/g, '</text>');
-      c = c.replace(/<(\/?)(span|group|han_group|zen_group|spacer)/g, '<$1tspan');
-      c = c.replace(/<br>/g, '<br/>');
-      textList.push(c);
-    });
-
-    const view =
-      (`
+        const textList = [];
+        Array.from(win.document.querySelectorAll('.nicoChat')).forEach(chat => {
+            let j = JSON.parse(chat.getAttribute('data-meta'));
+            chat.removeAttribute('data-meta');
+            chat.setAttribute('y', j.ypos);
+            let c = chat.outerHTML;
+            c = c.replace(/<span/g, '<text');
+            c = c.replace(/<\/span>$/g, '</text>');
+            c = c.replace(/<(\/?)(span|group|han_group|zen_group|spacer)/g, '<$1tspan');
+            c = c.replace(/<br>/g, '<br/>');
+            textList.push(c);
+        });
+        const view = (`
 <g fill="#00ff00">
   ${textList.join('\n\t')}
 </g>
 
 `);
-
-    const foot =
-      (`
+        const foot = (`
 <g style="background-color: #333; overflow: hidden; width: ${w}; height: ${h}; padding: 0 69px;" class="shadow-dokaben in-capture paused">
   <g id="commentLayerOuter" class="commentLayerOuter" width="682" height="384">
     <g class="commentLayer is-stalled" id="commentLayer" width="544" height="384">
@@ -719,23 +697,20 @@ class NicoCommentCss3PlayerView extends Emitter {
   </g>
 </g>
 </svg> `).trim();
-
-    return `${head}${defs}${view}${foot}`;
-  }
-
+        return `${head}${defs}${view}${foot}`;
+    }
 }
-
 /* eslint-disable */
 startup.add('NicoCommentCss3PlayerView:config', () => {
-NicoCommentCss3PlayerView.__TPL__ = ((Config) => {
-  let ownerShadowColor = Config.props['commentLayer.ownerCommentShadowColor'];
-  ownerShadowColor = ownerShadowColor.replace(/([^a-z^0-9^#])/ig, '');
-  let easyCommentOpacity = Config.props['commentLayer.easyCommentOpacity'];
-  let aiCommentOpacity = Config.props['commentLayer.aiCommentOpacity'];
-  let textShadowColor = '#000';
-  // let textShadowColor2 = '#fff';
-  let textShadowGray = '#888';
-  return (`
+    NicoCommentCss3PlayerView.__TPL__ = ((Config) => {
+        let ownerShadowColor = Config.props['commentLayer.ownerCommentShadowColor'];
+        ownerShadowColor = ownerShadowColor.replace(/([^a-z^0-9^#])/ig, '');
+        let easyCommentOpacity = Config.props['commentLayer.easyCommentOpacity'];
+        let aiCommentOpacity = Config.props['commentLayer.aiCommentOpacity'];
+        let textShadowColor = '#000';
+        // let textShadowColor2 = '#fff';
+        let textShadowGray = '#888';
+        return (`
 <!DOCTYPE html>
 <html lang="ja"
  style="background-color: unset !important; background: none !important;"
@@ -1180,10 +1155,7 @@ spacer {
 </div>
 </body></html>
   `).trim();
-})(Config);
+    })(Config);
 });
-
 //===END===
-
-export {NicoCommentCss3PlayerView};
-
+export { NicoCommentCss3PlayerView };

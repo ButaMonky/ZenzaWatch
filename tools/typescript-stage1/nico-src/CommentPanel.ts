@@ -14,7 +14,7 @@ declare const CONSTANT: import('./shared-types/Constant').ZenzaConstant;
 declare const ClassList: typeof import('./ClassList').ClassList;
 declare const Emitter: typeof import('./Emitter').Emitter;
 declare const FrameLayer: typeof import('./FrameLayer').FrameLayer;
-declare const NICORU: Loose;
+declare const NICORU: typeof import('./ZenzaContext').NICORU;
 declare const _: import('./shared-types/Lodash').LodashSubset;
 declare const css: typeof import('./css').css;
 declare const cssUtil: typeof import('./css').cssUtil;

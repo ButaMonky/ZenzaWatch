@@ -3,49 +3,40 @@ import {textUtil} from '../../../lib/src/text/textUtil';
 // import {util} from '../util/util.js';
 // console.info('BaseCommandElement', BaseCommandElement);
 const dll = {};
+// GENERATED FROM tools/typescript-stage1/nico-src/VideoSeriesLabel.ts (Task1179). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
-
-
-const {VideoSeriesProps, VideoSeriesLabel} = (() => {
-  const ITEM_HEIGHT = 100;
-  const THUMBNAIL_WIDTH = 120;
-  const DEFAULT_THUMBNAIL = 'https://nicovideo.cdn.nimg.jp/web/img/series/no_thumbnail.png';
-
-  const VideoSeriesProps = {
-    id: 0,
-    title: '',
-    thumbnailUrl: DEFAULT_THUMBNAIL,
-    createdAt: '',
-    updatedAt: ''
-  };
-
-  const VideoSeriesAttributes = Object.keys(VideoSeriesProps).map(prop => BaseCommandElement.toAttributeName(prop));
-
-  class VideoSeriesLabel extends BaseCommandElement {
-    static get propTypes() {
-      return VideoSeriesProps;
-    }
-
-    static get defaultProps() {
-      return VideoSeriesProps;
-    }
-
-    static get observedAttributes() {
-      return VideoSeriesAttributes;
-    }
-
-    static async getTemplate(state = {}, props = {}, events = {}) {
-      const {html} = dll.list || await this.importLit();
-      if (!props.id) {
-        return html``;
-      }
-
-      const title = props.title || `series/${props.id}`;
-      const url = `https://www.nicovideo.jp/series/${props.id}`;
-      const thumbnail = props.thumbnailUrl? props.thumbnailUrl : DEFAULT_THUMBNAIL;
-      const updatedAt = textUtil.dateToString(props.updatedAt);
-
-      return html`
+const { VideoSeriesProps, VideoSeriesLabel } = (() => {
+    const ITEM_HEIGHT = 100;
+    const THUMBNAIL_WIDTH = 120;
+    const DEFAULT_THUMBNAIL = 'https://nicovideo.cdn.nimg.jp/web/img/series/no_thumbnail.png';
+    const VideoSeriesProps = {
+        id: 0,
+        title: '',
+        thumbnailUrl: DEFAULT_THUMBNAIL,
+        createdAt: '',
+        updatedAt: ''
+    };
+    const VideoSeriesAttributes = Object.keys(VideoSeriesProps).map(prop => BaseCommandElement.toAttributeName(prop));
+    class VideoSeriesLabel extends BaseCommandElement {
+        static get propTypes() {
+            return VideoSeriesProps;
+        }
+        static get defaultProps() {
+            return VideoSeriesProps;
+        }
+        static get observedAttributes() {
+            return VideoSeriesAttributes;
+        }
+        static async getTemplate(state = {}, props = {}, events = {}) {
+            const { html } = dll.list || await this.importLit();
+            if (!props.id) {
+                return html ``;
+            }
+            const title = props.title || `series/${props.id}`;
+            const url = `https://www.nicovideo.jp/series/${props.id}`;
+            const thumbnail = props.thumbnailUrl ? props.thumbnailUrl : DEFAULT_THUMBNAIL;
+            const updatedAt = textUtil.dateToString(props.updatedAt);
+            return html `
     <div id="root" @click=${events.onClick}>
     <style>
       * {
@@ -179,27 +170,22 @@ const {VideoSeriesProps, VideoSeriesLabel} = (() => {
         </div>
       </div>
    </div>`;
+        }
+        onCommand(e) {
+            if (e.detail.command === 'open-window') {
+                window.open(e.detail.param);
+            }
+        }
     }
-
-    onCommand(e) {
-      if (e.detail.command === 'open-window') {
-        window.open(e.detail.param);
-      }
+    if (window.customElements) {
+        customElements.get('zenza-video-series-label') || window.customElements.define('zenza-video-series-label', VideoSeriesLabel);
     }
-
-  }
-
-  if (window.customElements) {
-    customElements.get('zenza-video-series-label') || window.customElements.define('zenza-video-series-label', VideoSeriesLabel);
-  }
-
-
-  return {
-    VideoSeriesProps, VideoSeriesLabel
-  };
+    return {
+        VideoSeriesProps, VideoSeriesLabel
+    };
 })();
-
-
 //===END===
-
-export {VideoSeriesProps, VideoSeriesLabel};
+export {
+  VideoSeriesProps,
+  VideoSeriesLabel
+};

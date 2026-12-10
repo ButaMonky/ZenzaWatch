@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ShareClipClipboard.ts",
+  "runtime": "src/ShareClipClipboard.js",
+  "sourceSha256": "116b6ac380a9ad5d4ea0da39a4e8fd460713d7e454b1a5781ace2563bce3dd0f",
+  "runtimeSha256": "b1114655cd72cfeb25f7769c07e1c99600185234fa2cfae2390567625dfa0ba4"
+}

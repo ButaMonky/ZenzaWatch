@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/util.ts",
+  "runtime": "src/util.js",
+  "sourceSha256": "79dce245b8ce6ac0478deb81daabfd4fe82d0b1bf65f46569c07ec1eddf8bd55",
+  "runtimeSha256": "660e634c24b2c8fe2d89bb167548f81daa855b5f7ea6dd08d46f1215303bb40a"
+}

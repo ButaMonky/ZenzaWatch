@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ZenzaContext.ts",
+  "runtime": "src/ZenzaContext.js",
+  "sourceSha256": "992679abb505975f2eef399d0610feffbb88c265fea6f8c201e1e5356e00297b",
+  "runtimeSha256": "3a499632a6e98b603f6b2c2e3150e150da9282a1295530121c20fc0807287fa8"
+}

@@ -32,10 +32,10 @@
 // @exclude        *://ext.nicovideo.jp/thumb_channel/*
 // @grant          none
 // @author         segabito
-// @version        2.7.537-task1176
+// @version        2.7.542-task1185
 // @run-at         document-body
-// @require        https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js
 // ==/UserScript==
+import {ZenzaLodash} from '../packages/lib/src/infra/lodashLite';
 import {AntiPrototypeJs} from '../packages/lib/src/infra/AntiPrototype-js';
 import {Emitter, Handler, EmitterInitFunc, PromiseHandler} from '../packages/lib/src/Emitter';
 import {Config, NaviConfig} from './Config';
@@ -65,6 +65,7 @@ import {GateAPI} from '../packages/lib/src/nico/GateAPI';
 import {boot} from './boot';
 import {YouTubeWrapper} from '../packages/zenza/src/videoPlayer/YouTubeWrapper';
 import {AudioAdjuster} from '../packages/zenza/src/audio/AudioAdjuster';
+import {ScreenFilterGL} from '../packages/zenza/src/videoPlayer/ScreenFilterGL';
 import {ScreenFilter, ScreenFilterPanel} from '../packages/zenza/src/videoPlayer/ScreenFilter';
 import {SupporterCredit} from '../packages/zenza/src/videoPlayer/SupporterCredit';
 import {NicoVideoPlayer} from './NicoVideoPlayer';
@@ -120,6 +121,10 @@ import {AdvancedSettingsController} from './AdvancedSettingsController';
 import {NicodicArticleLoader} from '../packages/lib/src/nico/NicodicArticleLoader';
 import {NotificationJournal} from './NotificationJournal';
 import {PopupMessage} from '../packages/lib/src/ui/PopupMessage';
+// Task1182: 外部の lodash（@require / @resource、約73KB）をやめ、使う関数だけを同梱する。
+// ページ側の window._ には触らない（この中だけの _）。
+//@require ZenzaLodash
+const _ = ZenzaLodash;
 //@require AntiPrototypeJs
 AntiPrototypeJs();
 (() => {
@@ -154,7 +159,7 @@ AntiPrototypeJs();
   const monkey = async (_product, START_PAGE_QUERY) /*** (｀・ω・´)9m ***/ => {
     const Array = window.PureArray ? window.PureArray : window.Array;
     let console = window.console;
-    let $ = window.ZenzaJQuery || window.jQuery, _ = window.ZenzaLib ? window.ZenzaLib._ : window._;
+    let $ = window.ZenzaJQuery || window.jQuery, _ = window.ZenzaLib ? window.ZenzaLib._ : ZenzaLodash;
     let CONFIG = null;
     //@require ZenzaWatch
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
@@ -307,6 +312,7 @@ ZenzaWatch.api.StoryboardInfoLoader = StoryboardInfoLoader;
 //@require YouTubeWrapper
 
 //@require AudioAdjuster
+//@require ScreenFilterGL
 //@require ScreenFilter
 //@require SupporterCredit
 //@require NicoVideoPlayer

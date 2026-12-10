@@ -50,40 +50,37 @@ let NicoVideoApi = {};
 const util = {};
 
 
+// GENERATED FROM tools/typescript-stage1/nico-src/util.ts (Task1179). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 //@require reg
 util.reg = reg;
 //@require PopupMessage
-
 const AsyncEmitter = (() => {
-  // 過渡期の措置
-  const emitter = function () {
-  };
-  emitter.prototype.on = Emitter.prototype.on;
-  emitter.prototype.once = Emitter.prototype.once;
-  emitter.prototype.off = Emitter.prototype.off;
-  emitter.prototype.clear = Emitter.prototype.clear;
-  emitter.prototype.emit = Emitter.prototype.emit;
-  emitter.prototype.emitAsync = Emitter.prototype.emitAsync;
-  return emitter;
+    // 過渡期の措置
+    const emitter = function () {
+    };
+    emitter.prototype.on = Emitter.prototype.on;
+    emitter.prototype.once = Emitter.prototype.once;
+    emitter.prototype.off = Emitter.prototype.off;
+    emitter.prototype.clear = Emitter.prototype.clear;
+    emitter.prototype.emit = Emitter.prototype.emit;
+    emitter.prototype.emitAsync = Emitter.prototype.emitAsync;
+    return emitter;
 })();
 startup.add('util:async-emitter', () => {
-(ZenzaWatch ? ZenzaWatch.lib : {}).AsyncEmitter = AsyncEmitter;
+    (ZenzaWatch ? ZenzaWatch.lib : {}).AsyncEmitter = AsyncEmitter;
 });
-
 //@require Fullscreen
 util.fullscreen = Fullscreen;
-
-
 const dummyConsole = {};
-window.console.timeLog || (window.console.timeLog = () => {});
+window.console.timeLog || (window.console.timeLog = () => { });
 for (const k of Object.keys(window.console)) {
-  if (typeof window.console[k] !== 'function') {continue;}
-  dummyConsole[k] = _.noop;
+    if (typeof window.console[k] !== 'function') {
+        continue;
+    }
+    dummyConsole[k] = _.noop;
 }
-['assert', 'error', 'warn'].forEach(k =>
-  dummyConsole[k] = window.console[k].bind(window.console));
-
+['assert', 'error', 'warn'].forEach(k => dummyConsole[k] = window.console[k].bind(window.console));
 // Config.props is set asynchronously (DataStorage's constructor assigns it
 // inside `this.restore().then(...)`). In production, src/_template.js does
 // `await Config.promise('restore')` before this module ever loads, so
@@ -91,81 +88,60 @@ for (const k of Object.keys(window.console)) {
 // has no such ordering guarantee (see docs/design-pack/29_TASK_021_CONFIG_PROPS_RACE.md),
 // so guard against Config.props still being undefined rather than throwing.
 startup.add('util:console', () => {
-console = (Config.props && Config.props.debug) ? window.console : dummyConsole;
-Config.onkey('debug', v => console = v ? window.console : dummyConsole);
+    console = (Config.props && Config.props.debug) ? window.console : dummyConsole;
+    Config.onkey('debug', (v) => console = v ? window.console : dummyConsole);
 });
-
-
-
 //@require css
 Object.assign(util, css);
 //@require textUtil
 Object.assign(util, textUtil);
-
 //@require nicoUtil
 Object.assign(util, nicoUtil);
-
 //@require messageUtil
 Object.assign(util, messageUtil);
-
 //@require PlayerSession
-
 //@require WatchPageHistory
-
 //@require env
 Object.assign(util, env);
-
 //@require Clipboard
 util.copyToClipBoard = Clipboard.copyText;
-
 //@require netUtil
 Object.assign(util, netUtil);
-
 //@require VideoCaptureUtil
 util.videoCapture = VideoCaptureUtil.capture;
 util.capTube = VideoCaptureUtil.capTube;
-
 //@require saveMymemory
 util.saveMymemory = saveMymemory;
-
 //@require speech
 util.speak = speech.speak;
 //@require watchResize
 util.watchResize = watchResize;
-
 util.sortedLastIndex = (arr, value) => {
-  let head = 0;
-  let tail = arr.length;
-  while (head < tail) {
-    let p = Math.floor((head + tail) / 2);
-    let v = arr[p];
-    if (v <= value) {
-      head = p + 1;
-    } else {
-      tail = p;
+    let head = 0;
+    let tail = arr.length;
+    while (head < tail) {
+        let p = Math.floor((head + tail) / 2);
+        let v = arr[p];
+        if (v <= value) {
+            head = p + 1;
+        }
+        else {
+            tail = p;
+        }
     }
-  }
-  return tail;
+    return tail;
 };
-
 //@require createVideoElement
 util.createVideoElement = createVideoElement;
-
 //@require domEvent
 Object.assign(util, domEvent);
-
-
 util.$ = uQuery;
 util.createDom = util.$.html;
 util.isTL = util.$.isTL;
-
 //@require ShortcutKeyEmitter
-
 //@require RequestAnimationFrame
 util.RequestAnimationFrame = RequestAnimationFrame;
-
 //@require FrameLayer
-
 //@require MylistPocketDetector
 //@require BaseViewComponent
 //@require StyleSwitcher
@@ -180,8 +156,6 @@ util.sleep = sleep;
 //@require bounce
 util.bounce = bounce;
 //===END===
-//
-
 export {
   util,
   console,
@@ -198,4 +172,3 @@ export {
   VideoCaptureUtil,
   BaseViewComponent
 };
-

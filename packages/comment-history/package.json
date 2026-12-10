@@ -8,7 +8,7 @@
     "build": "node tools/build.mjs",
     "build:zenza": "node tools/build-zenza.mjs",
     "check:zenza": "node tools/build-zenza.mjs --check",
-    "check:typescript": "tsc -p tsconfig.typescript.json && tsc -p tsconfig.typescript.contract.json && node tools/check-typescript-settings.mjs --check && npm run check:probe && npm run check:layers && npm run check:zenza-context && npm run check:browser-typescript",
+    "check:typescript": "tsc -p tsconfig.typescript.json && tsc -p tsconfig.typescript.contract.json && node tools/check-typescript-settings.mjs --check && npm run check:probe && npm run check:layers && npm run check:zenza-context && npm run check:browser-typescript && npm run check:modules",
     "check:layers": "tsc -p tsconfig.layers.json && tsc -p tsconfig.layers.contract.json && node tools/check-layers-typescript.mjs --check",
     "stamp:layers": "tsc -p tsconfig.layers.json && node tools/check-layers-typescript.mjs --write",
     "check:zenza-context": "tsc -p tsconfig.zenza-context.json && tsc -p tsconfig.zenza-context.contract.json && node tools/check-zenza-context-typescript.mjs --check",
@@ -18,7 +18,9 @@
     "check:probe": "tsc -p tsconfig.probe.json && tsc -p tsconfig.probe.contract.json && node tools/check-probe-typescript.mjs --check",
     "stamp:probe": "tsc -p tsconfig.probe.json && node tools/check-probe-typescript.mjs --write",
     "stamp:typescript": "tsc -p tsconfig.typescript.json && node tools/check-typescript-settings.mjs --write",
-    "pretest": "node tools/build-zenza.mjs && node tools/build.mjs"
+    "pretest": "node tools/build-zenza.mjs && node tools/build.mjs",
+    "check:modules": "node tools/sync-modules-typescript.mjs --check",
+    "stamp:modules": "node tools/sync-modules-typescript.mjs --write"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

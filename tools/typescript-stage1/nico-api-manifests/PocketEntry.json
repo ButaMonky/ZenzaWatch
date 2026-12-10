@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/PocketEntry.ts",
+  "runtime": "src/_pocket.js",
+  "sourceSha256": "c66cb587f57859a452eb9f2cd77383cf39275794138deca44b754c85f40619ed",
+  "runtimeSha256": "eeb757929597ab150f07ba06441d2ee09f45083466d5db597df9244b8d19ea08"
+}

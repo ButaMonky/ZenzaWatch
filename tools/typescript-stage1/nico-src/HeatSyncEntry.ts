@@ -9,7 +9,7 @@
 type Loose = any;
 // legacy-to-ts: names provided by other bundled modules
 declare const Emitter: typeof import('./Emitter').Emitter;
-declare const ZenzaDetector: Loose;
+declare const ZenzaDetector: typeof import('./ZenzaDetector').ZenzaDetector;
 declare const _: import('./shared-types/Lodash').LodashSubset;
 
 (() => {

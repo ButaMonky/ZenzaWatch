@@ -90,9 +90,10 @@ describe('Task967: public Nico video card extras',()=>{
  it('is included as a reusable module in the page-world (not a free reference)',()=>{
   const src=read('src/_pocket.js');
   assert(src.includes('//@require PocketCardMetadataLoader'));
-  assert(src.includes('loadExtra: id => PocketCardMetadataLoader.load(id)'));
+  // Task1178: _pocket.js は TS から作るので、矢印関数の引数にかっこが付く
+  assert(/loadExtra: \(?id\)? => PocketCardMetadataLoader\.load\(id\)/.test(src));
   const compiled=read('dist/MylistPocket.user.js');
   assert(compiled.includes('const PocketCardMetadataLoader = (() => {'));
-  assert(compiled.includes('loadExtra: id => PocketCardMetadataLoader.load(id)'));
+  assert(/loadExtra: \(?id\)? => PocketCardMetadataLoader\.load\(id\)/.test(compiled));
  });
 });

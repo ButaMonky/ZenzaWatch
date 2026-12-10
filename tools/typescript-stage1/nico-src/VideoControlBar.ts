@@ -27,7 +27,7 @@ declare const CONSTANT: import('./shared-types/Constant').ZenzaConstant;
 declare const ClassList: typeof import('./ClassList').ClassList;
 declare const Emitter: typeof import('./Emitter').Emitter;
 declare const HeatMapWorker: typeof import('./HeatMapWorker').HeatMapWorker;
-declare const RequestAnimationFrame: Loose;
+declare const RequestAnimationFrame: typeof import('./util').RequestAnimationFrame;
 declare const ScreenFilter: typeof import('./ScreenFilter').ScreenFilter;
 declare const Storyboard: typeof import('./Storyboard').Storyboard;
 declare const TextLabel: typeof import('./TextLabel').TextLabel;

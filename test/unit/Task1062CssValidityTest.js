@@ -25,7 +25,8 @@ const cssTemplates = text => {
     if (!node || typeof node.type !== 'string') { continue; }
     if (node.type === 'TemplateLiteral') {
       const body = node.quasis.map(q => q.value.cooked ?? q.value.raw).join('zzinterp');
-      if (body.length >= 30 && /[^{};]+\{[^{}]*:[^{}]*;/.test(body) && !/<[a-z][\w-]*[\s>]/i.test(body)) {
+      // Task1184: GPU のシェーダー（GLSL、`#version` で始まる）は CSS ではない
+      if (body.length >= 30 && /[^{};]+\{[^{}]*:[^{}]*;/.test(body) && !/<[a-z][\w-]*[\s>]/i.test(body) && !/^\s*#version\s/.test(body)) {
         out.push({body, line: node.loc.start.line});
       }
     }

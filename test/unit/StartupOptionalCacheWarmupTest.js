@@ -94,7 +94,8 @@ describe('Startup optional cache warm-up gate, actual current initializer (synth
       });
       const initialize = run('(' + extract('src/initializer.js', 'initializePlayer', 'var') + ')', context);
       const completion = initialize(null, mode === 'otherPage' ? null : menu);
-      assert.deepStrictEqual(policies, [[128 * 1024 * 1024, ordinary]], mode);
+      // Task1182: 起動時の既定設定は、どのページでも初めて使う時まで worker を作らない
+      assert.deepStrictEqual(policies, [[128 * 1024 * 1024, true]], mode);
       capacity = 0;
       updates.storyboardCacheMaxMB(0);
       assert.deepStrictEqual(policies.at(-1), [0, false], mode);

@@ -9,7 +9,7 @@
 type Loose = any;
 // legacy-to-ts: names provided by other bundled modules
 declare const BaseCommandElement: typeof import('./BaseCommandElement').BaseCommandElement;
-declare const dll: Loose;
+declare const dll: typeof import('./dll').dll;
 declare const textUtil: typeof import('./textUtil').textUtil;
 
 

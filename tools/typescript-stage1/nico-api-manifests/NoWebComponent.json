@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/NoWebComponent.ts",
+  "runtime": "packages/components/src/element/NoWebComponent.js",
+  "sourceSha256": "7c74cf1796eddc2d1de40e3bc7ac6a2a69b961be63fe89ccf7d2000e8f4743c4",
+  "runtimeSha256": "0fca76785a9c17d9451d7a513f50fae580b1315c1bbf99f4bc90b760174642d8"
+}

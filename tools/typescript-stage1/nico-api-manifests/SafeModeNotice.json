@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/SafeModeNotice.ts",
+  "runtime": "src/SafeModeNotice.js",
+  "sourceSha256": "982c00091b0ecbad656f525437153b17ea452594b8646827f99434ef47e8876a",
+  "runtimeSha256": "cb4c65c78da205145ea0a82bb247294259f5111382291f1e4d6952ac3f0b401d"
+}

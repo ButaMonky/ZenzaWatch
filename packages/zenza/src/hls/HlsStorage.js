@@ -501,6 +501,18 @@ function createHlsStorage(Config, debounce) {
             if (window.Prototype) {
                 return null;
             }
+            // Task1182: 保存用の worker は起動時ではなく、最初に使う時（動画の再生でキャッシュを読む・書く時）に作る。
+            // 動画を開かないページで worker を作らないため。設定は最初の依頼より先に送る（届く順は送った順）。
+            if (!this.worker && !this.failed) {
+                try {
+                    this.startWorker();
+                    this.sendRequest('config', { cache_expire_time: Config.get('cache_expire_time') }, null, true)
+                        .catch(() => console.warn('HLS cache configuration failed'));
+                }
+                catch (error) {
+                    this.onError();
+                }
+            }
             if (!initializing) {
                 if (this.ready) {
                     await this.ready;
@@ -565,15 +577,8 @@ function createHlsStorage(Config, debounce) {
             return this.sendRequest('clear', {});
         }
     };
-    try {
-        Storage.worker = null;
-        Storage.startWorker();
-    }
-    catch (error) {
-        Storage.onError();
-    }
-    Storage.setConfig({ cache_expire_time: Config.get('cache_expire_time') })
-        .catch(() => console.warn('HLS cache configuration failed'));
+    // Task1182: worker は最初の依頼で作る（sendRequest を参照）
+    Storage.worker = null;
     Config.on('update-cache_expire_time', (value) => {
         if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
             return;

@@ -39,7 +39,11 @@ class HoverMenu {
                 $view.on('click', (e) => { e.preventDefault(); e.stopPropagation(); });
             }
             ZenzaWatch.emitter.on('hideHover', () => this._hideButton());
-            document.addEventListener('scroll', () => this._hideButton(), true);
+            // Task1185: 以前はページのどこかが少しでもスクロールする（自動で流れるタイトル・横に動く一覧など）と
+            // ボタンを消し、マウスを乗せ直すまで出なかった。乗せているリンクが動くスクロールだけで消す
+            document.addEventListener('scroll', (e) => this._onScroll(e), true);
+            // 最後のマウスの位置（リンクが作り直された時に、その場所のリンクを探し直すため）
+            document.addEventListener('mousemove', (e) => { this._pointer = { x: e.clientX, y: e.clientY }; }, { passive: true, capture: true });
             window.addEventListener('resize', () => this._hideButton());
             document.addEventListener('click', () => this._hideButton());
             document.addEventListener('keydown', (e) => {
@@ -184,7 +188,80 @@ class HoverMenu {
         }
         return null;
     }
+    /** popover を使えない古いブラウザでは :popover-open が例外になる（ボタンが一度も出なくなっていた） */
+    _isPopoverOpen(view) {
+        if (!view) {
+            return false;
+        }
+        try {
+            return view.matches(':popover-open');
+        }
+        catch (_) {
+            return false;
+        }
+    }
+    _onScroll(e) {
+        const scroller = e.target;
+        const hovered = this._hoverElement;
+        // 乗せているリンクを含まない所（別の一覧・流れるタイトルなど）のスクロールでは消さない
+        if (hovered && scroller && scroller !== document && scroller !== document.documentElement &&
+            scroller !== document.body && typeof scroller.contains === 'function' && !scroller.contains(hovered)) {
+            return;
+        }
+        this._hideButton();
+    }
+    /**
+     * Task1185: ボタンを出している間に、ページ側がそのリンク（カード）を作り直すことがある（公式のサムネのプレビューが
+     * 始まった時など）。ボタンはリンクの中に置いているので一緒に消え、マウスを動かさない限り出直さなかった。
+     * 出している間だけページの変化を見て、消えたらマウスの下のリンクを探し直してすぐ出す。
+     */
+    _watchDetach() {
+        if (this._detachObserver || typeof MutationObserver === 'undefined' || !document.body) {
+            return;
+        }
+        this._detachObserver = new MutationObserver(() => {
+            const view = this._$view[0];
+            if (view?.isConnected && this._hoverElement?.isConnected) {
+                return;
+            }
+            if (this._reacquireFrame) {
+                return;
+            }
+            this._reacquireFrame = requestAnimationFrame(() => {
+                this._reacquireFrame = undefined;
+                this._reacquire();
+            });
+        });
+        this._detachObserver.observe(document.body, { childList: true, subtree: true });
+    }
+    _stopWatchDetach() {
+        this._detachObserver?.disconnect();
+        this._detachObserver = undefined;
+        if (this._reacquireFrame) {
+            cancelAnimationFrame(this._reacquireFrame);
+            this._reacquireFrame = undefined;
+        }
+    }
+    _reacquire() {
+        const view = this._$view[0];
+        if (view?.isConnected && this._hoverElement?.isConnected) {
+            return;
+        }
+        const point = this._pointer;
+        const under = point && document.elementFromPoint(point.x, point.y);
+        const target = under && !view?.contains(under) ? this._closest(under) : null;
+        if (!target) {
+            this._hideButton();
+            return;
+        }
+        this._hoverElement = target;
+        // 待たずに出す（間引きの付いていない本体を呼ぶ）
+        HoverMenu.prototype._onHoverEnd.call(this, { target: under });
+    }
     _onHover(e) {
+        if (typeof e.clientX === 'number') {
+            this._pointer = { x: e.clientX, y: e.clientY };
+        }
         if (this._$view[0]?.contains(e.target)) {
             return;
         }
@@ -228,7 +305,7 @@ class HoverMenu {
             // Keep native mouse ancestry inside the link/dropdown. The top layer
             // avoids clipping without moving the control outside that ancestry.
             if (view.parentElement !== target) {
-                if (view.matches(':popover-open')) {
+                if (this._isPopoverOpen(view)) {
                     view.hidePopover?.();
                 }
                 target.appendChild(view);
@@ -246,14 +323,19 @@ class HoverMenu {
             top: cssUtil.px(offset.top + (view ? 0 : window.pageYOffset)),
             left: cssUtil.px(offset.left + (view ? 0 : window.pageXOffset))
         }).addClass('show');
-        if (view?.isConnected && !view.matches(':popover-open')) {
-            view.showPopover?.();
+        if (view?.isConnected && !this._isPopoverOpen(view)) {
+            try {
+                view.showPopover?.();
+            }
+            catch (_) { /* popover を出せない時も、class の show で表示はする */ }
         }
+        this._watchDetach();
     }
     _hideButton() {
         this._onHoverEnd.cancel?.();
+        this._stopWatchDetach();
         const view = this._$view[0];
-        if (view?.matches(':popover-open')) {
+        if (this._isPopoverOpen(view)) {
             view.hidePopover?.();
         }
         this._$view.removeClass('show');

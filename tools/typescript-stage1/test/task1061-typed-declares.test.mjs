@@ -42,11 +42,12 @@ test('nico-src/external の型は別ステージの元ファイルから作り�
 });
 
 test('shared-types/Constant.d.ts のキーは src/constant.js の CONSTANT と同じ', () => {
-  const js = read('src/constant.js');
+  // Task1179: constant は TS が正本（生成した JS は字下げが4つになる）
+  const js = fs.readFileSync(path.join(SRC, 'constant.ts'), 'utf8');
   const body = js.slice(js.indexOf('const CONSTANT = {'), js.indexOf('\n};', js.indexOf('const CONSTANT = {')));
   const keys = new Set([
     ...[...body.matchAll(/^ {2}([A-Z_]+):/gm)].map(m => m[1]),
-    ...[...js.matchAll(/^CONSTANT\.([A-Z_]+) =/gm)].map(m => m[1]),
+    ...[...js.matchAll(/^\(?CONSTANT(?: as Loose\))?\.([A-Z_]+) =/gm)].map(m => m[1]),
   ]);
   const dts = fs.readFileSync(path.join(SRC, 'shared-types/Constant.d.ts'), 'utf8');
   const typed = new Set([...dts.matchAll(/^ {2}([A-Z_]+):/gm)].map(m => m[1]));
@@ -64,17 +65,18 @@ test('shared-types/ZenzaUtil.d.ts は src/util.js が util に直接足す名前
   assert.deepEqual(merged, ['css', 'textUtil', 'nicoUtil', 'messageUtil', 'env', 'netUtil', 'domEvent']);
 });
 
-test('shared-types/Lodash.d.ts の関数は配布物が @require する lodash 4 にすべて存在する', () => {
-  const template = read('src/_template.js');
-  const version = template.match(/lodash@([\d.]+)\/lodash\.min\.js/)[1];
+test('shared-types/Lodash.d.ts の関数は同梱の ZenzaLodash と lodash 4 の両方にすべて存在する', () => {
+  // Task1182: 配布物は外部の lodash を読まず、使う関数だけを同梱する（ZenzaLodash）。
+  // 型にある関数は、同梱版にも本物の lodash 4 にもあること（本物に無い関数を足さない）。
+  const lite = new Function(read('packages/lib/src/infra/lodashLite.js').split('//===BEGIN===')[1].split('//===END===')[0] + '\nreturn ZenzaLodash;')();
   const lodash = createRequire(path.join(ROOT, 'package.json'))('lodash');
-  assert.equal(lodash.VERSION, version, 'テストに使う lodash と配布物の @require の版がずれている');
   const dts = fs.readFileSync(path.join(SRC, 'shared-types/Lodash.d.ts'), 'utf8');
   const iface = dts.slice(dts.indexOf('export interface LodashSubset'));
   const names = [...iface.matchAll(/^ {2}(\w+)[<(]/gm)].map(m => m[1]);
   assert.ok(names.length >= 10);
   for (const name of names) {
     assert.equal(typeof lodash[name], 'function', `lodash.${name} が無い`);
+    assert.equal(typeof lite[name], 'function', `ZenzaLodash.${name} が無い`);
   }
   // Task1061 で見つけた不具合: lodash 4 には contains が無い（HeatSync の設定初期化で TypeError になっていた）
   assert.equal(lodash.contains, undefined);

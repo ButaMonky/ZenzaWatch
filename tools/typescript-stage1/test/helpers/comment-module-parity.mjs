@@ -1,5 +1,6 @@
 // Shared Stage A parity contract for independently migrated comment-layer sources.
-// Test-only bridge: the live userscript continues to read its existing JavaScript.
+// Task1183: commentLayer の JS は comment-src の TS から作る（scripts/sync-comment.mjs）。
+// このテストは、出力が実行用の JS と同じ中身であることを引き続き確かめる。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/boot.ts",
+  "runtime": "src/boot.js",
+  "sourceSha256": "0954b09bdba255974f26bb287dc77092c0b123cf365f57758db7e9c0382b197b",
+  "runtimeSha256": "da4b2bda9d518cb79451695d5605fb17d33cb8127c318b6dcf888f0cbcc039f9"
+}

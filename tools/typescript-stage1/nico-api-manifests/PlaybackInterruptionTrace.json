@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/PlaybackInterruptionTrace.ts",
+  "runtime": "src/PlaybackInterruptionTrace.js",
+  "sourceSha256": "b9013bae6ab358fa9cf23471802eb8f6eb9243a4188ff2ea747290a32de0b32f",
+  "runtimeSha256": "aab6002efcb4a7df01a391eb06531cf9452f7da6645833a0f8bd7b951f8284ab"
+}

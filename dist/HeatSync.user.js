@@ -15,7 +15,7 @@
 // @exclude     *://ch.nicovideo.jp/tool/*
 // @exclude     *://flapi.nicovideo.jp/*
 // @exclude     *://dic.nicovideo.jp/p/*
-// @version     0.0.25-task1061
+// @version     0.0.26-task1185
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
@@ -25,7 +25,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/HeatSync.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/HeatSync.user.js
 // ==/UserScript==
-// build: 2026-11-16 20:25Z 97e09d99
+// build: 2026-12-10 13:19Z 715c4b7c
 /* eslint-disable */
 
 // GENERATED FROM tools/typescript-stage1/nico-src/HeatSyncEntry.ts (Task966). Edit the .ts and run npm run nico:sync.
@@ -403,16 +403,15 @@ const { Handler, PromiseHandler, Emitter } = EmitterInitFunc();
         })(PRODUCT);
         product.util = util;
 const ZenzaDetector = (() => {
-	const promise =
-		(window.ZenzaWatch && window.ZenzaWatch.ready) ?
-			Promise.resolve(window.ZenzaWatch) :
-			new Promise(resolve => {
-				[window, (document.body || document.documentElement)]
-					.forEach(e => e.addEventListener('ZenzaWatchInitialize', () => {
-						resolve(window.ZenzaWatch);
-					}));
-			});
-	return {detect: () => promise};
+		const promise = (window.ZenzaWatch && window.ZenzaWatch.ready) ?
+				Promise.resolve(window.ZenzaWatch) :
+				new Promise(resolve => {
+						[window, (document.body || document.documentElement)]
+								.forEach(e => e.addEventListener('ZenzaWatchInitialize', () => {
+								resolve(window.ZenzaWatch);
+						}));
+				});
+		return { detect: () => promise };
 })();
         const broadcast = (() => {
             if (!window.BroadcastChannel) {

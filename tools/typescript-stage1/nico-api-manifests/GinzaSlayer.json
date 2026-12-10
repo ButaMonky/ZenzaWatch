@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/GinzaSlayer.ts",
+  "runtime": "src/GinzaSlayer.js",
+  "sourceSha256": "df5e164c7bdc2d4017ccd9471956de85cc2b1f36c8652b21148a84f6c76a9ffd",
+  "runtimeSha256": "a8e5597c5edec991d82e20e4f91ee4a23b44313c462b3bc505a303074210c3c2"
+}

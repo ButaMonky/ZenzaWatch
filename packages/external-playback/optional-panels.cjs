@@ -6,7 +6,7 @@ function splitOptionalPanels(runtime) {
   const load = require('node:module').createRequire(require.resolve('eslint'));
   const parser = load('espree');
   const scopeAnalyzer = load('eslint-scope');
-  const prefix = 'async function runRuntime(window,externalTrial,_){const {displaySettings,externalSettingsHost,writeExternal,readExternalValues,externalSlot,installInteractionGuard,frameTopologyChanged}=externalTrial||{};\n';
+  const prefix = 'async function runRuntime(window,externalTrial,loadOptionalPanel){const {displaySettings,externalSettingsHost,writeExternal,readExternalValues,externalSlot,installInteractionGuard,frameTopologyChanged}=externalTrial||{};\n';
   const ast = parser.parse(prefix + runtime + '\n}', {ecmaVersion:'latest',range:true});
   const scopes = scopeAnalyzer.analyze(ast, {ecmaVersion:2022,sourceType:'script',optimistic:true,ignoreEval:true}).scopes;
   const names = ['createAdvancedSettingsPanel','createVideoSharePanel'];

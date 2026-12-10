@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/VideoSeriesLabel.ts",
+  "runtime": "packages/components/src/element/VideoSeriesLabel.js",
+  "sourceSha256": "0e4eeb4a42218f46277252d9ffe5168ea88719e9e3d84f0bff286cf253373c53",
+  "runtimeSha256": "82d22ff7d85c8fee29011db97cfa99b13d18f6f4fb7ac53f0445786682d61327"
+}

@@ -3,3 +3,4 @@
 dist/
 .generated-probe/
 .generated-layers/
+.generated-modules/

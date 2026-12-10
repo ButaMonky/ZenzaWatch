@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ShareOfficialClip.ts",
+  "runtime": "src/ShareOfficialClip.js",
+  "sourceSha256": "fcf3913b3c1310570cf8abfeedf73e6077eb0ff430a43873b3439260d4efbcd7",
+  "runtimeSha256": "1bbe442a50098491a7a4abf463e84a395090f8d5c61b14907b21b18c22e997b6"
+}

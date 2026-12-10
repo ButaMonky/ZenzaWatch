@@ -8,7 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = any;
 // legacy-to-ts: names provided by other bundled modules
-declare const dll: Loose;
+declare const dll: typeof import('./dll').dll;
 declare const util: import('./shared-types/ZenzaUtil').ZenzaUtil;
 
 

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ShareClipQueue.ts",
+  "runtime": "src/ShareClipQueue.js",
+  "sourceSha256": "93df6beea2cd29132a664ccf086d22fa98ead6c41e3fc44a59e062ff91df8696",
+  "runtimeSha256": "f5a5be2f22f4740fce43d570aac22ee2fd8eee734fe0cec39fbbed53d670eaab"
+}

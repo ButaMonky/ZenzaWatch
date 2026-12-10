@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/DistributionNotice.ts",
+  "runtime": "src/DistributionNotice.js",
+  "sourceSha256": "f20d7d0a259cd7ff2f7bef880910e657048eb6d8e8ece3118d558e3c7b786914",
+  "runtimeSha256": "3bd5ecf44a47886fbb395044d53a2e6cb53e99a72c256d9f8926cd2e0bc3dee1"
+}

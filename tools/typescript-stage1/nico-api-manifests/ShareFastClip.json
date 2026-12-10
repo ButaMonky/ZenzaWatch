@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ShareFastClip.ts",
+  "runtime": "src/ShareFastClip.js",
+  "sourceSha256": "7f566d31d8c4ba387648907ec9db81a007d6eee1f27d16c0606b2297385279de",
+  "runtimeSha256": "2585f7c2de8a9241828ade8c1d9fd719025521c5ed4abbb72abfc824bc74e65a"
+}

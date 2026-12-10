@@ -68,6 +68,9 @@ Xのコンソールに `ZENZA_EXT` の `scope: companion` と `overlay: 1` が�
 
 ## 症状から調べる
 
+
+> Task1183: コメント描画（`packages/zenza/src/commentLayer/*.js`）は `tools/typescript-stage1/comment-src/*.ts` から作る。JS は直さず、TS を直して `npm --prefix tools/typescript-stage1 run comment:sync` を実行する。
+
 | 症状 | 最初に確かめること | 編集する元ファイル・試験 |
 |---|---|---|
 | シリーズ前後のサムネ・検索欄の動画カード・マイリストポケットの動画情報が出ない（読み込み中のまま） | `https://ext.nicovideo.jp/robots.txt` を開いて転送されないか、`https://ext.nicovideo.jp/api/getthumbinfo/sm9` が返るか。開発者ツールで ext.nicovideo.jp の窓（iframe）ができているか。8秒でつながらない時は nvapi `/v1/videos?watchIds=` に切り替わる | `tools/typescript-stage1/nico-src/ThumbInfoLoader.ts`（`GATE_URL`・`loadThumbInfoByNvapi`）・`src/_pocket.js`（ThumbInfoLoader）・`src/_template.js`・`src/_pocket.js` の `@match`・`test/unit/Task1147ThumbInfoGateTest.js` |
@@ -77,10 +80,10 @@ Xのコンソールに `ZENZA_EXT` の `scope: companion` と `overlay: 1` が�
 | ＠ジャンプの時間移動が止まらない／動く | 上級者設定の「プレイリスト」の「@ジャンプの同じ動画の中の時間移動」。連続再生中は前へ戻るジャンプは効かない（今までの仕様） | `tools/typescript-stage1/nico-src/NicoVideoPlayerDialog.ts`（`_onNicosSeek`）・`test/unit/Task1135NicosJumpAppendTest.js` |
 | 動画の最後のニコニ広告の一覧・案内がコメントに隠れる | `.zenzaVideoOverlay`（z-index:102）が `.commentLayerFrame`（101）と同じ親にあるか | `tools/typescript-stage1/nico-src/NicoVideoPlayerDialogNicoadEnd.ts`・`NicoVideoPlayerDialog.ts`（`ensureNicoadEndStyle`） |
 | 説明欄のユーザー・シリーズのリンクの下にカードが出ない／内容がおかしい | リンク先が `nicovideo.jp/user/数字`・`…/series/数字` か、文字が `user/数字`・`series/数字` か。ユーザーは nvapi の `/v1/users/{id}`、シリーズは `/v2/series/{id}` が読めるか（404 のユーザーは取り消し線、取れないシリーズはカードなし） | `tools/typescript-stage1/nico-src/VideoInfoPanel.ts`（`userLink`・`seriesLink`・`loadDescriptionUser`・`loadDescriptionSeries`・`fillDescriptionCard`）・`test/unit/Task1137DescriptionCardsTest.js` |
-| ＠ジャンプの動画がプレイリストの変な位置に入る／入らない | 上級者設定の「@ジャンプを有効化」がオンか。連続再生中なら末尾、そうでなければ今の次に入る。すでにリストにある動画は入れない | `tools/typescript-stage1/nico-src/NicoVideoPlayerDialog.ts`（`_onNicosJumpVideo`）・`packages/zenza/src/commentLayer/NicoScripter.js`・`test/unit/Task1135NicosJumpAppendTest.js` |
+| ＠ジャンプの動画がプレイリストの変な位置に入る／入らない | 上級者設定の「@ジャンプを有効化」がオンか。連続再生中なら末尾、そうでなければ今の次に入る。すでにリストにある動画は入れない | `tools/typescript-stage1/nico-src/NicoVideoPlayerDialog.ts`（`_onNicosJumpVideo`）・`tools/typescript-stage1/comment-src/NicoScripter.ts`・`test/unit/Task1135NicosJumpAppendTest.js` |
 | 検索欄に貼った文章の中の動画IDがカードにならない | ID が sm/nm/so/ss + 数字か。英字の直後に続いていないか（class123 などは拾わない）。最大5件 | `tools/typescript-stage1/nico-src/VideoSearchForm.ts`（`extractEmbeddedVideoIds`・`parseVideoIdInput`）・`test/unit/Task1135NicosJumpAppendTest.js` |
 | 不具合か設定による動作か分からない | 上級者設定の「安全モードで開き直す」（または URL に `?zenzaSafeMode=1`）で同じ操作をする。安全モードで起きなければ設定が原因 | `tools/typescript-stage1/advanced-src/Config.ts`（`safeMode`）・`src/SafeModeNotice.js`・`test/browser/task1130-safe-mode.cjs` |
-| ホワイトユーザーのコメントがNGで消える | NGフィルターがオンか。上級者設定の「NGホワイトユーザーID一覧」にIDが1行1つで入っているか | `tools/typescript-stage1/comment-src/NicoChatFilter.ts` と同じ内容の `packages/zenza/src/commentLayer/NicoChatFilter.js`（`_isWhiteUser`）・`test/unit/Task1131NgWhitelistTest.js` |
+| ホワイトユーザーのコメントがNGで消える | NGフィルターがオンか。上級者設定の「NGホワイトユーザーID一覧」にIDが1行1つで入っているか | `tools/typescript-stage1/comment-src/NicoChatFilter.ts`（`_isWhiteUser`）・`test/unit/Task1131NgWhitelistTest.js` |
 | 全画面でシークバーが隠れない／隠れたまま出ない | 全画面の操作バーの表示が「自動」か。マウスを動かしたときに表示されるか | `tools/typescript-stage1/nico-src/VideoControlBar.ts`（Task1132 の CSS、`zenza-controlbar-activity`）・`NicoVideoPlayerDialogView.ts`・`test/browser/task1132-fullscreen-seekbar-idle.cjs` |
 | ページの一部だけ、クリックでZenzaWatchが開かず動画ページへ移る | Zen ボタンを出す設定では開けるか。開けるなら、ページ側の部品が自分で移動している可能性 | `packages/zenza/src/menu/WatchClickNavigation.ts`（`SELF_NAVIGATING` に部品のクラスを足す）・`test/browser/watch-click-navigation.test.cjs` |
 | 再生していない動画が視聴履歴に残る | 先読み（上級者設定のプレイリストの先読み）をオフにすると消えるか。消えるなら先読みの取得が原因 | `tools/typescript-stage1/nico-src/VideoInfoLoader.ts`（`prefetch` は lazy に `noSideEffect:true`、`adoptPrefetched` が再生時に記録）・`test/unit/WatchV4ResponseTest.js` |

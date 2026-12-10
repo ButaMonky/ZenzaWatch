@@ -18,7 +18,8 @@ function makeWorld(scenario={}){
       return Object.hasOwn(scenario,'reject') ? Promise.reject(scenario.reject) : Promise.resolve(reply);
     }
   }
-  return {globals:{CrossDomainGate,Promise,Error},log,instances,reply};
+  // Task1185: 窓が返事をしない時に 1.5 秒で nvapi も取るためのタイマーを使う
+  return {globals:{CrossDomainGate,Promise,Error,setTimeout,clearTimeout},log,instances,reply};
 }
 
 // Task1147: 窓は転送されない https://ext.nicovideo.jp/robots.txt に置くようにした（意図した違い）。それ以外は同じ動き。

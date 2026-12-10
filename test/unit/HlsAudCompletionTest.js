@@ -114,7 +114,7 @@ describe('HLS AUD completion contracts',()=>{
     p.src='https://media.invalid/video.mp4';assert.strictEqual(destroyed,1);
   });
 });
-function storageRuntime(holdReplacementConfig=false) {
+function storageRuntime(holdReplacementConfig=false, {warm=true}={}) {
   const workers=[],timers=new Map(),listeners={};let sequence=0;
   const config={cache_expire_time:6000};
   const c=createContext({console:quiet,StorageWorker(){},Config:{get:k=>config[k],on:(k,fn)=>listeners[k]=fn},
@@ -128,9 +128,25 @@ function storageRuntime(holdReplacementConfig=false) {
   const start=source.indexOf('const Storage = {',source.indexOf('const createWebWorker'));
   const end=source.indexOf('return Storage;',start);
   run(source.slice(start,end)+';globalThis.subject=Storage;',c);
+  // Task1182: worker は最初の依頼で作る。ここでは本番と同じく最初の依頼（設定）で作っておく。
+  if (warm) { void c.subject.setConfig({cache_expire_time:config.cache_expire_time}).catch(()=>{}); }
   return {c,workers,timers,listeners,config};
 }
 describe('HLS worker lifecycle and config',()=>{
+  it('Task1182: 最初の依頼まで worker を作らず、作った時は設定を最初の依頼より先に送る',async()=>{
+    const f=storageRuntime(false,{warm:false});await tick();
+    assert.strictEqual(f.workers.length,0);
+    const pending=f.c.subject.load({hash:'x'});await tick();
+    assert.strictEqual(f.workers.length,1);
+    const w=f.workers[0];assert.deepStrictEqual(w.sent.map(x=>x.command),['config','load']);
+    assert.strictEqual(w.sent[0].data.cache_expire_time,6000);
+    w.handlers.message({data:{id:w.sent[1].id,result:null}});await pending;
+    // 2つめの依頼では作り直さない
+    const again=f.c.subject.load({hash:'y'});await tick();
+    assert.strictEqual(f.workers.length,1);
+    w.handlers.message({data:{id:w.sent.at(-1).id,result:null}});await again;
+    assert.strictEqual(f.timers.size,0);
+  });
   it('#172 new requests recover once without replaying failed mutations',async()=>{
     const f=storageRuntime();await tick();const old=f.workers[0];
     const pending=f.c.subject.save({hash:'x',videoId:'v',meta:{}},new ArrayBuffer(4));

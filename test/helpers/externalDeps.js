@@ -74,9 +74,9 @@ function checkPinnedDeps({files, packageJson, packageLock}) {
   const specs = Object.assign({}, packageJson.dependencies, packageJson.devDependencies);
   const rootSpecs = packageLock.packages && packageLock.packages[''] &&
     Object.assign({}, packageLock.packages[''].dependencies, packageLock.packages[''].devDependencies);
-  if (!byPkg.lodash) {
-    errors.push('配布物に lodash の @require が見つからない');
-  } else {
+  // Task1182: 配布物は lodash を同梱（ZenzaLodash）し、外部からは読まない。読む所が残っていれば版を確かめる。
+  // テスト（node_modules の lodash）は、同梱版が本物と同じ結果になることを比べるために使う。
+  if (byPkg.lodash) {
     for (const v of byPkg.lodash) {
       if (v !== lockVer) { errors.push(`配布物の lodash ${v} とテストの lodash ${lockVer} が違う`); }
     }

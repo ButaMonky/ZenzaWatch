@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/DataStorage.ts",
+  "runtime": "packages/lib/src/infra/DataStorage.js",
+  "sourceSha256": "96f1a948f36f8ffa33987d5e0020d4ec882be1576f840091f2d66d105c1ffbbf",
+  "runtimeSha256": "57173494fea0d0ba4696dad46184a7e3d50df6ff299b0236fb3e18c2cc9d3732"
+}

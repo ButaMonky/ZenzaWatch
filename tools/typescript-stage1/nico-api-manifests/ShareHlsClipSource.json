@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/ShareHlsClipSource.ts",
+  "runtime": "src/ShareHlsClipSource.js",
+  "sourceSha256": "76bd43250bfdf9aeac785c5932f66d234395962f756d26d7a07828212c0ae526",
+  "runtimeSha256": "65a74af732048bc03397f69ec98e7563b21046440269183c6c1eea74d20a8a14"
+}

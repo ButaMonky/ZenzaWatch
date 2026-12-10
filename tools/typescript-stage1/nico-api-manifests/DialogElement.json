@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/DialogElement.ts",
   "runtime": "packages/components/src/element/DialogElement.js",
-  "sourceSha256": "e747a905e822a0132b8fac8507d149df17c326483fc09df7480e086f4a03d962",
-  "runtimeSha256": "41e9f4eb568faec09baeb459e8fb1965e6db5d354eec5582febcb457a33ea7d5"
+  "sourceSha256": "e52145f4e61d1c10019ce21bb0884c9b1816ee50a74fae6698501c1b49209a1e",
+  "runtimeSha256": "edb04cd3776db1e3cd254b60f4dfe5d08d3346d364e0eea5ed6c60e638348d37"
 }

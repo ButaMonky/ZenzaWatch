@@ -1,52 +1,44 @@
+// GENERATED FROM tools/typescript-stage1/nico-src/constant.ts (Task1179). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
-
+// legacy-to-ts: names provided by other bundled modules
 const CONSTANT = {
-  BASE_Z_INDEX: 6000002,
-
-  CONTROL_BAR_HEIGHT: 40,
-
-  SIDE_PLAYER_WIDTH: 400,
-  SIDE_PLAYER_HEIGHT: 225,
-
-  BIG_PLAYER_WIDTH: 896,
-  BIG_PLAYER_HEIGHT: 480,
-
-  RIGHT_PANEL_WIDTH: 320,
-  BOTTOM_PANEL_HEIGHT: 240,
-
-  // video.src クリア用。
-  // 空文字だとbase hrefと連結されて http://www.nicovideo.jp が参照されるという残念な理由で // を指定している
-  BLANK_VIDEO_URL: '//',
-
-  BLANK_PNG: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQYV2NgYGD4DwABBAEAcCBlCwAAAABJRU5ErkJggg==',
-
-  MEDIA_ERROR: {
-    MEDIA_ERR_ABORTED: 1,
-    MEDIA_ERR_NETWORK: 2,
-    MEDIA_ERR_DECODE: 3,
-    MEDIA_ERR_SRC_NOT_SUPPORTED: 4
-  }
+    BASE_Z_INDEX: 6000002,
+    CONTROL_BAR_HEIGHT: 40,
+    SIDE_PLAYER_WIDTH: 400,
+    SIDE_PLAYER_HEIGHT: 225,
+    BIG_PLAYER_WIDTH: 896,
+    BIG_PLAYER_HEIGHT: 480,
+    RIGHT_PANEL_WIDTH: 320,
+    BOTTOM_PANEL_HEIGHT: 240,
+    // video.src クリア用。
+    // 空文字だとbase hrefと連結されて http://www.nicovideo.jp が参照されるという残念な理由で // を指定している
+    BLANK_VIDEO_URL: '//',
+    BLANK_PNG: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQYV2NgYGD4DwABBAEAcCBlCwAAAABJRU5ErkJggg==',
+    MEDIA_ERROR: {
+        MEDIA_ERR_ABORTED: 1,
+        MEDIA_ERR_NETWORK: 2,
+        MEDIA_ERR_DECODE: 3,
+        MEDIA_ERR_SRC_NOT_SUPPORTED: 4
+    }
 };
-
 CONSTANT.BASE_CSS_VARS = (() => {
-  const vars = {
-    'base-bg-color': '#333',
-    'base-fore-color': '#ccc',
-    'light-text-color': '#fff',
-    'scrollbar-bg-color': '#222',
-    'scrollbar-thumb-color': '#666',
-    'item-border-color': '#888',
-    'hatsune-color': '#039393',
-    'enabled-button-color': '#9cf'
-  };
-  const dt = new Date().toISOString();
-  // if (/^\d{4}-(03-09|08-31)/.test(dt)) {
+    const vars = {
+        'base-bg-color': '#333',
+        'base-fore-color': '#ccc',
+        'light-text-color': '#fff',
+        'scrollbar-bg-color': '#222',
+        'scrollbar-thumb-color': '#666',
+        'item-border-color': '#888',
+        'hatsune-color': '#039393',
+        'enabled-button-color': '#9cf'
+    };
+    const dt = new Date().toISOString();
+    // if (/^\d{4}-(03-09|08-31)/.test(dt)) {
     vars['scrollbar-thumb-color'] = vars['hatsune-color'];
-  // }
-
-  return '#zenzaVideoPlayerDialog, .zenzaRoot {\n' +
-      Object.keys(vars).map(key => `--${key}:${vars[key]};`).join('\n') +
-  '\n}';
+    // }
+    return '#zenzaVideoPlayerDialog, .zenzaRoot {\n' +
+        Object.keys(vars).map(key => `--${key}:${vars[key]};`).join('\n') +
+        '\n}';
 })();
 CONSTANT.COMMON_CSS = `
   ${CONSTANT.BASE_CSS_VARS}
@@ -205,8 +197,6 @@ CONSTANT.COMMON_CSS = `
     transform: scale(var(--zenza-ui-scale));
   }
 `.trim();
-
-
 CONSTANT.SCROLLBAR_CSS = `
   .videoInfoTab::-webkit-scrollbar,
   #listContainer::-webkit-scrollbar,
@@ -232,7 +222,7 @@ CONSTANT.SCROLLBAR_CSS = `
     display: none;
   }
 `.trim();
-
 //===END===
-
-export {CONSTANT};
+export {
+  CONSTANT
+};

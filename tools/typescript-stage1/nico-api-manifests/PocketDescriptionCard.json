@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/PocketDescriptionCard.ts",
+  "runtime": "packages/zenza/src/pocket/PocketDescriptionCard.js",
+  "sourceSha256": "e6811744064cb827796c99a5043e76fd47962c0261ab2efc3b9d0d1955c44ab6",
+  "runtimeSha256": "9d981994dd18ed2cc6fa734366e49670aa37ec78ec7f89f649b489b2dfd33161"
+}

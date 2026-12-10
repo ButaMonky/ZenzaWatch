@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/dll.ts",
+  "runtime": "packages/components/src/dll.js",
+  "sourceSha256": "ba22efd1097663153d3a4cca920ddc0096d50885c95bdef0d14a9cf0f74c2f0a",
+  "runtimeSha256": "67f8b97bf1b5bfacec11ae2cec98333a0861ea82e062a05825129e0dd0c521d9"
+}

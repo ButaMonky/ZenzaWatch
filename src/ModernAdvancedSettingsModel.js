@@ -363,6 +363,7 @@ class ModernAdvancedSettingsModel {
             ...group('画面・映像', '画面フィルター', [
                 ['screenFilter.showDescriptions', '画面フィルターの説明を表示', { description: '画面フィルターのパネルで、それぞれの項目の下に説明文を出します。慣れて邪魔になったらオフにしてください。' }],
                 ['screenFilter.showAdjustments', '画面フィルターの調整欄を表示', { description: '画面フィルターのパネルに、明るさ・コントラストなどの細かい調整のつまみを出します。オフにすると、用意された見た目（プリセット）を選ぶだけの簡単な表示になります。' }],
+                ['screenFilter.useGpu', '画面フィルターを GPU（WebGL）で描く', { description: '画面フィルターを GPU（グラフィック）で描き直します。重い効果（シャープ・ブルーム・輪郭など）が軽くなり、CAS シャープ・シャドウ／ハイライト・ヴァイブランスも使えます。GPU が使えない時（ソフトウェア描画・WebGL2 が無い・映像を読めない）は自動で通常の方法に戻ります。初期値ON。' }],
                 ['screenFilter.renderQuality', '追加エフェクトの描画品質', {
                         ...select([['normal', '通常（元の解像度）'], ['light', '軽量（最大480p・30fps）']]),
                         description: '軽量は追加エフェクトを縮小した映像へ適用します。画質と動きの滑らかさを抑えて処理量を制限します。スクリーンショットには影響しません。'

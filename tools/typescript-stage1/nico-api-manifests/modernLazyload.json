@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/modernLazyload.ts",
+  "runtime": "packages/lib/src/nico/modernLazyload.js",
+  "sourceSha256": "1f23dc43b89b4174be1ba43becf782958021194fe3f6f3b71195af0e27aa1bba",
+  "runtimeSha256": "77eb2d2680d4313b5eeecf100418cc18a08b7de16a038320bdc0c01bdd0a1d69"
+}

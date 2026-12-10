@@ -628,8 +628,12 @@ const { SettingPanelElement } = (() => {
             return html `
         <style>
           .dialog.is-open .dialog-background {animation:none;}
-          /* Task1174: 設定画面は真ん中より右寄りに出す（動画の左側が見えたまま変えられる） */
-          .dialog {--dialog-left:62%;}
+          /* Task1174: 設定画面は右寄りに出す（動画の左側が見えたまま変えられる）。
+             Task1183: 真ん中の位置を62%にするだけでは幅が広く（画面の6割）、ほとんど真ん中に見えた。
+             今は画面の右端に寄せ（右に少し余白）、幅も最大 900px にする。 */
+          .dialog {--dialog-width:min(56vw, 900px);left:auto;right:max(16px, 2vw);transform-origin:right center;
+            transform:translate(0, calc(-50% + 10px)) scale(0.97);}
+          .dialog.is-open {transform:translate(0, -50%);}
           .dialog-background {border:1px solid #455066;color:#e9edf5;box-shadow:0 8px 30px #0008;}
           .dialog-inner {background:#171e2af7;color:#e9edf5;border:1px solid #455066;padding:14px;}
           summary {background:#253346;color:#edf4ff;text-shadow:none;font-size:15px;padding:10px 12px;margin:0 0 6px;border-radius:6px;}

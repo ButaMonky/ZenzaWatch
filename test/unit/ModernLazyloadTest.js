@@ -15,7 +15,9 @@ function loadSubjectSource(rel = 'packages/lib/src/nico/modernLazyload.js') {
     return source;
   }
   const text = fs.readFileSync(path.join(__dirname, '../../' + rel), 'utf8');
-  const start = text.indexOf('(() => { // 古いページで使われている');
+  // Task1179: TS から作るので、`(() => {` の後ろのコメントは消える。最初の文で探す
+  const mark = /\(\(\) => \{(?:\s*\/\/[^\n]*)?\s*if \(window !== top \|\| location\.host !== 'www\.nicovideo\.jp'\)/.exec(text);
+  const start = mark ? mark.index : -1;
   const end = text.indexOf('\n})();', start);
   assert.ok(start >= 0 && end > start, 'modern lazyload block missing from generated dev dist');
   return text.slice(start, end + 5);

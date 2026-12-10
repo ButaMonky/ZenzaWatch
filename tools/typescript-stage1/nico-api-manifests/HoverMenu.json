@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/HoverMenu.ts",
   "runtime": "packages/zenza/src/menu/HoverMenu.js",
-  "sourceSha256": "0eca24e31320bb64322e8bed488eca513366854317bd69eed1e5dc36600a66b0",
-  "runtimeSha256": "1c312b0fa596992070f3993036b65e083500cbc63e9ca6845b2fcfd9fde8f9b1"
+  "sourceSha256": "2ebe97f399a8f08d4687aac282942faf61e15ca39c4ea0ad38a2705d18297e25",
+  "runtimeSha256": "49de41da4e623fb9184ab85a139b1c31814be073697e8e267141fdf40db16c53"
 }

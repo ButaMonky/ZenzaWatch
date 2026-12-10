@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/BaseCommandElement.ts",
   "runtime": "packages/components/src/element/BaseCommandElement.js",
-  "sourceSha256": "0a92a533f052f891f9886989ad5a6f5ff4e7f5bf2d38703a2aaff5be091e5b77",
+  "sourceSha256": "3db3e7f641dc4cb64ba2dc96d1c42256669db2aa55580206c4da672466311a31",
   "runtimeSha256": "733b9050d4f883ec03fac3e378184d828249b73a5bfb0d167987de9fa7c2fcaa"
 }

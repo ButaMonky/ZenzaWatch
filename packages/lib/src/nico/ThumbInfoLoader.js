@@ -77,20 +77,87 @@ const ThumbInfoLoader = (() => {
         });
         return undefined;
     };
-    const load = async (watchId) => {
+    // Task1185: Firefox では窓（ext の robots.txt＝文字だけのページ）でユーザースクリプトが動かず、窓が返事をしない。
+    // 毎回 8 秒待ってから nvapi に切り替えていたので、説明欄の動画カードなどがとても遅かった。
+    //  ・窓が使えるか分からない間は、1.5 秒待って返事が無ければ nvapi も同時に取り、早い方を使う。
+    //  ・窓が1回でも返事をしたら 'ok'（以後は今までどおり窓だけ。8 秒で nvapi）。
+    //  ・窓が時間切れになったら 'broken'（このページを開いている間は、最初から nvapi で取る）。
+    const FAST_FALLBACK_MS = 1500;
+    let gateState = 'unknown';
+    const fetchByGate = (url) => {
         initGate();
+        const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ?
+            AbortSignal.timeout(GATE_WAIT_MS) : undefined;
+        return gate.fetch(url, { _format: 'text', expireTime: 24 * 60 * 60 * 1000, ...(signal ? { signal } : {}) })
+            .then(result => { gateState = 'ok'; return result; }, error => { if (gateState !== 'ok') {
+            gateState = 'broken';
+        } throw error; });
+    };
+    const fetchByNvapi = async (watchId) => {
+        const result = await loadThumbInfoByNvapi(watchId);
+        if (!result || result.status !== 'ok') {
+            throw result || { status: 'fail', code: 'FALLBACK_FAILED' };
+        }
+        return result;
+    };
+    /** 窓と nvapi のうち、先に取れた方を返す（両方だめなら窓の失敗を投げる） */
+    const fetchThumbInfo = (watchId, url) => {
+        if (gateState === 'broken') {
+            return fetchByNvapi(watchId).catch(() => fetchByGate(url));
+        }
+        if (gateState === 'ok') {
+            return fetchByGate(url).catch(async (e) => {
+                const fallback = await fetchByNvapi(watchId).catch(() => null);
+                if (fallback) {
+                    return fallback;
+                }
+                throw e;
+            });
+        }
+        return new Promise((resolve, reject) => {
+            let settled = false, gateError = null, nvapiStarted = false, nvapiDone = false, gateDone = false;
+            const startNvapi = () => {
+                if (nvapiStarted || settled) {
+                    return;
+                }
+                nvapiStarted = true;
+                fetchByNvapi(watchId).then(result => { if (!settled) {
+                    settled = true;
+                    resolve(result);
+                } }, () => { nvapiDone = true; if (gateDone && !settled) {
+                    settled = true;
+                    reject(gateError);
+                } });
+            };
+            const timer = setTimeout(startNvapi, FAST_FALLBACK_MS);
+            fetchByGate(url).then(result => {
+                clearTimeout(timer);
+                if (!settled) {
+                    settled = true;
+                    resolve(result);
+                }
+            }, error => {
+                clearTimeout(timer);
+                gateDone = true;
+                gateError = error;
+                if (!nvapiStarted) {
+                    startNvapi();
+                    return;
+                }
+                if (nvapiDone && !settled) {
+                    settled = true;
+                    reject(error);
+                }
+            });
+        });
+    };
+    const load = async (watchId) => {
         const url = `${API_BASE}api/getthumbinfo/${watchId}`;
         const ticket = typeof RequestDiagnostics === 'undefined' ? null :
             RequestDiagnostics.begin('thumb-info', watchId, 'response', undefined, undefined, { url, method: 'GET' });
-        const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ?
-            AbortSignal.timeout(GATE_WAIT_MS) : undefined;
-        const thumbInfo = await gate.fetch(url, { _format: 'text', expireTime: 24 * 60 * 60 * 1000, ...(signal ? { signal } : {}) })
-            .catch(async (e) => {
-            // Task1147: 窓がつながらない・時間切れの時は、ニコニコの公開API（nvapi）から同じ形で取る
-            const fallback = await loadThumbInfoByNvapi(watchId).catch(() => null);
-            if (fallback && fallback.status === 'ok') {
-                return fallback;
-            }
+        const thumbInfo = await fetchThumbInfo(watchId, url)
+            .catch((e) => {
+            // Task1147: 窓も nvapi も取れなかった
             ticket?.failure(e);
             throw { status: 'fail', message: e?.message || `gate.fetch('${watchId}') failed` };
         });
@@ -104,7 +171,7 @@ const ThumbInfoLoader = (() => {
         ticket?.success();
         return thumbInfo;
     };
-    return { initGate, load };
+    return { initGate, load, get gateState() { return gateState; } };
 })();
 //===END===
 export {ThumbInfoLoader, parseThumbInfo};

@@ -8,7 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = any;
 // legacy-to-ts: names provided by other bundled modules
-declare const ZenzaDetector: Loose;
+declare const ZenzaDetector: typeof import('./ZenzaDetector').ZenzaDetector;
 
 (async (window) => {
 

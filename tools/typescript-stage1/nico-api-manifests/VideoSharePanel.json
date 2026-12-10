@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/VideoSharePanel.ts",
+  "runtime": "src/VideoSharePanel.js",
+  "sourceSha256": "7e802d7905a5bce81e9fa9dff2cd8379599990ff249f3b149ba709bb845e767d",
+  "runtimeSha256": "76bab5d847ae65ad44bbc817045c12c5a75c6942dad1ba1821bfad56f4367d3b"
+}

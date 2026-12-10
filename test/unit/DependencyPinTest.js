@@ -48,15 +48,18 @@ describe('外部の依存の版の固定（ZW-010・ZW-011）', function() {
     assert.deepEqual(checkPinnedDeps(real()), []);
   });
 
-  it('lodash は配布物（@require）・package.json・テストの node_modules で同じ版', function() {
+  it('Task1182: 配布物とソースは外部の lodash を読まない（同梱の ZenzaLodash を使う）。テスト用の lodash は完全な版で固定', function() {
     // Windows/Remote 環境では active dist + 全 source の走査が Mocha 既定の2秒を超えることがある。
-    // 検査内容は変えず、実行時間の上限だけ十分に取る（Task 091 の全体検証で再現）。
     this.timeout(60000);
     const r = real();
     const refs = collectCdnRefs(r.files).filter(x => x.pkg === 'lodash');
-    assert.ok(refs.length >= 3, '本体・上級者用設定・MylistPocket の @require が見つからない');
+    assert.deepEqual(refs.map(x => `${x.file}:${x.no}`), []);
+    for (const [file, text] of Object.entries(r.files)) {
+      if (!file.startsWith('dist/')) { continue; }
+      assert.ok(!/@resource\s+\S+\s+\S*lodash/.test(text), file + ' が lodash を @resource で読んでいる');
+    }
+    // テストで本物と比べる lodash（devDependencies）は、完全な版で node_modules と同じ
     const installed = require(path.join(REPO_ROOT, 'node_modules/lodash/package.json')).version;
-    for (const x of refs) { assert.equal(x.version, installed, `${x.file}:${x.no}`); }
     assert.equal(r.packageJson.devDependencies.lodash, installed);
   });
 
@@ -96,7 +99,9 @@ describe('外部の依存の版の固定（ZW-010・ZW-011）', function() {
     const base = real();
     const broken = Object.assign({}, base.files, {
       'x/a.js': "// @require https://cdn.jsdelivr.net/npm/hls.js@latest\nimport('https://esm.run/lit');\n",
-      'x/b.js': "// @require https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.11/lodash.min.js\n"
+      'x/b.js': "// @require https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.11/lodash.min.js\n",
+      // Task1182: 配布物は lodash を読まなくなったので、食い違いの相手もここで用意する
+      'x/b2.js': "// @require https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js\n"
     });
     const errors = checkPinnedDeps({files: broken, packageJson: base.packageJson, packageLock: base.packageLock});
     assert.ok(errors.some(e => /hls\.js@latest/.test(e)), errors.join('\n'));

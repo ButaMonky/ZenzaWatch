@@ -128,7 +128,8 @@ export function renderNicoLegacy(spec,emitted,runtime){
   if(spec.shape==='entry')return renderEntry(spec,text,runtime);
   const isDeclarations=spec.shape==='declarations';
   const exportNames=isDeclarations?spec.exportNames:[spec.symbol];
-  const exportLine='\nexport { '+exportNames.join(', ')+' };';
+  // Task1179: 何も export しない部品（modernLazyload）は `export {};` で終わる
+  const exportLine=exportNames.length?'\nexport { '+exportNames.join(', ')+' };':'\nexport {};';
   demand(text.endsWith(exportLine),spec.prefix+'_UNEXPECTED_EXPORT');
   const body=text.slice(0,-exportLine.length).trimEnd();
   // Task965: an object key (`import:`) or a method (`export() {`) is not a module statement.
@@ -163,8 +164,9 @@ export function renderNicoLegacy(spec,emitted,runtime){
     body,
     '//===END===',
     ...(spec.afterEnd||[]),
-    (isDeclarations?'export {\n  '+[...exportNames,...(spec.afterEndExports||[])].join(',\n  ')+'\n};':
-      'export {'+[spec.symbol,...spec.extraExports].join(', ')+'};'),
+    ...(isDeclarations&&!exportNames.length&&!(spec.afterEndExports||[]).length?[]:
+      [isDeclarations?'export {\n  '+[...exportNames,...(spec.afterEndExports||[])].join(',\n  ')+'\n};':
+        'export {'+[spec.symbol,...spec.extraExports].join(', ')+'};']),
     ''
   ].join('\n');
 }

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/RangeBarElement.ts",
+  "runtime": "packages/components/src/element/RangeBarElement.js",
+  "sourceSha256": "5d38d97d5c8657058699e4e13f1e7c3d9b96eba5638ef5531aff465f0b155e5c",
+  "runtimeSha256": "9a82fe2c61b081a7d2dadc19c422630a415cdf3ec605249cc50d68763647bec5"
+}

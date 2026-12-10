@@ -1,23 +1,31 @@
 // Task1129: 旧名の配布物（ZenzaWatch DEV版 fix playlist / ZenzaWatch-dev.user.js）を使っている人に、
 // 名前を変えた配布物（ZenzaWatch DEV版 (BM ver.) / ZenzaWatch-dev_BM.user.js）への移行を一度だけ案内する。
 // 旧名は本家・kphrx版と名前も作者の識別も同じで、両方を入れると上書きになっていた。
+// GENERATED FROM tools/typescript-stage1/nico-src/DistributionNotice.ts (Task1179). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
+// legacy-to-ts: names provided by other bundled modules
 const DistributionNotice = (() => {
-  const INSTALL_URL = 'https://github.com/ButaMonky/ZenzaWatch#' + encodeURIComponent('かんたんインストール');
-  const DISMISSED = 'ZenzaWatchNotice_distribution.dismissed';
-  const read = storage => { try { return storage.getItem(DISMISSED); } catch (_) { return '1'; } };
-  const write = (storage, value) => { try { storage.setItem(DISMISSED, value); } catch (_) { /* 閉じるだけ */ } };
-
-  const shouldShow = (distribution, win = window) =>
-    distribution === 'legacy' && win === win.top && /(^|\.)nicovideo\.jp$/.test(win.location.hostname) &&
-    read(win.localStorage) !== '1' && read(win.sessionStorage) !== '1';
-
-  const render = (doc = document) => {
-    if (doc.getElementById('zenzaDistributionNotice')) return null;
-    const host = doc.createElement('div');
-    host.id = 'zenzaDistributionNotice';
-    const root = host.attachShadow({mode: 'open'});
-    root.innerHTML = `
+    const INSTALL_URL = 'https://github.com/ButaMonky/ZenzaWatch#' + encodeURIComponent('かんたんインストール');
+    const DISMISSED = 'ZenzaWatchNotice_distribution.dismissed';
+    const read = (storage) => { try {
+        return storage.getItem(DISMISSED);
+    }
+    catch (_) {
+        return '1';
+    } };
+    const write = (storage, value) => { try {
+        storage.setItem(DISMISSED, value);
+    }
+    catch (_) { /* 閉じるだけ */ } };
+    const shouldShow = (distribution, win = window) => distribution === 'legacy' && win === win.top && /(^|\.)nicovideo\.jp$/.test(win.location.hostname) &&
+        read(win.localStorage) !== '1' && read(win.sessionStorage) !== '1';
+    const render = (doc = document) => {
+        if (doc.getElementById('zenzaDistributionNotice'))
+            return null;
+        const host = doc.createElement('div');
+        host.id = 'zenzaDistributionNotice';
+        const root = host.attachShadow({ mode: 'open' });
+        root.innerHTML = `
       <style>
         :host { all: initial; }
         .card { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; box-sizing: border-box;
@@ -43,28 +51,31 @@ const DistributionNotice = (() => {
           <button type="button" data-act="never">今後表示しない</button>
         </div>
       </section>`;
-    root.addEventListener('click', event => {
-      const act = event.target.closest?.('[data-act]')?.dataset.act;
-      if (!act) return;
-      write(act === 'never' ? doc.defaultView.localStorage : doc.defaultView.sessionStorage, '1');
-      host.remove();
-    });
-    (doc.body || doc.documentElement).append(host);
-    return host;
-  };
-
-  // ページと本体の準備が落ち着いてから出す（読み込み中の画面に重ねない）。
-  const DELAY = 3000;
-  const show = (distribution, win = window, delay = DELAY) => {
-    if (!shouldShow(distribution, win)) return;
-    win.setTimeout(() => {
-      const doc = win.document;
-      if (win.closed || !doc?.defaultView || !shouldShow(distribution, win)) return;
-      render(doc);
-    }, delay);
-  };
-
-  return {show, shouldShow, render, INSTALL_URL};
+        root.addEventListener('click', event => {
+            const act = event.target.closest?.('[data-act]')?.dataset.act;
+            if (!act)
+                return;
+            write(act === 'never' ? doc.defaultView.localStorage : doc.defaultView.sessionStorage, '1');
+            host.remove();
+        });
+        (doc.body || doc.documentElement).append(host);
+        return host;
+    };
+    // ページと本体の準備が落ち着いてから出す（読み込み中の画面に重ねない）。
+    const DELAY = 3000;
+    const show = (distribution, win = window, delay = DELAY) => {
+        if (!shouldShow(distribution, win))
+            return;
+        win.setTimeout(() => {
+            const doc = win.document;
+            if (win.closed || !doc?.defaultView || !shouldShow(distribution, win))
+                return;
+            render(doc);
+        }, delay);
+    };
+    return { show, shouldShow, render, INSTALL_URL };
 })();
 //===END===
-export {DistributionNotice};
+export {
+  DistributionNotice
+};

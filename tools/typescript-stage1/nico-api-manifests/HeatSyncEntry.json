@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/HeatSyncEntry.ts",
   "runtime": "src/_heatsync.js",
-  "sourceSha256": "be7a8ea892a0eac2c2667bfaee4428ccaaec43c9fed39fb09f5fa351804cc880",
-  "runtimeSha256": "2938fd920eed16572b974853efbd9cc1c620a4fed35baf3ccf8960afcd9dc7d1"
+  "sourceSha256": "d00d4432f67215334fe14ec8594258675ba29f814358842adc913a7aae9fb545",
+  "runtimeSha256": "8145c6111c429add7d3508190d23b65b00059f116def335ff783814d3a4d0f9b"
 }

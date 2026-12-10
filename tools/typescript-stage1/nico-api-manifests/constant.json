@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/constant.ts",
+  "runtime": "src/constant.js",
+  "sourceSha256": "247a53e03e386c9a8dd08f67371295d11c7b985edf8754ecea0cacc9f0a90189",
+  "runtimeSha256": "1c6db02c9e125a9dc00e33c562476b1dc3704a6fe33c5ed2a16c0ac70b752000"
+}

@@ -66,15 +66,17 @@ function runTsc(stage, files) {
   fs.mkdirSync(cfgDir, {recursive: true});
   const cfg = path.join(cfgDir, 'tsconfig.fix.json');
   fs.writeFileSync(cfg, JSON.stringify({
-    extends: '../../tsconfig.nico-legacy.json',
-    compilerOptions: {noEmit: true, rootDir: '../../nico-src'},
+    // Task1177: 緩い設定（tsconfig.nico-legacy.json）は Task1058 で廃止。今の厳しい設定で直す
+    extends: fs.existsSync(path.join(stage, 'tsconfig.nico-legacy.json')) ? '../../tsconfig.nico-legacy.json' : '../../tsconfig.nico.json',
+    compilerOptions: {noEmit: true, rootDir: files.some(f => !f.includes(`${path.sep}nico-src${path.sep}`)) ? '../../../..' : '../../nico-src', noEmitOnError: false, declaration: false},
     files: files.map(f => path.relative(cfgDir, f).replace(/\\/g, '/'))
   }, null, 1));
   const r = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['tsc', '--project', cfg, '--pretty', 'false'], {cwd: stage, shell: process.platform === 'win32', encoding: 'utf8', maxBuffer: 1 << 28});
   const out = (r.stdout || '') + (r.stderr || '');
   const errors = [];
   for (const line of out.split(/\r?\n/)) {
-    const m = line.match(/([^\s(]+\.ts)\((\d+),(\d+)\): error (TS\d+): (.*)$/);
+    // Task1181: コメント履歴の .mts も直せるようにした
+    const m = line.match(/([^\s(]+\.m?ts)\((\d+),(\d+)\): error (TS\d+): (.*)$/);
     if (m) { errors.push({file: path.resolve(stage, m[1]), line: +m[2] - 1, col: +m[3] - 1, code: m[4], msg: m[5]}); }
   }
   return {errors, raw: out};

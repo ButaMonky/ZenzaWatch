@@ -38,7 +38,7 @@ declare const ZenzaWatch: Loose;
 declare const cssUtil: typeof import('./css').cssUtil;
 declare const domEvent: typeof import('./domEvent').domEvent;
 declare const global: import('./shared-types/ZenzaGlobal').ZenzaGlobal;
-declare const initializeGinzaSlayer: Loose;
+declare const initializeGinzaSlayer: typeof import('./GinzaSlayer').initializeGinzaSlayer;
 declare const replaceRedirectLinks: typeof import('./replaceRedirectLinks').replaceRedirectLinks;
 declare const textUtil: typeof import('./textUtil').textUtil;
 declare const uq: typeof import('./uQuery').uq;
@@ -565,7 +565,9 @@ const {initialize} = (() => {
         void StoryboardCacheDb.configure({maxBytes:([0,32,64,128,256,512].includes(capacity)?capacity:128)*1024*1024,
           maxAgeMs:([1,3,7,14,30].includes(days)?days:7)*86400000}, onFirstUse === true && capacity === 128 && days === 7).catch(()=>console.warn('Scene cache settings unavailable'));
       };
-      configureSceneCache(idleSearch);
+      // Task1182: 起動時は既定の設定ならいつも「初めて使う時」に回す（シーン画像を使わないページでキャッシュ用の worker を作らない）。
+      // 使う時は initWorker が最初の操作より先に設定を当てるので、動きは同じ。
+      configureSceneCache(true);
       Config.onkey?.('storyboardCacheMaxMB',configureSceneCache);Config.onkey?.('storyboardCacheDays',configureSceneCache);
     }
     if (typeof NotificationJournal !== 'undefined') {

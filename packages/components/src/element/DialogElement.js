@@ -91,18 +91,25 @@ const { DialogElement, DialogProps } = (() => {
           transform: translate(-50%, -50%);
           transition: opacity 0.18s cubic-bezier(.2, .8, .2, 1), transform 0.18s cubic-bezier(.2, .8, .2, 1);
         }
-        /* パネルの外（画面全体）。押すと閉じる（.dialog の data-command="close"）。後ろを少し暗くする */
-        .dialog.is-open::before {
-          content: '';
+        /* パネルの外（画面全体）。押すと閉じる（data-command="close"）。後ろを少し暗くする。
+           Task1183: 以前は .dialog の ::before だったため、動く・ずらした枠（transform・--dialog-left）に
+           引きずられて中途半端な位置にずれていた。今は枠の外の別の要素で、いつも画面全体を覆う。 */
+        .dialog-backdrop {
           position: fixed;
-          top: calc(-50vh + 50%);
-          left: calc(-50vw + 50%);
-          width: 100vw;
-          height: 100vh;
+          inset: 0;
+          z-index: 999999;
           background: var(--zt-overlay-dark, rgba(0, 0, 0, 0.35));
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.12s ease-in, visibility 0s linear 0.12s;
+        }
+        .dialog-backdrop.is-open {
+          opacity: 1;
+          visibility: visible;
+          transition: opacity 0.18s ease-out;
         }
         @media (prefers-reduced-motion: reduce) {
-          .dialog, .dialog.is-open { transition: none; }
+          .dialog, .dialog.is-open, .dialog-backdrop, .dialog-backdrop.is-open { transition: none; }
         }
 
         .dialog-background {
@@ -212,6 +219,7 @@ const { DialogElement, DialogProps } = (() => {
       `;
             return html `
         <div id="root" @click=${events.onClick}>
+          <div class="dialog-backdrop ${state.isOpen ? 'is-open' : ''}" data-command="close"></div>
           <div class="dialog ${state.isOpen ? 'is-open' : ''}"
             data-command="close">
             <form @change=${events.onChange} @keydown=${events.onKeyDown} @keyup=${events.onKeyUp}>
@@ -243,6 +251,7 @@ const { DialogElement, DialogProps } = (() => {
                 return;
             }
             this._dialog = this._root.querySelector('.dialog');
+            this._backdrop = this._root.querySelector('.dialog-backdrop');
             // Task1174: 開く動きは transition になった（開き終わったら onOpen）
             this._dialog.addEventListener('transitionend', (e) => {
                 if (e.target !== this._dialog || e.propertyName !== 'transform') {
@@ -268,9 +277,11 @@ const { DialogElement, DialogProps } = (() => {
         open() {
             this.setState({ isOpen: true });
             this._dialog && this._dialog.classList.add('is-open');
+            this._backdrop && this._backdrop.classList.add('is-open');
         }
         close() {
             this._dialog && this._dialog.classList.remove('is-open');
+            this._backdrop && this._backdrop.classList.remove('is-open');
             // 閉じる動き（0.12秒）の間は中身を残す
             clearTimeout(this._closeTimer);
             this._closeTimer = setTimeout(() => { if (!this._dialog?.classList.contains('is-open')) {

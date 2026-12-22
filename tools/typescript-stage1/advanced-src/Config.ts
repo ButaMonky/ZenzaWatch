@@ -56,6 +56,42 @@ const Config = (() => {
     'bookmark.titleFontSize': 13,
     'bookmark.titleLines': 1,
     'abRepeat.enabled': true,
+    // Task1187: いいね・ニコられた・あとで見る・視聴履歴の記録（nico-src/RecordsSync.ts・RecordsPanel.ts）
+    'records.like.enabled': true,
+    'records.nicoru.enabled': true,
+    'records.watchLater.enabled': true,
+    'records.history.enabled': true,
+    'records.like.interval': 60,        // 定期取得の間隔（分）。0 = 定期取得しない
+    'records.watchLater.interval': 180,
+    'records.history.interval': 60,
+    'records.startDelay': 15,           // ページを開いてから最初に確認するまで（秒）
+    'records.visibleOnly': false,
+    'records.refreshOnOpen': 5,         // 開いた時、これより古ければ取得し直す（分）。-1 = しない
+    'records.likesOlder.showButton': true,
+    'records.likesOlder.max': 1000,     // 一時的に解除する件数の上限
+    'records.likesOlder.interval': 1000, // 解除・いいねし直しの間隔（ms）
+    'records.nicoru.pages': 10,         // 1回に取得するページ数（1ページ100件）
+    'records.history.recordLocal': true,
+    'records.history.limit': 0,         // 0 = 無制限
+    'records.like.showTab': true,
+    'records.nicoru.showTab': true,
+    'records.watchLater.showTab': true,
+    'records.history.showTab': true,
+    'records.defaultTab': 'last',
+    'records.lastTab': 'like',
+    'records.openMode': 'player',
+    'records.closeOnOpen': false,
+    'records.confirmRemove': true,
+    'records.showGone': true,
+    'records.messageMode': 'show',
+    'records.showResume': true,
+    'records.showThumbnail': true,
+    'records.showOwner': true,
+    'records.dateFormat': 'absolute',
+    'records.panelWidth': 460,
+    'records.thumbnailWidth': 96,
+    'records.titleFontSize': 13,
+    'records.titleLines': 2,
     loop: false,
     mute: false,
     screenMode: 'normal',

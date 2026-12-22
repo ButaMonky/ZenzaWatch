@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.543-task1186
+// @version        2.7.544-task1187
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-22 11:51Z 283de489
+// build: 2026-12-22 18:12Z a83b121b
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2152,7 +2152,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.tagEdit","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.useGpu","screenFilter.vibrance","screenFilter.shadows","screenFilter.highlights","screenFilter.cas","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","records.like.enabled","records.nicoru.enabled","records.watchLater.enabled","records.history.enabled","records.like.interval","records.watchLater.interval","records.history.interval","records.startDelay","records.visibleOnly","records.refreshOnOpen","records.likesOlder.showButton","records.likesOlder.max","records.likesOlder.interval","records.nicoru.pages","records.history.recordLocal","records.history.limit","records.like.showTab","records.nicoru.showTab","records.watchLater.showTab","records.history.showTab","records.defaultTab","records.lastTab","records.openMode","records.closeOnOpen","records.confirmRemove","records.showGone","records.messageMode","records.showResume","records.showThumbnail","records.showOwner","records.dateFormat","records.panelWidth","records.thumbnailWidth","records.titleFontSize","records.titleLines","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.tagEdit","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.useGpu","screenFilter.vibrance","screenFilter.shadows","screenFilter.highlights","screenFilter.cas","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -3205,7 +3205,7 @@ class ModernAdvancedSettingsModel {
 		static get CATEGORIES() {
 				return [
 						'再生・音声', '画面・映像', 'コメント表示',
-						'NG・表示対象', 'プレイリスト・検索', 'ショートカット', 'マウス・タッチ', '通知履歴', '外部連携', '診断（上級者向け）', '外部サイトからの再生'
+						'NG・表示対象', 'プレイリスト・検索', 'ショートカット', 'マウス・タッチ', 'いいね・視聴の記録', '通知履歴', '外部連携', '診断（上級者向け）', '外部サイトからの再生'
 				];
 		}
 		static _clone(value) {
@@ -3453,6 +3453,92 @@ class ModernAdvancedSettingsModel {
 												dependsOn: 'notificationHistory.enabled',
 												description: 'これより古い記録は自動で消します。上限件数と両方が適用されます。'
 										}],
+						]),
+						...group('いいね・視聴の記録', '記録と取得', [
+								['records.like.enabled', 'いいねを記録する', { type: 'boolean',
+												description: '初期値ON。いいねした動画の題名・日時・いいねメッセージをこの端末に残します。公式の一覧は一般会員だと新しい50件までしか見られませんが、ここに残った分は消えません。ZenzaWatchでのいいね・解除はすぐ記録し、ほかの端末でした分は定期取得で追いかけます。OFFにしても、残した記録は消えません。' }],
+								['records.like.interval', 'いいねを定期取得する間隔', {
+												...select([[15, '15分ごと'], [30, '30分ごと'], [60, '1時間ごと（初期値）'], [180, '3時間ごと'], [360, '6時間ごと'], [720, '12時間ごと'], [1440, '1日ごと'], [0, '定期取得しない']]),
+												dependsOn: 'records.like.enabled',
+												description: 'ニコニコのページを開いている間、この間隔で公式の一覧を確認します。複数のタブを開いていても、取得するのは1つのタブだけです。ほかの端末でたくさんいいねする人は、50件を超える前に取得できるよう短めにしてください。'
+										}],
+								['records.watchLater.enabled', 'あとで見るを記録する', { type: 'boolean',
+												description: '初期値ON。「あとで見る」に入れた動画を残します。公式の一覧から外した後も、いつ何を入れていたかを見返せます。' }],
+								['records.watchLater.interval', 'あとで見るを定期取得する間隔', {
+												...select([[30, '30分ごと'], [60, '1時間ごと'], [180, '3時間ごと（初期値）'], [360, '6時間ごと'], [720, '12時間ごと'], [1440, '1日ごと'], [0, '定期取得しない']]),
+												dependsOn: 'records.watchLater.enabled',
+												description: '一覧を全部確認するため、ほかより間隔を長くしています。ZenzaWatchから登録・削除した時は、間隔に関係なくすぐ記録します。'
+										}],
+								['records.history.enabled', '視聴履歴を記録する', { type: 'boolean',
+												description: '初期値ON。見た動画を1本1行で残し、最後に見た日時と回数を付けます。公式の履歴は約1か月分ですが、ここに残った分は消えません。再生位置は「ここまで見た」の記録を使うので、二重には保存しません。' }],
+								['records.history.interval', '視聴履歴を定期取得する間隔', {
+												...select([[15, '15分ごと'], [30, '30分ごと'], [60, '1時間ごと（初期値）'], [180, '3時間ごと'], [360, '6時間ごと'], [720, '12時間ごと'], [1440, '1日ごと'], [0, '定期取得しない']]),
+												dependsOn: 'records.history.enabled',
+												description: '前回より新しい分だけを取得します。初めての時だけ、残っている約1か月分をゆっくり全部取得します。'
+										}],
+								['records.history.recordLocal', 'ZenzaWatchで再生した動画をすぐ記録', { type: 'boolean', dependsOn: 'records.history.enabled',
+												description: '初期値ON。再生が始まった時に、定期取得を待たずに残します。OFFにすると、公式の履歴から取得した分だけを残します。' }],
+								['records.history.limit', '視聴履歴を残す件数', {
+												...select([[0, '無制限（初期値）'], [1000, '1,000本'], [3000, '3,000本'], [10000, '10,000本'], [30000, '30,000本']]), dependsOn: 'records.history.enabled',
+												description: '選んだ件数を超えると、次の取得の時に古いものから消します。消した記録は元に戻せません。1本は数百バイトほどなので、10,000本でも数MBです。'
+										}],
+								['records.nicoru.enabled', 'ニコられたコメントを記録する', { type: 'boolean',
+												description: '初期値ON。ニコられた自分のコメントを1件1行にまとめ、最後にニコられた日時と回数を残します。定期取得はせず、パネルで「ニコられた」を開いた時に取得します。' }],
+								['records.nicoru.pages', 'ニコられたを1回に取得する量', {
+												...select([[3, '300回分'], [10, '1,000回分（初期値）'], [30, '3,000回分'], [100, '10,000回分']]), dependsOn: 'records.nicoru.enabled',
+												description: 'ニコられた回数で数えます。それより古い分は、パネルの「もっと古い分を取得」で続きから取得できます。多くするほど時間がかかります。'
+										}],
+								['records.startDelay', 'ページを開いてから最初に確認するまで', { ...slider(5, 120, 5), unit: '秒',
+												description: '初期値15秒。ページや動画の読み込みを邪魔しないように、少し待ってから確認します。前回から間隔がたっていなければ取得しません。' }],
+								['records.visibleOnly', '表示中のタブでだけ定期取得する', { type: 'boolean',
+												description: '初期値OFF。ONにすると、裏に回っているタブでは定期取得をしません。' }]
+						]),
+						...group('いいね・視聴の記録', '50件より前のいいね', [
+								['records.likesOlder.showButton', '「50件より前のいいねを取得」を表示', { type: 'boolean',
+												description: '初期値ON。いいねを一時的に解除して古い分を出し、最後にいいねし直して元に戻す機能のボタンです。押しただけでは始まらず、注意の確認が出ます。途中で止まって解除されたままの分がある時は、OFFでも「元に戻す」を表示します。' }],
+								['records.likesOlder.max', '1回に解除する件数の上限', {
+												...select([[100, '100件（約5分）'], [300, '300件（約15分）'], [500, '500件（約25分）'], [1000, '1,000件（約50分・初期値）'], [2000, '2,000件（約1時間40分）'], [3000, '3,000件（約2時間30分）']]),
+												description: 'この件数まで解除したら、そこで取得を終えて元に戻します。いいねの数が少なければ、上限まで行かずに終わります。初めての時は少ない件数で試すと安心です。'
+										}],
+								['records.likesOlder.interval', '解除・いいねし直しの間隔', {
+												...select([[1000, '1秒（初期値）'], [1500, '1.5秒'], [2000, '2秒'], [3000, '3秒']]),
+												description: '長くするほどニコニコへの負担が減り、その分だけ時間がかかります。'
+										}]
+						]),
+						...group('いいね・視聴の記録', 'パネル', [
+								['records.refreshOnOpen', 'パネルを開いた時に取得し直す', {
+												...select([[0, '毎回'], [1, '1分以上たっていたら'], [5, '5分以上たっていたら（初期値）'], [30, '30分以上たっていたら'], [-1, 'しない（「更新」を押した時だけ）']]),
+												description: '前の取得からこの時間がたっていれば、開いたタブの一覧を取得し直します。取得を待たずに、記録した分は先に表示します。'
+										}],
+								['records.defaultTab', '最初に開くタブ', {
+												...select([['last', '前に開いていたタブ（初期値）'], ['like', 'いいね'], ['nicoru', 'ニコられた'], ['watchLater', 'あとで見る'], ['history', '視聴履歴']]),
+												description: 'パネルを開いた時に表示するタブです。'
+										}],
+								['records.like.showTab', '「いいね」タブを表示', { type: 'boolean', description: '初期値ON。タブを隠しても記録は続きます。' }],
+								['records.nicoru.showTab', '「ニコられた」タブを表示', { type: 'boolean', description: '初期値ON。隠すと、ニコられたの取得もしなくなります（パネルで開いた時にだけ取得するため）。' }],
+								['records.watchLater.showTab', '「あとで見る」タブを表示', { type: 'boolean', description: '初期値ON。タブを隠しても記録は続きます。' }],
+								['records.history.showTab', '「視聴履歴」タブを表示', { type: 'boolean', description: '初期値ON。タブを隠しても記録は続きます。' }],
+								['records.openMode', '動画の開き方', { ...select([['player', 'このプレイヤーで開く（初期値）'], ['newTab', '新しいタブで開く']]),
+												description: '題名やサムネイルを押した時の開き方です。' }],
+								['records.closeOnOpen', '動画を開いたらパネルを閉じる', { type: 'boolean', description: '初期値OFF。続けて別の動画を選べるように、開いたままにします。' }],
+								['records.confirmRemove', 'いいね解除などの前に確認する', { type: 'boolean',
+												description: '初期値ON。OFFにすると、いいね解除と「外す」を1回押すだけで行います。見られなくなった動画は元に戻せないおそれがあるため、OFFでも必ず確認します。' }],
+								['records.panelWidth', 'パネルの幅', { ...slider(320, 800, 20), unit: 'px', description: '初期値460px。画面が狭い時は、入る幅まで自動で縮みます。高さはほかのパネルとそろえています。' }]
+						]),
+						...group('いいね・視聴の記録', '一覧の表示', [
+								['records.messageMode', 'いいねメッセージ', { ...select([['show', 'いつも表示（初期値）'], ['fold', '折りたたむ'], ['hide', '表示しない']]),
+												description: '投稿者からのいいねメッセージの出し方です。表示しない場合も記録は残り、検索でも見つかります。' }],
+								['records.showGone', '解除・削除した動画も一覧に出す', { type: 'boolean',
+												description: '初期値ON。いいねを解除した、あとで見るから外した、公式の一覧から消えた動画も、印を付けて表示します。OFFでも、絞り込みの「解除・一覧に無い」「外した・一覧に無い」で見られます。' }],
+								['records.showResume', '「続きから見る」を表示', { type: 'boolean',
+												description: '初期値ON。「ここまで見た」の位置が残っている動画に、続きから見るボタンを出します。' }],
+								['records.dateFormat', '日時の表し方', { ...select([['absolute', '2026/12/22 17:30（初期値）'], ['relative', '3日前']]),
+												description: '「3日前」の形にした時も、日時の所にマウスを置くと正確な日時が出ます。' }],
+								['records.showOwner', '投稿者名を表示', { type: 'boolean', description: '初期値ON。OFFにすると、日時だけを表示します。' }],
+								['records.showThumbnail', 'サムネイルを表示', { type: 'boolean', description: '初期値ON。見えている行の画像だけを読み込みます。OFFにすると画像を読み込まず、文字を広く使います。' }],
+								['records.thumbnailWidth', 'サムネイルの幅', { ...slider(64, 200, 8), unit: 'px', dependsOn: 'records.showThumbnail', description: '初期値96px。一覧のサムネイル画像の横幅です。' }],
+								['records.titleFontSize', '題名の文字サイズ', { ...slider(11, 20, 1), unit: 'px', description: '初期値13px。一覧の動画の題名の大きさです。' }],
+								['records.titleLines', '題名の行数', { ...slider(1, 4, 1), unit: '行', description: '初期値2行。長い題名は、この行数で省略します。題名にマウスを置くと全部出ます。' }]
 						]),
 						...group('再生・音声', '再生動作', [
 								['autoPlay', '動画を自動再生', { description: '動画を開いた時に、自動で再生を始めます。オフにすると、開いた後に再生ボタンを押すまで止まったままです。下の「公式の動画ページで」「外部サイトで」は、場所ごとに分けて決めたい時に使います。' }],
@@ -4066,7 +4152,8 @@ class ModernAdvancedSettingsModel {
 								'関連メニュー › カスタムリンク', '診断'],
 						'ショートカット': ['プレイヤー全般', '再生', 'シーク', '再生速度', '音量', 'コメント',
 								'画面', '画面フィルター', 'フィルタ/NG', 'プレイリスト', 'マイリスト', '共有', 'その他'],
-						'マウス・タッチ': ['マウス', 'タッチ']
+						'マウス・タッチ': ['マウス', 'タッチ'],
+						'いいね・視聴の記録': ['記録と取得', '50件より前のいいね', 'パネル', '一覧の表示']
 				};
 				const index = (order[category] || []).indexOf(subcategory);
 				return index < 0 ? 1000 : index;
@@ -4080,6 +4167,9 @@ class ModernAdvancedSettingsModel {
 				}
 				if (/^(resume\.|bookmark\.|abRepeat\.)/.test(key)) {
 						return ['再生・音声', 'ここまで見た・しおり・ABリピート'];
+				}
+				if (/^records\./.test(key)) {
+						return ['いいね・視聴の記録', '記録と取得'];
 				}
 				if (/^supporterCredit\./.test(key) || key === 'nicoadEnd.enable') {
 						return ['再生・音声', '提供画面'];
@@ -15515,10 +15605,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.543-task1186';
+    var VER = '2.7.544-task1187';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-22 11:51Z 283de489';
+    var BUILD = '2026-12-22 18:12Z a83b121b';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -16606,6 +16696,8 @@ const SHORTCUT_ACTIONS = [
 				defaultKey: 83 + KEY_MOD.SHIFT, command: 'screenShotWithComment' },
 		{ id: 'TOGGLE_NOTIFICATION_HISTORY', category: 'その他', label: '通知・エラー履歴を開く/閉じる',
 				defaultKey: 0, command: 'toggle-notificationHistory' },
+		{ id: 'TOGGLE_RECORDS', category: 'その他', label: 'いいね・視聴の記録を開く/閉じる',
+				defaultKey: 0, command: 'toggle-records' },
 		{ id: 'SHARE_NICO_NEXT30', category: '共有', label: '今から30秒をニコニコ経由でXに自動投稿',
 				description: '押した位置から最大30秒を切り抜き、確認画面を開かずに投稿します。ほかの操作と重複しないキーを割り当ててください。',
 				shareShortcut: true, defaultKey: 0, command: 'shareNicoNext30' },
@@ -19575,6 +19667,8 @@ class UiVisibilityRegistry {
 						{ key: 'ui.bar.history', scope: 'bar', label: 'コメント増量ボタン', icon: '▤', selector: '.commentHistorySwitch' },
 						{ key: 'ui.bar.notificationHistory', scope: 'bar', label: '通知・エラー履歴を開くボタン', icon: '🔔', selector: '.notificationHistorySwitch',
 								description: 'プレイヤー左下のhls横にある通知履歴ボタンを表示・非表示にします。履歴データは消去せず、設定したショートカットは引き続き使えます。' },
+						{ key: 'ui.bar.records', scope: 'bar', label: 'いいね・視聴の記録を開くボタン', icon: '♥', selector: '.recordsSwitch',
+								description: 'いいね・ニコられた・あとで見る・視聴履歴の記録を開くボタンを表示・非表示にします。隠しても記録は続き、設定したショートカットも使えます。記録を止めるには「いいね・視聴の記録」の設定を使います。' },
 						{ key: 'ui.bar.filter', scope: 'bar', label: '画面フィルターボタン', icon: 'filter-sparkle', selector: '.screenFilterSwitch' },
 						{ key: 'ui.bar.quality', scope: 'bar', label: '画質・動画サーバー選択', icon: '画', selector: '.videoServerTypeMenu' },
 						{ key: 'ui.bar.screenMode', scope: 'bar', label: '画面サイズ・モード選択', icon: '⛶', selector: '.screenModeMenu' },
@@ -20423,6 +20517,41 @@ const Config = (() => {
 				'bookmark.titleFontSize': 13,
 				'bookmark.titleLines': 1,
 				'abRepeat.enabled': true,
+				'records.like.enabled': true,
+				'records.nicoru.enabled': true,
+				'records.watchLater.enabled': true,
+				'records.history.enabled': true,
+				'records.like.interval': 60, // 定期取得の間隔（分）。0 = 定期取得しない
+				'records.watchLater.interval': 180,
+				'records.history.interval': 60,
+				'records.startDelay': 15, // ページを開いてから最初に確認するまで（秒）
+				'records.visibleOnly': false,
+				'records.refreshOnOpen': 5, // 開いた時、これより古ければ取得し直す（分）。-1 = しない
+				'records.likesOlder.showButton': true,
+				'records.likesOlder.max': 1000, // 一時的に解除する件数の上限
+				'records.likesOlder.interval': 1000, // 解除・いいねし直しの間隔（ms）
+				'records.nicoru.pages': 10, // 1回に取得するページ数（1ページ100件）
+				'records.history.recordLocal': true,
+				'records.history.limit': 0, // 0 = 無制限
+				'records.like.showTab': true,
+				'records.nicoru.showTab': true,
+				'records.watchLater.showTab': true,
+				'records.history.showTab': true,
+				'records.defaultTab': 'last',
+				'records.lastTab': 'like',
+				'records.openMode': 'player',
+				'records.closeOnOpen': false,
+				'records.confirmRemove': true,
+				'records.showGone': true,
+				'records.messageMode': 'show',
+				'records.showResume': true,
+				'records.showThumbnail': true,
+				'records.showOwner': true,
+				'records.dateFormat': 'absolute',
+				'records.panelWidth': 460,
+				'records.thumbnailWidth': 96,
+				'records.titleFontSize': 13,
+				'records.titleLines': 2,
 				loop: false,
 				mute: false,
 				screenMode: 'normal',
@@ -47399,6 +47528,11 @@ class VideoControlBar extends Emitter {
 						notificationButton.addEventListener('keydown', historyTriggerKeyGuard);
 						notificationButton.addEventListener('keyup', historyTriggerKeyGuard);
 				}
+				const recordsButton = $view.find('.recordsSwitch')[0];
+				if (recordsButton) {
+						recordsButton.addEventListener('keydown', historyTriggerKeyGuard);
+						recordsButton.addEventListener('keyup', historyTriggerKeyGuard);
+				}
 				const screenFilterButton = $view.find('.screenFilterSwitch')[0];
 				const updateScreenFilterButton = () => {
 						screenFilterButton && screenFilterButton.classList.toggle('is-active', ScreenFilter.isActive());
@@ -49263,12 +49397,14 @@ startup.add('VideoControlBar:style', () => {
 	}
 	/* Task 077c: 画面フィルターのボタン（「画」の左）。効いている時は水色に光る */
 	.screenFilterSwitch .controlButtonInner,
+	.recordsSwitch .controlButtonInner,
 	.commentHistorySwitch .controlButtonInner {
 		width: 26px;
 		height: 26px;
 		vertical-align: middle;
 	}
 	.screenFilterSwitch svg,
+	.recordsSwitch svg,
 	.commentHistorySwitch svg {
 		display: block;
 		width: 100%;
@@ -49279,16 +49415,21 @@ startup.add('VideoControlBar:style', () => {
 	.playbackPointsSwitch:focus-visible{outline:2px solid #8ecbff;outline-offset:-2px}
 	.playbackPointsSwitch,
 	.notificationHistorySwitch,
+	.recordsSwitch,
 	.commentHistorySwitch { border: 0; padding: 0; background: transparent; }
 	/* Native action buttons receive focus on mouse-down. Keep their hit targets active,
 		while preserving focus-within suppression for existing popup-menu containers. */
 	.videoControlBar .playbackPointsSwitch:focus-within,
 	.videoControlBar .notificationHistorySwitch:focus-within,
+	.videoControlBar .recordsSwitch:focus-within,
 	.videoControlBar .commentHistorySwitch:focus-within { pointer-events: auto; }
 	.notificationHistorySwitch:focus-visible,
+	.recordsSwitch:focus-visible,
 	.commentHistorySwitch:focus-visible { outline: 2px solid var(--enabled-button-color, #9cf); outline-offset: -2px; }
 	.notificationHistorySwitch:focus-visible .tooltip,
+	.recordsSwitch:focus-visible .tooltip,
 	.commentHistorySwitch:focus-visible .tooltip { display: block; }
+	.recordsSwitch[aria-expanded=true] { color: var(--enabled-button-color); opacity: 1; }
 	.screenFilterSwitch.is-active {
 		color: var(--enabled-button-color);
 		opacity: 1;
@@ -49687,6 +49828,11 @@ VideoControlBar.__tpl__ = (`
 						aria-label="通知履歴" aria-expanded="false" aria-controls="zenzaNotificationHistoryDock">
 						<span class="controlButtonInner" aria-hidden="true">☷</span>
 						<span class="tooltip">通知履歴</span>
+					</button>
+					<button type="button" class="recordsSwitch controlButton" data-command="toggle-records"
+						aria-label="いいね・視聴の記録" aria-expanded="false">
+						<span class="controlButtonInner" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h9M4 11h6M4 16h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/><path transform="translate(16.5 9.5)" d="M0 8.9l-.7-.6C-3.3 6-5 4.5-5 2.6-5 1.1-3.8 0-2.4 0-1.5 0-.6.4 0 1.1.6.4 1.5 0 2.4 0 3.8 0 5 1.1 5 2.6 5 4.5 3.3 6 .7 8.3z"/></svg></span>
+						<span class="tooltip">いいね・視聴の記録</span>
 					</button>
 				</div>
 			</div>
@@ -71761,16 +71907,20 @@ const NotificationHistoryPanel = (() => {
 				lines.push('修正箇所の目安　' + location, '修復ガイド（開発リポジトリ内）　' + repairGuide);
 				return lines.join('\n');
 		};
+		const ensureStyle = () => {
+				if (document.getElementById(STYLE_ID)) {
+						return;
+				}
+				const sheet = element('style');
+				sheet.id = STYLE_ID;
+				sheet.textContent = style;
+				(document.head || document.documentElement).append(sheet);
+		};
 		const mount = (root, events, isVisible = () => !!root?.classList.contains('activeTab')) => {
 				if (!root || root.querySelector('.zenzaNotificationHistory')) {
 						return;
 				}
-				if (!document.getElementById(STYLE_ID)) {
-						const sheet = element('style');
-						sheet.id = STYLE_ID;
-						sheet.textContent = style;
-						(document.head || document.documentElement).append(sheet);
-				}
+				ensureStyle();
 				const view = element('section', 'zenzaNotificationHistory');
 				view.setAttribute('aria-label', 'ZenzaWatch 通知・エラー履歴');
 				const toolbar = element('div', 'znh-toolbar');
@@ -72134,18 +72284,38 @@ const NotificationHistoryPanel = (() => {
 						view.remove();
 				};
 		};
-		const mountDock = ({ container, button }) => {
-				const existing = docks.get(container);
+		const historyView = {
+				label: '通知・エラー履歴', className: '',
+				mount(dock, isVisible) {
+						let refresh = () => { };
+						const dispose = mount(dock, {
+								on: (_event, listener) => { refresh = listener; },
+								off: () => { refresh = () => { }; }
+						}, isVisible);
+						return {
+								open: () => refresh(),
+								focusTarget: () => dock.querySelector('.znh-detail:not([hidden]) [data-history-back], .znh-toolbar:not([hidden]) input'),
+								dispose: () => { dispose?.(); }
+						};
+				}
+		};
+		let openDock = null;
+		const mountDock = ({ container, button, view = historyView }) => {
+				const existing = docks.get(button);
 				if (existing) {
 						return existing;
 				}
+				ensureStyle();
 				const dock = element('section', 'zenzaNotificationDock');
 				dock.id = 'zenzaNotificationDock-' + ++nextDockId;
 				dock.hidden = true;
 				dock.setAttribute('role', 'dialog');
-				dock.setAttribute('aria-label', '通知・エラー履歴');
+				if (view.className) {
+						dock.classList.add(view.className);
+				}
+				dock.setAttribute('aria-label', view.label);
 				const header = element('div', 'znh-dock-header');
-				header.append(element('strong', '', '通知・エラー履歴'));
+				header.append(element('strong', '', view.label));
 				dock.append(header);
 				container.append(dock);
 				let open = false;
@@ -72225,24 +72395,23 @@ const NotificationHistoryPanel = (() => {
 				};
 				let previousFocus = null;
 				let addedContainerTabIndex = false;
-				let refresh = () => { };
 				const oldControls = button.getAttribute('aria-controls');
 				const oldExpanded = button.getAttribute('aria-expanded');
 				const oldPopup = button.getAttribute('aria-haspopup');
 				button.setAttribute('aria-controls', dock.id);
 				button.setAttribute('aria-haspopup', 'dialog');
 				button.setAttribute('aria-expanded', 'false');
-				const disposeView = mount(dock, {
-						on: (_event, listener) => { refresh = listener; },
-						off: () => { refresh = () => { }; }
-				}, () => open);
+				const content = view.mount(dock, () => open);
 				const close = (restoreFocus = true) => {
 						if (!open) {
 								return;
 						}
 						open = false;
+						if (openDock === controller) {
+								openDock = null;
+						}
 						dock.inert = true;
-						animate(false, () => { dock.hidden = true; dock.inert = false; });
+						animate(false, () => { dock.hidden = true; dock.inert = false; content.closed?.(); });
 						button.setAttribute('aria-expanded', 'false');
 						if (!restoreFocus) {
 								return;
@@ -72310,6 +72479,8 @@ const NotificationHistoryPanel = (() => {
 								}
 								previousFocus = document.activeElement;
 								cancelAnimation();
+								openDock?.close(false);
+								openDock = controller;
 								open = true;
 								dock.inert = false;
 								dock.hidden = false;
@@ -72320,8 +72491,8 @@ const NotificationHistoryPanel = (() => {
 										observeLayoutChain(commentButton);
 								}
 								button.setAttribute('aria-expanded', 'true');
-								refresh();
-								dock.querySelector('.znh-detail:not([hidden]) [data-history-back], .znh-toolbar:not([hidden]) input')?.focus();
+								content.open();
+								content.focusTarget()?.focus();
 								animate(true);
 						},
 						close,
@@ -72348,11 +72519,9 @@ const NotificationHistoryPanel = (() => {
 								if (addedContainerTabIndex && container.getAttribute('tabindex') === '-1') {
 										container.removeAttribute('tabindex');
 								}
-								if (disposeView) {
-										disposeView();
-								}
+								content.dispose();
 								dock.remove();
-								docks.delete(container);
+								docks.delete(button);
 								for (const [name, value] of [
 										['aria-controls', oldControls], ['aria-expanded', oldExpanded], ['aria-haspopup', oldPopup]
 								]) {
@@ -72365,10 +72534,1968 @@ const NotificationHistoryPanel = (() => {
 								}
 						}
 				};
-				docks.set(container, controller);
+				docks.set(button, controller);
 				return controller;
 		};
 		return { mount, mountDock };
+})();
+const RecordsStore = (() => {
+		const DB_NAME = 'zenzawatch-records';
+		const VIDEOS = 'videos';
+		const ENTRIES = 'entries';
+		const META = 'meta';
+		const SETTLE = 60 * 1000;
+		const scheduleKey = (kind) => 'schedule:' + kind;
+		const syncKey = (userId, kind) => 'sync:' + userId + ':' + kind;
+		const same = (a, b) => {
+				if (!a) {
+						return false;
+				}
+				const left = a, right = b;
+				return [...new Set([...Object.keys(left), ...Object.keys(right)])].every(key => left[key] === right[key]);
+		};
+		const mergeVideo = (old, item) => {
+				if (!old) {
+						return item;
+				}
+				if (item.detailsKnown) {
+						return { ...item, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
+								duration: item.duration || old.duration, registeredAt: item.registeredAt ?? old.registeredAt,
+								ownerId: item.ownerId || old.ownerId,
+								ownerName: item.ownerName || (item.ownerId && item.ownerId !== old.ownerId ? '' : old.ownerName) };
+				}
+				if (old.detailsKnown) {
+						return { ...old, status: item.status || old.status };
+				}
+				return { ...old, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
+						status: item.status || old.status };
+		};
+		const mergeEntry = (old, item, userId, kind, startedAt) => {
+				const next = old ? { ...old } : { userId, kind, id: item.id, videoId: item.video.videoId,
+						at: item.at, firstAt: item.at, removedAt: null, missingSince: null, localAt: 0 };
+				next.firstAt = Math.min(next.firstAt, item.at);
+				if (item.message) {
+						next.message = item.message;
+				}
+				if (kind === 'history') {
+						next.at = Math.max(next.at, item.at);
+						if (next.countedTo === undefined || item.at > next.countedTo || item.at < (next.countedFrom ?? 0)) {
+								next.views = (next.views || 0) + 1;
+								next.countedFrom = Math.min(next.countedFrom ?? item.at, item.at);
+								next.countedTo = Math.max(next.countedTo ?? item.at, item.at);
+						}
+						return next;
+				}
+				if (kind === 'nicoru') {
+						if (!old || item.at >= old.at) {
+								next.at = item.at;
+								next.count = item.count;
+						}
+						next.body = item.body || next.body;
+						next.vpos = item.vpos;
+						next.commentedAt = item.commentedAt;
+						return next;
+				}
+				if (next.localAt + SETTLE < startedAt) {
+						next.at = item.at;
+						next.removedAt = null;
+						next.missingSince = null;
+						if (kind === 'watchLater') {
+								next.itemId = item.itemId;
+								next.memo = item.memo;
+						}
+				}
+				return next;
+		};
+		const create = (factory) => {
+				let opening = null;
+				const open = () => {
+						if (opening) {
+								return opening;
+						}
+						const attempt = new Promise((resolve, reject) => {
+								const request = factory.open(DB_NAME, 1);
+								request.onupgradeneeded = () => {
+										const db = request.result;
+										db.createObjectStore(VIDEOS, { keyPath: 'videoId' });
+										db.createObjectStore(ENTRIES, { keyPath: ['userId', 'kind', 'id'] }).createIndex('videoId', 'videoId');
+										db.createObjectStore(META, { keyPath: 'key' });
+								};
+								request.onerror = () => reject(request.error || new Error('Records open failed'));
+								request.onblocked = () => reject(new Error('Records upgrade blocked'));
+								request.onsuccess = () => {
+										const db = request.result;
+										const forget = () => { if (opening === attempt) {
+												opening = null;
+										} };
+										db.onversionchange = () => { forget(); db.close(); };
+										db.onclose = forget;
+										resolve(db);
+								};
+						});
+						opening = attempt;
+						attempt.catch(() => { if (opening === attempt) {
+								opening = null;
+						} });
+						return attempt;
+				};
+				const run = async (mode, work) => {
+						const db = await open();
+						return new Promise((resolve, reject) => {
+								const tx = db.transaction([VIDEOS, ENTRIES, META], mode);
+								let result = null;
+								tx.oncomplete = () => result ? resolve(result.value) : reject(new Error('Records transaction had no result'));
+								tx.onabort = () => reject(tx.error || new Error('Records transaction aborted'));
+								work({ videos: tx.objectStore(VIDEOS), entries: tx.objectStore(ENTRIES), meta: tx.objectStore(META) }, value => { result = { value }; });
+						});
+				};
+				const kindRange = (userId, kind) => IDBKeyRange.bound([userId, kind], [userId, kind, []]);
+				const unknownVideo = (videoId) => ({ videoId, title: '', thumbnailUrl: '', duration: 0,
+						ownerId: '', ownerName: '', registeredAt: null, status: '', detailsKnown: false });
+				const list = (userId, kind) => run('readonly', ({ videos, entries }, done) => {
+						const request = entries.getAll(kindRange(userId, kind));
+						request.onsuccess = () => {
+								const rows = request.result.sort((a, b) => b.at - a.at);
+								const known = new Map();
+								const finish = () => done(rows.map(entry => ({ entry, video: known.get(entry.videoId) || unknownVideo(entry.videoId) })));
+								const ids = [...new Set(rows.map(entry => entry.videoId))];
+								if (!ids.length) {
+										finish();
+										return;
+								}
+								let left = ids.length;
+								for (const id of ids) {
+										const get = videos.get(id);
+										get.onsuccess = () => {
+												if (get.result) {
+														known.set(id, get.result);
+												}
+												if (--left === 0) {
+														finish();
+												}
+										};
+								}
+						};
+				});
+				const counts = (userId, kinds) => run('readonly', ({ entries }, done) => {
+						const result = {};
+						for (const kind of kinds) {
+								const request = entries.count(kindRange(userId, kind));
+								request.onsuccess = () => { result[kind] = request.result; };
+						}
+						done(result);
+				});
+				const getVideos = (videoIds) => run('readonly', ({ videos }, done) => {
+						const found = [];
+						for (const id of new Set(videoIds)) {
+								const request = videos.get(id);
+								request.onsuccess = () => { if (request.result) {
+										found.push(request.result);
+								} };
+						}
+						done(found);
+				});
+				const fillVideo = (video) => run('readwrite', ({ videos }, done) => {
+						const request = videos.get(video.videoId);
+						request.onsuccess = () => {
+								const old = request.result;
+								if (old && !old.detailsKnown) {
+										videos.put({ ...mergeVideo(old, { ...video, detailsKnown: true }), status: old.status });
+								}
+								done(undefined);
+						};
+				});
+				const getMeta = (key) => run('readonly', ({ meta }, done) => {
+						const request = meta.get(key);
+						request.onsuccess = () => done(request.result || { key });
+				});
+				const patchMeta = (key, patch) => run('readwrite', ({ meta }, done) => {
+						const request = meta.get(key);
+						request.onsuccess = () => {
+								meta.put({ ...request.result, ...patch, key });
+								done(undefined);
+						};
+				});
+				const claim = (kind, now, interval) => run('readwrite', ({ meta }, done) => {
+						const request = meta.get(scheduleKey(kind));
+						request.onsuccess = () => {
+								const row = request.result || { key: scheduleKey(kind) };
+								const last = row.lastAttemptAt || 0;
+								const ok = last > now || now - last >= interval;
+								if (ok) {
+										meta.put({ ...row, lastAttemptAt: now });
+								}
+								done(ok);
+						};
+				});
+				const merge = (userId, kind, items, options) => run('readwrite', ({ videos, entries }, done) => {
+						const request = entries.getAll(kindRange(userId, kind));
+						request.onsuccess = () => {
+								const rows = new Map(request.result.map(entry => [entry.id, entry]));
+								const changed = new Map();
+								const seenVideos = new Map();
+								let added = 0;
+								for (const item of items) {
+										const old = changed.get(item.id) || rows.get(item.id);
+										if (!old) {
+												added++;
+										}
+										changed.set(item.id, mergeEntry(old, item, userId, kind, options.startedAt));
+										seenVideos.set(item.video.videoId, mergeVideo(seenVideos.get(item.video.videoId), item.video));
+								}
+								for (const entry of changed.values()) {
+										if (!same(rows.get(entry.id), entry)) {
+												entries.put(entry);
+										}
+								}
+								for (const video of seenVideos.values()) {
+										const get = videos.get(video.videoId);
+										get.onsuccess = () => {
+												const next = mergeVideo(get.result, video);
+												if (!same(get.result, next)) {
+														videos.put(next);
+												}
+										};
+								}
+								for (const id of options.missing === 'all' ? rows.keys() : options.missing || []) {
+										const old = rows.get(id);
+										if (old && !changed.has(id) && old.removedAt === null && old.missingSince === null &&
+												old.localAt + SETTLE < options.startedAt) {
+												entries.put({ ...old, missingSince: options.now });
+										}
+								}
+								done(added);
+						};
+				});
+				const recordLocal = (userId, kind, item, now) => run('readwrite', ({ videos, entries }, done) => {
+						const request = entries.get([userId, kind, item.id]);
+						request.onsuccess = () => {
+								const old = request.result;
+								const next = { ...(old || { userId, kind, id: item.id, videoId: item.video.videoId,
+												firstAt: item.at, removedAt: null, missingSince: null }), at: item.at, localAt: now };
+								if (kind !== 'history') {
+										next.removedAt = null;
+										next.missingSince = null;
+								}
+								if (item.message) {
+										next.message = item.message;
+								}
+								if (item.memo !== undefined) {
+										next.memo = item.memo;
+								}
+								entries.put(next);
+								const get = videos.get(item.video.videoId);
+								get.onsuccess = () => {
+										videos.put(mergeVideo(get.result, item.video));
+										done(undefined);
+								};
+						};
+				});
+				const recordRemoved = (userId, kind, id, now) => run('readwrite', ({ entries }, done) => {
+						const request = entries.get([userId, kind, id]);
+						request.onsuccess = () => {
+								const old = request.result;
+								if (old) {
+										entries.put({ ...old, removedAt: now, missingSince: null, localAt: now });
+								}
+								done(!!old);
+						};
+				});
+				const dropEntries = ({ videos, entries }, rows) => {
+						for (const row of rows) {
+								entries.delete([row.userId, row.kind, row.id]);
+						}
+						for (const videoId of new Set(rows.map(row => row.videoId))) {
+								const request = entries.index('videoId').count(videoId);
+								request.onsuccess = () => { if (request.result === 0) {
+										videos.delete(videoId);
+								} };
+						}
+				};
+				const forget = (userId, kind, id) => run('readwrite', (stores, done) => {
+						const request = stores.entries.get([userId, kind, id]);
+						request.onsuccess = () => {
+								if (request.result) {
+										dropEntries(stores, [request.result]);
+								}
+								done(undefined);
+						};
+				});
+				const trim = (userId, kind, max) => run('readwrite', (stores, done) => {
+						const request = stores.entries.getAll(kindRange(userId, kind));
+						request.onsuccess = () => {
+								const extra = request.result.sort((a, b) => b.at - a.at).slice(Math.max(1, max));
+								dropEntries(stores, extra);
+								done(extra.length);
+						};
+				});
+				const close = () => {
+						const current = opening;
+						opening = null;
+						void current?.then(db => db.close(), () => { });
+				};
+				return { list, counts, getVideos, fillVideo, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+						forget, trim, close };
+		};
+		return { create, mergeEntry, mergeVideo, scheduleKey, syncKey, DB_NAME };
+})();
+// already required
+// already required
+const LikeHistoryRecovery = (() => {
+		const DB_NAME = 'zenza-like-recovery';
+		const STORE = 'items';
+		const API = 'https://nvapi.nicovideo.jp/v1/users/me';
+		const LOCK_NAME = 'zenza-like-recovery';
+		const BATCH = 10;
+		const DEFAULT_MAX_REMOVE = 1000;
+		const MIN_INTERVAL = 1000;
+		const RETRY_WAITS = [5000, 15000, 30000, 60000];
+		const LIST_SETTLE_WAITS = [1000, 2000, 4000, 8000, 15000];
+		const VERIFY_WAIT = 15000;
+		const VERIFY_COUNT = 40;
+		const MAX_PASSES = 3;
+		const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+		const failure = (kind, message) => Object.assign(new Error(message), { kind });
+		const statusOf = (error) => {
+				const status = error && error.status;
+				return typeof status === 'number' ? status : 0;
+		};
+		const videoIdOf = (entry) => {
+				const id = entry && entry.video && entry.video.id;
+				return typeof id === 'string' && /^[a-z]{2}\d+$/.test(id) ? id : '';
+		};
+		const text = (value) => typeof value === 'string' ? value : '';
+		const timeOf = (likedAt) => Date.parse(text(likedAt)) || 0;
+		const isPending = (item) => item.state !== 'restored' && item.state !== 'failed';
+		const seqOf = (item) => item.seq ?? 0;
+		const olderFirst = (a, b) => seqOf(b) - seqOf(a);
+		const openDb = () => new Promise((resolve, reject) => {
+				const req = indexedDB.open(DB_NAME, 1);
+				req.onupgradeneeded = () => {
+						req.result.createObjectStore(STORE, { keyPath: ['userId', 'videoId'] });
+				};
+				req.onsuccess = () => resolve(req.result);
+				req.onerror = () => reject(req.error || failure('STORAGE', '作業記録を開けませんでした'));
+				req.onblocked = () => reject(failure('STORAGE', '作業記録を開けませんでした'));
+		});
+		const transact = async (mode, work) => {
+				const db = await openDb();
+				try {
+						return await new Promise((resolve, reject) => {
+								const tx = db.transaction(STORE, mode, { durability: 'strict' });
+								const req = work(tx.objectStore(STORE));
+								tx.oncomplete = () => resolve(req.result);
+								tx.onabort = tx.onerror = () => reject(tx.error || failure('STORAGE', '作業記録を保存できませんでした'));
+						});
+				}
+				finally {
+						db.close();
+				}
+		};
+		const readItems = async (userId) => {
+				const all = await transact('readonly', store => store.getAll());
+				return all.filter(item => item.userId === userId);
+		};
+		const writeItem = (item) => {
+				item.updatedAt = Date.now();
+				return transact('readwrite', store => store.put(item));
+		};
+		const deleteItem = (item) => transact('readwrite', store => store.delete([item.userId, item.videoId]));
+		const withRetry = async (work) => {
+				for (let i = 0;; i++) {
+						try {
+								return await work();
+						}
+						catch (error) {
+								const status = statusOf(error);
+								const ms = RETRY_WAITS[i];
+								if ((status >= 400 && status < 500 && status !== 408 && status !== 429) || ms === undefined) {
+										throw error;
+								}
+								await wait(ms);
+						}
+				}
+		};
+		const likeWithRetry = (videoId) => withRetry(() => LikeApi.like(videoId));
+		const read = (path) => withRetry(async () => {
+				const res = await NVApi.call(API + path);
+				if (!res) {
+						throw failure('NETWORK', 'ニコニコに接続できませんでした');
+				}
+				const json = await res.json().catch(() => null);
+				if (!res.ok || !json || !json.data) {
+						throw Object.assign(failure('API', `ニコニコから情報を取得できませんでした（${res.status}）`), { status: res.status });
+				}
+				return json.data;
+		});
+		const checkAccount = async (userId) => {
+				const user = (await read('')).user;
+				if (!userId || String(user && user.id) !== userId) {
+						throw failure('ACCOUNT', 'ログイン中のアカウントが、作業を始めた時と違います');
+				}
+		};
+		const fetchPage = async (page = 1) => {
+				const data = await read(`/likes?page=${page}&pageSize=100`);
+				const summary = data.summary;
+				if (!Array.isArray(data.items) || !summary || typeof summary.hasNext !== 'boolean') {
+						throw failure('SCHEMA', 'いいね！履歴の形式が変わったため、読み取れませんでした');
+				}
+				return {
+						items: data.items,
+						hasNext: summary.hasNext,
+						canGetNextPage: summary.hasNext && summary.canGetNextPage === true
+				};
+		};
+		const fetchSettled = async (removed) => {
+				for (const ms of [0, ...LIST_SETTLE_WAITS]) {
+						if (ms) {
+								await wait(ms);
+						}
+						const page = await fetchPage();
+						if (!page.items.some(entry => removed.has(videoIdOf(entry)))) {
+								return page;
+						}
+				}
+				throw failure('STALE_LIST', '解除がいいね！履歴に反映されません');
+		};
+		const exclusive = async (options, work) => {
+				const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+				if (!locks) {
+						throw failure('UNSUPPORTED', 'このブラウザでは安全に実行できません');
+				}
+				return await locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
+						if (!lock) {
+								throw failure('BUSY', '別のタブで実行中です');
+						}
+						const progress = { phase: 'reading', collected: 0, removed: 0, restored: 0, pending: 0 };
+						const session = {
+								options, progress, orderKept: true,
+								interval: Math.max(MIN_INTERVAL, options.interval || 0),
+								report: patch => {
+										Object.assign(progress, patch);
+										try {
+												options.onProgress && options.onProgress({ ...progress });
+										}
+										catch (e) {
+												console.warn(e);
+										}
+								}
+						};
+						const guard = (e) => { e.preventDefault(); e.returnValue = ''; };
+						window.addEventListener('beforeunload', guard);
+						try {
+								await checkAccount(options.userId);
+								return await work(session);
+						}
+						finally {
+								window.removeEventListener('beforeunload', guard);
+						}
+				});
+		};
+		const summarize = (items) => ({
+				pending: items.filter(isPending).length,
+				failed: items.filter(item => item.state === 'failed')
+		});
+		const findNewLikes = (rows, entries) => {
+				const known = new Set(rows.map(item => item.videoId));
+				const newest = Math.max(...rows.map(item => Math.max(item.baseline, timeOf(item.likedAt))));
+				return entries.filter(entry => entry.status === 'public' && videoIdOf(entry) &&
+						!known.has(videoIdOf(entry)) && timeOf(entry.likedAt) > newest);
+		};
+		const queueNewLikes = async (userId, rows, added) => {
+				const first = Math.min(0, ...rows.map(seqOf)) - 1;
+				const sorted = [...added].sort((a, b) => timeOf(a.likedAt) - timeOf(b.likedAt));
+				for (const [index, entry] of sorted.entries()) {
+						await writeItem({
+								userId, videoId: videoIdOf(entry), seq: first - index, state: 'queued', updatedAt: 0,
+								title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt), baseline: timeOf(entry.likedAt)
+						});
+				}
+		};
+		const watchNewLikes = async (session) => {
+				const { userId } = session.options;
+				const rows = await readItems(userId);
+				if (!rows.some(isPending)) {
+						return;
+				}
+				const entries = (await fetchPage()).items;
+				const added = findNewLikes(rows, entries);
+				if (added.length && added.length === entries.length) {
+						session.orderKept = false;
+				}
+				else {
+						await queueNewLikes(userId, rows, added);
+				}
+		};
+		const restoreItems = async (session) => {
+				const { options: { userId }, interval, progress, report } = session;
+				const next = async () => (await readItems(userId)).filter(isPending).sort(olderFirst);
+				let targets = await next();
+				let refused = [];
+				report({ phase: 'restoring', pending: targets.length });
+				for (let count = 0; targets.length; count++) {
+						if (count % BATCH === 0) {
+								await checkAccount(userId);
+								await watchNewLikes(session);
+								targets = await next();
+						}
+						const item = targets.shift();
+						const before = item.state;
+						try {
+								await likeWithRetry(item.videoId);
+								if (before === 'queued') {
+										item.state = 'unliking';
+										await writeItem(item);
+										await LikeApi.unlike(item.videoId);
+										await likeWithRetry(item.videoId);
+								}
+								item.state = 'restored';
+								delete item.errorStatus;
+								await writeItem(item);
+								if (before !== 'queued') {
+										report({ restored: progress.restored + 1 });
+								}
+								refused = [];
+						}
+						catch (error) {
+								const status = statusOf(error);
+								if (status !== 403 && status !== 404) {
+										throw error;
+								}
+								item.errorStatus = status;
+								if (item.state === 'queued') {
+										item.state = 'restored';
+										await writeItem(item);
+								}
+								else {
+										refused.push(item);
+										if (refused.length >= 3) {
+												for (const r of refused) {
+														r.state = 'unliked';
+														await writeItem(r);
+												}
+												throw error;
+										}
+										item.state = 'failed';
+										await writeItem(item);
+								}
+						}
+						report({ pending: targets.length });
+						await wait(interval);
+				}
+		};
+		const requeueFrom = async (userId, pivot) => {
+				for (const item of await readItems(userId)) {
+						if (item.state === 'restored' && seqOf(item) <= pivot) {
+								item.state = 'queued';
+								await writeItem(item);
+						}
+				}
+		};
+		const findDisorder = async (session) => {
+				const { options: { userId }, interval } = session;
+				const rows = await readItems(userId);
+				const known = new Map(rows.map(item => [item.videoId, item]));
+				const entries = (await fetchPage()).items;
+				const visible = new Set(entries.map(videoIdOf));
+				const added = findNewLikes(rows, entries);
+				const hidden = entries.length > 0 && added.length === entries.length;
+				if (hidden) {
+						session.orderKept = false;
+				}
+				for (const item of rows.filter(row => row.state === 'restored').sort(olderFirst).slice(-VERIFY_COUNT)) {
+						if (visible.has(item.videoId) || item.errorStatus) {
+								continue;
+						}
+						const result = await likeWithRetry(item.videoId);
+						await wait(interval);
+						if (result && result.meta && result.meta.status === 201 && !hidden) {
+								await requeueFrom(userId, seqOf(item));
+								return true;
+						}
+				}
+				const top = entries.findIndex(entry => known.has(videoIdOf(entry)) && !(known.get(videoIdOf(entry)).errorStatus));
+				if (hidden || top < 0 || !entries.slice(top).some(entry => added.includes(entry))) {
+						return false;
+				}
+				await queueNewLikes(userId, rows, added);
+				return true;
+		};
+		const verifyItems = async (session) => {
+				const { options: { userId }, report } = session;
+				if (!(await readItems(userId)).some(item => item.state === 'restored')) {
+						return;
+				}
+				for (let pass = 1;; pass++) {
+						report({ phase: 'verifying' });
+						await wait(VERIFY_WAIT);
+						if (!await findDisorder(session)) {
+								break;
+						}
+						if (pass >= MAX_PASSES) {
+								session.orderKept = false;
+								break;
+						}
+						await restoreItems(session);
+				}
+				const rows = await readItems(userId);
+				const failed = rows.filter(item => item.state === 'failed');
+				const oldest = failed.some(item => item.seq === null) ? Infinity : Math.max(-Infinity, ...failed.map(seqOf));
+				for (const item of rows) {
+						if (item.state === 'restored' && seqOf(item) > oldest) {
+								await deleteItem(item);
+						}
+				}
+		};
+		const finish = async (session, reason, firstError) => {
+				let error = firstError;
+				try {
+						await restoreItems(session);
+						await verifyItems(session);
+				}
+				catch (e) {
+						error = e;
+				}
+				const { pending, failed } = summarize(await readItems(session.options.userId));
+				const { collected, removed, restored } = session.progress;
+				return { reason: error ? 'error' : reason, collected, removed, restored, pending, failed,
+						orderKept: session.orderKept && !pending && !failed.length, ...(error ? { error } : {}) };
+		};
+		const status = async (userId) => summarize(await readItems(userId));
+		const restore = (options) => exclusive(options, async (session) => {
+				const { userId } = options;
+				let error;
+				try {
+						await restoreItems(session);
+						const rows = await readItems(userId);
+						const failed = rows.filter(item => item.state === 'failed').sort((a, b) => timeOf(a.likedAt) - timeOf(b.likedAt));
+						for (const item of failed) {
+								try {
+										await likeWithRetry(item.videoId);
+								}
+								catch (e) {
+										if (statusOf(e) !== 403 && statusOf(e) !== 404) {
+												throw e;
+										}
+										await wait(session.interval);
+										continue;
+								}
+								if (item.seq === null) {
+										const newer = rows.filter(row => row.state === 'restored' && timeOf(row.likedAt) > timeOf(item.likedAt));
+										item.seq = newer.length ? Math.max(...newer.map(seqOf)) + 0.5 : Math.min(0, ...rows.map(seqOf)) - 0.5;
+								}
+								item.state = 'restored';
+								delete item.errorStatus;
+								await writeItem(item);
+								await requeueFrom(userId, seqOf(item));
+								session.report({ restored: session.progress.restored + 1 });
+								await wait(session.interval);
+						}
+				}
+				catch (e) {
+						error = e;
+				}
+				return finish(session, 'restored', error);
+		});
+		const forgetFailed = async (userId) => {
+				for (const item of await readItems(userId)) {
+						if (!isPending(item)) {
+								await deleteItem(item);
+						}
+				}
+		};
+		const collect = async (session) => {
+				const { options, interval, report } = session;
+				const { userId, signal, onItems } = options;
+				const maxRemove = options.maxRemove || DEFAULT_MAX_REMOVE;
+				const collected = new Set();
+				const removed = new Set();
+				const locked = new Set();
+				let newest = 0;
+				let first = 0;
+				let last = 0;
+				const cancelled = () => !!(signal && signal.aborted);
+				const save = async (items) => {
+						if (onItems) {
+								await onItems(items);
+						}
+						items.map(videoIdOf).filter(Boolean).forEach(id => collected.add(id));
+						report({ collected: collected.size });
+				};
+				for (;;) {
+						report({ phase: 'reading' });
+						await checkAccount(userId);
+						let page = await fetchSettled(removed);
+						await save(page.items);
+						for (let n = 2; page.canGetNextPage; n++) {
+								if (cancelled()) {
+										return 'cancelled';
+								}
+								await wait(interval);
+								page = await fetchPage(n);
+								await save(page.items);
+						}
+						newest = newest || Math.max(0, ...page.items.map(entry => timeOf(entry.likedAt)));
+						if (!page.hasNext) {
+								return 'complete';
+						}
+						if (removed.size >= maxRemove) {
+								return 'limit';
+						}
+						report({ phase: 'removing' });
+						let batch = 0;
+						for (const entry of page.items) {
+								const videoId = videoIdOf(entry);
+								if (!videoId || entry.status !== 'public' || locked.has(videoId)) {
+										continue;
+								}
+								if (batch >= BATCH || removed.size >= maxRemove) {
+										break;
+								}
+								if (cancelled()) {
+										return 'cancelled';
+								}
+								try {
+										await LikeApi.like(videoId);
+								}
+								catch (error) {
+										if (statusOf(error) !== 403 && statusOf(error) !== 404) {
+												throw error;
+										}
+										locked.add(videoId);
+										await wait(interval);
+										continue;
+								}
+								const item = {
+										userId, videoId, seq: timeOf(entry.likedAt) > newest ? --first : last++, state: 'unliking', updatedAt: 0,
+										title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt), baseline: newest
+								};
+								await writeItem(item);
+								removed.add(videoId);
+								batch++;
+								report({ removed: removed.size, pending: removed.size });
+								await LikeApi.unlike(videoId);
+								item.state = 'unliked';
+								await writeItem(item);
+								await wait(interval);
+						}
+						if (!batch) {
+								return 'no-more-removable';
+						}
+				}
+		};
+		const run = (options) => exclusive(options, async (session) => {
+				if (summarize(await readItems(session.options.userId)).pending) {
+						throw failure('PENDING', '前回解除したいいね！が残っています。先に元へ戻してください');
+				}
+				for (const item of await readItems(session.options.userId)) {
+						if (item.state === 'failed') {
+								item.seq = null;
+								await writeItem(item);
+						}
+						else {
+								await deleteItem(item);
+						}
+				}
+				let reason = 'error';
+				let error;
+				try {
+						reason = await collect(session);
+				}
+				catch (e) {
+						error = e;
+				}
+				return finish(session, reason, error);
+		});
+		return { status, run, restore, forgetFailed };
+})();
+const LikesOlderPanel = (() => {
+		const LOCK_NAME = 'zenza-like-recovery';
+		const STYLE_ID = 'zenzaLikesOlderStyle';
+		const css = `
+		.zenzaLikesOlder{padding:7px 9px;border:1px solid #6b4450;border-radius:6px;background:#241d2b;font-size:12px}
+		.zenzaLikesOlder.is-idle{padding:0;border:0;background:none}
+		.zenzaLikesOlder p{margin:0 0 6px}
+		.zenzaLikesOlder ul{margin:0 0 6px;padding-left:1.4em}
+		.zenzaLikesOlder li{margin:2px 0}
+		.zenzaLikesOlder a{color:#8ecbff}
+		.zenzaLikesOlder label{display:block;margin:0 0 6px}
+		.zenzaLikesOlder progress{display:block;width:100%;margin:0 0 6px;accent-color:#ff7b9c}
+		.zenzaLikesOlder .zlo-buttons{display:flex;flex-wrap:wrap;gap:6px}
+		.zenzaRecords .zenzaLikesOlder button.zlo-danger{background:#7a2f3d;border-color:#a8485a}
+	`;
+		let running = null;
+		let result = null;
+		let warned = false;
+		const listeners = new Set();
+		const changed = () => { for (const listener of [...listeners]) {
+				listener();
+		} };
+		const isLocked = async () => {
+				const state = await navigator.locks?.query?.();
+				return !!state?.held?.some(lock => lock.name === LOCK_NAME);
+		};
+		const inFlux = async (userId) => await isLocked() || (await LikeHistoryRecovery.status(userId)).pending > 0;
+		const maxOf = (getValue) => Math.max(50, Math.min(3000, Number(getValue('records.likesOlder.max')) || 1000));
+		const minutesFor = (count, interval) => Math.max(1, Math.round((count * (1 + interval * 2 / 1000) + 15) / 60));
+		const start = async (action, { service, getValue, notify }) => {
+				if (running) {
+						return;
+				}
+				const current = running = { action, abort: new AbortController(), progress: null };
+				result = null;
+				changed();
+				try {
+						const options = {
+								userId: await service.getUserId(), signal: current.abort.signal,
+								maxRemove: maxOf(getValue), interval: Math.max(1000, Number(getValue('records.likesOlder.interval')) || 1000),
+								onItems: (items) => service.saveLikes(items),
+								onProgress: (progress) => { current.progress = progress; changed(); }
+						};
+						result = await (action === 'run' ? LikeHistoryRecovery.run(options) : LikeHistoryRecovery.restore(options));
+						if (result.pending) {
+								notify('いいねを戻し終えていません。「いいね・視聴の記録」から元に戻してください');
+						}
+						else if (!result.error) {
+								notify(action === 'run' ? '50件より前のいいねの取得が終わりました' : 'いいねを元に戻しました');
+						}
+				}
+				catch (error) {
+						result = { reason: 'error', collected: 0, removed: 0, restored: 0, pending: 0, failed: [], orderKept: true, error };
+				}
+				finally {
+						running = null;
+						changed();
+						service.sync('like').catch(() => { });
+				}
+		};
+		const warnIfPending = async (service, notify) => {
+				if (warned) {
+						return;
+				}
+				warned = true;
+				const { pending } = await LikeHistoryRecovery.status(await service.getUserId());
+				if (pending && !running && !await isLocked()) {
+						notify(`いいね${pending}件が、まだ元に戻っていないか、並び直し待ちです。「いいね・視聴の記録」を開いて元に戻してください`);
+				}
+		};
+		const el = (tag, text = '', className = '') => {
+				const node = document.createElement(tag);
+				node.textContent = text;
+				node.className = className;
+				return node;
+		};
+		const button = (label, run, className = '') => {
+				const node = el('button', label, className);
+				node.type = 'button';
+				node.addEventListener('click', run);
+				return node;
+		};
+		const buttons = (...nodes) => {
+				const row = el('div', '', 'zlo-buttons');
+				row.append(...nodes);
+				return row;
+		};
+		const progressText = ({ action, abort, progress }) => {
+				if (!progress) {
+						return '準備しています…';
+				}
+				const { phase, collected, removed, restored, pending } = progress;
+				if (phase === 'restoring') {
+						return `いいねを元に戻しています… ${restored}件戻しました（残り${pending}件）`;
+				}
+				if (phase === 'verifying') {
+						return '元に戻ったか確かめています…';
+				}
+				if (action === 'restore') {
+						return '元に戻す準備をしています…';
+				}
+				return abort.signal.aborted ? '中止しています。このあと、解除した分を元に戻します。' :
+						`古いいいねを集めています… ${collected}件（一時的に解除中 ${removed}件）`;
+		};
+		const resultText = (value) => {
+				const saved = value.collected ? `${value.collected}件のいいねを確認し、記録しました。` : '';
+				if (value.error) {
+						const message = value.error instanceof Error ? value.error.message : '';
+						return saved + `途中で止まりました。${message || '時間をおいて、もう一度試してください。'}`;
+				}
+				const text = {
+						complete: '一番古いいいねまで取得しました。',
+						'no-more-removable': 'これ以上は解除できる動画が無いため、ここまでで終わりました。',
+						limit: '1回の上限まで取得しました。もっと古い分は、上級者設定で上限を増やすと取得できます。',
+						cancelled: '中止して、元に戻しました。',
+						restored: value.restored + '件のいいねを元に戻しました。'
+				};
+				const order = value.orderKept || value.pending || value.failed.length ? '' : '並び順の一部を元に戻せませんでした。';
+				return saved + (text[value.reason] || '') + order;
+		};
+		const mount = (host, options) => {
+				const { service, getValue } = options;
+				if (!document.getElementById(STYLE_ID)) {
+						const style = el('style', css);
+						style.id = STYLE_ID;
+						document.head.append(style);
+				}
+				let disposed = false, confirming = false, userId = '';
+				let state = { pending: 0, failed: [] }, elsewhere = false;
+				const renderConfirm = (box) => {
+						const max = maxOf(getValue), interval = Math.max(1000, Number(getValue('records.likesOlder.interval')) || 1000);
+						box.append(el('p', '一般会員が見られるいいねは新しい50件までです。新しい方から一時的に解除して古い分を出し、最後に全部いいねし直して元に戻します。始める前に確認してください。'));
+						const list = el('ul');
+						for (const text of [
+								'作業中に削除・非公開になった動画には、いいねし直せません（すでに見られない動画は解除しません）。',
+								'公開中の動画どうしの並び順は元に戻しますが、削除・非公開の動画は、公式の一覧では下のほうへ移ります。',
+								'いいねし直した時に、投稿者へもう一度通知が届くことがあります。',
+								'件数の制限を避ける使い方なので、ニコニコから利用を制限される可能性があります。',
+								`最大${max}件を解除します。全部で約${minutesFor(max, interval)}分かかります。件数が少なければ早く終わります。`,
+								'終わるまで、このタブを開いたままにしてください。途中で閉じた時は、次にここを開くと元に戻せます。'
+						]) {
+								list.append(el('li', text));
+						}
+						const label = el('label'), check = el('input');
+						check.type = 'checkbox';
+						label.append(check, ' 上の内容を理解しました');
+						const go = button('解除して取得を始める', () => { confirming = false; void start('run', options); }, 'zlo-danger');
+						go.disabled = true;
+						check.addEventListener('change', () => { go.disabled = !check.checked; });
+						box.append(list, label, buttons(go, button('やめる', () => { confirming = false; render(); })));
+				};
+				const renderFailed = (box) => {
+						box.append(el('p', `${state.failed.length}件は、削除や非公開のためいいねし直せませんでした。記録には残っています。`));
+						const list = el('ul');
+						for (const item of state.failed) {
+								const row = el('li'), link = el('a', item.title || item.videoId);
+								link.href = 'https://www.nicovideo.jp/watch/' + encodeURIComponent(item.videoId);
+								link.target = '_blank';
+								link.rel = 'noopener';
+								row.append(link);
+								list.append(row);
+						}
+						box.append(list, el('p', '公開に戻ったら、もう一度試すと元の位置へ戻せます。それより新しい動画も1件ずつ解除していいねし直すため、件数に応じて時間がかかります。'), buttons(button('もう一度いいねし直す', () => { void start('restore', options); }), button('この知らせを片付ける', () => { void LikeHistoryRecovery.forgetFailed(userId).then(load); })));
+				};
+				const render = () => {
+						if (disposed) {
+								return;
+						}
+						const box = el('div', '', 'zenzaLikesOlder');
+						if (running) {
+								const current = running, progress = current.progress;
+								const text = el('p', progressText(current));
+								text.setAttribute('role', 'status');
+								const bar = el('progress');
+								if (progress?.phase === 'restoring') {
+										bar.max = Math.max(1, progress.restored + progress.pending);
+										bar.value = progress.restored;
+								}
+								box.append(text, bar, el('p', '終わるまで、このタブを閉じないでください。パネルは閉じても続きます。'));
+								if (current.action === 'run' && !current.abort.signal.aborted &&
+										(!progress || progress.phase === 'reading' || progress.phase === 'removing')) {
+										box.append(buttons(button('中止して元に戻す', () => { current.abort.abort(); changed(); })));
+								}
+						}
+						else if (elsewhere) {
+								box.append(el('p', '別のタブで「50件より前のいいね」を処理しています。'));
+						}
+						else if (state.pending) {
+								box.append(el('p', `前の処理が途中で止まりました。${state.pending}件のいいねが、まだ元に戻っていないか、並び直し待ちです。元に戻してください。`), buttons(button('元に戻す', () => { void start('restore', options); }, 'zlo-danger')));
+						}
+						else if (confirming) {
+								renderConfirm(box);
+						}
+						else {
+								if (result) {
+										box.append(el('p', resultText(result)));
+								}
+								if (state.failed.length) {
+										renderFailed(box);
+								}
+								if (getValue('records.likesOlder.showButton') !== false) {
+										if (!result && !state.failed.length) {
+												box.classList.add('is-idle');
+										}
+										box.append(button('50件より前のいいねを取得…', () => { confirming = true; render(); }));
+								}
+								else if (!box.childNodes.length) {
+										host.replaceChildren();
+										return;
+								}
+						}
+						host.replaceChildren(box);
+				};
+				const load = async () => {
+						try {
+								userId = await service.getUserId();
+								state = await LikeHistoryRecovery.status(userId);
+								elsewhere = !running && await isLocked();
+						}
+						catch { /* 状態を読めない時は、一覧の側に理由が出る */
+								return;
+						}
+						render();
+				};
+				let wasRunning = !!running;
+				const listener = () => {
+						if (wasRunning && !running) {
+								void load();
+						}
+						else {
+								render();
+						}
+						wasRunning = !!running;
+				};
+				listeners.add(listener);
+				if (running) {
+						render();
+				}
+				void load();
+				return () => { disposed = true; listeners.delete(listener); };
+		};
+		return { mount, inFlux, warnIfPending, minutesFor };
+})();
+// already required
+// already required
+const RecordsSync = (() => {
+		const API = 'https://nvapi.nicovideo.jp';
+		const PAGE_SIZE = 100;
+		const MAX_PAGES = 1000;
+		const MINUTE = 60 * 1000;
+		const TICK = 5 * MINUTE;
+		const RETRY = 10 * MINUTE;
+		const USER_TTL = MINUTE;
+		const KINDS = ['like', 'nicoru', 'watchLater', 'history'];
+		const PERIODIC = ['like', 'watchLater', 'history'];
+		const bag = (value) => value && typeof value === 'object' ? value : {};
+		const text = (value) => typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
+		const num = (value) => typeof value === 'number' && Number.isFinite(value) ? value : 0;
+		const time = (value) => {
+				const parsed = typeof value === 'string' ? Date.parse(value) : NaN;
+				return Number.isFinite(parsed) ? parsed : null;
+		};
+		const isVideoId = (value) => /^[a-z]{2}\d{1,16}$/i.test(value);
+		const fail = (kind, message) => Object.assign(new Error(message), { kind });
+		const kindOf = (error) => error?.kind;
+		const readVideo = (raw, status) => {
+				const video = bag(raw), owner = bag(video.owner), thumbnail = bag(video.thumbnail);
+				const videoId = text(video.id), duration = num(video.duration);
+				if (!isVideoId(videoId)) {
+						return null;
+				}
+				const state = text(status) || (duration > 0 ? 'public' : 'unavailable');
+				return { videoId, title: text(video.title),
+						thumbnailUrl: text(thumbnail.listingUrl) || text(thumbnail.url), duration,
+						ownerId: text(owner.id), ownerName: text(owner.name), registeredAt: time(video.registeredAt),
+						status: state, detailsKnown: state === 'public' };
+		};
+		const readItem = (kind, raw) => {
+				const item = bag(raw), video = readVideo(item.video, item.status);
+				const at = time(kind === 'like' ? item.likedAt : kind === 'nicoru' ? item.createdAt :
+						kind === 'watchLater' ? item.addedAt : item.viewedAt);
+				if (!video || at === null) {
+						return null;
+				}
+				const id = video.videoId;
+				if (kind === 'like') {
+						return { id, at, video, message: text(item.thanksMessage) };
+				}
+				if (kind === 'watchLater') {
+						return { id, at, video, itemId: text(item.itemId), memo: text(item.memo) };
+				}
+				if (kind === 'history') {
+						return { id, at, video };
+				}
+				const commentedAt = time(item.commentCreatedAt), vpos = num(item.commentVpos);
+				if (commentedAt === null) {
+						return null;
+				}
+				return { id: id + '|' + commentedAt + '|' + vpos, at, video, body: text(item.commentBody), vpos, commentedAt,
+						count: num(item.totalCount) || num(item.count) || 1 };
+		};
+		const create = ({ repository, call, likeApi, mylistApi, getValue, lookupVideo, likesInFlux = async () => false, now = Date.now, wait = ms => new Promise(resolve => { setTimeout(resolve, ms); }) }) => {
+				const listeners = new Set();
+				const running = new Map();
+				const errors = new Map();
+				let queue = Promise.resolve();
+				let user = null;
+				let userRequest = null;
+				const changed = (kind) => {
+						for (const listener of [...listeners]) {
+								try {
+										listener(kind);
+								}
+								catch { /* 表示の失敗で記録を止めない */ }
+						}
+				};
+				const subscribe = (listener) => {
+						listeners.add(listener);
+						return () => { listeners.delete(listener); };
+				};
+				const enabled = (kind) => getValue('records.' + kind + '.enabled') !== false;
+				const intervalOf = (kind) => Math.max(0, num(getValue('records.' + kind + '.interval'))) * MINUTE;
+				const read = async (path) => {
+						const response = await call(API + path);
+						if (!response) {
+								throw fail('NETWORK', 'ニコニコに接続できませんでした。');
+						}
+						if (response.status === 401) {
+								throw fail('LOGIN', 'ニコニコにログインすると使えます。');
+						}
+						let json;
+						try {
+								json = bag(await response.json());
+						}
+						catch {
+								json = {};
+						}
+						if (!response.ok) {
+								throw fail('API', `一覧を取得できませんでした（${response.status}）。`);
+						}
+						return bag(json.data);
+				};
+				const getUserId = () => {
+						if (user && Math.abs(now() - user.at) < USER_TTL) {
+								return Promise.resolve(user.id);
+						}
+						if (userRequest) {
+								return userRequest;
+						}
+						const request = (async () => {
+								try {
+										const id = text(bag((await read('/v1/users/me')).user).id);
+										if (!id) {
+												throw fail('SCHEMA', 'アカウントを確認できませんでした。');
+										}
+										if (user?.id !== id) {
+												await repository.patchMeta('account', { userId: id });
+										}
+										user = { id, at: now() };
+										return id;
+								}
+								finally {
+										userRequest = null;
+								}
+						})();
+						return userRequest = request;
+				};
+				const getReaderId = async () => {
+						try {
+								return await getUserId();
+						}
+						catch (error) {
+								const known = kindOf(error) === 'LOGIN' ? '' : user?.id || (await repository.getMeta('account')).userId;
+								if (!known) {
+										throw error;
+								}
+								return known;
+						}
+				};
+				const readItems = (kind, raw) => {
+						const items = Array.isArray(raw) ? raw.map(value => readItem(kind, value)).filter((x) => !!x) : [];
+						if (!Array.isArray(raw) || (raw.length && !items.length)) {
+								throw fail('SCHEMA', 'ニコニコ側の形式が変わったため、一覧を読み取れませんでした。');
+						}
+						return { items, complete: items.length === raw.length };
+				};
+				const fetchLikesPage = async (page) => {
+						const data = await read(`/v1/users/me/likes?page=${page}&pageSize=${PAGE_SIZE}`);
+						const summary = bag(data.summary);
+						return { ...readItems('like', data.items), hasNext: summary.hasNext !== false,
+								canGetNextPage: summary.canGetNextPage === true && summary.hasNext === true };
+				};
+				const save = async (userId, kind, items, startedAt, missing) => {
+						const added = await repository.merge(userId, kind, items, { startedAt, now: now(), missing });
+						if (lookupVideo) {
+								const ids = items.filter(item => !item.video.detailsKnown).map(item => item.video.videoId);
+								for (const video of ids.length ? await repository.getVideos(ids) : []) {
+										if (video.detailsKnown) {
+												continue;
+										}
+										const found = await lookupVideo(video.videoId).catch(() => null);
+										if (found?.title) {
+												await repository.fillVideo({ ...video, ...found });
+										}
+								}
+						}
+						return added;
+				};
+				const droppedLikes = (before, after) => {
+						const bottom = [...after].reverse().find(id => before.includes(id));
+						return bottom === undefined ? [] : before.slice(0, before.indexOf(bottom)).filter(id => !after.includes(id));
+				};
+				const collectLikes = async (userId, meta) => {
+						let added = 0;
+						for (let page = 1; page <= MAX_PAGES; page++) {
+								const startedAt = now();
+								const unsettled = page === 1 && await likesInFlux(userId);
+								const result = await fetchLikesPage(page);
+								const order = result.items.map(item => item.id);
+								const judge = page === 1 && result.complete && !unsettled && !await likesInFlux(userId);
+								const saved = await save(userId, 'like', result.items, startedAt, !judge ? null : result.hasNext ? droppedLikes(meta.order || [], order) : 'all');
+								if (page === 1) {
+										await repository.patchMeta(meta.key, { order: judge ? order : [] });
+								}
+								added += saved;
+								if (!result.canGetNextPage || (meta.completedAt && saved === 0)) {
+										break;
+								}
+								await wait(1000);
+						}
+						return added;
+				};
+				const collectWatchLater = async (userId) => {
+						const startedAt = now(), items = [];
+						let complete = true;
+						for (let page = 1; page <= MAX_PAGES; page++) {
+								const list = bag((await read('/v1/users/me/watch-later?sortKey=addedAt&sortOrder=desc' +
+										`&pageSize=${PAGE_SIZE}&page=${page}`)).watchLater);
+								const result = readItems('watchLater', list.items);
+								items.push(...result.items);
+								complete = complete && result.complete;
+								if (list.hasNext !== true) {
+										break;
+								}
+								await wait(500);
+						}
+						return save(userId, 'watchLater', items, startedAt, complete ? 'all' : null);
+				};
+				const collectHistory = async (userId, meta) => {
+						const startedAt = now(), known = meta.newestAt || 0, items = [];
+						let failure = null, cursor = '';
+						for (let page = 1; page <= MAX_PAGES; page++) {
+								try {
+										const data = await read(`/v2/users/me/watch/history?limit=${PAGE_SIZE}` +
+												(cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+										const result = readItems('history', data.items);
+										items.push(...result.items);
+										const next = text(data.nextCursor);
+										if (!next || next === cursor || !result.items.length || result.items.some(item => item.at <= known)) {
+												break;
+										}
+										cursor = next;
+								}
+								catch (error) {
+										failure = error;
+										break;
+								}
+								await wait(500);
+						}
+						const added = items.length || !failure ? await save(userId, 'history', items, startedAt, null) : 0;
+						if (failure) {
+								throw failure;
+						}
+						await repository.patchMeta(meta.key, { newestAt: Math.max(known, ...items.map(item => item.at)) });
+						const limit = num(getValue('records.history.limit'));
+						if (limit > 0) {
+								await repository.trim(userId, 'history', limit);
+						}
+						return added;
+				};
+				const collectNicoru = async (userId, meta, older) => {
+						const pages = Math.max(1, Math.min(200, num(getValue('records.nicoru.pages')) || 10));
+						const known = older ? '' : meta.newestId || '';
+						let cursor = older ? meta.olderCursor || '' : '', newest = '', added = 0, reached = false;
+						if (older && !cursor) {
+								return 0;
+						}
+						for (let page = 1; page <= pages; page++) {
+								const startedAt = now();
+								const data = await read(`/v1/users/me/nicoru/receive?limit=${PAGE_SIZE}&byVideoOwner=false` +
+										(cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+								const raw = data.items;
+								const ids = (Array.isArray(raw) ? raw : []).map(value => text(bag(value).id));
+								newest = newest || ids[0] || '';
+								const fresh = Array.isArray(raw) && known ? raw.filter((_, index) => ids[index] > known) : raw;
+								added += await save(userId, 'nicoru', readItems('nicoru', fresh).items, startedAt, null);
+								const next = text(data.next);
+								reached = Array.isArray(fresh) && fresh.length < ids.length;
+								const last = !next || next === cursor || !ids.length;
+								cursor = last ? '' : next;
+								if (older) {
+										await repository.patchMeta(meta.key, { olderCursor: cursor });
+								}
+								if (reached || last) {
+										break;
+								}
+								if (page < pages) {
+										await wait(300);
+								}
+						}
+						if (!older) {
+								await repository.patchMeta(meta.key, { ...(newest ? { newestId: newest } : {}), ...(reached ? {} : { olderCursor: cursor }) });
+						}
+						return added;
+				};
+				const collect = async (kind, older) => {
+						const userId = await getUserId(), key = RecordsStore.syncKey(userId, kind);
+						const meta = { ...await repository.getMeta(key), key };
+						const added = kind === 'like' ? await collectLikes(userId, meta) :
+								kind === 'watchLater' ? await collectWatchLater(userId) :
+										kind === 'history' ? await collectHistory(userId, meta) : await collectNicoru(userId, meta, older);
+						const finished = now();
+						await repository.patchMeta(key, { lastSuccessAt: finished, completedAt: finished });
+						return added;
+				};
+				const run = (kind, older = false) => {
+						const current = running.get(kind);
+						if (current) {
+								return current;
+						}
+						const attempt = queue.then(async () => {
+								try {
+										const added = await collect(kind, older);
+										errors.delete(kind);
+										return added;
+								}
+								catch (error) {
+										errors.set(kind, kindOf(error) ? error.message : '記録を保存できませんでした。');
+										throw error;
+								}
+								finally {
+										running.delete(kind);
+										changed(kind);
+								}
+						});
+						queue = attempt.catch(() => { });
+						running.set(kind, attempt);
+						changed(kind);
+						return attempt;
+				};
+				const sync = (kind) => run(kind);
+				const syncOlderNicoru = () => run('nicoru', true);
+				const syncIfDue = async (kind, interval) => {
+						if (!enabled(kind) || running.has(kind) || !await repository.claim(kind, now(), interval)) {
+								return false;
+						}
+						try {
+								await sync(kind);
+								return true;
+						}
+						catch (error) {
+								const reason = kindOf(error);
+								if ((reason === 'NETWORK' || reason === 'API') && interval > RETRY) {
+										await repository.patchMeta(RecordsStore.scheduleKey(kind), { lastAttemptAt: now() - interval + RETRY });
+								}
+								throw error;
+						}
+				};
+				const start = (isVisible = () => true) => {
+						let checking = false;
+						const check = async () => {
+								if (checking || (getValue('records.visibleOnly') === true && !isVisible())) {
+										return;
+								}
+								checking = true;
+								try {
+										for (const kind of PERIODIC) {
+												const interval = intervalOf(kind);
+												if (interval > 0) {
+														await syncIfDue(kind, interval);
+												}
+										}
+								}
+								catch (error) {
+										if (kindOf(error) !== 'LOGIN') {
+												console.warn('Records sync failed');
+										}
+								}
+								finally {
+										checking = false;
+								}
+						};
+						const first = setTimeout(() => { void check(); }, Math.max(5, num(getValue('records.startDelay')) || 15) * 1000);
+						const timer = setInterval(() => { void check(); }, TICK);
+						return () => { clearTimeout(first); clearInterval(timer); };
+				};
+				const list = async (kind) => {
+						const userId = await getReaderId();
+						const [rows, meta] = await Promise.all([repository.list(userId, kind),
+								repository.getMeta(RecordsStore.syncKey(userId, kind))]);
+						return { rows, meta };
+				};
+				const counts = async () => repository.counts(await getReaderId(), KINDS);
+				const localVideo = (video) => ({
+						title: '', thumbnailUrl: '', duration: 0, ownerId: '', ownerName: '', registeredAt: null,
+						status: video.title ? 'public' : '', detailsKnown: !!video.title, ...video
+				});
+				const recordAdded = async (kind, video, extra = {}) => {
+						if (!enabled(kind) || !isVideoId(video.videoId)) {
+								return;
+						}
+						const at = now();
+						await repository.recordLocal(await getUserId(), kind, { id: video.videoId, at, video: localVideo(video), ...extra }, at);
+						changed(kind);
+				};
+				const recordRemoved = async (kind, videoId) => {
+						if (await repository.recordRemoved(await getUserId(), kind, videoId, now())) {
+								changed(kind);
+						}
+				};
+				const like = async (video) => {
+						const message = text(bag(bag(await likeApi.like(video.videoId)).data).thanksMessage);
+						await recordAdded('like', video, { message });
+						return message;
+				};
+				const unlike = async (videoId) => {
+						await likeApi.unlike(videoId);
+						await recordRemoved('like', videoId);
+				};
+				const addWatchLater = async (video, memo = '') => {
+						await mylistApi.addDeflistItem(video.videoId, memo);
+						await recordAdded('watchLater', video, { memo });
+				};
+				const removeWatchLater = async (videoId) => {
+						await mylistApi.removeDeflistItem(videoId);
+						await recordRemoved('watchLater', videoId);
+				};
+				const forget = async (kind, id) => {
+						await repository.forget(await getReaderId(), kind, id);
+						changed(kind);
+				};
+				const saveLikes = async (raw) => {
+						const { items, complete } = readItems('like', raw);
+						if (!complete) {
+								throw fail('SCHEMA', '読み取れないいいねがあるため、中止しました。');
+						}
+						const userId = await getUserId();
+						const added = await save(userId, 'like', items, now(), null);
+						await repository.patchMeta(RecordsStore.syncKey(userId, 'like'), { order: [] });
+						changed('like');
+						return added;
+				};
+				return { subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, like, unlike,
+						addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, getUserId, saveLikes,
+						isSyncing: (kind) => running.has(kind),
+						errorOf: (kind) => errors.get(kind) || '',
+						repository };
+		};
+		let instance = null;
+		const lookupWatchInfo = async (videoId) => {
+				const info = bag(bag(await WatchInfoCacheDb.get(videoId)).videoInfo), owner = bag(info.owner);
+				return info.title ? { title: text(info.title), thumbnailUrl: text(info.thumbnail), duration: num(info.duration),
+						ownerId: text(owner.id), ownerName: text(owner.name) } : null;
+		};
+		const connect = (getValue, emitter) => {
+				if (instance || location.hostname !== 'www.nicovideo.jp' || !window.indexedDB) {
+						return instance;
+				}
+				const service = instance = create({ repository: RecordsStore.create(window.indexedDB), call: NVApi.call,
+						likeApi: LikeApi, mylistApi: MylistApiLoader, getValue, lookupVideo: lookupWatchInfo,
+						likesInFlux: LikesOlderPanel.inFlux });
+				const quiet = () => { console.warn('Records update failed'); };
+				let timer;
+				emitter.on('deflistAdd', (watchId, memo) => {
+						if (!service.enabled('watchLater')) {
+								return;
+						}
+						service.recordAdded('watchLater', { videoId: watchId }, { memo: memo || '' }).catch(quiet);
+						clearTimeout(timer);
+						timer = setTimeout(() => { service.sync('watchLater').catch(quiet); }, 5000);
+				});
+				emitter.on('deflistRemove', (watchId) => { service.recordRemoved('watchLater', watchId).catch(quiet); });
+				service.start(() => document.visibilityState === 'visible');
+				return service;
+		};
+		const shared = () => instance;
+		return { create, connect, shared, readItem, KINDS, PERIODIC };
+})();
+// already required
+const RecordsPanel = (() => {
+		const STYLE_ID = 'zenzaRecordsStyle';
+		const LABEL = 'いいね・視聴の記録';
+		const TABS = [
+				{ kind: 'like', label: 'いいね', icon: '♥', empty: 'いいねした動画がここに残ります。' },
+				{ kind: 'nicoru', label: 'ニコられた', icon: '☺', empty: 'ニコられた自分のコメントがここに残ります。' },
+				{ kind: 'watchLater', label: 'あとで見る', icon: '✚', empty: '「あとで見る」に入れた動画がここに残ります。' },
+				{ kind: 'history', label: '視聴履歴', icon: '◷', empty: '見た動画がここに残ります。' }
+		];
+		const FILTERS = {
+				like: [['', 'すべて'], ['active', 'いいね中'], ['message', 'メッセージあり'], ['gone', '解除・一覧に無い'], ['deleted', '見られない動画']],
+				nicoru: [['', '新しい順'], ['count', '回数の多い順']],
+				watchLater: [['', 'すべて'], ['active', '登録中'], ['resume', '見ている途中'], ['gone', '外した・一覧に無い'], ['deleted', '見られない動画']],
+				history: [['', 'すべて'], ['resume', '見ている途中'], ['repeat', '2回以上見た'], ['deleted', '見られない動画']]
+		};
+		const css = `
+		.zenzaRecordsDock{width:min(var(--zw-records-width,460px),calc(100% - 16px));background:#171e2a;border-color:#455066;font-family:sans-serif}
+		.zenzaRecordsDock .znh-dock-header{border-color:#303c51}
+		.zenzaRecords{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;font-size:13px;line-height:1.5}
+		.zenzaRecords *{box-sizing:border-box}
+		.zenzaRecords [hidden]{display:none!important}
+		.zenzaRecords button,.zenzaRecords input,.zenzaRecords select{font:inherit;color:inherit}
+		.zenzaRecords button{cursor:pointer;background:#303c51;border:1px solid #455066;border-radius:5px;padding:3px 9px}
+		.zenzaRecords button:hover:not(:disabled){background:#3d4c66}
+		.zenzaRecords button:disabled{opacity:.5;cursor:default}
+		.zenzaRecords :is(button,input,select,a):focus-visible{outline:2px solid #8ecbff;outline-offset:1px}
+		.zenzaRecords .zwr-tabs{display:flex;flex-shrink:0;border-bottom:1px solid #303c51}
+		.zenzaRecords .zwr-tabs button{flex:1 1 0;min-width:0;padding:7px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b7c2d6}
+		.zenzaRecords .zwr-tabs button[aria-selected=true]{color:#fff;border-bottom-color:#8ecbff}
+		.zenzaRecords .zwr-tabs button[data-kind=like][aria-selected=true]{border-bottom-color:#ff7b9c}
+		.zenzaRecords .zwr-count{font-size:11px;opacity:.75;margin-left:3px}
+		.zenzaRecords .zwr-tools{display:flex;flex-shrink:0;gap:6px;padding:8px 10px 4px}
+		.zenzaRecords .zwr-tools input{flex:1 1 90px;min-width:0}
+		.zenzaRecords :is(input,select){background:#101620;border:1px solid #455066;border-radius:5px;padding:4px 7px}
+		.zenzaRecords .zwr-tools select{max-width:42%}
+		.zenzaRecords .zwr-status{flex-shrink:0;padding:0 10px 6px;font-size:11px;color:#a9b5ca}
+		.zenzaRecords .zwr-status[data-error=true]{color:#ffb4a8}
+		.zenzaRecords .zwr-extra{flex-shrink:0;max-height:70%;overflow:auto;padding:0 10px 6px}
+		.zenzaRecords .zwr-extra:empty{display:none}
+		.zenzaRecords :is(.zwr-scroll,.zwr-extra,select){color-scheme:dark}
+		.zenzaRecords .zwr-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid #303c51}
+		.zenzaRecords .zwr-empty{padding:24px 16px;text-align:center;color:#a9b5ca}
+		.zenzaRecords .zwr-row{display:flex;gap:9px;padding:8px 10px;border-bottom:1px solid #283246}
+		.zenzaRecords .zwr-row:hover{background:#1e2736}
+		.zenzaRecords .zwr-thumb{position:relative;flex:0 0 auto;width:var(--zw-records-thumb,96px);aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0c1119;align-self:flex-start}
+		.zenzaRecords .zwr-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+		.zenzaRecords .zwr-time{position:absolute;right:3px;bottom:3px;padding:0 4px;font-size:10px;line-height:1.5;border-radius:3px;background:#000b;color:#fff}
+		.zenzaRecords .zwr-main{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+		.zenzaRecords .zwr-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-records-lines,2);overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-size:var(--zw-records-font,13px);font-weight:700;color:#e8eefb}
+		.zenzaRecords button.zwr-title:hover:not(:disabled){background:none;color:#8ecbff;text-decoration:underline}
+		.zenzaRecords .zwr-meta{font-size:11px;color:#a9b5ca}
+		.zenzaRecords .zwr-badge{display:inline-block;margin-right:5px;padding:0 5px;border-radius:3px;background:#3a4559;color:#dbe4f5;font-size:10px}
+		.zenzaRecords .zwr-badge[data-tone=warn]{background:#5c3a34;color:#ffd6cd}
+		.zenzaRecords .zwr-badge[data-tone=good]{background:#2f5440;color:#d2f5e0}
+		.zenzaRecords .zwr-body{margin:2px 0;font-size:14px;color:#fff;white-space:pre-wrap}
+		.zenzaRecords .zwr-message{margin:5px 0 2px;padding:5px 8px;border-left:3px solid #ff7b9c;border-radius:0 5px 5px 0;background:#241d2b;white-space:pre-wrap;user-select:text}
+		.zenzaRecords details.zwr-message summary{cursor:pointer}
+		.zenzaRecords .zwr-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px;font-size:12px}
+		.zenzaRecords .zwr-actions .zwr-danger{background:#7a2f3d;border-color:#a8485a}
+		.zenzaRecords .zwr-actions .zwr-ask{flex-basis:100%;color:#ffd6cd}
+	`;
+		const ensureStyle = (doc) => {
+				if (doc.getElementById(STYLE_ID)) {
+						return;
+				}
+				const style = doc.createElement('style');
+				style.id = STYLE_ID;
+				style.textContent = css;
+				doc.head.append(style);
+		};
+		const el = (tag, className = '', text = '') => {
+				const node = document.createElement(tag);
+				if (className) {
+						node.className = className;
+				}
+				if (text) {
+						node.textContent = text;
+				}
+				return node;
+		};
+		const pad = (value) => String(value).padStart(2, '0');
+		const formatDate = (value) => {
+				const d = new Date(value);
+				return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+		};
+		const formatAgo = (value, now) => {
+				const minutes = Math.floor((now - value) / 60000);
+				return minutes < 1 ? 'たった今' : minutes < 60 ? `${minutes}分前` : minutes < 1440 ? `${Math.floor(minutes / 60)}時間前` :
+						minutes < 43200 ? `${Math.floor(minutes / 1440)}日前` : formatDate(value).slice(0, 10);
+		};
+		const formatTime = (seconds) => {
+				const s = Math.max(0, Math.floor(seconds)), h = Math.floor(s / 3600);
+				return h ? `${h}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`;
+		};
+		const fold = (value) => value.normalize('NFKC').toLowerCase();
+		const isGone = ({ entry }) => entry.removedAt !== null || entry.missingSince !== null;
+		const isUnavailable = ({ video }) => video.status !== '' && video.status !== 'public';
+		const select = (rows, query, filter, resume, options) => {
+				const words = fold(query).split(/\s+/).filter(Boolean);
+				const result = rows.filter(row => {
+						const { entry, video } = row;
+						if (filter === 'active' && isGone(row)) {
+								return false;
+						}
+						if (filter === 'gone' ? !isGone(row) : !options.showGone && isGone(row)) {
+								return false;
+						}
+						if (filter === 'message' && !entry.message) {
+								return false;
+						}
+						if (filter === 'deleted' && !isUnavailable(row)) {
+								return false;
+						}
+						if (filter === 'resume' && !resume.has(entry.videoId)) {
+								return false;
+						}
+						if (filter === 'repeat' && (entry.views || 1) < 2) {
+								return false;
+						}
+						if (!words.length) {
+								return true;
+						}
+						const target = fold([video.title, video.ownerName, entry.videoId, entry.message, entry.body, entry.memo].join('\n'));
+						return words.every(word => target.includes(word));
+				});
+				return filter === 'count' ? result.sort((a, b) => (b.entry.count || 0) - (a.entry.count || 0)) : result;
+		};
+		const createView = (options) => {
+				const { service, getValue, setValue, openVideo, loadResume, notify = () => { } } = options;
+				const flag = (key) => getValue('records.' + key) !== false;
+				const size = (key, fallback) => Number(getValue('records.' + key)) || fallback;
+				const mount = (dock, isVisible) => {
+						ensureStyle(document);
+						const root = el('div', 'zenzaRecords');
+						const tabs = el('div', 'zwr-tabs');
+						tabs.setAttribute('role', 'tablist');
+						const tools = el('div', 'zwr-tools');
+						const search = el('input');
+						search.type = 'search';
+						search.placeholder = '題名・投稿者・メッセージで検索';
+						search.setAttribute('aria-label', '記録を検索');
+						const filter = el('select');
+						filter.setAttribute('aria-label', '絞り込み');
+						const reload = el('button', '', '更新');
+						reload.type = 'button';
+						reload.title = 'ニコニコから今すぐ取得します';
+						tools.append(search, filter, reload);
+						const status = el('div', 'zwr-status');
+						status.setAttribute('role', 'status');
+						const extra = el('div', 'zwr-extra');
+						const scroll = el('div', 'zwr-scroll');
+						scroll.id = 'zenzaRecordsList';
+						scroll.setAttribute('role', 'tabpanel');
+						scroll.tabIndex = -1;
+						const empty = el('div', 'zwr-empty');
+						const listHost = el('div');
+						const older = el('button', '', 'もっと古い分を取得');
+						older.type = 'button';
+						older.style.cssText = 'display:block;margin:10px auto';
+						scroll.append(empty, listHost, older);
+						root.append(tabs, tools, status, extra, scroll);
+						dock.append(root);
+						let kind = 'like';
+						let rows = [];
+						let meta = { key: '' };
+						let resume = new Map();
+						let loadId = 0, loaded = false, loadError = '', disposed = false;
+						let disposeExtra = () => { };
+						const button = (label, run, className = '') => {
+								const node = el('button', className, label);
+								node.type = 'button';
+								node.addEventListener('click', run);
+								return node;
+						};
+						const open = (row, time) => {
+								if (getValue('records.openMode') === 'newTab') {
+										window.open('https://www.nicovideo.jp/watch/' + encodeURIComponent(row.entry.videoId) +
+												(time ? '?from=' + Math.floor(time) : ''), '_blank', 'noopener');
+										return;
+								}
+								openVideo(row.entry.videoId, time);
+								if (flag('closeOnOpen')) {
+										options.close();
+								}
+						};
+						const renderActions = (row, host) => {
+								const { entry, video } = row;
+								const act = (work, done) => {
+										for (const node of host.querySelectorAll('button')) {
+												node.disabled = true;
+										}
+										work().then(() => { notify(done); }, (error) => {
+												renderActions(row, host);
+												host.append(el('span', 'zwr-ask', error instanceof Error && error.message ? error.message : '操作に失敗しました。'));
+										});
+								};
+								const ask = (question, label, run) => {
+										const cancel = button('やめる', () => { renderActions(row, host); host.querySelector('button')?.focus(); });
+										host.replaceChildren(el('span', 'zwr-ask', question), button(label, run, 'zwr-danger'), cancel);
+										cancel.focus();
+								};
+								const forget = () => button('記録から消す', () => ask('この端末の記録から消します。元に戻せません。', '消す', () => act(() => service.forget(kind, entry.id), '記録から消しました')));
+								host.replaceChildren();
+								const position = resume.get(entry.videoId);
+								if (position && kind !== 'nicoru' && flag('showResume')) {
+										host.append(button(`${formatTime(position)} から続きを見る`, () => open(row, position)));
+								}
+								if (kind === 'nicoru') {
+										const time = Math.max(0, (entry.vpos || 0) / 100 - 3);
+										host.append(button(`${formatTime((entry.vpos || 0) / 100)} のコメントを見る`, () => open(row, time)), forget());
+										return;
+								}
+								if (kind === 'history') {
+										host.append(forget());
+										return;
+								}
+								const isLike = kind === 'like';
+								if (isGone(row)) {
+										host.append(button(isLike ? 'いいねし直す' : '登録し直す', () => act(() => isLike ? service.like(video) : service.addWatchLater(video, entry.memo || ''), isLike ? 'いいね！しました' : 'あとで見るに登録しました')), forget());
+										return;
+								}
+								const remove = () => act(() => isLike ? service.unlike(entry.videoId) : service.removeWatchLater(entry.videoId), isLike ? 'いいねを解除しました' : 'あとで見るから外しました');
+								const question = isUnavailable(row) ?
+										`見られなくなった動画です。${isLike ? '解除' : '外'}すと、元に戻せないおそれがあります。` :
+										isLike ? 'いいねを解除しますか？' : 'あとで見るから外しますか？';
+								const label = isLike ? 'いいね解除' : '外す';
+								host.append(button(label, () => {
+										if (flag('confirmRemove') || isUnavailable(row)) {
+												ask(question, isLike ? '解除する' : '外す', remove);
+										}
+										else {
+												remove();
+										}
+								}));
+						};
+						const renderMessage = (message) => {
+								const mode = getValue('records.messageMode');
+								if (!message || mode === 'hide') {
+										return null;
+								}
+								if (mode !== 'fold') {
+										return el('div', 'zwr-message', message);
+								}
+								const details = el('details', 'zwr-message');
+								details.append(el('summary', '', 'いいねメッセージ'), document.createTextNode(message));
+								return details;
+						};
+						const renderRow = (row) => {
+								const { entry, video } = row, now = Date.now();
+								const node = el('div', 'zwr-row');
+								node.dataset.videoId = entry.videoId;
+								if (flag('showThumbnail')) {
+										const thumb = button('', () => open(row), 'zwr-thumb');
+										thumb.tabIndex = -1;
+										thumb.setAttribute('aria-hidden', 'true');
+										if (/^https:\/\//.test(video.thumbnailUrl)) {
+												const image = el('img');
+												image.alt = '';
+												image.loading = 'lazy';
+												image.decoding = 'async';
+												image.referrerPolicy = 'no-referrer';
+												image.addEventListener('error', () => image.remove());
+												image.src = video.thumbnailUrl;
+												thumb.append(image);
+										}
+										if (video.duration) {
+												thumb.append(el('span', 'zwr-time', formatTime(video.duration)));
+										}
+										node.append(thumb);
+								}
+								const main = el('div', 'zwr-main');
+								const when = (value) => getValue('records.dateFormat') === 'relative' ? formatAgo(value, now) : formatDate(value);
+								if (kind === 'nicoru') {
+										main.append(el('div', 'zwr-body', entry.body || '（本文なし）'));
+								}
+								const title = button(video.title || entry.videoId, () => open(row), 'zwr-title');
+								title.title = video.title || entry.videoId;
+								main.append(title);
+								const info = el('div', 'zwr-meta');
+								const badge = (text, tone = '') => {
+										const item = el('span', 'zwr-badge', text);
+										item.dataset.tone = tone;
+										info.append(item);
+								};
+								if (kind === 'nicoru') {
+										badge(`${entry.count || 1}回ニコられた`, 'good');
+								}
+								if ((entry.views || 1) > 1) {
+										badge(`${entry.views}回`);
+								}
+								if (entry.removedAt !== null) {
+										badge(kind === 'like' ? '解除済み' : '外した', 'warn');
+								}
+								else if (entry.missingSince !== null) {
+										badge('公式の一覧にありません', 'warn');
+								}
+								if (isUnavailable(row)) {
+										badge(video.status === 'deleted' ? '削除された動画' : '見られない動画', 'warn');
+								}
+								const parts = [flag('showOwner') ? video.ownerName : '',
+										(kind === 'like' ? 'いいね ' : kind === 'nicoru' ? '最後 ' : kind === 'watchLater' ? '登録 ' : '視聴 ') + when(entry.at)];
+								info.append(document.createTextNode(parts.filter(Boolean).join('・')));
+								info.title = [formatDate(entry.at),
+										entry.firstAt < entry.at ? '初回 ' + formatDate(entry.firstAt) : '',
+										entry.commentedAt ? 'コメント ' + formatDate(entry.commentedAt) : '',
+										entry.removedAt !== null ? '外した日時 ' + formatDate(entry.removedAt) : '', entry.videoId].filter(Boolean).join('\n');
+								main.append(info);
+								const message = renderMessage(entry.message || '');
+								if (message) {
+										main.append(message);
+								}
+								if (entry.memo) {
+										main.append(el('div', 'zwr-meta', 'メモ: ' + entry.memo));
+								}
+								const actions = el('div', 'zwr-actions');
+								renderActions(row, actions);
+								main.append(actions);
+								node.append(main);
+								return node;
+						};
+						const list = new ManualBookmarkVirtualList(listHost, scroll, {
+								key: row => row.entry.kind + row.entry.id,
+								estimate: row => 92 + (row.entry.message ? 40 : 0),
+								render: renderRow,
+								release: () => { },
+								pinned: node => node.contains(document.activeElement)
+						});
+						const updateStatus = () => {
+								const syncing = service.isSyncing(kind), error = loadError || service.errorOf(kind);
+								reload.disabled = syncing || !service.enabled(kind);
+								older.hidden = kind !== 'nicoru' || !meta.olderCursor;
+								older.disabled = syncing;
+								status.dataset.error = String(!syncing && !!error);
+								status.textContent = !service.enabled(kind) ? 'この種類の記録は上級者設定で OFF になっています。' :
+										syncing ? 'ニコニコから取得しています…' : error ||
+												(meta.lastSuccessAt ? `最後に取得: ${formatAgo(meta.lastSuccessAt, Date.now())}` : 'まだ取得していません');
+						};
+						const updateList = (reset = false) => {
+								const shown = select(rows, search.value, filter.value, resume, { showGone: flag('showGone') });
+								list.setItems(shown, reset);
+								const tab = TABS.find(item => item.kind === kind);
+								empty.hidden = shown.length > 0;
+								empty.textContent = !loaded ? (loadError ? '' : '読み込み中…') : rows.length ? '条件に合う記録はありません。' : tab.empty;
+						};
+						const updateCounts = () => {
+								service.counts().then(counts => {
+										if (disposed) {
+												return;
+										}
+										for (const node of tabs.querySelectorAll('button')) {
+												node.querySelector('.zwr-count').textContent = String(counts[node.dataset.kind] || 0);
+										}
+								}).catch(() => { });
+						};
+						const load = async (reset = false) => {
+								const id = ++loadId;
+								try {
+										const [result, points] = await Promise.all([service.list(kind),
+												kind === 'nicoru' ? new Map() : loadResume().catch(() => new Map())]);
+										if (id !== loadId || disposed || !isVisible()) {
+												return;
+										}
+										rows = result.rows;
+										meta = result.meta;
+										resume = points;
+										loadError = '';
+										loaded = true;
+								}
+								catch (error) {
+										if (id !== loadId || disposed) {
+												return;
+										}
+										loadError = error instanceof Error && error.kind ? error.message : '記録を読み込めませんでした。';
+								}
+								updateList(reset);
+								updateStatus();
+								updateCounts();
+						};
+						const mountExtra = () => {
+								disposeExtra();
+								extra.replaceChildren();
+								disposeExtra = kind === 'like' && options.mountLikesOlder ? options.mountLikesOlder(extra) : () => { };
+						};
+						const refreshIfOld = () => {
+								const minutes = Number(getValue('records.refreshOnOpen') ?? 5);
+								if (minutes < 0) {
+										return;
+								}
+								service.syncIfDue(kind, minutes * 60000).catch(() => { });
+						};
+						const selectTab = (next) => {
+								kind = next;
+								rows = [];
+								meta = { key: '' };
+								loaded = false;
+								loadError = '';
+								search.value = '';
+								filter.replaceChildren(...FILTERS[kind].map(([value, label]) => {
+										const option = el('option', '', label);
+										option.value = value;
+										return option;
+								}));
+								for (const node of tabs.querySelectorAll('button')) {
+										const active = node.dataset.kind === kind;
+										node.setAttribute('aria-selected', String(active));
+										node.tabIndex = active ? 0 : -1;
+								}
+								updateList(true);
+								updateStatus();
+								mountExtra();
+								void load(true);
+								refreshIfOld();
+						};
+						const chooseTab = (next) => {
+								setValue('records.lastTab', next);
+								selectTab(next);
+						};
+						for (const tab of TABS) {
+								const node = button('', () => { if (kind !== tab.kind) {
+										chooseTab(tab.kind);
+								} });
+								node.setAttribute('role', 'tab');
+								node.setAttribute('aria-controls', scroll.id);
+								node.dataset.kind = tab.kind;
+								const icon = el('span', '', tab.icon + ' ');
+								icon.setAttribute('aria-hidden', 'true');
+								node.append(icon, tab.label, el('span', 'zwr-count'));
+								tabs.append(node);
+						}
+						tabs.addEventListener('keydown', event => {
+								const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+								const nodes = [...tabs.querySelectorAll('button')];
+								const index = nodes.indexOf(event.target);
+								if (!step || index < 0) {
+										return;
+								}
+								event.preventDefault();
+								const next = nodes[(index + step + nodes.length) % nodes.length];
+								next.focus();
+								next.click();
+						});
+						let searchTimer;
+						search.addEventListener('input', () => {
+								clearTimeout(searchTimer);
+								searchTimer = setTimeout(() => updateList(true), 150);
+						});
+						filter.addEventListener('change', () => updateList(true));
+						reload.addEventListener('click', () => { service.sync(kind).catch(() => { }); });
+						older.addEventListener('click', () => { service.syncOlderNicoru().catch(() => { }); });
+						const unsubscribe = service.subscribe(changed => {
+								if (!isVisible() || disposed) {
+										return;
+								}
+								if (changed !== kind) {
+										updateCounts();
+										return;
+								}
+								updateStatus();
+								if (!service.isSyncing(kind)) {
+										void load();
+								}
+						});
+						return {
+								open() {
+										dock.style.setProperty('--zw-records-width', size('panelWidth', 460) + 'px');
+										dock.style.setProperty('--zw-records-thumb', size('thumbnailWidth', 96) + 'px');
+										dock.style.setProperty('--zw-records-font', size('titleFontSize', 13) + 'px');
+										dock.style.setProperty('--zw-records-lines', String(size('titleLines', 2)));
+										const first = getValue('records.defaultTab');
+										const wanted = first === 'last' || !first ? getValue('records.lastTab') : first;
+										for (const node of tabs.querySelectorAll('button')) {
+												node.hidden = !flag(node.dataset.kind + '.showTab');
+										}
+										const shown = TABS.filter(tab => flag(tab.kind + '.showTab'));
+										selectTab((shown.find(tab => tab.kind === wanted) || shown[0] || TABS[0]).kind);
+								},
+								closed() {
+										loadId++;
+										rows = [];
+										resume = new Map();
+										list.setItems([], true);
+										disposeExtra();
+										extra.replaceChildren();
+								},
+								focusTarget: () => tabs.querySelector('[aria-selected=true]'),
+								dispose() {
+										disposed = true;
+										clearTimeout(searchTimer);
+										unsubscribe();
+										list.dispose();
+										disposeExtra();
+										root.remove();
+								}
+						};
+				};
+				return { label: LABEL, className: 'zenzaRecordsDock', mount };
+		};
+		return { createView, select };
 })();
 class VideoHoverMenu {
 		static #shareClicks = new WeakMap();
@@ -73809,6 +75936,17 @@ const NicoVideoPlayerDialogViewBookmarks = {
 						for (const point of row.items)
 								entry.updatedAt = Math.max(entry.updatedAt, point.updatedAt || 0);
 						byId.set(row.videoId, entry);
+				}
+				const untitled = [...byId.values()].filter(row => row.title === row.videoId).map(row => row.videoId);
+				const records = untitled.length ? RecordsSync.shared() : null;
+				for (const video of records ? await records.repository.getVideos(untitled).catch(() => []) : []) {
+						if (!video.detailsKnown)
+								continue;
+						const row = byId.get(video.videoId);
+						row.title = video.title || row.title;
+						row.thumbnailUrl = row.thumbnailUrl || video.thumbnailUrl;
+						if (row.duration === Number.MAX_SAFE_INTEGER && video.duration)
+								row.duration = video.duration;
 				}
 				const current = this._state.videoInfo;
 				const entry = byId.get(current?.watchId);
@@ -80388,6 +82526,12 @@ const NicoVideoPlayerDialogUserActions = {
 								videoId, source: 'like', details: { operation: isLiked ? 'unlike' : 'like' },
 								...(isLiked ? {} : { activity: { kind: 'like', text: message || '', videoTitle: title } })
 						});
+						if (isLiked) {
+								RecordsSync.shared()?.recordRemoved('like', videoId).catch(() => { console.warn('Records update failed'); });
+						}
+						else {
+								this._recordVideo('like', videoInfo, message);
+						}
 						if (this._videoInfo !== videoInfo) {
 								return;
 						}
@@ -80514,6 +82658,59 @@ const NicoVideoPlayerDialogNotifications = {
 		_closeNotificationHistory() {
 				this._notificationHistoryDock?.dispose();
 				this._notificationHistoryDock = null;
+				this._recordsDock?.dispose();
+				this._recordsDock = null;
+		},
+		_toggleRecords() {
+				if (!this._state.isOpen) {
+						return;
+				}
+				const container = this._$playerContainer && this._$playerContainer[0];
+				const button = container && container.querySelector('.recordsSwitch');
+				const service = RecordsSync.shared();
+				if (!button) {
+						return;
+				}
+				if (!service) {
+						this.execCommand('alert', '記録はニコニコ動画（www.nicovideo.jp）のページで使えます');
+						return;
+				}
+				if (!this._recordsDock) {
+						this._recordsDock = NotificationHistoryPanel.mountDock({ container, button, view: RecordsPanel.createView({
+										service,
+										getValue: key => this._playerConfig.getValue(key),
+										setValue: (key, value) => this._playerConfig.setValue(key, value),
+										openVideo: (videoId, time) => {
+												if (videoId === this._watchId) {
+														if (time !== undefined) {
+																this.execCommand('seekTo', time);
+														}
+														return;
+												}
+												void this.open(videoId, { openNow: true, ...(time === undefined ? {} : { currentTime: time }) });
+										},
+										loadResume: async () => new Map((await WatchInfoCacheDb.listSavedPoints())
+												.filter(point => !!point.automaticTime).map(point => [point.watchId, point.automaticTime])),
+										mountLikesOlder: host => LikesOlderPanel.mount(host, { service,
+												getValue: key => this._playerConfig.getValue(key),
+												notify: message => this.execCommand('notify', message) }),
+										close: () => this._recordsDock?.close(false),
+										notify: message => this.execCommand('notify', message)
+								}) });
+				}
+				this._recordsDock.toggle();
+		},
+		_recordVideo(kind, videoInfo, message = '') {
+				const service = RecordsSync.shared();
+				if (!service || !videoInfo || (kind === 'history' && this._playerConfig.getValue('records.history.recordLocal') === false)) {
+						return;
+				}
+				LikesOlderPanel.warnIfPending(service, text => this.execCommand('alert', text)).catch(() => { });
+				const owner = videoInfo.owner || {};
+				service.recordAdded(kind, {
+						videoId: videoInfo.videoId, title: videoInfo.title || '', thumbnailUrl: videoInfo.thumbnail || '',
+						duration: Number(videoInfo.duration) || 0, ownerId: String(owner.id || ''), ownerName: owner.name || ''
+				}, { message }).catch(() => { console.warn('Records update failed'); });
 		},
 };
 const NicoVideoPlayerDialogNicoadEnd = {
@@ -81118,6 +83315,9 @@ const NicoVideoPlayerDialogCommands = {
 										break;
 								case 'setVideo':
 										this.setVideo(param);
+										break;
+								case 'toggle-records':
+										this._toggleRecords();
 										break;
 								case 'toggle-notificationHistory':
 										this._toggleNotificationHistory();
@@ -82344,6 +84544,7 @@ class NicoVideoPlayerDialog extends Emitter {
 				console.timeEnd('Video readiness notification');
 				this._playerConfig.props.lastWatchId = this._watchId;
 				WatchInfoCacheDb.putBestEffort(this._watchId, { watchCount: 1 });
+				this._recordVideo('history', videoInfo);
 				await this.promise('playlist-ready');
 				if (!this._state.isLoading || this._requestId !== requestId ||
 						this._watchId !== watchId || this._videoInfo !== videoInfo ||
@@ -98646,6 +100847,7 @@ const replaceRedirectLinks = async () => {
 				if (!isWatch) {
 						if(externalTrial) PlayerSession.init(sessionStorage); else initializeLastSession(dialog);
 				}
+				RecordsSync.connect(key => Config.getValue(key), global.emitter);
 				CustomElements.initialize();
 				window.ZenzaWatch.ready = true;
 				global.emitter.emitAsync('ready');
@@ -104336,7 +106538,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.543-task1186",hls:typeof Hls!=='undefined',
+   version:"2.7.544-task1187",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

@@ -156,6 +156,8 @@ const SHORTCUT_ACTIONS = [
   // Use an unassigned key by default; the advanced settings editor owns bindings.
   {id: 'TOGGLE_NOTIFICATION_HISTORY', category: 'その他', label: '通知・エラー履歴を開く/閉じる',
     defaultKey: 0, command: 'toggle-notificationHistory'},
+  {id: 'TOGGLE_RECORDS', category: 'その他', label: 'いいね・視聴の記録を開く/閉じる',
+    defaultKey: 0, command: 'toggle-records'},
 
   {id: 'SHARE_NICO_NEXT30', category: '共有', label: '今から30秒をニコニコ経由でXに自動投稿',
     description: '押した位置から最大30秒を切り抜き、確認画面を開かずに投稿します。ほかの操作と重複しないキーを割り当ててください。',

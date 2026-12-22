@@ -1,3 +1,4 @@
+import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';
 import {HlsRuntime} from '../packages/zenza/src/hls/HlsRuntime';
 import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';
 import {NotificationJournal} from './NotificationJournal';
@@ -790,6 +791,7 @@ const { initialize } = (() => {
         if (!isWatch) {
             initializeLastSession(dialog);
         }
+        RecordsSync.connect(key => Config.getValue(key), global.emitter);
         CustomElements.initialize();
         window.ZenzaWatch.ready = true;
         global.emitter.emitAsync('ready');

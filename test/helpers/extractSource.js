@@ -162,7 +162,9 @@ function extractOne(rel, name, kind = 'class') {
 
 function createContext(extra = {}) {
   const c = Object.assign({
-    console, URL, URLSearchParams, setTimeout, clearTimeout, Promise, JSON, Math, Date, RegExp, Error
+    console, URL, URLSearchParams, setTimeout, clearTimeout, Promise, JSON, Math, Date, RegExp, Error,
+    // Task1187: いいね・視聴の記録は IndexedDB と通信を使うので、部品だけを動かすテストでは無効にする
+    RecordsSync: {shared: () => null}
   }, extra);
   c.window = c.window || c;
   c.self = c.self || c;

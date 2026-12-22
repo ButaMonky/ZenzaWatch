@@ -16,6 +16,7 @@ type Loose = any;
 declare const BroadcastEmitter: typeof import('./messageUtil').BroadcastEmitter;
 declare const CONSTANT: import('./shared-types/Constant').ZenzaConstant;
 declare const CommentLayoutWorker: typeof import('./external/CommentLayoutWorker').CommentLayoutWorker;
+declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
 declare const Config: import('./shared-types/ZenzaConfig').ZenzaConfig;
 declare const CustomElements: typeof import('./CustomElements').CustomElements;
 declare const HoverMenu: typeof import('./HoverMenu').HoverMenu;
@@ -662,6 +663,8 @@ const {initialize} = (() => {
       initializeLastSession(dialog);
     }
 
+
+    RecordsSync.connect(key => Config.getValue(key), global.emitter);
 
     CustomElements.initialize!();
     (window as Loose).ZenzaWatch.ready = true;

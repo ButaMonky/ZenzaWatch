@@ -19,6 +19,7 @@ declare const ManualBookmarkSession: typeof import('./external/ManualBookmarkSes
 declare const ManualBookmarkDock: typeof import('./external/ManualBookmarkDock').ManualBookmarkDock;
 declare const SavedVideoThumbnail: typeof import('./SavedVideoThumbnail').SavedVideoThumbnail;
 declare const ThumbInfoLoader: typeof import('./ThumbInfoLoader').ThumbInfoLoader;
+declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
 declare const WatchInfoCacheDb: typeof import('./WatchInfoCacheDb').WatchInfoCacheDb;
 
 /** 手動のしおり（保存した再生位置）の置き場と、保存した位置の一覧からの再生。 */
@@ -139,6 +140,15 @@ const NicoVideoPlayerDialogViewBookmarks = {
       entry.bookmarks=row.items;
       for(const point of row.items)entry.updatedAt=Math.max(entry.updatedAt,point.updatedAt||0);
       byId.set(row.videoId,entry);
+    }
+    // しおりだけの動画は題名を持たない。いいね・視聴の記録で覚えていれば、写さずに借りて表示する。
+    const untitled=[...byId.values()].filter(row=>row.title===row.videoId).map(row=>row.videoId as string);
+    const records=untitled.length?RecordsSync.shared():null;
+    for(const video of records?await records.repository.getVideos(untitled).catch(()=>[]):[]){
+      if(!video.detailsKnown)continue;
+      const row=byId.get(video.videoId);
+      row.title=video.title||row.title;row.thumbnailUrl=row.thumbnailUrl||video.thumbnailUrl;
+      if(row.duration===Number.MAX_SAFE_INTEGER&&video.duration)row.duration=video.duration;
     }
     const current=this._state.videoInfo;
     const entry=byId.get(current?.watchId);

@@ -102,7 +102,7 @@ class ModernAdvancedSettingsModel {
   static get CATEGORIES() {
     return [
       '再生・音声','画面・映像','コメント表示',
-      'NG・表示対象','プレイリスト・検索','ショートカット','マウス・タッチ','通知履歴','外部連携','診断（上級者向け）','外部サイトからの再生'
+      'NG・表示対象','プレイリスト・検索','ショートカット','マウス・タッチ','いいね・視聴の記録','通知履歴','外部連携','診断（上級者向け）','外部サイトからの再生'
     ];
   }
   static _clone<T>(value: T): T {
@@ -355,6 +355,83 @@ class ModernAdvancedSettingsModel {
           description:'これより古い記録は自動で消します。上限件数と両方が適用されます。'}],
       ]),
 
+      ...group('いいね・視聴の記録','記録と取得',[
+        ['records.like.enabled','いいねを記録する',{type:'boolean',
+          description:'初期値ON。いいねした動画の題名・日時・いいねメッセージをこの端末に残します。公式の一覧は一般会員だと新しい50件までしか見られませんが、ここに残った分は消えません。ZenzaWatchでのいいね・解除はすぐ記録し、ほかの端末でした分は定期取得で追いかけます。OFFにしても、残した記録は消えません。'}],
+        ['records.like.interval','いいねを定期取得する間隔',{
+          ...select([[15,'15分ごと'],[30,'30分ごと'],[60,'1時間ごと（初期値）'],[180,'3時間ごと'],[360,'6時間ごと'],[720,'12時間ごと'],[1440,'1日ごと'],[0,'定期取得しない']]),
+          dependsOn:'records.like.enabled',
+          description:'ニコニコのページを開いている間、この間隔で公式の一覧を確認します。複数のタブを開いていても、取得するのは1つのタブだけです。ほかの端末でたくさんいいねする人は、50件を超える前に取得できるよう短めにしてください。'}],
+        ['records.watchLater.enabled','あとで見るを記録する',{type:'boolean',
+          description:'初期値ON。「あとで見る」に入れた動画を残します。公式の一覧から外した後も、いつ何を入れていたかを見返せます。'}],
+        ['records.watchLater.interval','あとで見るを定期取得する間隔',{
+          ...select([[30,'30分ごと'],[60,'1時間ごと'],[180,'3時間ごと（初期値）'],[360,'6時間ごと'],[720,'12時間ごと'],[1440,'1日ごと'],[0,'定期取得しない']]),
+          dependsOn:'records.watchLater.enabled',
+          description:'一覧を全部確認するため、ほかより間隔を長くしています。ZenzaWatchから登録・削除した時は、間隔に関係なくすぐ記録します。'}],
+        ['records.history.enabled','視聴履歴を記録する',{type:'boolean',
+          description:'初期値ON。見た動画を1本1行で残し、最後に見た日時と回数を付けます。公式の履歴は約1か月分ですが、ここに残った分は消えません。再生位置は「ここまで見た」の記録を使うので、二重には保存しません。'}],
+        ['records.history.interval','視聴履歴を定期取得する間隔',{
+          ...select([[15,'15分ごと'],[30,'30分ごと'],[60,'1時間ごと（初期値）'],[180,'3時間ごと'],[360,'6時間ごと'],[720,'12時間ごと'],[1440,'1日ごと'],[0,'定期取得しない']]),
+          dependsOn:'records.history.enabled',
+          description:'前回より新しい分だけを取得します。初めての時だけ、残っている約1か月分をゆっくり全部取得します。'}],
+        ['records.history.recordLocal','ZenzaWatchで再生した動画をすぐ記録',{type:'boolean',dependsOn:'records.history.enabled',
+          description:'初期値ON。再生が始まった時に、定期取得を待たずに残します。OFFにすると、公式の履歴から取得した分だけを残します。'}],
+        ['records.history.limit','視聴履歴を残す件数',{
+          ...select([[0,'無制限（初期値）'],[1000,'1,000本'],[3000,'3,000本'],[10000,'10,000本'],[30000,'30,000本']]),dependsOn:'records.history.enabled',
+          description:'選んだ件数を超えると、次の取得の時に古いものから消します。消した記録は元に戻せません。1本は数百バイトほどなので、10,000本でも数MBです。'}],
+        ['records.nicoru.enabled','ニコられたコメントを記録する',{type:'boolean',
+          description:'初期値ON。ニコられた自分のコメントを1件1行にまとめ、最後にニコられた日時と回数を残します。定期取得はせず、パネルで「ニコられた」を開いた時に取得します。'}],
+        ['records.nicoru.pages','ニコられたを1回に取得する量',{
+          ...select([[3,'300回分'],[10,'1,000回分（初期値）'],[30,'3,000回分'],[100,'10,000回分']]),dependsOn:'records.nicoru.enabled',
+          description:'ニコられた回数で数えます。それより古い分は、パネルの「もっと古い分を取得」で続きから取得できます。多くするほど時間がかかります。'}],
+        ['records.startDelay','ページを開いてから最初に確認するまで',{...slider(5,120,5),unit:'秒',
+          description:'初期値15秒。ページや動画の読み込みを邪魔しないように、少し待ってから確認します。前回から間隔がたっていなければ取得しません。'}],
+        ['records.visibleOnly','表示中のタブでだけ定期取得する',{type:'boolean',
+          description:'初期値OFF。ONにすると、裏に回っているタブでは定期取得をしません。'}]
+      ]),
+      ...group('いいね・視聴の記録','50件より前のいいね',[
+        ['records.likesOlder.showButton','「50件より前のいいねを取得」を表示',{type:'boolean',
+          description:'初期値ON。いいねを一時的に解除して古い分を出し、最後にいいねし直して元に戻す機能のボタンです。押しただけでは始まらず、注意の確認が出ます。途中で止まって解除されたままの分がある時は、OFFでも「元に戻す」を表示します。'}],
+        ['records.likesOlder.max','1回に解除する件数の上限',{
+          ...select([[100,'100件（約5分）'],[300,'300件（約15分）'],[500,'500件（約25分）'],[1000,'1,000件（約50分・初期値）'],[2000,'2,000件（約1時間40分）'],[3000,'3,000件（約2時間30分）']]),
+          description:'この件数まで解除したら、そこで取得を終えて元に戻します。いいねの数が少なければ、上限まで行かずに終わります。初めての時は少ない件数で試すと安心です。'}],
+        ['records.likesOlder.interval','解除・いいねし直しの間隔',{
+          ...select([[1000,'1秒（初期値）'],[1500,'1.5秒'],[2000,'2秒'],[3000,'3秒']]),
+          description:'長くするほどニコニコへの負担が減り、その分だけ時間がかかります。'}]
+      ]),
+      ...group('いいね・視聴の記録','パネル',[
+        ['records.refreshOnOpen','パネルを開いた時に取得し直す',{
+          ...select([[0,'毎回'],[1,'1分以上たっていたら'],[5,'5分以上たっていたら（初期値）'],[30,'30分以上たっていたら'],[-1,'しない（「更新」を押した時だけ）']]),
+          description:'前の取得からこの時間がたっていれば、開いたタブの一覧を取得し直します。取得を待たずに、記録した分は先に表示します。'}],
+        ['records.defaultTab','最初に開くタブ',{
+          ...select([['last','前に開いていたタブ（初期値）'],['like','いいね'],['nicoru','ニコられた'],['watchLater','あとで見る'],['history','視聴履歴']]),
+          description:'パネルを開いた時に表示するタブです。'}],
+        ['records.like.showTab','「いいね」タブを表示',{type:'boolean',description:'初期値ON。タブを隠しても記録は続きます。'}],
+        ['records.nicoru.showTab','「ニコられた」タブを表示',{type:'boolean',description:'初期値ON。隠すと、ニコられたの取得もしなくなります（パネルで開いた時にだけ取得するため）。'}],
+        ['records.watchLater.showTab','「あとで見る」タブを表示',{type:'boolean',description:'初期値ON。タブを隠しても記録は続きます。'}],
+        ['records.history.showTab','「視聴履歴」タブを表示',{type:'boolean',description:'初期値ON。タブを隠しても記録は続きます。'}],
+        ['records.openMode','動画の開き方',{...select([['player','このプレイヤーで開く（初期値）'],['newTab','新しいタブで開く']]),
+          description:'題名やサムネイルを押した時の開き方です。'}],
+        ['records.closeOnOpen','動画を開いたらパネルを閉じる',{type:'boolean',description:'初期値OFF。続けて別の動画を選べるように、開いたままにします。'}],
+        ['records.confirmRemove','いいね解除などの前に確認する',{type:'boolean',
+          description:'初期値ON。OFFにすると、いいね解除と「外す」を1回押すだけで行います。見られなくなった動画は元に戻せないおそれがあるため、OFFでも必ず確認します。'}],
+        ['records.panelWidth','パネルの幅',{...slider(320,800,20),unit:'px',description:'初期値460px。画面が狭い時は、入る幅まで自動で縮みます。高さはほかのパネルとそろえています。'}]
+      ]),
+      ...group('いいね・視聴の記録','一覧の表示',[
+        ['records.messageMode','いいねメッセージ',{...select([['show','いつも表示（初期値）'],['fold','折りたたむ'],['hide','表示しない']]),
+          description:'投稿者からのいいねメッセージの出し方です。表示しない場合も記録は残り、検索でも見つかります。'}],
+        ['records.showGone','解除・削除した動画も一覧に出す',{type:'boolean',
+          description:'初期値ON。いいねを解除した、あとで見るから外した、公式の一覧から消えた動画も、印を付けて表示します。OFFでも、絞り込みの「解除・一覧に無い」「外した・一覧に無い」で見られます。'}],
+        ['records.showResume','「続きから見る」を表示',{type:'boolean',
+          description:'初期値ON。「ここまで見た」の位置が残っている動画に、続きから見るボタンを出します。'}],
+        ['records.dateFormat','日時の表し方',{...select([['absolute','2026/12/22 17:30（初期値）'],['relative','3日前']]),
+          description:'「3日前」の形にした時も、日時の所にマウスを置くと正確な日時が出ます。'}],
+        ['records.showOwner','投稿者名を表示',{type:'boolean',description:'初期値ON。OFFにすると、日時だけを表示します。'}],
+        ['records.showThumbnail','サムネイルを表示',{type:'boolean',description:'初期値ON。見えている行の画像だけを読み込みます。OFFにすると画像を読み込まず、文字を広く使います。'}],
+        ['records.thumbnailWidth','サムネイルの幅',{...slider(64,200,8),unit:'px',dependsOn:'records.showThumbnail',description:'初期値96px。一覧のサムネイル画像の横幅です。'}],
+        ['records.titleFontSize','題名の文字サイズ',{...slider(11,20,1),unit:'px',description:'初期値13px。一覧の動画の題名の大きさです。'}],
+        ['records.titleLines','題名の行数',{...slider(1,4,1),unit:'行',description:'初期値2行。長い題名は、この行数で省略します。題名にマウスを置くと全部出ます。'}]
+      ]),
       ...group('再生・音声','再生動作',[
         ['autoPlay','動画を自動再生',{description:'動画を開いた時に、自動で再生を始めます。オフにすると、開いた後に再生ボタンを押すまで止まったままです。下の「公式の動画ページで」「外部サイトで」は、場所ごとに分けて決めたい時に使います。'}],
         ['autoPlay:ginza','公式の動画ページで自動再生',{description:'ニコニコの動画ページ（www.nicovideo.jp/watch/…）を直接開いて、ZenzaWatch が代わりに再生する時だけの自動再生です。'}],
@@ -931,7 +1008,8 @@ class ModernAdvancedSettingsModel {
         '関連メニュー › カスタムリンク','診断'],
       'ショートカット':['プレイヤー全般','再生','シーク','再生速度','音量','コメント',
         '画面','画面フィルター','フィルタ/NG','プレイリスト','マイリスト','共有','その他'],
-      'マウス・タッチ':['マウス','タッチ']
+      'マウス・タッチ':['マウス','タッチ'],
+      'いいね・視聴の記録':['記録と取得','50件より前のいいね','パネル','一覧の表示']
     };
     const index=(order[category]||[]).indexOf(subcategory);
     return index<0?1000:index;
@@ -944,6 +1022,7 @@ class ModernAdvancedSettingsModel {
       return ['ショートカット',action && action.category || 'シーク'];
     }
     if (/^(resume\.|bookmark\.|abRepeat\.)/.test(key)) { return ['再生・音声','ここまで見た・しおり・ABリピート']; }
+    if (/^records\./.test(key)) { return ['いいね・視聴の記録','記録と取得']; }
     if (/^supporterCredit\./.test(key) || key === 'nicoadEnd.enable') { return ['再生・音声','提供画面']; }
     if (/^audio\./.test(key) || /^(volume|mute|speakLark)/.test(key)) {
       return ['再生・音声','音量'];

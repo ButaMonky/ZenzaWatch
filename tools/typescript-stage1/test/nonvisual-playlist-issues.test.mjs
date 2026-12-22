@@ -79,7 +79,7 @@ for(const stale of [false,true])test(`#117 startup playlist rejection is handled
  const calls=[],load=deferred();let catches=0;
  const originalCatch=load.promise.catch.bind(load.promise);load.promise.catch=fn=>{catches++;return originalCatch(fn);};
  const quiet={timeEnd(){},log(){},warn:label=>calls.push(label)};
- const context=vm.createContext({Emitter:class{},console:quiet,window:{console:quiet},WatchInfoCacheDb:{putBestEffort(){}}});
+ const context=vm.createContext({Emitter:class{},console:quiet,window:{console:quiet},RecordsSync:{shared:()=>null},WatchInfoCacheDb:{putBestEffort(){}}});
  vm.runInContext(classBody('NicoVideoPlayerDialog')+roleInstallSource()+';globalThis.Dialog=NicoVideoPlayerDialog;',context);
  const d=Object.create(context.Dialog.prototype);
  Object.assign(d,{_requestId:'A',_watchId:'sm1',_videoInfo:{watchId:'sm1',videoId:'sm1',msgInfo:{}},

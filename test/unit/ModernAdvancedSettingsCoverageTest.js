@@ -77,7 +77,8 @@ describe('Task318 real source setting inventory',()=>{
     // Task396 adds the previously absent original-video action, unbound by default.
     // Task1134: シリーズの前の動画へ・次の動画へ（キーは初期値なし）の2つを足した
     // Task1159: NGのプリセットを次へ・NGを一時的に全部切る（キーは初期値なし）の2つを足した
-    assert.strictEqual(ctx.actions.filter(a=>!a.id.startsWith('SCENE_') && !a.shareShortcut).length,135,
+    // Task1187: いいね・視聴の記録を開く/閉じる
+    assert.strictEqual(ctx.actions.filter(a=>!a.id.startsWith('SCENE_') && !a.shareShortcut).length,136,
       'keep existing actions and the official-page launcher');
     const share = model.sectionDescriptors('ショートカット','共有');
     assert.deepStrictEqual(Array.from(share, row=>row.id), ['KEY_SHARE_NICO_NEXT30','KEY_SHARE_ZENZA_FULL']);

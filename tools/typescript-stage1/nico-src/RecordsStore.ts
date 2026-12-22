@@ -1,0 +1,374 @@
+/**
+ * Canonical TypeScript source for packages/zenza/src/records/RecordsStore.js (Task1187).
+ * いいね・ニコられた・あとで見る・視聴履歴の記録（IndexedDB）。
+ *
+ * - 動画の題名・サムネイル・投稿者は videos に1回だけ置き、4種類の記録はそこを指す。
+ *   再生位置（watch-info）としおりは写さず、表示する時にそれぞれの保存先から読む。
+ * - 一覧から消えた・外した・動画が削除された、のどれでも行は消さず、印を付けるだけにする。
+ *   一般会員のいいねは新しい50件、視聴履歴は約30日分しか取り直せないので、ここが唯一の記録になりうる。
+ * - 削除・非公開の動画は API の題名などが差し替え済みの文字になる。覚えた値をそれで上書きしない。
+ */
+export type RecordKind = 'like' | 'nicoru' | 'watchLater' | 'history';
+export interface RecordVideo {
+  videoId: string;
+  title: string;
+  thumbnailUrl: string;
+  duration: number;
+  ownerId: string;
+  ownerName: string;
+  registeredAt: number | null;
+  /** public / deleted / hidden など。一覧に状態が無い種類では推定した値。 */
+  status: string;
+  /** 公開中に取れた題名か。false なら「削除された動画」などの文字か、まだ分からない。 */
+  detailsKnown: boolean;
+}
+/** 種類ごとにしか無い項目。 */
+export interface RecordExtra {
+  /** like: いいねメッセージ */
+  message?: string | undefined;
+  /** watchLater: 公式の一覧での番号と、本人が付けたメモ */
+  itemId?: string | undefined;
+  memo?: string | undefined;
+  /** nicoru: ニコられた回数・コメント本文・位置（1/100秒）・コメントした日時 */
+  count?: number | undefined;
+  body?: string | undefined;
+  vpos?: number | undefined;
+  commentedAt?: number | undefined;
+}
+export interface RecordEntry extends RecordExtra {
+  userId: string;
+  kind: RecordKind;
+  id: string;
+  videoId: string;
+  /** いいねした・最後にニコられた・登録した・最後に見た日時。 */
+  at: number;
+  /** この端末で知っている一番古い日時。 */
+  firstAt: number;
+  /** ZenzaWatch から解除・削除した日時。 */
+  removedAt: number | null;
+  /** 公式の一覧にあるはずの範囲で見つからなくなった日時。 */
+  missingSince: number | null;
+  /** ZenzaWatch から操作した最後の日時。これより前に始めた取得の結果では状態を変えない。 */
+  localAt: number;
+  /** history: 数えた視聴回数と、数え終えた範囲 */
+  views?: number;
+  countedFrom?: number;
+  countedTo?: number;
+}
+/** API の1件を検査して取り出したもの。 */
+export interface RecordItem extends RecordExtra {
+  id: string;
+  at: number;
+  video: RecordVideo;
+}
+export interface RecordRow {entry: RecordEntry; video: RecordVideo}
+export interface RecordMeta {
+  key: string;
+  lastAttemptAt?: number;
+  lastSuccessAt?: number;
+  /** 取れる範囲の最後まで一度は取り終えた日時。 */
+  completedAt?: number;
+  /** like: 前回の一覧の並び。いいねし直すと日時は元のまま先頭へ動くので、日時では「消えた」を判定できない。 */
+  order?: string[];
+  /** nicoru: 取得済みの一番新しい番号と、もっと古い分の続き。 */
+  newestId?: string;
+  olderCursor?: string;
+  /** history: 取得済みの一番新しい視聴日時。 */
+  newestAt?: number;
+  /** account: 通信できない時に、最後に確かめた本人の記録を見せるため。 */
+  userId?: string;
+}
+export interface RecordMergeOptions {
+  startedAt: number;
+  now: number;
+  /** 結果に無ければ「見つからない」の印を付ける行。'all' は覚えている全部、null は判定しない。 */
+  missing: readonly string[] | 'all' | null;
+}
+
+const RecordsStore = (() => {
+  const DB_NAME = 'zenzawatch-records';
+  const VIDEOS = 'videos';
+  const ENTRIES = 'entries';
+  const META = 'meta';
+  /** 操作してから公式の一覧に出るまで約10秒かかる（2026-12-22 実測）。余裕を見て、この間の一覧では状態を変えない。 */
+  const SETTLE = 60 * 1000;
+  const scheduleKey = (kind: RecordKind) => 'schedule:' + kind;
+  const syncKey = (userId: string, kind: RecordKind) => 'sync:' + userId + ':' + kind;
+
+  const same = (a: object | undefined, b: object): boolean => {
+    if (!a) { return false; }
+    const left = a as Record<string, unknown>, right = b as Record<string, unknown>;
+    return [...new Set([...Object.keys(left), ...Object.keys(right)])].every(key => left[key] === right[key]);
+  };
+
+  const mergeVideo = (old: RecordVideo | undefined, item: RecordVideo): RecordVideo => {
+    if (!old) { return item; }
+    if (item.detailsKnown) {
+      return {...item, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
+        duration: item.duration || old.duration, registeredAt: item.registeredAt ?? old.registeredAt,
+        // 公開中の動画でも投稿者は隠れることがある。分かっている名前を空にしない。
+        ownerId: item.ownerId || old.ownerId,
+        ownerName: item.ownerName || (item.ownerId && item.ownerId !== old.ownerId ? '' : old.ownerName)};
+    }
+    if (old.detailsKnown) { return {...old, status: item.status || old.status}; }
+    return {...old, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
+      status: item.status || old.status};
+  };
+
+  const mergeEntry = (old: RecordEntry | undefined, item: RecordItem, userId: string, kind: RecordKind,
+    startedAt: number): RecordEntry => {
+    const next: RecordEntry = old ? {...old} : {userId, kind, id: item.id, videoId: item.video.videoId,
+      at: item.at, firstAt: item.at, removedAt: null, missingSince: null, localAt: 0};
+    next.firstAt = Math.min(next.firstAt, item.at);
+    if (item.message) { next.message = item.message; }
+    if (kind === 'history') {
+      next.at = Math.max(next.at, item.at);
+      // 同じ動画を見た回数だけ行がある。前に数えた範囲の行は二重に数えない。
+      if (next.countedTo === undefined || item.at > next.countedTo || item.at < (next.countedFrom ?? 0)) {
+        next.views = (next.views || 0) + 1;
+        next.countedFrom = Math.min(next.countedFrom ?? item.at, item.at);
+        next.countedTo = Math.max(next.countedTo ?? item.at, item.at);
+      }
+      return next;
+    }
+    if (kind === 'nicoru') {
+      if (!old || item.at >= old.at) { next.at = item.at; next.count = item.count; }
+      next.body = item.body || next.body;
+      next.vpos = item.vpos;
+      next.commentedAt = item.commentedAt;
+      return next;
+    }
+    // 取得を始める直前か後に ZenzaWatch で操作したものは、古い一覧で状態を戻さない。
+    if (next.localAt + SETTLE < startedAt) {
+      next.at = item.at;
+      next.removedAt = null;
+      next.missingSince = null;
+      if (kind === 'watchLater') { next.itemId = item.itemId; next.memo = item.memo; }
+    }
+    return next;
+  };
+
+  const create = (factory: IDBFactory) => {
+    let opening: Promise<IDBDatabase> | null = null;
+    const open = (): Promise<IDBDatabase> => {
+      if (opening) { return opening; }
+      const attempt = new Promise<IDBDatabase>((resolve, reject) => {
+        const request = factory.open(DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          db.createObjectStore(VIDEOS, {keyPath: 'videoId'});
+          db.createObjectStore(ENTRIES, {keyPath: ['userId', 'kind', 'id']}).createIndex('videoId', 'videoId');
+          db.createObjectStore(META, {keyPath: 'key'});
+        };
+        request.onerror = () => reject(request.error || new Error('Records open failed'));
+        request.onblocked = () => reject(new Error('Records upgrade blocked'));
+        request.onsuccess = () => {
+          const db = request.result;
+          const forget = () => { if (opening === attempt) { opening = null; } };
+          db.onversionchange = () => { forget(); db.close(); };
+          db.onclose = forget;
+          resolve(db);
+        };
+      });
+      opening = attempt;
+      attempt.catch(() => { if (opening === attempt) { opening = null; } });
+      return attempt;
+    };
+    interface Stores {videos: IDBObjectStore; entries: IDBObjectStore; meta: IDBObjectStore}
+    /** 1つのトランザクションで読み書きを終え、書き込みの確定を待ってから結果を返す。 */
+    const run = async <T>(mode: IDBTransactionMode, work: (stores: Stores, done: (value: T) => void) => void): Promise<T> => {
+      const db = await open();
+      return new Promise<T>((resolve, reject) => {
+        const tx = db.transaction([VIDEOS, ENTRIES, META], mode);
+        let result: {value: T} | null = null;
+        tx.oncomplete = () => result ? resolve(result.value) : reject(new Error('Records transaction had no result'));
+        tx.onabort = () => reject(tx.error || new Error('Records transaction aborted'));
+        work({videos: tx.objectStore(VIDEOS), entries: tx.objectStore(ENTRIES), meta: tx.objectStore(META)},
+          value => { result = {value}; });
+      });
+    };
+    const kindRange = (userId: string, kind: RecordKind) => IDBKeyRange.bound([userId, kind], [userId, kind, []]);
+    const unknownVideo = (videoId: string): RecordVideo => ({videoId, title: '', thumbnailUrl: '', duration: 0,
+      ownerId: '', ownerName: '', registeredAt: null, status: '', detailsKnown: false});
+
+    /** 1種類分を新しい順に返す。 */
+    const list = (userId: string, kind: RecordKind): Promise<RecordRow[]> => run('readonly', ({videos, entries}, done) => {
+      const request = entries.getAll(kindRange(userId, kind));
+      request.onsuccess = () => {
+        const rows = (request.result as RecordEntry[]).sort((a, b) => b.at - a.at);
+        const known = new Map<string, RecordVideo>();
+        const finish = () => done(rows.map(entry => ({entry, video: known.get(entry.videoId) || unknownVideo(entry.videoId)})));
+        const ids = [...new Set(rows.map(entry => entry.videoId))];
+        if (!ids.length) { finish(); return; }
+        let left = ids.length;
+        for (const id of ids) {
+          const get = videos.get(id);
+          get.onsuccess = () => {
+            if (get.result) { known.set(id, get.result as RecordVideo); }
+            if (--left === 0) { finish(); }
+          };
+        }
+      };
+    });
+    const counts = (userId: string, kinds: readonly RecordKind[]): Promise<Record<string, number>> =>
+      run('readonly', ({entries}, done) => {
+        const result: Record<string, number> = {};
+        for (const kind of kinds) {
+          const request = entries.count(kindRange(userId, kind));
+          request.onsuccess = () => { result[kind] = request.result; };
+        }
+        done(result);
+      });
+    /** 題名だけが要る、ほかの画面（しおりの保存一覧）向け。 */
+    const getVideos = (videoIds: readonly string[]): Promise<RecordVideo[]> => run('readonly', ({videos}, done) => {
+      const found: RecordVideo[] = [];
+      for (const id of new Set(videoIds)) {
+        const request = videos.get(id);
+        request.onsuccess = () => { if (request.result) { found.push(request.result as RecordVideo); } };
+      }
+      done(found);
+    });
+
+    /** ほかの保存先で覚えていた題名などで、まだ分からない動画だけを埋める。状態（削除など）は変えない。 */
+    const fillVideo = (video: RecordVideo): Promise<void> => run('readwrite', ({videos}, done) => {
+      const request = videos.get(video.videoId);
+      request.onsuccess = () => {
+        const old = request.result as RecordVideo | undefined;
+        if (old && !old.detailsKnown) {
+          videos.put({...mergeVideo(old, {...video, detailsKnown: true}), status: old.status});
+        }
+        done(undefined);
+      };
+    });
+
+    const getMeta = (key: string): Promise<RecordMeta> => run('readonly', ({meta}, done) => {
+      const request = meta.get(key);
+      request.onsuccess = () => done((request.result as RecordMeta | undefined) || {key});
+    });
+    const patchMeta = (key: string, patch: Partial<RecordMeta>): Promise<void> => run('readwrite', ({meta}, done) => {
+      const request = meta.get(key);
+      request.onsuccess = () => {
+        meta.put({...(request.result as RecordMeta | undefined), ...patch, key});
+        done(undefined);
+      };
+    });
+    /** 複数のタブが同時に取りに行かないよう、間隔が空いている時だけ順番を取る。 */
+    const claim = (kind: RecordKind, now: number, interval: number): Promise<boolean> => run('readwrite', ({meta}, done) => {
+      const request = meta.get(scheduleKey(kind));
+      request.onsuccess = () => {
+        const row = (request.result as RecordMeta | undefined) || {key: scheduleKey(kind)};
+        const last = row.lastAttemptAt || 0;
+        // 端末の時計が戻った時（last が未来）は取り直す
+        const ok = last > now || now - last >= interval;
+        if (ok) { meta.put({...row, lastAttemptAt: now}); }
+        done(ok);
+      };
+    });
+
+    /** 取得した結果を重ねる。新しく覚えた件数を返す。 */
+    const merge = (userId: string, kind: RecordKind, items: readonly RecordItem[], options: RecordMergeOptions):
+      Promise<number> => run('readwrite', ({videos, entries}, done) => {
+      const request = entries.getAll(kindRange(userId, kind));
+      request.onsuccess = () => {
+        const rows = new Map((request.result as RecordEntry[]).map(entry => [entry.id, entry]));
+        const changed = new Map<string, RecordEntry>();
+        const seenVideos = new Map<string, RecordVideo>();
+        let added = 0;
+        for (const item of items) {
+          const old = changed.get(item.id) || rows.get(item.id);
+          if (!old) { added++; }
+          changed.set(item.id, mergeEntry(old, item, userId, kind, options.startedAt));
+          seenVideos.set(item.video.videoId, mergeVideo(seenVideos.get(item.video.videoId), item.video));
+        }
+        for (const entry of changed.values()) {
+          if (!same(rows.get(entry.id), entry)) { entries.put(entry); }
+        }
+        for (const video of seenVideos.values()) {
+          const get = videos.get(video.videoId);
+          get.onsuccess = () => {
+            const next = mergeVideo(get.result as RecordVideo | undefined, video);
+            if (!same(get.result as RecordVideo | undefined, next)) { videos.put(next); }
+          };
+        }
+        for (const id of options.missing === 'all' ? rows.keys() : options.missing || []) {
+          const old = rows.get(id);
+          if (old && !changed.has(id) && old.removedAt === null && old.missingSince === null &&
+              old.localAt + SETTLE < options.startedAt) {
+            entries.put({...old, missingSince: options.now});
+          }
+        }
+        done(added);
+      };
+    });
+
+    /** ZenzaWatch からの登録・いいね・視聴をすぐ残す。 */
+    const recordLocal = (userId: string, kind: RecordKind, item: RecordItem, now: number): Promise<void> =>
+      run('readwrite', ({videos, entries}, done) => {
+        const request = entries.get([userId, kind, item.id]);
+        request.onsuccess = () => {
+          const old = request.result as RecordEntry | undefined;
+          const next: RecordEntry = {...(old || {userId, kind, id: item.id, videoId: item.video.videoId,
+            firstAt: item.at, removedAt: null, missingSince: null}), at: item.at, localAt: now};
+          if (kind !== 'history') {
+            next.removedAt = null;
+            next.missingSince = null;
+          }
+          if (item.message) { next.message = item.message; }
+          if (item.memo !== undefined) { next.memo = item.memo; }
+          entries.put(next);
+          const get = videos.get(item.video.videoId);
+          get.onsuccess = () => {
+            videos.put(mergeVideo(get.result as RecordVideo | undefined, item.video));
+            done(undefined);
+          };
+        };
+      });
+    /** 解除・削除しても、行・日時・メッセージは残す。覚えていない動画なら何もしない（false）。 */
+    const recordRemoved = (userId: string, kind: RecordKind, id: string, now: number): Promise<boolean> =>
+      run('readwrite', ({entries}, done) => {
+        const request = entries.get([userId, kind, id]);
+        request.onsuccess = () => {
+          const old = request.result as RecordEntry | undefined;
+          if (old) { entries.put({...old, removedAt: now, missingSince: null, localAt: now}); }
+          done(!!old);
+        };
+      });
+
+    const dropEntries = ({videos, entries}: Stores, rows: readonly RecordEntry[]) => {
+      for (const row of rows) { entries.delete([row.userId, row.kind, row.id]); }
+      // どの記録からも指されなくなった動画の情報だけ片付ける
+      for (const videoId of new Set(rows.map(row => row.videoId))) {
+        const request = entries.index('videoId').count(videoId);
+        request.onsuccess = () => { if (request.result === 0) { videos.delete(videoId); } };
+      }
+    };
+    /** 本人が選んだ記録だけを消す。 */
+    const forget = (userId: string, kind: RecordKind, id: string): Promise<void> => run('readwrite', (stores, done) => {
+      const request = stores.entries.get([userId, kind, id]);
+      request.onsuccess = () => {
+        if (request.result) { dropEntries(stores, [request.result as RecordEntry]); }
+        done(undefined);
+      };
+    });
+    /** 上限を選んでいる時だけ、古いものから消す。 */
+    const trim = (userId: string, kind: RecordKind, max: number): Promise<number> => run('readwrite', (stores, done) => {
+      const request = stores.entries.getAll(kindRange(userId, kind));
+      request.onsuccess = () => {
+        const extra = (request.result as RecordEntry[]).sort((a, b) => b.at - a.at).slice(Math.max(1, max));
+        dropEntries(stores, extra);
+        done(extra.length);
+      };
+    });
+
+    const close = () => {
+      const current = opening;
+      opening = null;
+      void current?.then(db => db.close(), () => {});
+    };
+    return {list, counts, getVideos, fillVideo, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+      forget, trim, close};
+  };
+  return {create, mergeEntry, mergeVideo, scheduleKey, syncKey, DB_NAME};
+})();
+export type RecordsRepository = ReturnType<typeof RecordsStore.create>;
+export {RecordsStore};

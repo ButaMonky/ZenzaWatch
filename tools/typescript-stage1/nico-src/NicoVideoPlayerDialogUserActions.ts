@@ -14,6 +14,7 @@ type Dialog = import('./NicoVideoPlayerDialog').NicoVideoPlayerDialog;
 declare const NicoVideoPlayerDialog: typeof import('./NicoVideoPlayerDialog').NicoVideoPlayerDialog;
 // legacy-to-ts: names provided by other bundled modules
 declare const LikeApi: typeof import('./LikeApi').LikeApi;
+declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
 declare const MylistApiLoader: typeof import('./MylistApiLoader').MylistApiLoader;
 declare const ThumbInfoLoader: typeof import('./ThumbInfoLoader').ThumbInfoLoader;
 declare const util: import('./shared-types/ZenzaUtil').ZenzaUtil;
@@ -124,6 +125,8 @@ const NicoVideoPlayerDialogUserActions = {
         videoId, source: 'like', details: {operation: isLiked ? 'unlike' : 'like'},
         ...(isLiked ? {} : {activity: {kind: 'like', text: message || '', videoTitle: title}})
       });
+      if (isLiked) { RecordsSync.shared()?.recordRemoved('like', videoId).catch(() => { console.warn('Records update failed'); }); }
+      else { this._recordVideo('like', videoInfo, message); }
       if (this._videoInfo !== videoInfo) { return; }
       if (message) {
         this.execCommand('notify', `${message}`);

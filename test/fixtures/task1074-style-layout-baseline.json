@@ -4,8 +4,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32944,
-    "hash": "03f3413f"
+    "len": 33225,
+    "hash": "84402b54"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -154,8 +154,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32944,
-    "hash": "03f3413f"
+    "len": 33225,
+    "hash": "84402b54"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -597,13 +597,15 @@
   "div.for-nicovideo.menuButtonInner|494|448|140|16|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|14px|400|1|visible|0px|0px|none|none",
   "div.videoControlBar|0|760|1280|40|block|fixed|150000|rgb(0, 0, 0)|rgb(0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.seekBarContainer|0|760|1280|0|block|absolute|250|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.controlItemContainer.left|0|770|86|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.scalingUI|0|770|86|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
-  "div.ZenzaWatchVer|86|770|143|32|block|absolute|auto|rgb(153, 153, 153)|rgba(0, 0, 0, 0)|12px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 143.188, 0)",
+  "div.controlItemContainer.left|0|770|121|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.scalingUI|0|770|121|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.ZenzaWatchVer|121|770|143|32|block|absolute|auto|rgb(153, 153, 153)|rgba(0, 0, 0, 0)|12px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 143.188, 0)",
   "button.controlButton.playbackPointsSwitch|11|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|17|771|20|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "button.controlButton.notificationHistorySwitch|46|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|53|771|18|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
+  "button.controlButton.recordsSwitch|81|770|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
+  "span.controlButtonInner|84|775|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.center.controlItemContainer|390|770|500|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, -250, 0)",
   "div.scalingUI|390|770|500|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
   "div.seekBarContainer-mainControl|390|770|500|32|flex|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
@@ -719,8 +721,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32944,
-    "hash": "03f3413f"
+    "len": 33225,
+    "hash": "84402b54"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -869,8 +871,8 @@
    {
     "cls": "videoControlBar ZenzaWatch",
     "id": "",
-    "len": 32944,
-    "hash": "03f3413f"
+    "len": 33225,
+    "hash": "84402b54"
    },
    {
     "cls": "screenMode for-popup videoControlBar ZenzaWatch",
@@ -1312,13 +1314,15 @@
   "div.for-nicovideo.menuButtonInner|304|323|140|16|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|14px|400|1|visible|0px|0px|none|none",
   "div.videoControlBar|0|520|900|40|block|fixed|150000|rgb(0, 0, 0)|rgb(0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
   "div.seekBarContainer|0|520|900|0|block|absolute|250|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.controlItemContainer.left|0|530|86|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
-  "div.scalingUI|0|530|86|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
-  "div.ZenzaWatchVer|86|530|143|32|block|absolute|auto|rgb(153, 153, 153)|rgba(0, 0, 0, 0)|12px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 143.188, 0)",
+  "div.controlItemContainer.left|0|530|121|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",
+  "div.scalingUI|0|530|121|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
+  "div.ZenzaWatchVer|121|530|143|32|block|absolute|auto|rgb(153, 153, 153)|rgba(0, 0, 0, 0)|12px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 143.188, 0)",
   "button.controlButton.playbackPointsSwitch|11|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|17|531|20|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "button.controlButton.notificationHistorySwitch|46|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
   "span.controlButtonInner|53|531|18|30|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
+  "button.controlButton.recordsSwitch|81|530|32|32|inline-block|relative|auto|rgb(255, 255, 255)|rgb(34, 34, 34)|20px|400|0.8|visible|0px|0px|none|none",
+  "span.controlButtonInner|84|535|26|26|inline-block|static|auto|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|20px|400|1|visible|0px|0px|none|none",
   "div.center.controlItemContainer|200|530|500|40|block|absolute|200|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, -250, 0)",
   "div.scalingUI|200|530|500|32|block|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|matrix(1, 0, 0, 1, 0, 0)",
   "div.seekBarContainer-mainControl|200|530|500|32|flex|static|auto|rgb(0, 0, 0)|rgba(0, 0, 0, 0)|13px|400|1|visible|0px|0px|none|none",

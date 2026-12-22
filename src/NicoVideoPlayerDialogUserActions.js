@@ -1,3 +1,4 @@
+import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import {global} from './ZenzaContext';
@@ -163,6 +164,12 @@ const NicoVideoPlayerDialogUserActions = {
                 videoId, source: 'like', details: { operation: isLiked ? 'unlike' : 'like' },
                 ...(isLiked ? {} : { activity: { kind: 'like', text: message || '', videoTitle: title } })
             });
+            if (isLiked) {
+                RecordsSync.shared()?.recordRemoved('like', videoId).catch(() => { console.warn('Records update failed'); });
+            }
+            else {
+                this._recordVideo('like', videoInfo, message);
+            }
             if (this._videoInfo !== videoInfo) {
                 return;
             }

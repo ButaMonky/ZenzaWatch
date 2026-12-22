@@ -313,6 +313,9 @@ const NicoVideoPlayerDialogCommands = {
                 case 'setVideo':
                     this.setVideo(param);
                     break;
+                case 'toggle-records':
+                    this._toggleRecords();
+                    break;
                 case 'toggle-notificationHistory':
                     this._toggleNotificationHistory();
                     break;

@@ -59,6 +59,7 @@ const Config = (() => {
         'records.visibleOnly': false,
         'records.refreshOnOpen': 5, // 開いた時、これより古ければ取得し直す（分）。-1 = しない
         'records.likesOlder.showButton': true,
+        'records.likesOlder.autoRestore': true, // 途中で止まった分を、次に開いたページで自動で戻す
         'records.likesOlder.max': 1000, // 一時的に解除する件数の上限
         'records.likesOlder.interval': 1000, // 解除・いいねし直しの間隔（ms）
         'records.nicoru.pages': 10, // 1回に取得するページ数（1ページ100件）
@@ -74,14 +75,15 @@ const Config = (() => {
         'records.closeOnOpen': false,
         'records.confirmRemove': true,
         'records.showGone': true,
+        'records.showNumber': true,
         'records.messageMode': 'show',
         'records.showResume': true,
         'records.showThumbnail': true,
         'records.showOwner': true,
         'records.dateFormat': 'absolute',
-        'records.panelWidth': 460,
-        'records.thumbnailWidth': 96,
-        'records.titleFontSize': 13,
+        'records.panelWidth': 720,
+        'records.thumbnailWidth': 144,
+        'records.titleFontSize': 15,
         'records.titleLines': 2,
         loop: false,
         mute: false,

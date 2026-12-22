@@ -1039,7 +1039,7 @@ export const NICO_API_MODULES=Object.freeze([
   api({
     name:"LikeHistoryRecovery",
     runtime:"packages/lib/src/nico/LikeHistoryRecovery.js",
-    originalSha256:"c6a1a474ad37b1f1247273c0f69654276ad3b80d0cc2cb0b90d005e5a899d668",
+    originalSha256:"210a0ba9ecfd14c35b152edc68c0c12ecdafa9b7d0586491e28217df2eefaa0b",
     preamble:["import {LikeApi} from './LikeApi';","import {NVApi} from './NVApi';"],
     beginLines:['//@require LikeApi','//@require NVApi'],
     shape:'iife',
@@ -1048,7 +1048,7 @@ export const NICO_API_MODULES=Object.freeze([
   api({
     name:"LikesOlderPanel",
     runtime:"packages/zenza/src/records/LikesOlderPanel.js",
-    originalSha256:"3e45d4cd13dacbd2cef35f37d425144c4d277f44a43cac02b14312b41478772c",
+    originalSha256:"893a8bc05333e46846f75a7a986dac14586777fd7e5562dc433ff607f88d5838",
     preamble:["import {LikeHistoryRecovery} from '../../../lib/src/nico/LikeHistoryRecovery';"],
     beginLines:['//@require LikeHistoryRecovery'],
     shape:'iife',
@@ -1057,7 +1057,7 @@ export const NICO_API_MODULES=Object.freeze([
   api({
     name:"RecordsSync",
     runtime:"packages/zenza/src/records/RecordsSync.js",
-    originalSha256:"71cbaf64ede52a56ff122d502f8003fdb114e15902f8d63026f7b9b0e41f4d72",
+    originalSha256:"5ed940d93d5026b4607610ae83b7be4c3e40fe7b2b61754feb5759accd32fa37",
     preamble:["import {RecordsStore} from './RecordsStore';","import {LikesOlderPanel} from './LikesOlderPanel';","import {NVApi} from '../../../lib/src/nico/NVApi';","import {LikeApi} from '../../../lib/src/nico/LikeApi.js';","import {MylistApiLoader} from '../../../lib/src/nico/MylistApiLoader';","import {WatchInfoCacheDb} from '../../../lib/src/nico/WatchInfoCacheDb';"],
     beginLines:['//@require RecordsStore','//@require LikesOlderPanel','//@require NVApi','//@require LikeApi'],
     shape:'iife',
@@ -1066,7 +1066,7 @@ export const NICO_API_MODULES=Object.freeze([
   api({
     name:"RecordsPanel",
     runtime:"packages/zenza/src/records/RecordsPanel.js",
-    originalSha256:"54f1fb64e317911d87db814f2af83d597e3581f505204911134678f31910d103",
+    originalSha256:"0447bd977d921c050c2ad370904b6c813bc66123c2cfbfd4882c5b2ddba63887",
     preamble:["import {ManualBookmarkVirtualList} from '../resume/ManualBookmarkVirtualList';"],
     beginLines:['//@require ManualBookmarkVirtualList'],
     shape:'iife',

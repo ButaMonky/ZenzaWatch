@@ -426,6 +426,8 @@ const RecordsSync = (() => {
     });
     emitter.on('deflistRemove', (watchId: string) => { service.recordRemoved('watchLater', watchId).catch(quiet); });
     service.start(() => document.visibilityState === 'visible');
+    // 一時的に解除したいいねは、記録の設定に関係なく、必ず元に戻す
+    LikesOlderPanel.watch({service, getValue, notify: () => {}});
     return service;
   };
   /** 起動前と、記録を使えない場所では null。 */

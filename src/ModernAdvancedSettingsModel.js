@@ -303,6 +303,8 @@ class ModernAdvancedSettingsModel {
             ...group('いいね・視聴の記録', '50件より前のいいね', [
                 ['records.likesOlder.showButton', '「50件より前のいいねを取得」を表示', { type: 'boolean',
                         description: '初期値ON。いいねを一時的に解除して古い分を出し、最後にいいねし直して元に戻す機能のボタンです。押しただけでは始まらず、注意の確認が出ます。途中で止まって解除されたままの分がある時は、OFFでも「元に戻す」を表示します。' }],
+                ['records.likesOlder.autoRestore', '途中で止まった分を自動で元に戻す', { type: 'boolean',
+                        description: '初期値ON。タブを閉じた・再読み込みしたなどで途中で止まり、いいねが解除されたままになった時、次に開いたニコニコのページ（または開いたままのほかのタブ）で自動で元に戻します。OFFにすると、パネルの「元に戻す」を押すまで戻しません。' }],
                 ['records.likesOlder.max', '1回に解除する件数の上限', {
                         ...select([[100, '100件（約5分）'], [300, '300件（約15分）'], [500, '500件（約25分）'], [1000, '1,000件（約50分・初期値）'], [2000, '2,000件（約1時間40分）'], [3000, '3,000件（約2時間30分）']]),
                         description: 'この件数まで解除したら、そこで取得を終えて元に戻します。いいねの数が少なければ、上限まで行かずに終わります。初めての時は少ない件数で試すと安心です。'
@@ -330,7 +332,7 @@ class ModernAdvancedSettingsModel {
                 ['records.closeOnOpen', '動画を開いたらパネルを閉じる', { type: 'boolean', description: '初期値OFF。続けて別の動画を選べるように、開いたままにします。' }],
                 ['records.confirmRemove', 'いいね解除などの前に確認する', { type: 'boolean',
                         description: '初期値ON。OFFにすると、いいね解除と「外す」を1回押すだけで行います。見られなくなった動画は元に戻せないおそれがあるため、OFFでも必ず確認します。' }],
-                ['records.panelWidth', 'パネルの幅', { ...slider(320, 800, 20), unit: 'px', description: '初期値460px。画面が狭い時は、入る幅まで自動で縮みます。高さはほかのパネルとそろえています。' }]
+                ['records.panelWidth', 'パネルの幅', { ...slider(320, 1200, 20), unit: 'px', description: '初期値720px。画面が狭い時は、入る幅まで自動で縮みます。高さはほかのパネルとそろえています。' }]
             ]),
             ...group('いいね・視聴の記録', '一覧の表示', [
                 ['records.messageMode', 'いいねメッセージ', { ...select([['show', 'いつも表示（初期値）'], ['fold', '折りたたむ'], ['hide', '表示しない']]),
@@ -341,10 +343,11 @@ class ModernAdvancedSettingsModel {
                         description: '初期値ON。「ここまで見た」の位置が残っている動画に、続きから見るボタンを出します。' }],
                 ['records.dateFormat', '日時の表し方', { ...select([['absolute', '2026/12/22 17:30（初期値）'], ['relative', '3日前']]),
                         description: '「3日前」の形にした時も、日時の所にマウスを置くと正確な日時が出ます。' }],
+                ['records.showNumber', '何番目の動画かを表示', { type: 'boolean', description: '初期値ON。プレイリストと同じように、行の左に番号を付けます。1番が一番新しい動画です。検索や絞り込みをしても番号は変わりません。' }],
                 ['records.showOwner', '投稿者名を表示', { type: 'boolean', description: '初期値ON。OFFにすると、日時だけを表示します。' }],
                 ['records.showThumbnail', 'サムネイルを表示', { type: 'boolean', description: '初期値ON。見えている行の画像だけを読み込みます。OFFにすると画像を読み込まず、文字を広く使います。' }],
-                ['records.thumbnailWidth', 'サムネイルの幅', { ...slider(64, 200, 8), unit: 'px', dependsOn: 'records.showThumbnail', description: '初期値96px。一覧のサムネイル画像の横幅です。' }],
-                ['records.titleFontSize', '題名の文字サイズ', { ...slider(11, 20, 1), unit: 'px', description: '初期値13px。一覧の動画の題名の大きさです。' }],
+                ['records.thumbnailWidth', 'サムネイルの幅', { ...slider(64, 240, 8), unit: 'px', dependsOn: 'records.showThumbnail', description: '初期値144px。一覧のサムネイル画像の横幅です。' }],
+                ['records.titleFontSize', '題名の文字サイズ', { ...slider(11, 20, 1), unit: 'px', description: '初期値15px。一覧の動画の題名の大きさです。' }],
                 ['records.titleLines', '題名の行数', { ...slider(1, 4, 1), unit: '行', description: '初期値2行。長い題名は、この行数で省略します。題名にマウスを置くと全部出ます。' }]
             ]),
             ...group('再生・音声', '再生動作', [

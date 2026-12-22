@@ -1,8 +1,9 @@
 /**
  * Canonical TypeScript source for packages/zenza/src/records/LikesOlderPanel.js (Task1187).
  * 「50件より前のいいねを取得」の画面。処理そのものは LikeHistoryRecovery（いいねを一時的に解除し、最後に戻す）。
- * 実行の状態はパネルの外で持つので、パネルを閉じても続き、開き直すと今の進み具合が出る。
- * 戻し終えていない分があれば、設定でボタンを隠していても必ず知らせる。
+ * 実行の状態はページで1つだけ持つので、パネルやプレイヤーを閉じても、別の動画を開いても続く。
+ * プレイヤーを閉じている間は、ページの右下に進み具合を出す（mountFloat）。
+ * タブを閉じた・再読み込みしたなどで途中で止まった分は、次に開いたニコニコのページで自動で元に戻す（watch）。
  */
 import type {LikeRecoveryProgress, LikeRecoveryResult, LikeRecoveryStatus} from './LikeHistoryRecovery';
 import type {RecordsService} from './RecordsSync';
@@ -28,13 +29,36 @@ const LikesOlderPanel = (() => {
     .zenzaLikesOlder label{display:block;margin:0 0 6px}
     .zenzaLikesOlder progress{display:block;width:100%;margin:0 0 6px;accent-color:#ff7b9c}
     .zenzaLikesOlder .zlo-buttons{display:flex;flex-wrap:wrap;gap:6px}
+    .zenzaLikesOlder .zlo-idle{position:relative;display:inline-block}
+    .zenzaLikesOlder .zlo-tip{position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:min(440px,78vw);padding:9px 11px;border:1px solid #a8485a;border-radius:6px;background:#2b1a21;color:#fff;box-shadow:0 6px 18px #000a;font-size:12px;line-height:1.6;visibility:hidden;opacity:0;transition:opacity .12s,visibility .12s;pointer-events:none}
+    .zenzaLikesOlder .zlo-idle:is(:hover,:focus-within) .zlo-tip{visibility:visible;opacity:1}
+    .zenzaLikesOlder .zlo-tip strong{color:#ffb4a8}
+    .zenzaLikesOlder .zlo-tip>*{margin:0 0 4px}
+    .zenzaRecords .zwr-extra:has(.zlo-idle){overflow:visible}
+    .zenzaLikesOlder.is-float{position:fixed;right:16px;bottom:16px;z-index:9999;box-sizing:border-box;width:min(340px,calc(100vw - 32px));color:#fff;font-family:sans-serif;line-height:1.5;box-shadow:0 4px 16px #0008}
+    .zenzaLikesOlder.is-float[hidden]{display:none}
+    .zenzaLikesOlder.is-float button{padding:3px 9px;border:1px solid #455066;border-radius:5px;background:#303c51;color:inherit;font:inherit;cursor:pointer}
+    html[data-zenza-likes-working] .recordsSwitch{animation:zenzaLikesWorking 1.6s ease-in-out infinite}
+    @keyframes zenzaLikesWorking{50%{color:#ff7b9c;opacity:1}}
+    @media (prefers-reduced-motion:reduce){html[data-zenza-likes-working] .recordsSwitch{animation:none;color:#ff7b9c;opacity:1}}
     .zenzaRecords .zenzaLikesOlder button.zlo-danger{background:#7a2f3d;border-color:#a8485a}
   `;
-  interface Running {action: 'run' | 'restore'; abort: AbortController; progress: LikeRecoveryProgress | null}
+  const RETRY_KEY = 'zenzaLikesRecoveryRetryAt';
+  const RETRY_WAIT = 15 * 60000;
+  const FIRST_CHECK = 8000;
+  const CHECK_INTERVAL = 5 * 60000;
+  interface Running {action: 'run' | 'restore'; auto: boolean; abort: AbortController; progress: LikeRecoveryProgress | null}
   let running: Running | null = null;
   let result: LikeRecoveryResult | null = null;
   let warned = false;
   const listeners = new Set<() => void>();
+  const ensureStyle = () => {
+    if (document.getElementById(STYLE_ID)) { return; }
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = css;
+    document.head.append(style);
+  };
   const changed = () => { for (const listener of [...listeners]) { listener(); } };
 
   const isLocked = async (): Promise<boolean> => {
@@ -50,15 +74,20 @@ const LikesOlderPanel = (() => {
   /** 実測は解除と戻しで1件あたり約3秒、最後の確認に約15秒（間隔1秒の時）。 */
   const minutesFor = (count: number, interval: number) => Math.max(1, Math.round((count * (1 + interval * 2 / 1000) + 15) / 60));
 
-  const start = async (action: Running['action'], {service, getValue, notify}: LikesOlderOptions): Promise<void> => {
+  const start = async (action: Running['action'], {service, getValue, notify}: LikesOlderOptions, auto = false): Promise<void> => {
     if (running) { return; }
-    const current: Running = running = {action, abort: new AbortController(), progress: null};
+    const current: Running = running = {action, auto, abort: new AbortController(), progress: null};
     result = null;
+    ensureStyle();
+    mountFloat({service, getValue, notify});
+    document.documentElement.dataset.zenzaLikesWorking = '1';
     changed();
     try {
       const options = {
         userId: await service.getUserId(), signal: current.abort.signal,
         maxRemove: maxOf(getValue), interval: Math.max(1000, Number(getValue('records.likesOlder.interval')) || 1000),
+        // 自動の続きは、ページを移っても次のページでまた続くので、移る前に引き止めない
+        guardUnload: !auto,
         // 保存が確定してからでないと、その分の解除へ進まない
         onItems: (items: unknown[]) => service.saveLikes(items),
         onProgress: (progress: LikeRecoveryProgress) => { current.progress = progress; changed(); }
@@ -67,18 +96,51 @@ const LikesOlderPanel = (() => {
       if (result.pending) { notify('いいねを戻し終えていません。「いいね・視聴の記録」から元に戻してください'); }
       else if (!result.error) { notify(action === 'run' ? '50件より前のいいねの取得が終わりました' : 'いいねを元に戻しました'); }
     } catch (error) {
-      result = {reason: 'error', collected: 0, removed: 0, restored: 0, pending: 0, failed: [], orderKept: true, error};
+      // 自動の時に別のタブが先に始めていたら、そちらに任せる
+      result = auto && (error as {kind?: string}).kind === 'BUSY' ? null : {reason: 'error', collected: 0, removed: 0, restored: 0, pending: 0, failed: [], orderKept: true, error};
     } finally {
       running = null;
+      delete document.documentElement.dataset.zenzaLikesWorking;
+      setRetry(result?.error ? Date.now() + RETRY_WAIT : 0);
       changed();
       service.sync('like').catch(() => {});
     }
+  };
+
+  /** 失敗した直後に何度も送らないよう、次に自動で試す時刻をほかのタブとも分け合う。 */
+  const setRetry = (at: number) => {
+    try {
+      if (at) { localStorage.setItem(RETRY_KEY, String(at)); } else { localStorage.removeItem(RETRY_KEY); }
+    } catch { /* 保存できなくても、復元そのものはできる */ }
+  };
+  const retryAt = (): number => {
+    try { return Number(localStorage.getItem(RETRY_KEY)) || 0; } catch { return 0; }
+  };
+  /** 途中で止まった分があり、どのタブも作業していなければ、自動で元に戻す。 */
+  const resume = async (options: LikesOlderOptions): Promise<void> => {
+    if (running || options.getValue('records.likesOlder.autoRestore') === false || Date.now() < retryAt()) { return; }
+    // 残りが無ければ、通信はしない
+    if (!await LikeHistoryRecovery.anyPending() || await isLocked()) { return; }
+    const {pending} = await LikeHistoryRecovery.status(await options.service.getUserId());
+    if (pending) { await start('restore', options, true); }
+  };
+  /** ページを開いた時と、開いている間の見張り。作業中のタブが閉じられた時は、残ったタブが引き継ぐ。 */
+  const watch = (options: LikesOlderOptions): () => void => {
+    const check = () => { resume(options).catch(() => { console.warn('Likes recovery check failed'); }); };
+    const first = setTimeout(check, FIRST_CHECK);
+    const timer = setInterval(check, CHECK_INTERVAL);
+    return () => { clearTimeout(first); clearInterval(timer); };
   };
 
   /** 前に途中で止まっていたら、動画を開いた時に1回だけ知らせる。 */
   const warnIfPending = async (service: RecordsService, notify: (message: string) => void): Promise<void> => {
     if (warned) { return; }
     warned = true;
+    if (running?.auto) {
+      notify('前に途中で止まった分のいいねを、自動で元に戻しています。このタブは閉じずにお待ちください');
+      return;
+    }
+    if (!await LikeHistoryRecovery.anyPending()) { return; }
     const {pending} = await LikeHistoryRecovery.status(await service.getUserId());
     if (pending && !running && !await isLocked()) {
       notify(`いいね${pending}件が、まだ元に戻っていないか、並び直し待ちです。「いいね・視聴の記録」を開いて元に戻してください`);
@@ -129,17 +191,87 @@ const LikesOlderPanel = (() => {
     return saved + (text[value.reason] || '') + order;
   };
 
+  /** 実行中の表示。毎秒変わるので、押している途中のボタンが消えないよう、作り直さずに文字だけ変える。 */
+  const showRunning = (host: HTMLElement, current: Running, className = ''): void => {
+    const {action, auto, abort, progress} = current;
+    const canAbort = action === 'run' && !abort.signal.aborted &&
+      (!progress || progress.phase === 'reading' || progress.phase === 'removing');
+    const mode = `${action}:${canAbort}`;
+    let box = host.querySelector<HTMLElement>('.zenzaLikesOlder[data-mode]');
+    if (!box || box.dataset.mode !== mode) {
+      box = el('div', '', ('zenzaLikesOlder ' + className).trim());
+      box.dataset.mode = mode;
+      const label = el('p');
+      label.setAttribute('role', 'status');
+      box.append(label, el('progress'), el('p', auto ?
+        '前に途中で止まった分の続きです。ページを移っても、次のページで続けます。' :
+        'ZenzaWatchを閉じたり、別の動画を開いたりしても続きます。このタブは閉じないでください。止まった時は、次にニコニコのページを開くと自動で元に戻します。'));
+      if (canAbort) {
+        box.append(buttons(button('中止して元に戻す', () => { abort.abort(); changed(); })));
+      }
+      host.replaceChildren(box);
+    }
+    box.querySelector('p')!.textContent = progressText(current);
+    const bar = box.querySelector('progress')!;
+    if (progress?.phase === 'restoring') {
+      bar.max = Math.max(1, progress.restored + progress.pending);
+      bar.value = progress.restored;
+    } else { bar.removeAttribute('value'); }
+  };
+
+  /** ページの右下に出す進み具合。プレイヤーより下の重なりに置くので、閉じた時に見える。 */
+  let floatHost: HTMLElement | null = null;
+  const mountFloat = (options: LikesOlderOptions): void => {
+    if (floatHost) { return; }
+    const host = floatHost = el('div');
+    document.body.append(host);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const close = () => {
+      clearTimeout(timer);
+      listeners.delete(render);
+      host.remove();
+      floatHost = null;
+    };
+    const render = () => {
+      if (running) { showRunning(host, running, 'is-float'); return; }
+      if (!result) { close(); return; }
+      const {error, pending, failed} = result, box = el('div', '', 'zenzaLikesOlder is-float');
+      const actions = buttons(button('閉じる', close));
+      if (pending) { actions.prepend(button('元に戻す', () => { void start('restore', options); }, 'zlo-danger')); }
+      box.append(el('p', resultText(result)));
+      if (pending) { box.append(el('p', `${pending}件のいいねが、まだ元に戻っていないか、並び直し待ちです。15分以上たつと、開いているニコニコのページで自動でもう一度試します。`)); }
+      if (failed.length) { box.append(el('p', `${failed.length}件はいいねし直せませんでした。「いいね・視聴の記録」で確かめられます。`)); }
+      box.append(actions);
+      host.replaceChildren(box);
+      if (!error && !pending && !failed.length) { timer = setTimeout(close, 15000); }
+    };
+    listeners.add(render);
+    render();
+  };
+
   /** 「いいね」タブの一覧の上に置く。戻り値で片付ける（実行中の処理は続く）。 */
   const mount = (host: HTMLElement, options: LikesOlderOptions): () => void => {
     const {service, getValue} = options;
-    if (!document.getElementById(STYLE_ID)) {
-      const style = el('style', css);
-      style.id = STYLE_ID;
-      document.head.append(style);
-    }
+    ensureStyle();
     let disposed = false, confirming = false, userId = '';
     let state: LikeRecoveryStatus = {pending: 0, failed: []}, elsewhere = false;
 
+    /** 押す前に、仕組みと危険をマウスを乗せただけで読めるようにする。 */
+    const idleButton = (run: () => void) => {
+      const wrap = el('div', '', 'zlo-idle'), open = button('⚠ 50件より前のいいねを取得…', run), tip = el('div', '', 'zlo-tip');
+      tip.id = 'zenzaLikesOlderTip';
+      tip.setAttribute('role', 'tooltip');
+      open.setAttribute('aria-describedby', tip.id);
+      tip.append(el('strong', '⚠ 危険な操作を含む機能です'),
+        el('p', '一般会員が見られるいいねは、新しい50件までです。それより前を出すために、新しい方のいいねを一時的に解除し、古い分を記録した後で、全部いいねし直して元に戻します。'));
+      const list = el('ul');
+      for (const text of ['解除している間に削除・非公開になった動画のいいねは、元に戻せません。',
+        '投稿者へ通知がもう一度届いたり、ニコニコから利用を制限されたりする可能性があります。',
+        '解除する前に順番を1件ずつ記録するので、途中で止まっても続きから元に戻せます。']) { list.append(el('li', text)); }
+      tip.append(list, el('p', '押しただけでは始まりません。次の画面で確認してから始めます。'));
+      wrap.append(open, tip);
+      return wrap;
+    };
     const renderConfirm = (box: HTMLElement) => {
       const max = maxOf(getValue), interval = Math.max(1000, Number(getValue('records.likesOlder.interval')) || 1000);
       box.append(el('p', '一般会員が見られるいいねは新しい50件までです。新しい方から一時的に解除して古い分を出し、最後に全部いいねし直して元に戻します。始める前に確認してください。'));
@@ -150,7 +282,8 @@ const LikesOlderPanel = (() => {
         'いいねし直した時に、投稿者へもう一度通知が届くことがあります。',
         '件数の制限を避ける使い方なので、ニコニコから利用を制限される可能性があります。',
         `最大${max}件を解除します。全部で約${minutesFor(max, interval)}分かかります。件数が少なければ早く終わります。`,
-        '終わるまで、このタブを開いたままにしてください。途中で閉じた時は、次にここを開くと元に戻せます。'
+        'ZenzaWatchを閉じても、別の動画を開いても、作業は続きます。このタブを閉じる・再読み込みする・別のページへ移ると取得は止まりますが、次にニコニコのページを開いた時に自動で元に戻します。',
+        '元に戻すための順番は、解除する前に1件ずつこの端末へ記録します。元に戻るまで、ブラウザの閲覧データ（サイトのデータ）を消さないでください。'
       ]) { list.append(el('li', text)); }
       const label = el('label'), check = el('input');
       check.type = 'checkbox';
@@ -177,22 +310,9 @@ const LikesOlderPanel = (() => {
     };
     const render = () => {
       if (disposed) { return; }
+      if (running) { showRunning(host, running); return; }
       const box = el('div', '', 'zenzaLikesOlder');
-      if (running) {
-        const current = running, progress = current.progress;
-        const text = el('p', progressText(current));
-        text.setAttribute('role', 'status');
-        const bar = el('progress');
-        if (progress?.phase === 'restoring') {
-          bar.max = Math.max(1, progress.restored + progress.pending);
-          bar.value = progress.restored;
-        }
-        box.append(text, bar, el('p', '終わるまで、このタブを閉じないでください。パネルは閉じても続きます。'));
-        if (current.action === 'run' && !current.abort.signal.aborted &&
-            (!progress || progress.phase === 'reading' || progress.phase === 'removing')) {
-          box.append(buttons(button('中止して元に戻す', () => { current.abort.abort(); changed(); })));
-        }
-      } else if (elsewhere) {
+      if (elsewhere) {
         box.append(el('p', '別のタブで「50件より前のいいね」を処理しています。'));
       } else if (state.pending) {
         box.append(el('p', `前の処理が途中で止まりました。${state.pending}件のいいねが、まだ元に戻っていないか、並び直し待ちです。元に戻してください。`),
@@ -204,7 +324,7 @@ const LikesOlderPanel = (() => {
         if (state.failed.length) { renderFailed(box); }
         if (getValue('records.likesOlder.showButton') !== false) {
           if (!result && !state.failed.length) { box.classList.add('is-idle'); }
-          box.append(button('50件より前のいいねを取得…', () => { confirming = true; render(); }));
+          box.append(idleButton(() => { confirming = true; render(); }));
         } else if (!box.childNodes.length) {
           host.replaceChildren();
           return;
@@ -231,6 +351,6 @@ const LikesOlderPanel = (() => {
     void load();
     return () => { disposed = true; listeners.delete(listener); };
   };
-  return {mount, inFlux, warnIfPending, minutesFor};
+  return {mount, inFlux, warnIfPending, watch, minutesFor};
 })();
 export {LikesOlderPanel};

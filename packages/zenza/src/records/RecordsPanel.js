@@ -18,9 +18,9 @@ const RecordsPanel = (() => {
         history: [['', 'すべて'], ['resume', '見ている途中'], ['repeat', '2回以上見た'], ['deleted', '見られない動画']]
     };
     const css = `
-    .zenzaRecordsDock{width:min(var(--zw-records-width,460px),calc(100% - 16px));background:#171e2a;border-color:#455066;font-family:sans-serif}
+    .zenzaRecordsDock{width:min(var(--zw-records-width,720px),calc(100% - 16px));background:#171e2a;border-color:#455066;font-family:sans-serif}
     .zenzaRecordsDock .znh-dock-header{border-color:#303c51}
-    .zenzaRecords{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;font-size:13px;line-height:1.5}
+    .zenzaRecords{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;font-size:14px;line-height:1.5}
     .zenzaRecords *{box-sizing:border-box}
     .zenzaRecords [hidden]{display:none!important}
     .zenzaRecords button,.zenzaRecords input,.zenzaRecords select{font:inherit;color:inherit}
@@ -46,17 +46,18 @@ const RecordsPanel = (() => {
     .zenzaRecords .zwr-empty{padding:24px 16px;text-align:center;color:#a9b5ca}
     .zenzaRecords .zwr-row{display:flex;gap:9px;padding:8px 10px;border-bottom:1px solid #283246}
     .zenzaRecords .zwr-row:hover{background:#1e2736}
-    .zenzaRecords .zwr-thumb{position:relative;flex:0 0 auto;width:var(--zw-records-thumb,96px);aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0c1119;align-self:flex-start}
+    .zenzaRecords .zwr-number{flex:0 0 auto;min-width:2.2em;align-self:center;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#a9b5ca}
+    .zenzaRecords .zwr-thumb{position:relative;flex:0 0 auto;width:var(--zw-records-thumb,144px);aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0c1119;align-self:flex-start}
     .zenzaRecords .zwr-thumb img{display:block;width:100%;height:100%;object-fit:cover}
     .zenzaRecords .zwr-time{position:absolute;right:3px;bottom:3px;padding:0 4px;font-size:10px;line-height:1.5;border-radius:3px;background:#000b;color:#fff}
     .zenzaRecords .zwr-main{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-    .zenzaRecords .zwr-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-records-lines,2);overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-size:var(--zw-records-font,13px);font-weight:700;color:#e8eefb}
+    .zenzaRecords .zwr-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-records-lines,2);overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-size:var(--zw-records-font,15px);font-weight:700;color:#e8eefb}
     .zenzaRecords button.zwr-title:hover:not(:disabled){background:none;color:#8ecbff;text-decoration:underline}
-    .zenzaRecords .zwr-meta{font-size:11px;color:#a9b5ca}
+    .zenzaRecords .zwr-meta{font-size:12px;color:#a9b5ca}
     .zenzaRecords .zwr-badge{display:inline-block;margin-right:5px;padding:0 5px;border-radius:3px;background:#3a4559;color:#dbe4f5;font-size:10px}
     .zenzaRecords .zwr-badge[data-tone=warn]{background:#5c3a34;color:#ffd6cd}
     .zenzaRecords .zwr-badge[data-tone=good]{background:#2f5440;color:#d2f5e0}
-    .zenzaRecords .zwr-body{margin:2px 0;font-size:14px;color:#fff;white-space:pre-wrap}
+    .zenzaRecords .zwr-body{margin:2px 0;font-size:15px;color:#fff;white-space:pre-wrap}
     .zenzaRecords .zwr-message{margin:5px 0 2px;padding:5px 8px;border-left:3px solid #ff7b9c;border-radius:0 5px 5px 0;background:#241d2b;white-space:pre-wrap;user-select:text}
     .zenzaRecords details.zwr-message summary{cursor:pointer}
     .zenzaRecords .zwr-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px;font-size:12px}
@@ -169,6 +170,8 @@ const RecordsPanel = (() => {
             let rows = [];
             let meta = { key: '' };
             let resume = new Map();
+            /** 何番目の動画か。検索や絞り込みをしても変えない。 */
+            let numbers = new Map();
             let loadId = 0, loaded = false, loadError = '', disposed = false;
             let disposeExtra = () => { };
             const button = (label, run, className = '') => {
@@ -251,10 +254,16 @@ const RecordsPanel = (() => {
                 details.append(el('summary', '', 'いいねメッセージ'), document.createTextNode(message));
                 return details;
             };
+            const numberOf = (row) => String(numbers.get(row.entry.id) || '');
             const renderRow = (row) => {
                 const { entry, video } = row, now = Date.now();
                 const node = el('div', 'zwr-row');
                 node.dataset.videoId = entry.videoId;
+                if (flag('showNumber')) {
+                    const number = el('span', 'zwr-number', numberOf(row));
+                    number.dataset.id = entry.id;
+                    node.append(number);
+                }
                 if (flag('showThumbnail')) {
                     const thumb = button('', () => open(row), 'zwr-thumb');
                     thumb.tabIndex = -1;
@@ -326,7 +335,7 @@ const RecordsPanel = (() => {
             };
             const list = new ManualBookmarkVirtualList(listHost, scroll, {
                 key: row => row.entry.kind + row.entry.id,
-                estimate: row => 92 + (row.entry.message ? 40 : 0),
+                estimate: row => 112 + (row.entry.message ? 40 : 0),
                 render: renderRow,
                 release: () => { },
                 // 確認の途中や文字の選択中に、見えなくなった行を片付けない
@@ -344,7 +353,13 @@ const RecordsPanel = (() => {
             };
             const updateList = (reset = false) => {
                 const shown = select(rows, search.value, filter.value, resume, { showGone: flag('showGone') });
+                const order = select(rows, '', filter.value === 'count' ? 'count' : '', resume, { showGone: flag('showGone') });
+                numbers = new Map(order.map((row, index) => [row.entry.id, index + 1]));
                 list.setItems(shown, reset);
+                // 新しい動画が増えると、出ている行の番号もずれる
+                for (const node of listHost.querySelectorAll('.zwr-number')) {
+                    node.textContent = String(numbers.get(node.dataset.id) || '');
+                }
                 const tab = TABS.find(item => item.kind === kind);
                 empty.hidden = shown.length > 0;
                 empty.textContent = !loaded ? (loadError ? '' : '読み込み中…') : rows.length ? '条件に合う記録はありません。' : tab.empty;
@@ -470,9 +485,9 @@ const RecordsPanel = (() => {
             });
             return {
                 open() {
-                    dock.style.setProperty('--zw-records-width', size('panelWidth', 460) + 'px');
-                    dock.style.setProperty('--zw-records-thumb', size('thumbnailWidth', 96) + 'px');
-                    dock.style.setProperty('--zw-records-font', size('titleFontSize', 13) + 'px');
+                    dock.style.setProperty('--zw-records-width', size('panelWidth', 720) + 'px');
+                    dock.style.setProperty('--zw-records-thumb', size('thumbnailWidth', 144) + 'px');
+                    dock.style.setProperty('--zw-records-font', size('titleFontSize', 15) + 'px');
                     dock.style.setProperty('--zw-records-lines', String(size('titleLines', 2)));
                     const first = getValue('records.defaultTab');
                     const wanted = first === 'last' || !first ? getValue('records.lastTab') : first;
@@ -487,6 +502,7 @@ const RecordsPanel = (() => {
                     loadId++;
                     rows = [];
                     resume = new Map();
+                    numbers = new Map();
                     list.setItems([], true);
                     disposeExtra();
                     extra.replaceChildren();

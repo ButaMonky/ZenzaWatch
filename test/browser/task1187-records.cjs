@@ -277,6 +277,8 @@ const testStore = async page => {
       fs.writeFileSync(process.env.ZENZA_SHOT + '.older.png', Buffer.from(shot.result.data, 'base64'));
     }
     await press('.zenzaLikesOlder .zlo-buttons button:last-child');
+    // 自動の復元（Task1190、専用のテストがある）と重ならないよう、ここでは手で戻す
+    await page.evaluate(() => { window.ZenzaWatch.config.setValue('records.likesOlder.autoRestore', false); });
     // 前に途中で止まっていたら、開いた時に「元に戻す」が出て、押すといいねし直す
     await page.evaluate(() => new Promise((resolve, reject) => {
       const open = indexedDB.open('zenza-like-recovery', 1);

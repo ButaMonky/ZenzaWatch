@@ -17,7 +17,37 @@ const LikeHistoryRecovery = (() => {
     const VERIFY_WAIT = 15000;
     const VERIFY_COUNT = 40;
     const MAX_PASSES = 3;
-    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    /**
+     * 裏に回ったタブでは setTimeout が1分に1回まで遅らされ、解除したままの時間が延びる。Worker のタイマーは
+     * 遅らされないので、両方を動かして先に来た方で進む。Worker を作れない場所では、これまでどおり動く。
+     */
+    let clock = null;
+    const openClock = () => {
+        try {
+            const url = URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'], { type: 'text/javascript' }));
+            const worker = new Worker(url);
+            URL.revokeObjectURL(url);
+            return worker;
+        }
+        catch {
+            return null;
+        }
+    };
+    let ticket = 0;
+    const wait = (ms) => new Promise(resolve => {
+        const worker = clock, id = ++ticket;
+        const done = () => {
+            clearTimeout(timer);
+            worker?.removeEventListener('message', onMessage);
+            resolve();
+        };
+        const onMessage = (event) => { if (event.data === id) {
+            done();
+        } };
+        const timer = setTimeout(done, ms);
+        worker?.addEventListener('message', onMessage);
+        worker?.postMessage([id, ms]);
+    });
     const failure = (kind, message) => Object.assign(new Error(message), { kind });
     const statusOf = (error) => {
         const status = error && error.status;
@@ -150,13 +180,18 @@ const LikeHistoryRecovery = (() => {
                 }
             };
             const guard = (e) => { e.preventDefault(); e.returnValue = ''; };
-            window.addEventListener('beforeunload', guard);
+            if (options.guardUnload !== false) {
+                window.addEventListener('beforeunload', guard);
+            }
+            clock = openClock();
             try {
                 await checkAccount(options.userId);
                 return await work(session);
             }
             finally {
                 window.removeEventListener('beforeunload', guard);
+                clock?.terminate();
+                clock = null;
             }
         });
     };
@@ -346,6 +381,8 @@ const LikeHistoryRecovery = (() => {
     };
     /** 前回の残りがあるかを調べる。通信はしない。 */
     const status = async (userId) => summarize(await readItems(userId));
+    /** どのアカウントの分でも、戻し終えていないものがあるか。通信はしない。 */
+    const anyPending = async () => (await transact('readonly', store => store.getAll())).some(isPending);
     /** 途中で止まった分を元に戻す。断られた動画も、公開に戻っていれば戻し、元の並びの位置へ入れ直す。 */
     const restore = (options) => exclusive(options, async (session) => {
         const { userId } = options;
@@ -498,7 +535,7 @@ const LikeHistoryRecovery = (() => {
         }
         return finish(session, reason, error);
     });
-    return { status, run, restore, forgetFailed };
+    return { status, run, restore, anyPending, forgetFailed };
 })();
 //===END===
 export {LikeHistoryRecovery};

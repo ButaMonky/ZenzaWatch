@@ -80,7 +80,7 @@ function world(total, {deleted = [], premium = false} = {}) {
   }};
   const context = vm.createContext({
     LikeApi, NVApi, indexedDB: fakeIndexedDB(rows), console, Date,
-    setTimeout: fn => setImmediate(fn),
+    setTimeout: fn => setImmediate(fn), clearTimeout: id => clearImmediate(id),
     window: {addEventListener() {}, removeEventListener() {}},
     navigator: {locks: {request: async (name, options, fn) => fn(w.locked ? null : {})}}
   });
@@ -110,6 +110,14 @@ describe('LikeHistoryRecovery (Task1188)', () => {
     assert.deepStrictEqual(w.likes, original);
     assert.strictEqual(w.rows.size, 0);
     assert(w.deletes() < 137 - 50 + 10, '必要な分だけ解除する');
+  });
+  it('戻し終えていない分があるかを、アカウントを調べずに確かめられる（Task1190）', async () => {
+    const w = world(80);
+    assert.strictEqual(await w.api.anyPending(), false);
+    w.rows.set('x', {userId: 'other', videoId: 'sm1', state: 'unliked'});
+    assert.strictEqual(await w.api.anyPending(), true);
+    w.rows.set('x', {userId: 'other', videoId: 'sm1', state: 'failed'});
+    assert.strictEqual(await w.api.anyPending(), false, '戻せないと分かった分は、自動で試し続けない');
   });
   it('50件以下なら何も解除しない', async () => {
     const w = world(50);

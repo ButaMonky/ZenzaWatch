@@ -44,7 +44,8 @@ function world(total, {deleted = [], premium = false} = {}) {
     videos.set(id, deleted.includes(i) ? 'deleted' : 'public');
     likes.push(id);
   }
-  const dates = new Map(likes.map((id, i) => [id, 'date-' + i]));
+  const day = n => new Date(Date.UTC(2026, 0, 1) - n * 86400000).toISOString();
+  const dates = new Map(likes.map((id, i) => [id, day(i)]));
   const w = {videos, likes, rows, log, account: USER, before: () => {}, locked: false, page2: 0};
   const error = status => Object.assign(new Error('HTTP ' + status), {status});
   const LikeApi = {
@@ -52,8 +53,9 @@ function world(total, {deleted = [], premium = false} = {}) {
       log.push(['POST', id]);
       await w.before('POST', id);
       if (videos.get(id) !== 'public') { throw error(403); }
-      if (!likes.includes(id)) { likes.unshift(id); }
-      return {};
+      const created = !likes.includes(id);
+      if (created) { likes.unshift(id); }
+      return {meta: {status: created ? 201 : 200}};
     },
     async unlike(id) {
       log.push(['DELETE', id]);
@@ -84,6 +86,15 @@ function world(total, {deleted = [], premium = false} = {}) {
   });
   vm.runInContext('const LikeHistoryRecovery = ' + extract(SOURCE, 'LikeHistoryRecovery', 'var') +
     ';globalThis.api = LikeHistoryRecovery;', context);
+  // 作業中に、本人が別の場所で新しくいいねした
+  let added = 0;
+  w.addLike = () => {
+    const id = 'sm' + (9000 + added++);
+    videos.set(id, 'public');
+    dates.set(id, day(-added));
+    likes.unshift(id);
+    return id;
+  };
   w.api = context.api;
   w.deletes = () => log.filter(x => x[0] === 'DELETE').length;
   return w;
@@ -222,6 +233,87 @@ describe('LikeHistoryRecovery (Task1188)', () => {
     w.locked = true;
     await assert.rejects(w.api.run({userId: USER}), {kind: 'BUSY'});
     assert.strictEqual(w.log.length, 0);
+  });
+  it('途中で新しくいいねした動画は、集めている間でも戻している間でも一番上に残る', async () => {
+    const w = world(120), original = [...w.likes], fresh = [];
+    let posts = 0;
+    w.before = method => {
+      if (method === 'DELETED' && w.deletes() === 15) { fresh.unshift(w.addLike()); }
+      if (method === 'POST' && w.deletes() >= 70 && ++posts === 30) { fresh.unshift(w.addLike()); }
+      if (method === 'POST' && posts === 40) { fresh.unshift(w.addLike()); }
+    };
+    const result = await w.api.run({userId: USER});
+    assert.strictEqual(fresh.length, 3);
+    assert.deepStrictEqual(w.likes, [...fresh, ...original]);
+    assert.strictEqual(result.orderKept, true);
+  });
+  it('日時の古い動画が先頭にあっても、その下の動画を新しいいいねと間違えない', async () => {
+    const w = world(120);
+    w.likes.unshift(...w.likes.splice(47, 3));
+    const original = [...w.likes], controller = new AbortController();
+    await w.api.run({userId: USER, signal: controller.signal,
+      onProgress: p => { if (p.removed === 3) { controller.abort(); } }});
+    assert.strictEqual(w.deletes(), 3);
+    assert.deepStrictEqual(w.likes, original);
+  });
+  it('中断している間に新しくいいねしても、再開後の並びは変わらない', async () => {
+    const w = world(120), original = [...w.likes];
+    let online = true, posts = 0;
+    w.before = method => {
+      if (method === 'POST' && w.deletes() >= 70 && ++posts > 15) { online = false; }
+      if (!online) { throw new Error('offline'); }
+    };
+    assert.strictEqual((await w.api.run({userId: USER})).orderKept, false);
+    w.before = () => {};
+    const fresh = [w.addLike(), w.addLike()].reverse();
+    const result = await w.api.restore({userId: USER});
+    assert.deepStrictEqual(w.likes, [...fresh, ...original]);
+    assert.strictEqual(result.orderKept, true);
+    assert.strictEqual(w.rows.size, 0);
+  });
+  it('後から戻せた動画を、元の位置へ入れ直す（途中で止まっても続けられる）', async () => {
+    const w = world(120), original = [...w.likes];
+    w.before = method => { if (method === 'POST' && w.deletes() >= 70) { w.videos.set('sm1030', 'hidden'); } };
+    await w.api.run({userId: USER});
+    assert.deepStrictEqual(w.likes, original.filter(id => id !== 'sm1030'), '残りの並びは変わらない');
+    w.before = () => {};
+    await w.api.restore({userId: USER});
+    assert.deepStrictEqual(w.likes, original.filter(id => id !== 'sm1030'), 'まだ非公開なら何も動かさない');
+    w.videos.set('sm1030', 'public');
+    let count = 0;
+    w.before = method => { if (method === 'POST' && ++count > 20) { throw new Error('offline'); } };
+    assert((await w.api.restore({userId: USER})).pending > 0);
+    w.before = () => {};
+    const result = await w.api.restore({userId: USER});
+    assert.deepStrictEqual(w.likes, original);
+    assert.strictEqual(result.orderKept, true);
+    assert.strictEqual(w.rows.size, 0);
+  });
+  it('次の作業をはさんでも、後から戻せた動画をいいね日時の位置へ入れる', async () => {
+    const w = world(120), original = [...w.likes];
+    w.before = method => { if (method === 'POST' && w.deletes() >= 70) { w.videos.set('sm1030', 'hidden'); } };
+    await w.api.run({userId: USER});
+    w.before = () => {};
+    await w.api.run({userId: USER});
+    w.videos.set('sm1030', 'public');
+    await w.api.restore({userId: USER});
+    assert.deepStrictEqual(w.likes, original);
+  });
+  it('反映されていなかったいいねが見つかったら、並びごと直す', async () => {
+    const w = world(80), original = [...w.likes];
+    let posts = 0;
+    w.before = method => {
+      if (method === 'POST' && w.deletes() >= 30 && ++posts === 25) { w.likes.splice(w.likes.indexOf('sm1010'), 1); }
+    };
+    await w.api.run({userId: USER});
+    assert.deepStrictEqual(w.likes, original);
+  });
+  it('解除できない動画は下へ沈むが、ほかの動画の並びは変わらない', async () => {
+    const w = world(120, {deleted: [5]}), original = [...w.likes];
+    const result = await w.api.run({userId: USER});
+    const rest = list => list.filter(id => id !== 'sm1005');
+    assert.deepStrictEqual(rest(w.likes), rest(original));
+    assert.strictEqual(result.orderKept, true);
   });
   it('戻せなかった動画の一覧を片付けられる', async () => {
     const w = world(120);

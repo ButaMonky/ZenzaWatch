@@ -41,6 +41,7 @@ const RecordsPanel = (() => {
     .zenzaRecords .zwr-status[data-error=true]{color:#ffb4a8}
     .zenzaRecords .zwr-extra{flex-shrink:0;max-height:70%;overflow:auto;padding:0 10px 6px}
     .zenzaRecords .zwr-extra:empty{display:none}
+    .zenzaRecords :is(.zwr-scroll,.zwr-extra,select){color-scheme:dark}
     .zenzaRecords .zwr-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid #303c51}
     .zenzaRecords .zwr-empty{padding:24px 16px;text-align:center;color:#a9b5ca}
     .zenzaRecords .zwr-row{display:flex;gap:9px;padding:8px 10px;border-bottom:1px solid #283246}

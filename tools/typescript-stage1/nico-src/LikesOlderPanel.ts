@@ -67,7 +67,7 @@ const LikesOlderPanel = (() => {
       if (result.pending) { notify('いいねを戻し終えていません。「いいね・視聴の記録」から元に戻してください'); }
       else if (!result.error) { notify(action === 'run' ? '50件より前のいいねの取得が終わりました' : 'いいねを元に戻しました'); }
     } catch (error) {
-      result = {reason: 'error', collected: 0, removed: 0, restored: 0, pending: 0, failed: [], error};
+      result = {reason: 'error', collected: 0, removed: 0, restored: 0, pending: 0, failed: [], orderKept: true, error};
     } finally {
       running = null;
       changed();
@@ -81,7 +81,7 @@ const LikesOlderPanel = (() => {
     warned = true;
     const {pending} = await LikeHistoryRecovery.status(await service.getUserId());
     if (pending && !running && !await isLocked()) {
-      notify(`いいねが${pending}件、解除されたままです。「いいね・視聴の記録」を開いて元に戻してください`);
+      notify(`いいね${pending}件が、まだ元に戻っていないか、並び直し待ちです。「いいね・視聴の記録」を開いて元に戻してください`);
     }
   };
 
@@ -125,7 +125,8 @@ const LikesOlderPanel = (() => {
       cancelled: '中止して、元に戻しました。',
       restored: value.restored + '件のいいねを元に戻しました。'
     };
-    return saved + (text[value.reason] || '');
+    const order = value.orderKept || value.pending || value.failed.length ? '' : '並び順の一部を元に戻せませんでした。';
+    return saved + (text[value.reason] || '') + order;
   };
 
   /** 「いいね」タブの一覧の上に置く。戻り値で片付ける（実行中の処理は続く）。 */
@@ -145,6 +146,7 @@ const LikesOlderPanel = (() => {
       const list = el('ul');
       for (const text of [
         '作業中に削除・非公開になった動画には、いいねし直せません（すでに見られない動画は解除しません）。',
+        '公開中の動画どうしの並び順は元に戻しますが、削除・非公開の動画は、公式の一覧では下のほうへ移ります。',
         'いいねし直した時に、投稿者へもう一度通知が届くことがあります。',
         '件数の制限を避ける使い方なので、ニコニコから利用を制限される可能性があります。',
         `最大${max}件を解除します。全部で約${minutesFor(max, interval)}分かかります。件数が少なければ早く終わります。`,
@@ -169,7 +171,8 @@ const LikesOlderPanel = (() => {
         row.append(link);
         list.append(row);
       }
-      box.append(list, buttons(button('もう一度いいねし直す', () => { void start('restore', options); }),
+      box.append(list, el('p', '公開に戻ったら、もう一度試すと元の位置へ戻せます。それより新しい動画も1件ずつ解除していいねし直すため、件数に応じて時間がかかります。'),
+        buttons(button('もう一度いいねし直す', () => { void start('restore', options); }),
         button('この知らせを片付ける', () => { void LikeHistoryRecovery.forgetFailed(userId).then(load); })));
     };
     const render = () => {
@@ -192,7 +195,7 @@ const LikesOlderPanel = (() => {
       } else if (elsewhere) {
         box.append(el('p', '別のタブで「50件より前のいいね」を処理しています。'));
       } else if (state.pending) {
-        box.append(el('p', `前の処理が途中で止まり、${state.pending}件のいいねが解除されたままです。元に戻してください。`),
+        box.append(el('p', `前の処理が途中で止まりました。${state.pending}件のいいねが、まだ元に戻っていないか、並び直し待ちです。元に戻してください。`),
           buttons(button('元に戻す', () => { void start('restore', options); }, 'zlo-danger')));
       } else if (confirming) {
         renderConfirm(box);

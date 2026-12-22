@@ -1039,7 +1039,7 @@ export const NICO_API_MODULES=Object.freeze([
   api({
     name:"LikeHistoryRecovery",
     runtime:"packages/lib/src/nico/LikeHistoryRecovery.js",
-    originalSha256:"e8f7be8e2237d03e1e60a67d6de85c31e3ff341ae79303731603bc7251506792",
+    originalSha256:"c6a1a474ad37b1f1247273c0f69654276ad3b80d0cc2cb0b90d005e5a899d668",
     preamble:["import {LikeApi} from './LikeApi';","import {NVApi} from './NVApi';"],
     beginLines:['//@require LikeApi','//@require NVApi'],
     shape:'iife',
@@ -1048,7 +1048,7 @@ export const NICO_API_MODULES=Object.freeze([
   api({
     name:"LikesOlderPanel",
     runtime:"packages/zenza/src/records/LikesOlderPanel.js",
-    originalSha256:"9c6be0499b48c263e3e0aeb34dea704e11254d22efd6b7f795d1108c56835ee6",
+    originalSha256:"3e45d4cd13dacbd2cef35f37d425144c4d277f44a43cac02b14312b41478772c",
     preamble:["import {LikeHistoryRecovery} from '../../../lib/src/nico/LikeHistoryRecovery';"],
     beginLines:['//@require LikeHistoryRecovery'],
     shape:'iife',
@@ -1066,7 +1066,7 @@ export const NICO_API_MODULES=Object.freeze([
   api({
     name:"RecordsPanel",
     runtime:"packages/zenza/src/records/RecordsPanel.js",
-    originalSha256:"da0d3f8033a141454b5ae64a56f08b63c4fff08bcd66aedd99f0dc09c04b6ec7",
+    originalSha256:"54f1fb64e317911d87db814f2af83d597e3581f505204911134678f31910d103",
     preamble:["import {ManualBookmarkVirtualList} from '../resume/ManualBookmarkVirtualList';"],
     beginLines:['//@require ManualBookmarkVirtualList'],
     shape:'iife',

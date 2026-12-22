@@ -59,7 +59,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-22 18:04Z a0435355
+// build: 2026-12-22 18:12Z a83b121b
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15608,7 +15608,7 @@ const startup = (() => {
     var VER = '2.7.544-task1187';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-22 18:04Z a0435355';
+    var BUILD = '2026-12-22 18:12Z a83b121b';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -72848,12 +72848,12 @@ const LikeHistoryRecovery = (() => {
 		const LOCK_NAME = 'zenza-like-recovery';
 		const BATCH = 10;
 		const DEFAULT_MAX_REMOVE = 1000;
-		const DEFAULT_INTERVAL = 1000;
-		const MIN_INTERVAL = 500;
+		const MIN_INTERVAL = 1000;
 		const RETRY_WAITS = [5000, 15000, 30000, 60000];
 		const LIST_SETTLE_WAITS = [1000, 2000, 4000, 8000, 15000];
 		const VERIFY_WAIT = 15000;
 		const VERIFY_COUNT = 40;
+		const MAX_PASSES = 3;
 		const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 		const failure = (kind, message) => Object.assign(new Error(message), { kind });
 		const statusOf = (error) => {
@@ -72865,7 +72865,10 @@ const LikeHistoryRecovery = (() => {
 				return typeof id === 'string' && /^[a-z]{2}\d+$/.test(id) ? id : '';
 		};
 		const text = (value) => typeof value === 'string' ? value : '';
-		const isPending = (item) => item.state === 'unliking' || item.state === 'unliked';
+		const timeOf = (likedAt) => Date.parse(text(likedAt)) || 0;
+		const isPending = (item) => item.state !== 'restored' && item.state !== 'failed';
+		const seqOf = (item) => item.seq ?? 0;
+		const olderFirst = (a, b) => seqOf(b) - seqOf(a);
 		const openDb = () => new Promise((resolve, reject) => {
 				const req = indexedDB.open(DB_NAME, 1);
 				req.onupgradeneeded = () => {
@@ -72966,8 +72969,8 @@ const LikeHistoryRecovery = (() => {
 						}
 						const progress = { phase: 'reading', collected: 0, removed: 0, restored: 0, pending: 0 };
 						const session = {
-								options, progress,
-								interval: Math.max(MIN_INTERVAL, options.interval || DEFAULT_INTERVAL),
+								options, progress, orderKept: true,
+								interval: Math.max(MIN_INTERVAL, options.interval || 0),
 								report: patch => {
 										Object.assign(progress, patch);
 										try {
@@ -72993,21 +72996,65 @@ const LikeHistoryRecovery = (() => {
 				pending: items.filter(isPending).length,
 				failed: items.filter(item => item.state === 'failed')
 		});
-		const restoreItems = async ({ options: { userId }, interval, report }) => {
-				const targets = (await readItems(userId)).filter(isPending).sort((a, b) => b.seq - a.seq);
-				const restored = [];
+		const findNewLikes = (rows, entries) => {
+				const known = new Set(rows.map(item => item.videoId));
+				const newest = Math.max(...rows.map(item => Math.max(item.baseline, timeOf(item.likedAt))));
+				return entries.filter(entry => entry.status === 'public' && videoIdOf(entry) &&
+						!known.has(videoIdOf(entry)) && timeOf(entry.likedAt) > newest);
+		};
+		const queueNewLikes = async (userId, rows, added) => {
+				const first = Math.min(0, ...rows.map(seqOf)) - 1;
+				const sorted = [...added].sort((a, b) => timeOf(a.likedAt) - timeOf(b.likedAt));
+				for (const [index, entry] of sorted.entries()) {
+						await writeItem({
+								userId, videoId: videoIdOf(entry), seq: first - index, state: 'queued', updatedAt: 0,
+								title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt), baseline: timeOf(entry.likedAt)
+						});
+				}
+		};
+		const watchNewLikes = async (session) => {
+				const { userId } = session.options;
+				const rows = await readItems(userId);
+				if (!rows.some(isPending)) {
+						return;
+				}
+				const entries = (await fetchPage()).items;
+				const added = findNewLikes(rows, entries);
+				if (added.length && added.length === entries.length) {
+						session.orderKept = false;
+				}
+				else {
+						await queueNewLikes(userId, rows, added);
+				}
+		};
+		const restoreItems = async (session) => {
+				const { options: { userId }, interval, progress, report } = session;
+				const next = async () => (await readItems(userId)).filter(isPending).sort(olderFirst);
+				let targets = await next();
 				let refused = [];
-				report({ phase: 'restoring', restored: 0, pending: targets.length });
-				for (const [index, item] of targets.entries()) {
-						if (index % BATCH === 0) {
+				report({ phase: 'restoring', pending: targets.length });
+				for (let count = 0; targets.length; count++) {
+						if (count % BATCH === 0) {
 								await checkAccount(userId);
+								await watchNewLikes(session);
+								targets = await next();
 						}
+						const item = targets.shift();
+						const before = item.state;
 						try {
 								await likeWithRetry(item.videoId);
+								if (before === 'queued') {
+										item.state = 'unliking';
+										await writeItem(item);
+										await LikeApi.unlike(item.videoId);
+										await likeWithRetry(item.videoId);
+								}
 								item.state = 'restored';
 								delete item.errorStatus;
 								await writeItem(item);
-								restored.push(item);
+								if (before !== 'queued') {
+										report({ restored: progress.restored + 1 });
+								}
 								refused = [];
 						}
 						catch (error) {
@@ -73016,37 +73063,88 @@ const LikeHistoryRecovery = (() => {
 										throw error;
 								}
 								item.errorStatus = status;
-								refused.push(item);
-								if (refused.length >= 3) {
-										for (const r of refused) {
-												r.state = 'unliked';
-												await writeItem(r);
-										}
-										throw error;
+								if (item.state === 'queued') {
+										item.state = 'restored';
+										await writeItem(item);
 								}
-								item.state = 'failed';
-								await writeItem(item);
+								else {
+										refused.push(item);
+										if (refused.length >= 3) {
+												for (const r of refused) {
+														r.state = 'unliked';
+														await writeItem(r);
+												}
+												throw error;
+										}
+										item.state = 'failed';
+										await writeItem(item);
+								}
 						}
-						report({ restored: restored.length, pending: targets.length - index - 1 });
+						report({ pending: targets.length });
 						await wait(interval);
 				}
 		};
-		const verifyItems = async ({ options: { userId }, interval, report }) => {
-				const restored = (await readItems(userId)).filter(item => item.state === 'restored').sort((a, b) => b.seq - a.seq);
-				if (!restored.length) {
-						return;
-				}
-				report({ phase: 'verifying' });
-				await wait(VERIFY_WAIT);
-				const visible = new Set((await fetchPage()).items.map(videoIdOf));
-				for (const item of restored.slice(-VERIFY_COUNT)) {
-						if (!visible.has(item.videoId)) {
-								await likeWithRetry(item.videoId);
-								await wait(interval);
+		const requeueFrom = async (userId, pivot) => {
+				for (const item of await readItems(userId)) {
+						if (item.state === 'restored' && seqOf(item) <= pivot) {
+								item.state = 'queued';
+								await writeItem(item);
 						}
 				}
-				for (const item of restored) {
-						await deleteItem(item);
+		};
+		const findDisorder = async (session) => {
+				const { options: { userId }, interval } = session;
+				const rows = await readItems(userId);
+				const known = new Map(rows.map(item => [item.videoId, item]));
+				const entries = (await fetchPage()).items;
+				const visible = new Set(entries.map(videoIdOf));
+				const added = findNewLikes(rows, entries);
+				const hidden = entries.length > 0 && added.length === entries.length;
+				if (hidden) {
+						session.orderKept = false;
+				}
+				for (const item of rows.filter(row => row.state === 'restored').sort(olderFirst).slice(-VERIFY_COUNT)) {
+						if (visible.has(item.videoId) || item.errorStatus) {
+								continue;
+						}
+						const result = await likeWithRetry(item.videoId);
+						await wait(interval);
+						if (result && result.meta && result.meta.status === 201 && !hidden) {
+								await requeueFrom(userId, seqOf(item));
+								return true;
+						}
+				}
+				const top = entries.findIndex(entry => known.has(videoIdOf(entry)) && !(known.get(videoIdOf(entry)).errorStatus));
+				if (hidden || top < 0 || !entries.slice(top).some(entry => added.includes(entry))) {
+						return false;
+				}
+				await queueNewLikes(userId, rows, added);
+				return true;
+		};
+		const verifyItems = async (session) => {
+				const { options: { userId }, report } = session;
+				if (!(await readItems(userId)).some(item => item.state === 'restored')) {
+						return;
+				}
+				for (let pass = 1;; pass++) {
+						report({ phase: 'verifying' });
+						await wait(VERIFY_WAIT);
+						if (!await findDisorder(session)) {
+								break;
+						}
+						if (pass >= MAX_PASSES) {
+								session.orderKept = false;
+								break;
+						}
+						await restoreItems(session);
+				}
+				const rows = await readItems(userId);
+				const failed = rows.filter(item => item.state === 'failed');
+				const oldest = failed.some(item => item.seq === null) ? Infinity : Math.max(-Infinity, ...failed.map(seqOf));
+				for (const item of rows) {
+						if (item.state === 'restored' && seqOf(item) > oldest) {
+								await deleteItem(item);
+						}
 				}
 		};
 		const finish = async (session, reason, firstError) => {
@@ -73060,29 +73158,62 @@ const LikeHistoryRecovery = (() => {
 				}
 				const { pending, failed } = summarize(await readItems(session.options.userId));
 				const { collected, removed, restored } = session.progress;
-				return { reason: error ? 'error' : reason, collected, removed, restored, pending, failed, ...(error ? { error } : {}) };
+				return { reason: error ? 'error' : reason, collected, removed, restored, pending, failed,
+						orderKept: session.orderKept && !pending && !failed.length, ...(error ? { error } : {}) };
 		};
 		const status = async (userId) => summarize(await readItems(userId));
 		const restore = (options) => exclusive(options, async (session) => {
-				for (const item of await readItems(session.options.userId)) {
-						if (item.state === 'failed') {
-								item.state = 'unliked';
+				const { userId } = options;
+				let error;
+				try {
+						await restoreItems(session);
+						const rows = await readItems(userId);
+						const failed = rows.filter(item => item.state === 'failed').sort((a, b) => timeOf(a.likedAt) - timeOf(b.likedAt));
+						for (const item of failed) {
+								try {
+										await likeWithRetry(item.videoId);
+								}
+								catch (e) {
+										if (statusOf(e) !== 403 && statusOf(e) !== 404) {
+												throw e;
+										}
+										await wait(session.interval);
+										continue;
+								}
+								if (item.seq === null) {
+										const newer = rows.filter(row => row.state === 'restored' && timeOf(row.likedAt) > timeOf(item.likedAt));
+										item.seq = newer.length ? Math.max(...newer.map(seqOf)) + 0.5 : Math.min(0, ...rows.map(seqOf)) - 0.5;
+								}
+								item.state = 'restored';
+								delete item.errorStatus;
 								await writeItem(item);
+								await requeueFrom(userId, seqOf(item));
+								session.report({ restored: session.progress.restored + 1 });
+								await wait(session.interval);
 						}
 				}
-				return finish(session, 'restored');
+				catch (e) {
+						error = e;
+				}
+				return finish(session, 'restored', error);
 		});
 		const forgetFailed = async (userId) => {
-				for (const item of summarize(await readItems(userId)).failed) {
-						await deleteItem(item);
+				for (const item of await readItems(userId)) {
+						if (!isPending(item)) {
+								await deleteItem(item);
+						}
 				}
 		};
-		const collect = async ({ options, interval, report }) => {
+		const collect = async (session) => {
+				const { options, interval, report } = session;
 				const { userId, signal, onItems } = options;
 				const maxRemove = options.maxRemove || DEFAULT_MAX_REMOVE;
 				const collected = new Set();
 				const removed = new Set();
 				const locked = new Set();
+				let newest = 0;
+				let first = 0;
+				let last = 0;
 				const cancelled = () => !!(signal && signal.aborted);
 				const save = async (items) => {
 						if (onItems) {
@@ -73104,6 +73235,7 @@ const LikeHistoryRecovery = (() => {
 								page = await fetchPage(n);
 								await save(page.items);
 						}
+						newest = newest || Math.max(0, ...page.items.map(entry => timeOf(entry.likedAt)));
 						if (!page.hasNext) {
 								return 'complete';
 						}
@@ -73135,8 +73267,8 @@ const LikeHistoryRecovery = (() => {
 										continue;
 								}
 								const item = {
-										userId, videoId, seq: removed.size, state: 'unliking', updatedAt: 0,
-										title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt)
+										userId, videoId, seq: timeOf(entry.likedAt) > newest ? --first : last++, state: 'unliking', updatedAt: 0,
+										title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt), baseline: newest
 								};
 								await writeItem(item);
 								removed.add(videoId);
@@ -73155,6 +73287,15 @@ const LikeHistoryRecovery = (() => {
 		const run = (options) => exclusive(options, async (session) => {
 				if (summarize(await readItems(session.options.userId)).pending) {
 						throw failure('PENDING', '前回解除したいいね！が残っています。先に元へ戻してください');
+				}
+				for (const item of await readItems(session.options.userId)) {
+						if (item.state === 'failed') {
+								item.seq = null;
+								await writeItem(item);
+						}
+						else {
+								await deleteItem(item);
+						}
 				}
 				let reason = 'error';
 				let error;
@@ -73220,7 +73361,7 @@ const LikesOlderPanel = (() => {
 						}
 				}
 				catch (error) {
-						result = { reason: 'error', collected: 0, removed: 0, restored: 0, pending: 0, failed: [], error };
+						result = { reason: 'error', collected: 0, removed: 0, restored: 0, pending: 0, failed: [], orderKept: true, error };
 				}
 				finally {
 						running = null;
@@ -73235,7 +73376,7 @@ const LikesOlderPanel = (() => {
 				warned = true;
 				const { pending } = await LikeHistoryRecovery.status(await service.getUserId());
 				if (pending && !running && !await isLocked()) {
-						notify(`いいねが${pending}件、解除されたままです。「いいね・視聴の記録」を開いて元に戻してください`);
+						notify(`いいね${pending}件が、まだ元に戻っていないか、並び直し待ちです。「いいね・視聴の記録」を開いて元に戻してください`);
 				}
 		};
 		const el = (tag, text = '', className = '') => {
@@ -73285,7 +73426,8 @@ const LikesOlderPanel = (() => {
 						cancelled: '中止して、元に戻しました。',
 						restored: value.restored + '件のいいねを元に戻しました。'
 				};
-				return saved + (text[value.reason] || '');
+				const order = value.orderKept || value.pending || value.failed.length ? '' : '並び順の一部を元に戻せませんでした。';
+				return saved + (text[value.reason] || '') + order;
 		};
 		const mount = (host, options) => {
 				const { service, getValue } = options;
@@ -73302,6 +73444,7 @@ const LikesOlderPanel = (() => {
 						const list = el('ul');
 						for (const text of [
 								'作業中に削除・非公開になった動画には、いいねし直せません（すでに見られない動画は解除しません）。',
+								'公開中の動画どうしの並び順は元に戻しますが、削除・非公開の動画は、公式の一覧では下のほうへ移ります。',
 								'いいねし直した時に、投稿者へもう一度通知が届くことがあります。',
 								'件数の制限を避ける使い方なので、ニコニコから利用を制限される可能性があります。',
 								`最大${max}件を解除します。全部で約${minutesFor(max, interval)}分かかります。件数が少なければ早く終わります。`,
@@ -73328,7 +73471,7 @@ const LikesOlderPanel = (() => {
 								row.append(link);
 								list.append(row);
 						}
-						box.append(list, buttons(button('もう一度いいねし直す', () => { void start('restore', options); }), button('この知らせを片付ける', () => { void LikeHistoryRecovery.forgetFailed(userId).then(load); })));
+						box.append(list, el('p', '公開に戻ったら、もう一度試すと元の位置へ戻せます。それより新しい動画も1件ずつ解除していいねし直すため、件数に応じて時間がかかります。'), buttons(button('もう一度いいねし直す', () => { void start('restore', options); }), button('この知らせを片付ける', () => { void LikeHistoryRecovery.forgetFailed(userId).then(load); })));
 				};
 				const render = () => {
 						if (disposed) {
@@ -73354,7 +73497,7 @@ const LikesOlderPanel = (() => {
 								box.append(el('p', '別のタブで「50件より前のいいね」を処理しています。'));
 						}
 						else if (state.pending) {
-								box.append(el('p', `前の処理が途中で止まり、${state.pending}件のいいねが解除されたままです。元に戻してください。`), buttons(button('元に戻す', () => { void start('restore', options); }, 'zlo-danger')));
+								box.append(el('p', `前の処理が途中で止まりました。${state.pending}件のいいねが、まだ元に戻っていないか、並び直し待ちです。元に戻してください。`), buttons(button('元に戻す', () => { void start('restore', options); }, 'zlo-danger')));
 						}
 						else if (confirming) {
 								renderConfirm(box);
@@ -73894,6 +74037,7 @@ const RecordsPanel = (() => {
 		.zenzaRecords .zwr-status[data-error=true]{color:#ffb4a8}
 		.zenzaRecords .zwr-extra{flex-shrink:0;max-height:70%;overflow:auto;padding:0 10px 6px}
 		.zenzaRecords .zwr-extra:empty{display:none}
+		.zenzaRecords :is(.zwr-scroll,.zwr-extra,select){color-scheme:dark}
 		.zenzaRecords .zwr-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid #303c51}
 		.zenzaRecords .zwr-empty{padding:24px 16px;text-align:center;color:#a9b5ca}
 		.zenzaRecords .zwr-row{display:flex;gap:9px;padding:8px 10px;border-bottom:1px solid #283246}

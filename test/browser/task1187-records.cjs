@@ -289,7 +289,7 @@ const testStore = async page => {
     }));
     await press('.zwr-tabs [data-kind=history]');
     await press('.zwr-tabs [data-kind=like]');
-    await page.waitFor(() => /1件のいいねが解除されたまま/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {label: '戻し終えていない知らせ'});
+    await page.waitFor(() => /1件のいいねが、まだ元に戻っていない/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {label: '戻し終えていない知らせ'});
     await press('.zlo-danger');
     await page.waitFor(() => /閉じないでください/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {label: '進み具合'});
     await page.waitFor(() => /1件のいいねを元に戻しました/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {timeout: 30000, label: '元に戻した'});

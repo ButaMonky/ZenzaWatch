@@ -11,12 +11,12 @@ const LikeHistoryRecovery = (() => {
     const LOCK_NAME = 'zenza-like-recovery';
     const BATCH = 10;
     const DEFAULT_MAX_REMOVE = 1000;
-    const DEFAULT_INTERVAL = 1000;
-    const MIN_INTERVAL = 500;
+    const MIN_INTERVAL = 1000;
     const RETRY_WAITS = [5000, 15000, 30000, 60000];
     const LIST_SETTLE_WAITS = [1000, 2000, 4000, 8000, 15000];
     const VERIFY_WAIT = 15000;
     const VERIFY_COUNT = 40;
+    const MAX_PASSES = 3;
     const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     const failure = (kind, message) => Object.assign(new Error(message), { kind });
     const statusOf = (error) => {
@@ -28,7 +28,10 @@ const LikeHistoryRecovery = (() => {
         return typeof id === 'string' && /^[a-z]{2}\d+$/.test(id) ? id : '';
     };
     const text = (value) => typeof value === 'string' ? value : '';
-    const isPending = (item) => item.state === 'unliking' || item.state === 'unliked';
+    const timeOf = (likedAt) => Date.parse(text(likedAt)) || 0;
+    const isPending = (item) => item.state !== 'restored' && item.state !== 'failed';
+    const seqOf = (item) => item.seq ?? 0;
+    const olderFirst = (a, b) => seqOf(b) - seqOf(a);
     const openDb = () => new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
@@ -134,8 +137,8 @@ const LikeHistoryRecovery = (() => {
             }
             const progress = { phase: 'reading', collected: 0, removed: 0, restored: 0, pending: 0 };
             const session = {
-                options, progress,
-                interval: Math.max(MIN_INTERVAL, options.interval || DEFAULT_INTERVAL),
+                options, progress, orderKept: true,
+                interval: Math.max(MIN_INTERVAL, options.interval || 0),
                 report: patch => {
                     Object.assign(progress, patch);
                     try {
@@ -161,22 +164,69 @@ const LikeHistoryRecovery = (() => {
         pending: items.filter(isPending).length,
         failed: items.filter(item => item.state === 'failed')
     });
+    /** 作業を始めた後に増えたいいね。記録にあるどの動画よりも、いいね日時が新しい。 */
+    const findNewLikes = (rows, entries) => {
+        const known = new Set(rows.map(item => item.videoId));
+        const newest = Math.max(...rows.map(item => Math.max(item.baseline, timeOf(item.likedAt))));
+        return entries.filter(entry => entry.status === 'public' && videoIdOf(entry) &&
+            !known.has(videoIdOf(entry)) && timeOf(entry.likedAt) > newest);
+    };
+    /** 増えたいいねを、一番上へ送り直す予定に入れる。 */
+    const queueNewLikes = async (userId, rows, added) => {
+        const first = Math.min(0, ...rows.map(seqOf)) - 1;
+        const sorted = [...added].sort((a, b) => timeOf(a.likedAt) - timeOf(b.likedAt));
+        for (const [index, entry] of sorted.entries()) {
+            await writeItem({
+                userId, videoId: videoIdOf(entry), seq: first - index, state: 'queued', updatedAt: 0,
+                title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt), baseline: timeOf(entry.likedAt)
+            });
+        }
+    };
+    /** 戻している間に増えたいいねは、下へ押し出されて見えなくなる前に控える。 */
+    const watchNewLikes = async (session) => {
+        const { userId } = session.options;
+        const rows = await readItems(userId);
+        if (!rows.some(isPending)) {
+            return;
+        }
+        const entries = (await fetchPage()).items;
+        const added = findNewLikes(rows, entries);
+        if (added.length && added.length === entries.length) {
+            session.orderKept = false;
+        }
+        else {
+            await queueNewLikes(userId, rows, added);
+        }
+    };
     /** 古い順にいいねし直す。結果の分からないもの（通信エラー）が出たら、並びを守るためそこで止める。 */
-    const restoreItems = async ({ options: { userId }, interval, report }) => {
-        const targets = (await readItems(userId)).filter(isPending).sort((a, b) => b.seq - a.seq);
-        const restored = [];
+    const restoreItems = async (session) => {
+        const { options: { userId }, interval, progress, report } = session;
+        const next = async () => (await readItems(userId)).filter(isPending).sort(olderFirst);
+        let targets = await next();
         let refused = [];
-        report({ phase: 'restoring', restored: 0, pending: targets.length });
-        for (const [index, item] of targets.entries()) {
-            if (index % BATCH === 0) {
+        report({ phase: 'restoring', pending: targets.length });
+        for (let count = 0; targets.length; count++) {
+            if (count % BATCH === 0) {
                 await checkAccount(userId);
+                await watchNewLikes(session);
+                targets = await next();
             }
+            const item = targets.shift();
+            const before = item.state;
             try {
                 await likeWithRetry(item.videoId);
+                if (before === 'queued') {
+                    item.state = 'unliking';
+                    await writeItem(item);
+                    await LikeApi.unlike(item.videoId);
+                    await likeWithRetry(item.videoId);
+                }
                 item.state = 'restored';
                 delete item.errorStatus;
                 await writeItem(item);
-                restored.push(item);
+                if (before !== 'queued') {
+                    report({ restored: progress.restored + 1 });
+                }
                 refused = [];
             }
             catch (error) {
@@ -185,39 +235,99 @@ const LikeHistoryRecovery = (() => {
                     throw error;
                 }
                 item.errorStatus = status;
-                refused.push(item);
-                // 3件続けて断られたら、動画ではなくアカウント側の制限を疑う。失敗と決めつけずに残す。
-                if (refused.length >= 3) {
-                    for (const r of refused) {
-                        r.state = 'unliked';
-                        await writeItem(r);
-                    }
-                    throw error;
+                if (item.state === 'queued') {
+                    // 並びを直すだけの動画が、解除する前に断られた。いいねは残っているので、そのままにする。
+                    item.state = 'restored';
+                    await writeItem(item);
                 }
-                item.state = 'failed';
-                await writeItem(item);
+                else {
+                    refused.push(item);
+                    // 3件続けて断られたら、動画ではなくアカウント側の制限を疑う。失敗と決めつけずに残す。
+                    if (refused.length >= 3) {
+                        for (const r of refused) {
+                            // 解除済みなので 'queued' には戻さない
+                            r.state = 'unliked';
+                            await writeItem(r);
+                        }
+                        throw error;
+                    }
+                    item.state = 'failed';
+                    await writeItem(item);
+                }
             }
-            report({ restored: restored.length, pending: targets.length - index - 1 });
+            report({ pending: targets.length });
             await wait(interval);
         }
     };
-    /** 一覧に出る範囲だけでも、本当に戻ったかを確かめる。載っていなければもう一度送る（重複しても害はない）。 */
-    const verifyItems = async ({ options: { userId }, interval, report }) => {
-        const restored = (await readItems(userId)).filter(item => item.state === 'restored').sort((a, b) => b.seq - a.seq);
-        if (!restored.length) {
-            return;
-        }
-        report({ phase: 'verifying' });
-        await wait(VERIFY_WAIT);
-        const visible = new Set((await fetchPage()).items.map(videoIdOf));
-        for (const item of restored.slice(-VERIFY_COUNT)) {
-            if (!visible.has(item.videoId)) {
-                await likeWithRetry(item.videoId);
-                await wait(interval);
+    /** pivot と、それより新しい動画を、古い順に上へ送り直す予定にする。 */
+    const requeueFrom = async (userId, pivot) => {
+        for (const item of await readItems(userId)) {
+            if (item.state === 'restored' && seqOf(item) <= pivot) {
+                item.state = 'queued';
+                await writeItem(item);
             }
         }
-        for (const item of restored) {
-            await deleteItem(item);
+    };
+    /**
+     * 一覧に出る範囲で、本当に戻ったかと、作業中に増えたいいねが下に埋もれていないかを確かめる。
+     * 直すものがあれば予定に入れて true を返す。
+     */
+    const findDisorder = async (session) => {
+        const { options: { userId }, interval } = session;
+        const rows = await readItems(userId);
+        const known = new Map(rows.map(item => [item.videoId, item]));
+        const entries = (await fetchPage()).items;
+        const visible = new Set(entries.map(videoIdOf));
+        const added = findNewLikes(rows, entries);
+        // 新しいいいねが一覧を埋めていると、その下を確かめられない。並びは直さず、いいねだけ確かめる。
+        const hidden = entries.length > 0 && added.length === entries.length;
+        if (hidden) {
+            session.orderKept = false;
+        }
+        for (const item of rows.filter(row => row.state === 'restored').sort(olderFirst).slice(-VERIFY_COUNT)) {
+            if (visible.has(item.videoId) || item.errorStatus) {
+                continue;
+            }
+            const result = await likeWithRetry(item.videoId);
+            await wait(interval);
+            // 201 は「いま新しくいいねした」。戻っていなかったので、これより新しい動画も送り直す。
+            if (result && result.meta && result.meta.status === 201 && !hidden) {
+                await requeueFrom(userId, seqOf(item));
+                return true;
+            }
+        }
+        const top = entries.findIndex(entry => known.has(videoIdOf(entry)) && !(known.get(videoIdOf(entry)).errorStatus));
+        if (hidden || top < 0 || !entries.slice(top).some(entry => added.includes(entry))) {
+            return false;
+        }
+        await queueNewLikes(userId, rows, added);
+        return true;
+    };
+    const verifyItems = async (session) => {
+        const { options: { userId }, report } = session;
+        if (!(await readItems(userId)).some(item => item.state === 'restored')) {
+            return;
+        }
+        for (let pass = 1;; pass++) {
+            report({ phase: 'verifying' });
+            await wait(VERIFY_WAIT);
+            if (!await findDisorder(session)) {
+                break;
+            }
+            if (pass >= MAX_PASSES) {
+                session.orderKept = false;
+                break;
+            }
+            await restoreItems(session);
+        }
+        // 戻せなかった動画が後で戻せた時に並びを直せるよう、それより新しい動画の順番は覚えておく。
+        const rows = await readItems(userId);
+        const failed = rows.filter(item => item.state === 'failed');
+        const oldest = failed.some(item => item.seq === null) ? Infinity : Math.max(-Infinity, ...failed.map(seqOf));
+        for (const item of rows) {
+            if (item.state === 'restored' && seqOf(item) > oldest) {
+                await deleteItem(item);
+            }
         }
     };
     const finish = async (session, reason, firstError) => {
@@ -231,32 +341,67 @@ const LikeHistoryRecovery = (() => {
         }
         const { pending, failed } = summarize(await readItems(session.options.userId));
         const { collected, removed, restored } = session.progress;
-        return { reason: error ? 'error' : reason, collected, removed, restored, pending, failed, ...(error ? { error } : {}) };
+        return { reason: error ? 'error' : reason, collected, removed, restored, pending, failed,
+            orderKept: session.orderKept && !pending && !failed.length, ...(error ? { error } : {}) };
     };
     /** 前回の残りがあるかを調べる。通信はしない。 */
     const status = async (userId) => summarize(await readItems(userId));
-    /** 途中で止まった分を元に戻す。断られた動画も、公開に戻っていれば戻せるので含める。 */
+    /** 途中で止まった分を元に戻す。断られた動画も、公開に戻っていれば戻し、元の並びの位置へ入れ直す。 */
     const restore = (options) => exclusive(options, async (session) => {
-        for (const item of await readItems(session.options.userId)) {
-            if (item.state === 'failed') {
-                item.state = 'unliked';
+        const { userId } = options;
+        // 解除したままの動画が残っている間は、先にそれだけを戻す。
+        let error;
+        try {
+            await restoreItems(session);
+            const rows = await readItems(userId);
+            const failed = rows.filter(item => item.state === 'failed').sort((a, b) => timeOf(a.likedAt) - timeOf(b.likedAt));
+            for (const item of failed) {
+                try {
+                    await likeWithRetry(item.videoId);
+                }
+                catch (e) {
+                    if (statusOf(e) !== 403 && statusOf(e) !== 404) {
+                        throw e;
+                    }
+                    await wait(session.interval);
+                    continue;
+                }
+                if (item.seq === null) {
+                    const newer = rows.filter(row => row.state === 'restored' && timeOf(row.likedAt) > timeOf(item.likedAt));
+                    item.seq = newer.length ? Math.max(...newer.map(seqOf)) + 0.5 : Math.min(0, ...rows.map(seqOf)) - 0.5;
+                }
+                item.state = 'restored';
+                delete item.errorStatus;
                 await writeItem(item);
+                await requeueFrom(userId, seqOf(item));
+                session.report({ restored: session.progress.restored + 1 });
+                await wait(session.interval);
             }
         }
-        return finish(session, 'restored');
+        catch (e) {
+            error = e;
+        }
+        return finish(session, 'restored', error);
     });
     /** いいねし直せなかった動画の一覧を片付ける。いいねは変えない。 */
     const forgetFailed = async (userId) => {
-        for (const item of summarize(await readItems(userId)).failed) {
-            await deleteItem(item);
+        for (const item of await readItems(userId)) {
+            if (!isPending(item)) {
+                await deleteItem(item);
+            }
         }
     };
-    const collect = async ({ options, interval, report }) => {
+    const collect = async (session) => {
+        const { options, interval, report } = session;
         const { userId, signal, onItems } = options;
         const maxRemove = options.maxRemove || DEFAULT_MAX_REMOVE;
         const collected = new Set();
         const removed = new Set();
         const locked = new Set();
+        /** 作業を始めた時に一番新しかったいいね。これより新しいものは、作業中に増えた分。 */
+        let newest = 0;
+        let first = 0;
+        let last = 0;
         const cancelled = () => !!(signal && signal.aborted);
         const save = async (items) => {
             if (onItems) {
@@ -279,6 +424,7 @@ const LikeHistoryRecovery = (() => {
                 page = await fetchPage(n);
                 await save(page.items);
             }
+            newest = newest || Math.max(0, ...page.items.map(entry => timeOf(entry.likedAt)));
             if (!page.hasNext) {
                 return 'complete';
             }
@@ -310,8 +456,8 @@ const LikeHistoryRecovery = (() => {
                     continue;
                 }
                 const item = {
-                    userId, videoId, seq: removed.size, state: 'unliking', updatedAt: 0,
-                    title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt)
+                    userId, videoId, seq: timeOf(entry.likedAt) > newest ? --first : last++, state: 'unliking', updatedAt: 0,
+                    title: text(entry.video && entry.video.title), likedAt: text(entry.likedAt), baseline: newest
                 };
                 await writeItem(item);
                 removed.add(videoId);
@@ -331,6 +477,16 @@ const LikeHistoryRecovery = (() => {
     const run = (options) => exclusive(options, async (session) => {
         if (summarize(await readItems(session.options.userId)).pending) {
             throw failure('PENDING', '前回解除したいいね！が残っています。先に元へ戻してください');
+        }
+        // 前回までの順番は、今回の作業で変わる。戻せなかった動画だけを残し、位置は日時から決め直す。
+        for (const item of await readItems(session.options.userId)) {
+            if (item.state === 'failed') {
+                item.seq = null;
+                await writeItem(item);
+            }
+            else {
+                await deleteItem(item);
+            }
         }
         let reason = 'error';
         let error;

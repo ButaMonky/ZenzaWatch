@@ -23,8 +23,8 @@
 // @sandbox      DOM
 // @inject-into  content
 // ==/UserScript==
-// build: 2026-12-22 18:04Z a0435355
-// Shared runtime normalized SHA256: 9692983300b108fe38cdab931ae149a6091c8fef14dd24a1b477d0b96202366a
+// build: 2026-12-22 18:12Z a83b121b
+// Shared runtime normalized SHA256: 45c9192167d5872a45f570bab6d9d22c7aa599312c4ba03ee4d70fa909f9edc6
 
 (() => {
  const externalModules=(()=>{const factories={"./site-rules":(exports,require)=>{"use strict";

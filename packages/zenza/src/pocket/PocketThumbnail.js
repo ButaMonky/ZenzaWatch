@@ -1,5 +1,5 @@
 // GENERATED FROM packages/zenza/src/pocket/PocketThumbnail.ts (Task713). Do not edit this JS.
-// SOURCE_SHA256 205f2a23de948e0e072b2a0e000e7a7428c68a962e8ca0db3c7dba2695038bf1
+// SOURCE_SHA256 a6a1da46f44d013cda79b42b4eeb28a16e7981d67bbb6e3a5685b9a94de668a5
 //===BEGIN===
 const PocketThumbnail = (() => {
     const CACHE_MS = 5 * 60 * 1000;
@@ -7,8 +7,9 @@ const PocketThumbnail = (() => {
     const MAX_CACHE = 64;
     const cache = new Map();
     const pending = new Map();
-    const emptyPresentation = () => ({ urls: [], description: null });
-    const copyPresentation = (value) => ({ urls: [...value.urls], description: value.description });
+    const emptyPresentation = () => ({ urls: [], description: null, tags: null });
+    const copyPresentation = (value) => ({ urls: [...value.urls], description: value.description,
+        tags: value.tags ? value.tags.map(tag => ({ ...tag })) : null });
     const imageOwners = new WeakMap();
     const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value) ?
         value : null;
@@ -40,6 +41,21 @@ const PocketThumbnail = (() => {
             ...(typeof thumbnail === 'string' ? [thumbnail] : [])
         ], { mode: 'smart', includeUnknownOgp: true }));
     };
+    const watchTags = (data) => {
+        const items = record(data?.tags)?.items;
+        if (!Array.isArray(items)) {
+            return null;
+        }
+        const tags = [];
+        for (const item of items) {
+            const tag = record(item);
+            const name = typeof tag?.name === 'string' ? tag.name.trim() : '';
+            if (name) {
+                tags.push({ text: name, lock: tag?.isLocked === true });
+            }
+        }
+        return tags;
+    };
     const watchPresentation = (payload, requestedWatchId) => {
         const outer = record(payload);
         const data = record(outer?.data);
@@ -53,7 +69,8 @@ const PocketThumbnail = (() => {
             return emptyPresentation();
         }
         return { urls: metadataUrls(video?.thumbnail),
-            description: typeof video?.description === 'string' ? video.description : null };
+            description: typeof video?.description === 'string' ? video.description : null,
+            tags: watchTags(v4 || response) };
     };
     const watchUrls = (payload, requestedWatchId) => watchPresentation(payload, requestedWatchId).urls;
     const readWatchPage = (html) => {
@@ -146,7 +163,7 @@ const PocketThumbnail = (() => {
                     cache.delete(first);
                 }
             }
-            const complete = value.urls.length > 0 || value.description !== null;
+            const complete = value.urls.length > 0 || value.description !== null || value.tags !== null;
             cache.set(watchId, { until: Date.now() + (complete ? CACHE_MS : NEGATIVE_MS), value });
             return value;
         })();

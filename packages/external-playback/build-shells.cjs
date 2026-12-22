@@ -63,6 +63,7 @@ module.exports=function buildShells({base,legacyBlog,header,runtime,externalModu
 // @grant          GM_getTabs
 // @grant          GM_xmlhttpRequest
 // @sandbox        DOM
+// @inject-into    content
 // @connect        nicovideo.jp
 // @connect        nimg.jp
 // @connect        dmc.nico

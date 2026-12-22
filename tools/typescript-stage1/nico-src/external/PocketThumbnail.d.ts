@@ -10,9 +10,14 @@ type FetchFunction = (url: string, options: {
 }) => Promise<FetchResponse>;
 type ImageLike = Pick<HTMLImageElement, 'src' | 'onerror'>;
 type VisibleCheck = () => boolean;
+type PocketPresentationTag = {
+    text: string;
+    lock: boolean;
+};
 type PocketPresentation = {
     urls: string[];
     description: string | null;
+    tags: PocketPresentationTag[] | null;
 };
 declare const PocketThumbnail: {
     normalize: (values: readonly unknown[]) => string[];

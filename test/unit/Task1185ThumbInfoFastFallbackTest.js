@@ -86,7 +86,7 @@ describe('Task1185 動画情報の窓が返事をしない時（Firefox）にす
 
   it('マイリストポケットも同じ直し方になっている', () => {
     const pocket = fs.readFileSync(path.join(ROOT, 'src/_pocket.js'), 'utf8');
-    for (const needle of ['FAST_FALLBACK_MS = 1500', "gateState = 'broken'", 'fetchThumbInfo(watchId, options)']) {
+    for (const needle of ['FAST_FALLBACK_MS = 1500', "gateState = 'broken'", 'fetchThumbInfo(watchId, options']) {
       assert(pocket.includes(needle), needle);
     }
   });

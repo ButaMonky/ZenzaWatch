@@ -6,7 +6,7 @@
 // @grant          none
 // @author         segabito macmoto
 // @license        public domain
-// @version        1.1.116-task1185
+// @version        1.1.117-task1186
 // ==/UserScript==
 
 

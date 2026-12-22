@@ -45,20 +45,21 @@
 // @grant          GM_getTabs
 // @grant          GM_xmlhttpRequest
 // @sandbox        DOM
+// @inject-into    content
 // @connect        nicovideo.jp
 // @connect        nimg.jp
 // @connect        dmc.nico
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.542-task1185
+// @version        2.7.543-task1186
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-10 12:53Z aff30992
+// build: 2026-12-22 11:51Z 283de489
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15514,10 +15515,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.542-task1185';
+    var VER = '2.7.543-task1186';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-10 12:53Z aff30992';
+    var BUILD = '2026-12-22 11:51Z 283de489';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -104335,7 +104336,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.542-task1185",hls:typeof Hls!=='undefined',
+   version:"2.7.543-task1186",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

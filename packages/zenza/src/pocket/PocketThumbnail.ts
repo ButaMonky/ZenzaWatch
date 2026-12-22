@@ -20,7 +20,9 @@ type FetchFunction = (url: string, options: {
 }) => Promise<FetchResponse>;
 type ImageLike = Pick<HTMLImageElement, 'src' | 'onerror'>;
 type VisibleCheck = () => boolean;
-type PocketPresentation = {urls: string[]; description: string | null};
+// Task1186: tags は視聴ページの $watchV4.data.tags.items（{name, isLocked}）。取れない時は null。
+type PocketPresentationTag = {text: string; lock: boolean};
+type PocketPresentation = {urls: string[]; description: string | null; tags: PocketPresentationTag[] | null};
 
 const PocketThumbnail = (() => {
   const CACHE_MS = 5 * 60 * 1000;
@@ -28,9 +30,10 @@ const PocketThumbnail = (() => {
   const MAX_CACHE = 64;
   const cache = new Map<string, {until: number; value: PocketPresentation}>();
   const pending = new Map<string, Promise<PocketPresentation>>();
-  const emptyPresentation = (): PocketPresentation => ({urls: [], description: null});
+  const emptyPresentation = (): PocketPresentation => ({urls: [], description: null, tags: null});
   const copyPresentation = (value: PocketPresentation): PocketPresentation =>
-    ({urls: [...value.urls], description: value.description});
+    ({urls: [...value.urls], description: value.description,
+      tags: value.tags ? value.tags.map(tag => ({...tag})) : null});
   const imageOwners = new WeakMap<ImageLike, object>();
 
   const record = (value: unknown): UnknownRecord | null =>
@@ -62,6 +65,17 @@ const PocketThumbnail = (() => {
     ], {mode: 'smart', includeUnknownOgp: true}));
   };
 
+  const watchTags = (data: UnknownRecord | null): PocketPresentationTag[] | null => {
+    const items = record(data?.tags)?.items;
+    if (!Array.isArray(items)) { return null; }
+    const tags: PocketPresentationTag[] = [];
+    for (const item of items) {
+      const tag = record(item);
+      const name = typeof tag?.name === 'string' ? tag.name.trim() : '';
+      if (name) { tags.push({text: name, lock: tag?.isLocked === true}); }
+    }
+    return tags;
+  };
   const watchPresentation = (payload: unknown, requestedWatchId?: string): PocketPresentation => {
     const outer = record(payload);
     const data = record(outer?.data);
@@ -73,7 +87,8 @@ const PocketThumbnail = (() => {
     if (requestedWatchId && /^(?:sm|nm|so|ss)/.test(requestedWatchId) &&
         typeof video?.id === 'string' && video.id !== requestedWatchId) { return emptyPresentation(); }
     return {urls: metadataUrls(video?.thumbnail),
-      description: typeof video?.description === 'string' ? video.description : null};
+      description: typeof video?.description === 'string' ? video.description : null,
+      tags: watchTags(v4 || response)};
   };
   const watchUrls = (payload: unknown, requestedWatchId?: string): string[] =>
     watchPresentation(payload, requestedWatchId).urls;
@@ -150,7 +165,7 @@ const PocketThumbnail = (() => {
         const first = cache.keys().next().value;
         if (first !== undefined) { cache.delete(first); }
       }
-      const complete = value.urls.length > 0 || value.description !== null;
+      const complete = value.urls.length > 0 || value.description !== null || value.tags !== null;
       cache.set(watchId, {until: Date.now() + (complete ? CACHE_MS : NEGATIVE_MS), value});
       return value;
     })();

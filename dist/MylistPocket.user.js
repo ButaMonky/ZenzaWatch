@@ -25,7 +25,7 @@
 // @exclude     *://dic.nicovideo.jp/p/*
 // @exclude     *://ext.nicovideo.jp/thumb/*
 // @exclude     *://ext.nicovideo.jp/thumb_channel/*
-// @version     0.5.111-task1185
+// @version     0.5.112-task1186
 // @grant       none
 // @author      segabito macmoto
 // @license     public domain
@@ -34,7 +34,7 @@
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/MylistPocket.user.js
 // ==/UserScript==
-// build: 2026-12-10 12:53Z aff30992
+// build: 2026-12-22 11:51Z 283de489
 /* eslint-disable */
 
 // GENERATED FROM tools/typescript-stage1/nico-src/PocketEntry.ts (Task1178). Edit the .ts and run npm run nico:sync.
@@ -391,8 +391,9 @@ const PocketThumbnail = (() => {
 		const MAX_CACHE = 64;
 		const cache = new Map();
 		const pending = new Map();
-		const emptyPresentation = () => ({ urls: [], description: null });
-		const copyPresentation = (value) => ({ urls: [...value.urls], description: value.description });
+		const emptyPresentation = () => ({ urls: [], description: null, tags: null });
+		const copyPresentation = (value) => ({ urls: [...value.urls], description: value.description,
+				tags: value.tags ? value.tags.map(tag => ({ ...tag })) : null });
 		const imageOwners = new WeakMap();
 		const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value) ?
 				value : null;
@@ -424,6 +425,21 @@ const PocketThumbnail = (() => {
 						...(typeof thumbnail === 'string' ? [thumbnail] : [])
 				], { mode: 'smart', includeUnknownOgp: true }));
 		};
+		const watchTags = (data) => {
+				const items = record(data?.tags)?.items;
+				if (!Array.isArray(items)) {
+						return null;
+				}
+				const tags = [];
+				for (const item of items) {
+						const tag = record(item);
+						const name = typeof tag?.name === 'string' ? tag.name.trim() : '';
+						if (name) {
+								tags.push({ text: name, lock: tag?.isLocked === true });
+						}
+				}
+				return tags;
+		};
 		const watchPresentation = (payload, requestedWatchId) => {
 				const outer = record(payload);
 				const data = record(outer?.data);
@@ -435,7 +451,8 @@ const PocketThumbnail = (() => {
 						return emptyPresentation();
 				}
 				return { urls: metadataUrls(video?.thumbnail),
-						description: typeof video?.description === 'string' ? video.description : null };
+						description: typeof video?.description === 'string' ? video.description : null,
+						tags: watchTags(v4 || response) };
 		};
 		const watchUrls = (payload, requestedWatchId) => watchPresentation(payload, requestedWatchId).urls;
 		const readWatchPage = (html) => {
@@ -522,7 +539,7 @@ const PocketThumbnail = (() => {
 										cache.delete(first);
 								}
 						}
-						const complete = value.urls.length > 0 || value.description !== null;
+						const complete = value.urls.length > 0 || value.description !== null || value.tags !== null;
 						cache.set(watchId, { until: Date.now() + (complete ? CACHE_MS : NEGATIVE_MS), value });
 						return value;
 				})();
@@ -2599,19 +2616,29 @@ const PocketCardMetadataLoader = (() => {
       </template>
     `).trim();
         const __ng_css__ = `
-      /* [data-decoration-video-id] ランキング  .item 検索 */
+      /* [data-decoration-video-id] ランキング・タグ・検索  .item 検索（旧） */
 
-      [data-decoration-video-id]:has(.is-ng-rejected) {
+      /*
+       * Task1186: NG の動画は、カードの大きさをそのまま残して中身を隠し、上に「Hide by MylistPocket」を重ねる。
+       * 以前は表示形式ごとのクラス（cq-t_inline-size や w_thumbnail.l）で目印の大きさを決めていたが、
+       * 検索・タグのリスト表示にも cq-t_inline-size が付くようになり、タイル用の大きさ（横幅の % の余白）が
+       * 当たって目印が画面いっぱいに広がっていた（大百科2652）。カードの寸法に依存しない形にする。
+       */
+      body:not(.is-ng-disable) [data-decoration-video-id]:has(.is-ng-rejected) {
+        position: relative;
         pointer-events: none;
 
         > * {
-          display: none;
+          visibility: hidden;
         }
 
         &::before {
-          background-color: var(--colors-layer-surface-low-em);
-          border-radius: var(--radii-m);
-          box-sizing: content-box;
+          position: absolute;
+          z-index: 1;
+          inset: 0 0 var(--sizes-x6, 24px) 0;
+          margin: auto;
+          width: var(--sizes-x8, 32px);
+          height: var(--sizes-x8, 32px);
 
           @media (prefers-color-scheme: light) {
             content: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w_x6 h_x6 fill_icon.baseDisabled"><path fill="hsl(0 0% 70%)" fill-rule="evenodd" d="M20.21 5.81H14.4l2.38-2.24a.83.83 0 0 0 .05-1.17.8.8 0 0 0-1.16-.04L12 5.81 8.33 2.36a.8.8 0 0 0-1.16.04c-.3.34-.28.86.05 1.17L9.6 5.8H3.8C2.8 5.81 2 6.61 2 7.6v10.7c0 1 .8 1.8 1.79 1.8h2.26l1.35 1.56c.23.26.6.26.82 0l1.35-1.57h4.86l1.35 1.57c.23.26.6.26.82 0l1.35-1.57h2.26c1 0 1.79-.8 1.79-1.78V7.6c0-.99-.8-1.79-1.79-1.79" clip-rule="evenodd"></path></svg>');
@@ -2623,38 +2650,25 @@ const PocketCardMetadataLoader = (() => {
 
         &::after {
           content: 'Hide by MylistPocket';
+          position: absolute;
+          z-index: 0;
+          inset: 0;
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+          padding-bottom: var(--sizes-x2, 8px);
+          box-sizing: border-box;
+          background-color: var(--colors-layer-surface-low-em);
+          border-radius: var(--radii-m);
           font-weight: var(--font-weights-bold);
           font-size: var(--font-sizes-base);
           color: var(--colors-text-on-layer-low-em);
         }
+      }
 
-        &:is([data-anchor-page="ranking_custom"], .cq-t_inline-size[data-anchor-page="tag"], .cq-t_inline-size[data-anchor-page="search"]) {
-          flex-direction: column;
-          height: 100%;
-
-          div:has(> &) {
-            height: 100%;
-          }
-
-          &::before {
-            width: calc(100%/4);
-            height: calc(100%/4);
-            padding: calc((100% * 5 / 16) / 2) calc((100% * 3 / 4) / 2);
-          }
-        }
-
-        &:is([data-anchor-page="ranking_genre"], [data-anchor-page="tag"]:not(.cq-t_inline-size), [data-anchor-page="search"]:not(.cq-t_inline-size)) {
-          &:has(.w_thumbnail\\.l)::before {
-            width: var(--sizes-x6);
-            height: var(--sizes-x6);
-            padding: calc((var(--sizes-thumbnail-l) * 9 / 16 - var(--sizes-x6)) / 2) calc((var(--sizes-thumbnail-l) - var(--sizes-x6)) / 2);
-          }
-          &:has(.w_thumbnail\\.2xl)::before {
-            width: var(--sizes-x8);
-            height: var(--sizes-x8);
-            padding: calc((var(--sizes-thumbnail-2xl) * 9 / 16 - var(--sizes-x8)) / 2) calc((var(--sizes-thumbnail-2xl) - var(--sizes-x8)) / 2);
-          }
-        }
+      /* NG を一時的にOFFにした時は、隠さずに薄く表示する（カードの中のリンクは形を変えない） */
+      body.is-ng-disable [data-decoration-video-id]:has(.is-ng-rejected) {
+        opacity: 0.5;
       }
 
       [data-decoration-video-id]:has(.is-ng-wait),
@@ -2712,7 +2726,7 @@ const PocketCardMetadataLoader = (() => {
         pointer-events: none;
       }
 
-      body.is-ng-disable .is-ng-rejected {
+      body.is-ng-disable .is-ng-rejected:not([data-decoration-video-id] *) {
         outline: none;
         display: block !important;
         pointer-events: auto;
@@ -6086,6 +6100,8 @@ const OwnerSupplement = (() => {
                 return result;
             };
             const CACHE_EXPIRE_TIME = 60 * 60 * 1000;
+            // Task1186: タグの無い nvapi の情報は短く持つ（窓がつながれば次からは窓のタグ付きの情報になる）
+            const NVAPI_CACHE_EXPIRE_TIME = 2 * 60 * 1000;
             //const CACHE_EXPIRE_TIME = 60 * 1000;
             let gate = null;
             let cacheStorage = new CacheStorage(sessionStorage, true);
@@ -6109,7 +6125,9 @@ const OwnerSupplement = (() => {
                 }
                 return result;
             };
-            const fetchThumbInfo = (watchId, options = {}) => {
+            // Task1186: nvapi の代わりの情報にはタグが無い。窓が遅れて返した時は、その結果でキャッシュを置き換える
+            //  （以前は 1.5 秒を過ぎると nvapi が勝ち、タグの無い情報を 1 時間キャッシュしていた。大百科2648）。
+            const fetchThumbInfo = (watchId, options = {}, onLateGate) => {
                 if (gateState === 'broken') {
                     return fetchByNvapi(watchId).catch(() => fetchByGate(watchId, options));
                 }
@@ -6143,6 +6161,10 @@ const OwnerSupplement = (() => {
                         if (!settled) {
                             settled = true;
                             resolve(result);
+                            return;
+                        }
+                        if (onLateGate && result && result.status === 'ok') {
+                            onLateGate(result);
                         }
                     }, (error) => {
                         clearTimeout(timer);
@@ -6189,7 +6211,14 @@ const OwnerSupplement = (() => {
                         // 修正前にキャッシュされた投稿者情報の無いデータにも補完を適用する
                         return OwnerSupplement.supplementThumbInfo(cache);
                     }
-                    const thumbInfo = await fetchThumbInfo(watchId, options)
+                    let upgraded = false;
+                    const onLateGate = (gateInfo) => {
+                        upgraded = true;
+                        Promise.resolve(OwnerSupplement.supplementThumbInfo(gateInfo))
+                            .then(() => cacheStorage.setItem(cacheKey, gateInfo, CACHE_EXPIRE_TIME))
+                            .catch(() => { });
+                    };
+                    const thumbInfo = await fetchThumbInfo(watchId, options, onLateGate)
                         .catch((e) => ({ status: 'fail', message: (e && e.message) || `gate.fetch('${watchId}') failed` }));
                     thumbInfo.fromCache = !!cache;
                     if (thumbInfo.status !== 'ok') {
@@ -6200,7 +6229,9 @@ const OwnerSupplement = (() => {
                     // 表示処理（投稿者アイコンの src 設定）で例外になって「読み込み中」のまま
                     // 終わらなかった。広告APIから投稿者ID・名前を補い、補えなくても表示できる形にする。
                     await OwnerSupplement.supplementThumbInfo(thumbInfo);
-                    cacheStorage.setItem(cacheKey, thumbInfo, CACHE_EXPIRE_TIME);
+                    if (!upgraded) {
+                        cacheStorage.setItem(cacheKey, thumbInfo, thumbInfo._source === 'nvapi' ? NVAPI_CACHE_EXPIRE_TIME : CACHE_EXPIRE_TIME);
+                    }
                     return thumbInfo;
                 }
             }
@@ -7067,15 +7098,7 @@ const MylistApiLoader = (() => {
                             elm.textContent = data;
                     }
                 });
-                const df = document.createDocumentFragment();
-                //Array.prototype.forEach.call(this._host.querySelectorAll('.tag'), t => { t.remove(); });
-                videoInfo.tags.forEach((tag) => {
-                    df.appendChild((this._createTagSlot(tag, videoInfo)));
-                });
-                const videoTags = this._rootDom.querySelector('.video-tags');
-                videoTags.innerHTML = '';
-                videoTags.appendChild(df);
-                this._updateNicodicMarks(videoInfo.tags, videoTags);
+                this._renderTags(videoInfo);
                 Array.prototype.forEach.call(this._rootDom.querySelectorAll('.command-watch-id'), elm => {
                     elm.setAttribute('data-param', videoInfo.watchId);
                 });
@@ -7098,6 +7121,32 @@ const MylistApiLoader = (() => {
                 for (const link of this._rootDom.querySelectorAll('a.tag')) {
                     link.target = target;
                 }
+            }
+            _renderTags(videoInfo) {
+                const df = document.createDocumentFragment();
+                //Array.prototype.forEach.call(this._host.querySelectorAll('.tag'), t => { t.remove(); });
+                videoInfo.tags.forEach((tag) => {
+                    df.appendChild((this._createTagSlot(tag, videoInfo)));
+                });
+                const videoTags = this._rootDom.querySelector('.video-tags');
+                videoTags.innerHTML = '';
+                videoTags.appendChild(df);
+                this._updateNicodicMarks(videoInfo.tags, videoTags);
+            }
+            /**
+             * Task1186: 窓（getthumbinfo）の代わりに nvapi から取った情報にはタグが無い。
+             * 開いたポップアップのために読んだ視聴ページのタグで、空のタグ欄だけを埋める。
+             */
+            updateTags(videoInfo, tags) {
+                if (this._videoInfo !== videoInfo || !Array.isArray(tags) || !tags.length ||
+                    !videoInfo._rawData || (videoInfo.tags && videoInfo.tags.length) ||
+                    !this._hostDom.classList.contains('show')) {
+                    return;
+                }
+                videoInfo._rawData.tags = tags.map((tag) => ({ text: tag.text, isLocked: !!tag.lock }));
+                this._renderTags(videoInfo);
+                this._updateLinkTargets();
+                this._updateFavNg();
             }
             updateDescription(videoInfo, html) {
                 const elm = this._slot && this._slot.description;
@@ -7513,6 +7562,9 @@ const MylistApiLoader = (() => {
                     // original watch description via the existing sanitizer/linkifier.
                     if (metadata.description !== null) {
                         vv.updateDescription(vi, metadata.description);
+                    }
+                    if (metadata.tags) {
+                        vv.updateTags(vi, metadata.tags);
                     }
                 }).catch(() => { });
             };
@@ -8195,7 +8247,7 @@ const MylistApiLoader = (() => {
             window.open(link.href, '_blank', 'noopener,noreferrer');
         };
         const init = async () => {
-            window.console.log('%cMylistPocket 0.5.111-task1185', 'background: #ccf;');
+            window.console.log('%cMylistPocket 0.5.112-task1186', 'background: #ccf;');
             await config.promise('restore');
             window.addEventListener('click', openPocketLinkInNewTab, true);
             initDom();

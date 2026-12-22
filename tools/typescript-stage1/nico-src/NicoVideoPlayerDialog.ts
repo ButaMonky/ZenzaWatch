@@ -415,6 +415,9 @@ class NicoVideoPlayerDialog extends Emitter {
       'ngComposite.presetTags'].includes(key)) {
       queueMicrotask(() => this._onNgConfigUpdate?.(key));
     }
+    // Task1189: 投稿者NG・タグNGの変更を、ページを読み込み直さなくても次に開く動画から効かせる
+    if (key === 'videoOwnerFilter') this._videoFilter.ngOwner = value || '';
+    if (key === 'videoTagFilter') this._videoFilter.ngTag = value || '';
     if (key === 'playlist.prefetchAhead.showMark') this._updatePrefetchMarks();
     // Task1055: 先読みを止める条件の切り替えは、準備済みのデータを捨てずに判断だけやり直す。
     if (key === 'loop' || key === 'playlist.prefetchAhead.skipWhenLoop' ||

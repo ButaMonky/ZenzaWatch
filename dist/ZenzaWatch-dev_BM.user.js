@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.544-task1187
+// @version        2.7.545-task1189
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-22 18:12Z a83b121b
+// build: 2026-12-22 22:47Z 141cb850
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15605,10 +15605,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.544-task1187';
+    var VER = '2.7.545-task1189';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-22 18:12Z a83b121b';
+    var BUILD = '2026-12-22 22:47Z 141cb850';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -34454,7 +34454,7 @@ class VideoFilter {
 						return true;
 				}
 				let owner = videoInfo.owner;
-				let ownerId = owner.id;
+				let ownerId = owner.id ? String(owner.id) : '';
 				if (ownerId && this.ngOwner.includes(ownerId)) {
 						isNg = true;
 				}
@@ -83818,6 +83818,10 @@ class NicoVideoPlayerDialog extends Emitter {
 						'ngComposite.presetTags'].includes(key)) {
 						queueMicrotask(() => this._onNgConfigUpdate?.(key));
 				}
+				if (key === 'videoOwnerFilter')
+						this._videoFilter.ngOwner = value || '';
+				if (key === 'videoTagFilter')
+						this._videoFilter.ngTag = value || '';
 				if (key === 'playlist.prefetchAhead.showMark')
 						this._updatePrefetchMarks();
 				if (key === 'loop' || key === 'playlist.prefetchAhead.skipWhenLoop' ||
@@ -106538,7 +106542,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.544-task1187",hls:typeof Hls!=='undefined',
+   version:"2.7.545-task1189",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

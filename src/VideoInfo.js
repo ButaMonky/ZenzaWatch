@@ -236,7 +236,8 @@ class VideoFilter {
             return true;
         }
         let owner = videoInfo.owner;
-        let ownerId = owner.id;
+        // Task1189: 視聴ページの投稿者IDは、ユーザーは数値・チャンネルは「ch」付きの文字列で来る。設定は文字列なので文字列にそろえて比べる
+        let ownerId = owner.id ? String(owner.id) : '';
         if (ownerId && this.ngOwner.includes(ownerId)) {
             isNg = true;
         }

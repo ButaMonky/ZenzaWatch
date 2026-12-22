@@ -1028,6 +1028,15 @@ export const NICO_API_MODULES=Object.freeze([
     task:'taskNLOG20261023'
   }),
   // Task1187: いいね・ニコられた・あとで見る・視聴履歴の記録。
+  // Task1191: 別のユーザースクリプトと共有する NG 動画の一覧（読むだけ）。
+  api({
+    name:"SharedNgList",
+    runtime:"packages/zenza/src/sharedNg/SharedNgList.js",
+    originalSha256:"7f487dd402e258028b79dd53ea18bbd2130f279e1e5ac5f24549ca0de48cc9cd",
+    preamble:[],
+    shape:'iife',
+    task:'task1191'
+  }),
   api({
     name:"RecordsStore",
     runtime:"packages/zenza/src/records/RecordsStore.js",
@@ -1564,12 +1573,12 @@ export const NICO_API_MODULES=Object.freeze([
     name:"initializer",
     runtime:"src/initializer.js",
     originalSha256:"286e0b76e918bd2e2380301cd0688b4228e2a0bc6a4e00f2c5671deba709e353",
-    preamble:["import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';", "import {HlsRuntime} from '../packages/zenza/src/hls/HlsRuntime';", "import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';", "import {NotificationJournal} from './NotificationJournal';", "import {ZenzaWatch, global} from './ZenzaContext';", "import {", "  Config,", "  PlayerSession,", "  util,", "  WatchPageHistory", "} from './util';", "import {PlaylistSession} from '../packages/zenza/src/Playlist/PlayListSession';", "import {NicoComment} from './CommentPlayer';", "import {NicoVideoPlayerDialog, PlayerConfig, PlayerState} from './NicoVideoPlayerDialog';", "import {initializeGinzaSlayer} from './GinzaSlayer';", "import {OfficialPlayerRoute} from '../packages/zenza/src/menu/OfficialPlayerRoute';", "import {CONSTANT} from './constant';", "import {CustomElements} from '../packages/zenza/src/parts/CustomElements';", "import {RootDispatcher} from './RootDispatcher';", "import {BroadcastEmitter} from '../packages/lib/src/message/messageUtil';", "import {HoverMenu} from '../packages/zenza/src/menu/HoverMenu';", "import {nicoUtil} from '../packages/lib/src/nico/nicoUtil';", "import {replaceRedirectLinks} from '../packages/zenza/src/init/replaceRedirectLinks';", "import {cssUtil} from '../packages/lib/src/css/css';", "import {ThumbInfoLoader} from '../packages/lib/src/nico/ThumbInfoLoader';", "import {StoryboardWorker} from '../packages/zenza/src/storyboard/StoryboardWorker';", "import {VideoSessionWorker} from '../packages/lib/src/nico/VideoSessionWorker';", "import {StoryboardCacheDb} from '../packages/lib/src/nico/StoryboardCacheDb';", "import {CommentLayoutWorker} from '../packages/zenza/src/commentLayer/CommentLayoutWorker';", "import {WatchInfoCacheDb} from '../packages/lib/src/nico/WatchInfoCacheDb';", "import {domEvent} from '../packages/lib/src/dom/domEvent';", "import {uq} from '../packages/lib/src/uQuery';", "// import {domUtil} from '../packages/lib/src/dom/domUtil';", "import {textUtil} from '../packages/lib/src/text/textUtil';", "const START_PAGE_QUERY = 'hoge=fuga';", "import {Emitter} from '../packages/lib/src/Emitter';", "import {dimport} from '../packages/lib/src/infra/dimport';", ""],
+    preamble:["import {SharedNgList} from '../packages/zenza/src/sharedNg/SharedNgList';", "import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';", "import {HlsRuntime} from '../packages/zenza/src/hls/HlsRuntime';", "import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';", "import {NotificationJournal} from './NotificationJournal';", "import {ZenzaWatch, global} from './ZenzaContext';", "import {", "  Config,", "  PlayerSession,", "  util,", "  WatchPageHistory", "} from './util';", "import {PlaylistSession} from '../packages/zenza/src/Playlist/PlayListSession';", "import {NicoComment} from './CommentPlayer';", "import {NicoVideoPlayerDialog, PlayerConfig, PlayerState} from './NicoVideoPlayerDialog';", "import {initializeGinzaSlayer} from './GinzaSlayer';", "import {OfficialPlayerRoute} from '../packages/zenza/src/menu/OfficialPlayerRoute';", "import {CONSTANT} from './constant';", "import {CustomElements} from '../packages/zenza/src/parts/CustomElements';", "import {RootDispatcher} from './RootDispatcher';", "import {BroadcastEmitter} from '../packages/lib/src/message/messageUtil';", "import {HoverMenu} from '../packages/zenza/src/menu/HoverMenu';", "import {nicoUtil} from '../packages/lib/src/nico/nicoUtil';", "import {replaceRedirectLinks} from '../packages/zenza/src/init/replaceRedirectLinks';", "import {cssUtil} from '../packages/lib/src/css/css';", "import {ThumbInfoLoader} from '../packages/lib/src/nico/ThumbInfoLoader';", "import {StoryboardWorker} from '../packages/zenza/src/storyboard/StoryboardWorker';", "import {VideoSessionWorker} from '../packages/lib/src/nico/VideoSessionWorker';", "import {StoryboardCacheDb} from '../packages/lib/src/nico/StoryboardCacheDb';", "import {CommentLayoutWorker} from '../packages/zenza/src/commentLayer/CommentLayoutWorker';", "import {WatchInfoCacheDb} from '../packages/lib/src/nico/WatchInfoCacheDb';", "import {domEvent} from '../packages/lib/src/dom/domEvent';", "import {uq} from '../packages/lib/src/uQuery';", "// import {domUtil} from '../packages/lib/src/dom/domUtil';", "import {textUtil} from '../packages/lib/src/text/textUtil';", "const START_PAGE_QUERY = 'hoge=fuga';", "import {Emitter} from '../packages/lib/src/Emitter';", "import {dimport} from '../packages/lib/src/infra/dimport';", ""],
     shape:'declarations',
     topLevel:["const { initialize } = (() => {","})();"],
     exportNames:["initialize"],
     task:'task965'
-    ,beginLines:["//@require HlsRuntime",'//@require RequestDiagnostics','//@require NotificationJournal']
+    ,beginLines:["//@require HlsRuntime",'//@require RequestDiagnostics','//@require NotificationJournal','//@require SharedNgList']
   }),
   api({
     name:"State",

@@ -44,15 +44,16 @@ test('history panel lists beyond 2000 rows and finds like entries by the word �
 });
 const dialogSrc=dialogFamilyText(); // Task1060: 分割先も含めて読む
 test('nicoad end screen parses official response into up to 10 cards with supporter and points',()=>{
- const m=dialogSrc.match(/static nicoadEndItems\(body: Loose\): Loose\[\] \{([\s\S]*?)\n  \}\n/);assert(m);
- const fn=new Function('body',m[1].replace(/: Loose/g,''));
+ const m=dialogSrc.match(/static nicoadEndItems\(body: Loose, isNg: \(ad: Loose\) => boolean = \(\) => false\): Loose\[\] \{([\s\S]*?)\n  \}\n/);assert(m);
+ const fn=new Function('body','isNg=()=>false',m[1].replace(/: Loose/g,''));
  const ads=[];for(let i=0;i<12;i++)ads.push({contentId:'sm'+(100+i),title:'t'+i,thumbnailUrl:'https://nicovideo.cdn.nimg.jp/x.jpg',userName:i?'けん':'',activePoint:150000,decoration:'gold'});
  ads.push({contentId:'lv1',title:'live'},{contentId:'javascript:x'});
  const items=fn({data:{nicoads:ads}});
  assert.equal(items.length,10);assert.equal(items[0].supporter,'ゲスト');assert.equal(items[1].supporter,'けん');
  assert.equal(items[1].point,150000);assert.equal(items[1].decoration,'gold');
  assert.deepEqual(JSON.parse(JSON.stringify(fn({}))),[]);
- assert(dialogSrc.includes("frameId=12&limit=10"));assert(dialogSrc.includes("'x-frontend-id': '6'"));
+ assert.deepEqual(fn({data:{nicoads:ads}},ad=>ad.contentId==='sm100').map(i=>i.id).slice(0,2),['sm101','sm102']); // Task1191
+ assert(dialogSrc.includes("frameId=12&limit=${sharedNg ? 20 : 10}"));assert(dialogSrc.includes("'x-frontend-id': '6'"));
  assert(/props\['nicoadEnd\.enable'\] === false/.test(dialogSrc));
 });
 test('nicoad end setting is available in normal and advanced settings under uaa.enable',()=>{

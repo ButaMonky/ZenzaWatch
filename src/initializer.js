@@ -1,3 +1,4 @@
+import {SharedNgList} from '../packages/zenza/src/sharedNg/SharedNgList';
 import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';
 import {HlsRuntime} from '../packages/zenza/src/hls/HlsRuntime';
 import {RequestDiagnostics} from '../packages/lib/src/infra/RequestDiagnostics';
@@ -41,6 +42,7 @@ import {dimport} from '../packages/lib/src/infra/dimport';
 //@require HlsRuntime
 //@require RequestDiagnostics
 //@require NotificationJournal
+//@require SharedNgList
 const { initialize } = (() => {
     //@require HoverMenu
     //@require OfficialPlayerRoute
@@ -734,6 +736,13 @@ const { initialize } = (() => {
         }
         if (typeof NotificationJournal !== 'undefined') {
             installScriptErrorJournal();
+        }
+        // Task1191: 別のスクリプト（ニコニコランキングNG）と共有する NG 動画の一覧。www.nicovideo.jp の localStorage にだけある
+        if (location.host === 'www.nicovideo.jp') {
+            const sharedNg = global.sharedVideoNg = SharedNgList.create({
+                isEnabled: () => !Config.safeMode && Config.getValue('sharedVideoNg.enabled') !== false
+            });
+            Config.onkey?.('sharedVideoNg.enabled', () => sharedNg.notify());
         }
         const pendingCache = idleSearch ? warmWatchCache() : undefined;
         const hlsReady = HlsRuntime.install(ZenzaWatch, { Emitter, dimport });

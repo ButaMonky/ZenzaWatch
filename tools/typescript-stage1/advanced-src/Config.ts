@@ -238,6 +238,7 @@ const Config = (() => {
 
     videoTagFilter: '',
     videoOwnerFilter: '',
+    'sharedVideoNg.enabled': true, // Task1191: ニコニコランキングNG と共有する NG 動画の一覧を使う
 
     enableCommentPanel: true,
     enableCommentPanelAutoScroll: true,

@@ -18,6 +18,7 @@ function world(){
     findByWatchId:id=>model.items.find(x=>x.watchId===id),indexOf:item=>model.items.indexOf(item),
     getItemByIndex:i=>model.items[i]||null,_dedupe:(old,items)=>items,
     setItem(next){model.items=next;model.length=next.length;},
+    restoreItems(next){model.setItem(next);},
     unserialize(next){model.setItem(next.map(i=>new VideoListItem(i)));},
     appendItem(item){log.push('append');model.items.push(item);model.length=model.items.length;},
     removeItem(){},serialize:()=>[]};

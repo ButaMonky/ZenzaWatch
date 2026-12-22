@@ -68,7 +68,9 @@ const NicoVideoPlayerDialogNicoadEnd = {
         const requestId = this._requestId;
         const tags = (videoInfo.tagList || []).map((t) => t && (t.name || t.tag || t.text))
             .filter((t) => typeof t === 'string' && t).slice(0, 30);
-        const url = 'https://api.nicoad.nicovideo.jp/v1/nicoad?frameId=12&limit=10' +
+        // Task1191: 共有NGの動画を除いても10件並ぶように、使っている時は多めに受け取る
+        const sharedNg = global.sharedVideoNg?.isActive ? global.sharedVideoNg : null;
+        const url = `https://api.nicoad.nicovideo.jp/v1/nicoad?frameId=12&limit=${sharedNg ? 20 : 10}` +
             '&tags=' + encodeURIComponent(tags.join(',')) + '&excludeVideoIds=' + encodeURIComponent(videoId) +
             '&allowSensitiveContents=true&decoration=video';
         const diagnostic = typeof RequestDiagnostics === 'undefined' ? null :
@@ -86,7 +88,7 @@ const NicoVideoPlayerDialogNicoadEnd = {
             diagnostic?.decoded(res, body?.meta, valid ? undefined : 'data.nicoads', false);
             if (!valid)
                 return;
-            items = NicoVideoPlayerDialog.nicoadEndItems(body);
+            items = NicoVideoPlayerDialog.nicoadEndItems(body, (ad) => !!sharedNg?.isNg(ad.contentId));
         }
         catch (e) {
             diagnostic?.failure(RequestDiagnostics.readFailure(res, e));

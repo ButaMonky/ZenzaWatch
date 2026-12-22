@@ -225,6 +225,7 @@ const Config = (() => {
         'filter.extraEasyThread': true, // 引用かんたんコメント
         videoTagFilter: '',
         videoOwnerFilter: '',
+        'sharedVideoNg.enabled': true, // Task1191: ニコニコランキングNG と共有する NG 動画の一覧を使う
         enableCommentPanel: true,
         enableCommentPanelAutoScroll: true,
         // Task1043: 投稿者の ▶ に出す「動画のみ」「ショートのみ」ボタンの形 row=名前の下の段の中央（既定）/ stack=右に縦2段 / square=四角 / shape=横長と縦長 / below=▶ の下 / off=出さない

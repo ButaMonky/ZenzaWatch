@@ -20,6 +20,8 @@ interface PlaylistModelLike {
   getItemByIndex(index: number): Loose;
   indexOf(item: Loose): number;
   setItem(items: Loose[]): void;
+  accepts?: ((item: Loose) => boolean) | null;
+  restoreItems(items: Loose[]): void;
   appendItem(items: Loose): number | undefined;
   insertItem(items: Loose, index: number): number | undefined;
   removeItem(...items: Loose[]): void;
@@ -56,7 +58,7 @@ declare const PlaylistApiLoader: {load(playlist: Loose, msgInfo: Loose): Promise
 declare const NicoSearchApiV2Loader: {searchMore(word: string, options: Loose, limit: number,
   isCurrent?: () => boolean): Promise<Loose>};
 declare const textUtil: {dateToString(v: unknown): string; isValidJson(v: unknown): boolean; escapeToZenkaku(v: string): string};
-declare const global: {api: Loose; debug: Loose; emitter: {on(name: string, callback: (...args: Loose[]) => unknown): unknown}};
+declare const global: {sharedVideoNg?: import('./SharedNgList').SharedNgReader; api: Loose; debug: Loose; emitter: {on(name: string, callback: (...args: Loose[]) => unknown): unknown}};
 declare const _: {
   debounce<F extends (...args: never[]) => unknown>(f: F, ms: number): F;
   shuffle<T>(a: T[]): T[];
@@ -85,6 +87,7 @@ class PlayList extends VideoList {
   declare _nicoSearchApiLoader: typeof NicoSearchApiV2Loader;
   declare _playlistApiLoader: typeof PlaylistApiLoader;
   declare _replaceLoadGeneration: number;
+  declare _sharedNgAllowed: WeakSet<object> | undefined;
   declare _shareMode: boolean;
   declare _shareTabId: string;
   declare _shareLastJson: string;
@@ -109,6 +112,7 @@ class PlayList extends VideoList {
     this._isLoop = params.loop;
 
     this.model = new PlayListModel({});
+    this.model.accepts = item => this._acceptsItem(item);
     this.setRetentionLimit(params.retentionLimit);
     // Task 093: item の watchId の変更で model が重複を外した時も、再生位置（_index）を再生中の item に合わせる
     this.model.on('item-removed', () => this._refreshIndex());
@@ -187,7 +191,7 @@ class PlayList extends VideoList {
     // A validated file import can commit preconstructed items atomically,
     // without running constructors after the live playlist has been changed.
     if (preparedItems) {
-      this.model.setItem(preparedItems);
+      this.model.restoreItems(preparedItems);
     } else {
       this.model.unserialize(restored);
     }
@@ -683,6 +687,25 @@ class PlayList extends VideoList {
       this._isStaleAdditiveLoad(additiveOwner) ||
       (typeof isCurrent === 'function' && !isCurrent());
   }
+  /**
+   * Task1191: プレイリストに入れてよい動画か（共有NGの動画は入れない）。判定は PlayListModel._dedupe から呼ばれる。
+   * 再生中の動画と、_allowSharedNg で通した動画（投稿者の動画一覧・読み込みの起点）は、NGでも入れる。
+   */
+  _acceptsItem(item: Loose): boolean {
+    return !!item.isActive || item === this._activeItem || !!this._sharedNgAllowed?.has(item) ||
+      !global.sharedVideoNg?.isNg(item.watchId, item.uniqId);
+  }
+  _allowSharedNg(items: Loose[]): void {
+    this._sharedNgAllowed ||= new WeakSet();
+    for (const item of items) { this._sharedNgAllowed.add(item); }
+  }
+  /** 読み込んだ動画のうち共有NGで入らないものがあれば、件数を伝える一文（無ければ空）。 */
+  _sharedNgNotice(items: Loose[], options: Loose, isUploader = false): string {
+    const playing = [options.watchId, this._activeItem?.watchId].filter(Boolean).map(String);
+    this._allowSharedNg(isUploader ? items : items.filter(item => playing.includes(String(item.watchId))));
+    const count = items.filter(item => !this._acceptsItem(item)).length;
+    return count ? `（共有NGの動画${count}件は除きました）` : '';
+  }
   load(playlist?: Loose, options?: Loose, msgInfo?: Loose, isCurrent?: () => boolean): Promise<ZenzaPlaylistLoadResult> {
     this._initializeView();
     options = options || {};
@@ -791,6 +814,8 @@ class PlayList extends VideoList {
           });
         }
 
+        const sharedNgNotice = this._sharedNgNotice(videoListItems, options, isUploader);
+
         if (options.shuffle) {
           videoListItems = _.shuffle(videoListItems);
         } else if (playlist.type === 'user-uploaded' && playlist.options == null) {
@@ -799,6 +824,8 @@ class PlayList extends VideoList {
 
         const bounded = this._boundedBulkItems(videoListItems, !options.insert && !options.append);
         videoListItems = bounded.items;
+        // 全部が共有NGなら、今の一覧を空にせずに残す
+        if (sharedNgNotice && !videoListItems.length && !bounded.overflow) { return {status: 'ok', message: '追加できる動画がありませんでした' + sharedNgNotice}; }
         this._reserveLoadedItems(videoListItems, !options.insert && !options.append);
         let added: number | null | undefined = null;
         let overflow = bounded.overflow;
@@ -820,7 +847,7 @@ class PlayList extends VideoList {
         if (overflow && added === 0) {
           return Promise.resolve({
             status: 'ok',
-            message: `プレイリストの上限により${overflow}件追加できませんでした${capacityNotice}`
+            message: `プレイリストの上限により${overflow}件追加できませんでした${capacityNotice}${sharedNgNotice}`
           });
         }
         // Task 041: 1件も増えなかった場合は、そうと分かるメッセージにする
@@ -829,7 +856,7 @@ class PlayList extends VideoList {
         if (added === 0) {
           return Promise.resolve({
             status: 'ok',
-            message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）${capacityNotice}`
+            message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）${capacityNotice}${sharedNgNotice}`
           });
         }
         return Promise.resolve({
@@ -839,7 +866,7 @@ class PlayList extends VideoList {
               uploaderLabel() + (added !== null ? `（プレイリストに${added}件追加${overflow ? `・上限により${overflow}件追加できませんでした` : ''}）` : '') :
             added !== null ?
               `プレイリストに${added}件追加しました${overflow ? `（上限により${overflow}件追加できませんでした）` : ''}` :
-              'プレイリストに読み込みしました') + capacityNotice + shortsNotice
+              'プレイリストに読み込みしました') + capacityNotice + shortsNotice + sharedNgNotice
         });
       }, error => {
         if (this._isStalePlaylistLoad(replaceOwner, isCurrent, additiveOwner)) {
@@ -920,6 +947,8 @@ class PlayList extends VideoList {
           }
           return notice ? {status: 'ok', message: '追加できる動画がありませんでした' + notice} : Promise.reject({});
         }
+        const sharedNgNotice = this._sharedNgNotice(videoListItems, options);
+        const searchNotice = sharedNgNotice + PlayList.searchNotice(searchResult);
 
         if (options.playlistSort) {
           // 連続再生のために結果を古い順に並べる
@@ -934,6 +963,8 @@ class PlayList extends VideoList {
 
         const bounded = this._boundedBulkItems(videoListItems, !options.insert && !options.append);
         videoListItems = bounded.items;
+        // 全部が共有NGなら、今の一覧を空にせずに残す
+        if (sharedNgNotice && !videoListItems.length && !bounded.overflow) { return {status: 'ok', message: '追加できる動画がありませんでした' + searchNotice}; }
         this._reserveLoadedItems(videoListItems, !options.insert && !options.append);
         let added: number | null | undefined = null;
         if (options.insert) {
@@ -948,7 +979,7 @@ class PlayList extends VideoList {
         if (added === 0) {
           return Promise.resolve({
             status: 'ok',
-            message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）` + PlayList.searchNotice(searchResult)
+            message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）` + searchNotice
           });
         }
         return Promise.resolve({
@@ -957,7 +988,7 @@ class PlayList extends VideoList {
             (added !== null ?
               `検索結果を${added}件プレイリストに追加しました` :
               '検索結果をプレイリストに読み込みしました') +
-              (bounded.overflow ? `（上限により${bounded.overflow}件追加できませんでした）` : '') + PlayList.searchNotice(searchResult)
+              (bounded.overflow ? `（上限により${bounded.overflow}件追加できませんでした）` : '') + searchNotice
         });
       }, error => {
         if (this._isStalePlaylistLoad(replaceOwner, isCurrent, additiveOwner)) {
@@ -1051,12 +1082,14 @@ class PlayList extends VideoList {
       ids.push(key);
     }
     const existing = ids.filter(id => this.model.findByWatchId(id));
-    const fresh = ids.filter(id => !this.model.findByWatchId(id));
+    // Task1191: 共有NGの動画は入れない（件数は report.sharedNg）
+    const sharedNg = ids.filter(id => !this.model.findByWatchId(id) && id !== String(options.watchId) && !!global.sharedVideoNg?.isNg(id));
+    const fresh = ids.filter(id => !this.model.findByWatchId(id) && !sharedNg.includes(id));
     const room = Math.max(0, (this.model.maxItems || 0) - this.model.length);
     const accepted = fresh.slice(0, room);
     const overflow = fresh.slice(room);
     Object.assign(report, {requested: ids.length, existing: existing.length, accepted: accepted.length,
-      overflow, capacity: this.model.maxItems, before: this.model.length, added: 0});
+      overflow, capacity: this.model.maxItems, before: this.model.length, added: 0, sharedNg: sharedNg.length});
     if (isCancelled()) {
       return null;
     }
@@ -1064,6 +1097,7 @@ class PlayList extends VideoList {
       return 0;
     }
     const items = accepted.map(id => VideoListItem.createBlankInfo(id, hints && hints[id]));
+    this._allowSharedNg(items.filter(item => item.watchId === String(options.watchId)));
     const beforeIds = new Set(this.model.items.map(item => item.watchId));
     // Task199: a resumed batch can be placed right after a given item (the previous batch's last item)
     const anchor = options.insert && options.insertAfterWatchId ? this.model.findByWatchId(options.insertAfterWatchId) : null;
@@ -1145,6 +1179,9 @@ class PlayList extends VideoList {
     }
     return n;
   }
+  _notifySharedNg(item: Loose): void {
+    this.emit('command', 'notify', `共有NGの動画なので、プレイリストに入れませんでした: ${item.title}`);
+  }
   insert(watchId?: Loose) {
     this._initializeView();
     if (this._activeItem && this._activeItem.watchId === watchId) {
@@ -1171,6 +1208,7 @@ class PlayList extends VideoList {
       // チャンネル動画はsoXXXXに統一したいのでvideoIdを使う. バッドノウハウ
       info.id = info.isChannel ? info.id : watchId;
       const item = VideoListItem.createByThumbInfo(info);
+      if (!this._acceptsItem(item)) { return this._notifySharedNg(item); }
       model.insertItem(item, index);
       this._refreshIndex(true);
 
@@ -1252,6 +1290,7 @@ class PlayList extends VideoList {
       info.id = watchId;
       const item = VideoListItem.createByThumbInfo(info);
       //window.console.info(item, info);
+      if (!this._acceptsItem(item)) { return this._notifySharedNg(item); }
       model.appendItem(item);
       this._refreshIndex();
       this.emit('update');

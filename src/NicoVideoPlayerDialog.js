@@ -1424,10 +1424,10 @@ class NicoVideoPlayerDialog extends Emitter {
      * API: GET api.nicoad.nicovideo.jp/v1/nicoad?frameId=12&limit=10&tags=…&excludeVideoIds=…（公式の視聴ページの通信を参照）。
      * 宣伝した人（提供）と宣伝ポイント（activePoint）も出す。クリックは公式の計測URLを通さず、ZenzaWatch で開く。
      */
-    static nicoadEndItems(body) {
+    static nicoadEndItems(body, isNg = () => false) {
         const list = Array.isArray(body?.data?.nicoads) ? body.data.nicoads : [];
         return list.filter((ad) => ad && typeof ad.contentId === 'string' && /^(?:sm|nm|so|ss)\d+$/.test(ad.contentId) &&
-            ad.contentType !== 'live').slice(0, 10).map((ad) => ({
+            ad.contentType !== 'live' && !isNg(ad)).slice(0, 10).map((ad) => ({
             id: ad.contentId,
             title: typeof ad.title === 'string' ? ad.title : ad.contentId,
             thumbnail: typeof ad.thumbnailUrl === 'string' && /^https:\/\//.test(ad.thumbnailUrl) ? ad.thumbnailUrl : '',

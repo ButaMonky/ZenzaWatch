@@ -13,6 +13,7 @@ type Loose = any;
 type Dialog = import('./NicoVideoPlayerDialog').NicoVideoPlayerDialog;
 declare const NicoVideoPlayerDialog: typeof import('./NicoVideoPlayerDialog').NicoVideoPlayerDialog;
 // legacy-to-ts: names provided by other bundled modules
+declare const global: import('./shared-types/ZenzaGlobal').ZenzaGlobal;
 declare const RequestDiagnostics: typeof import('./RequestDiagnostics').RequestDiagnostics;
 declare const _: import('./shared-types/Lodash').LodashSubset;
 
@@ -30,7 +31,9 @@ const NicoVideoPlayerDialogNicoadEnd = {
     const requestId = this._requestId;
     const tags = (videoInfo.tagList || []).map((t: Loose) => t && (t.name || t.tag || t.text))
       .filter((t: Loose) => typeof t === 'string' && t).slice(0, 30);
-    const url = 'https://api.nicoad.nicovideo.jp/v1/nicoad?frameId=12&limit=10' +
+    // Task1191: 共有NGの動画を除いても10件並ぶように、使っている時は多めに受け取る
+    const sharedNg = global.sharedVideoNg?.isActive ? global.sharedVideoNg : null;
+    const url = `https://api.nicoad.nicovideo.jp/v1/nicoad?frameId=12&limit=${sharedNg ? 20 : 10}` +
       '&tags=' + encodeURIComponent(tags.join(',')) + '&excludeVideoIds=' + encodeURIComponent(videoId) +
       '&allowSensitiveContents=true&decoration=video';
     const diagnostic = typeof RequestDiagnostics === 'undefined' ? null :
@@ -44,7 +47,7 @@ const NicoVideoPlayerDialogNicoadEnd = {
       const valid = Array.isArray(body?.data?.nicoads);
       diagnostic?.decoded(res, body?.meta, valid ? undefined : 'data.nicoads', false);
       if (!valid) return;
-      items = NicoVideoPlayerDialog.nicoadEndItems(body);
+      items = NicoVideoPlayerDialog.nicoadEndItems(body, (ad: Loose) => !!sharedNg?.isNg(ad.contentId));
     } catch (e) { diagnostic?.failure(RequestDiagnostics.readFailure(res, e)); return; }
     // 待っている間に再生・別の動画・閉じる操作があったら出さない。
     if (this._requestId !== requestId || !this._state?.isEnded || this.isPlaying || !items.length) { return; }

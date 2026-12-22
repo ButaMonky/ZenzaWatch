@@ -375,12 +375,13 @@ const NicoVideoPlayerDialogPlaylistSources = {
         const overflowNote = overflow.length ?
             `／プレイリストの上限（${report.capacity}件）のため${overflow.length}件は未追加` : '';
         const existingNote = report.existing ? `／${report.existing}件は既にプレイリストにあります` : '';
+        const sharedNgNote = report.sharedNg ? `／共有NGの動画${report.sharedNg}件は除外` : '';
         const pending = added > 0 ? '。表示情報を補完しています' : '';
-        if (added === 0 && !overflow.length) {
+        if (added === 0 && !overflow.length && !sharedNgNote) {
             this.execCommand('notify', `追加できる動画がありませんでした（${detail}はすべて既にプレイリストにあります${truncated}）`);
         }
         else {
-            this.execCommand('notify', `プレイリストに${added}件追加しました（${detail}${skipped > 0 ? `／動画以外${skipped}件は除外` : ''}${existingNote}${overflowNote}${truncated}）${pending}`);
+            this.execCommand('notify', `プレイリストに${added}件追加しました（${detail}${skipped > 0 ? `／動画以外${skipped}件は除外` : ''}${existingNote}${sharedNgNote}${overflowNote}${truncated}）${pending}`);
         }
         if (added > 0) {
             this._fillCommonsTreeDisplayInfo(videoId, tree, { signal, isCurrent });
@@ -468,6 +469,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
         const overflow = Array.isArray(report.overflow) ? report.overflow : [];
         const notes = [
             report.existing ? `${report.existing}件は既にプレイリストにあります` : '',
+            report.sharedNg ? `共有NGの動画${report.sharedNg}件は除外` : '',
             overflow.length ? `プレイリストの上限（${report.capacity}件）のため${overflow.length}件は未追加` : '',
             marker ? '' : '記事の形式が想定と違うため、本文以外の動画も含まれる可能性があります'
         ].filter(Boolean);

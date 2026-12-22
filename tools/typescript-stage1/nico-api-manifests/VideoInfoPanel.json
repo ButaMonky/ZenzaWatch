@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/VideoInfoPanel.ts",
   "runtime": "src/VideoInfoPanel.js",
-  "sourceSha256": "1050c5ec7995e1e4a227b2b5d18f900c25fed61006e32b271f7804d68aab8a3e",
-  "runtimeSha256": "6b1f99ecc81d460e65a3cce94588f3e498a40fd74d7634351269325dc9ccd090"
+  "sourceSha256": "8b46b355043ed74206140867b556c7bb4339254ab930425ab63994891addf1b1",
+  "runtimeSha256": "9dc5499e5d65fc00795b11099e97aadae4c30a27f22139ba87f4ddb7aa81dd46"
 }

@@ -4,13 +4,29 @@ import {RecommendAPILoader} from '../../../lib/src/nico/RecommendAPILoader';
 // GENERATED FROM tools/typescript-stage1/nico-src/RelatedVideoList.ts (Task851). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 class RelatedVideoList extends VideoList {
+    /** Task1191: 共有NGの動画を隠す。一覧が変わったら、通信し直さずに今の関連動画へ当て直す。 */
+    setSharedNg(sharedNg) {
+        this._sharedNg = sharedNg;
+        sharedNg?.onChange(() => {
+            if (!this.view || !this._listData) {
+                return;
+            }
+            this.model.setItem(this._createItems(this._listData));
+        });
+    }
+    _createItems(listData) {
+        // 先頭に出す再生中の動画は、自分で開いたものなので隠さない
+        return listData.filter(itemData => itemData.id && (itemData.id === this._watchId ||
+            !this._sharedNg?.isNg(itemData.id, itemData.uniq_id)))
+            .map(itemData => new VideoListItem(itemData));
+    }
     update(listData, watchId) {
         if (!this.view) {
             this._initializeView();
         }
         this._watchId = watchId;
-        const items = listData
-            .filter(itemData => itemData.id).map(itemData => new VideoListItem(itemData));
+        this._listData = listData;
+        const items = this._createItems(listData);
         // A related-video list belongs to exactly one video, not the playlist.
         // A zero-item response must clear the previous video's rows and maps.
         this.model.setItem(items);

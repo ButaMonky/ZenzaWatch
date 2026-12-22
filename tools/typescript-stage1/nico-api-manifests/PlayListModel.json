@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/PlayListModel.ts",
   "runtime": "packages/zenza/src/Playlist/PlayListModel.js",
-  "sourceSha256": "9cf67d7610285a110a985fdba33ee0d5b450c75206073538cd98ac6504f64fca",
-  "runtimeSha256": "61ff4a89c45db2dda4947a1be9ea2324f361f5e96643f79835a7b5045df803cf"
+  "sourceSha256": "34ae3e3272a3691c4e1d4f0a7dd13225d743638354b43637d70f3f5bb67aa6e3",
+  "runtimeSha256": "5f1c3f797141224c56705bc5ad858c70aef4aa67ddca19b31a9e5775b6fcb54f"
 }

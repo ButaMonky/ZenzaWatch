@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.546-task1190
+// @version        2.7.547-task1191
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-22 22:54Z 70053529
+// build: 2026-12-22 23:24Z b1535bf4
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2152,7 +2152,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","records.like.enabled","records.nicoru.enabled","records.watchLater.enabled","records.history.enabled","records.like.interval","records.watchLater.interval","records.history.interval","records.startDelay","records.visibleOnly","records.refreshOnOpen","records.likesOlder.showButton","records.likesOlder.autoRestore","records.likesOlder.max","records.likesOlder.interval","records.nicoru.pages","records.history.recordLocal","records.history.limit","records.like.showTab","records.nicoru.showTab","records.watchLater.showTab","records.history.showTab","records.defaultTab","records.lastTab","records.openMode","records.closeOnOpen","records.confirmRemove","records.showGone","records.showNumber","records.messageMode","records.showResume","records.showThumbnail","records.showOwner","records.dateFormat","records.panelWidth","records.thumbnailWidth","records.titleFontSize","records.titleLines","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.tagEdit","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.useGpu","screenFilter.vibrance","screenFilter.shadows","screenFilter.highlights","screenFilter.cas","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","records.like.enabled","records.nicoru.enabled","records.watchLater.enabled","records.history.enabled","records.like.interval","records.watchLater.interval","records.history.interval","records.startDelay","records.visibleOnly","records.refreshOnOpen","records.likesOlder.showButton","records.likesOlder.autoRestore","records.likesOlder.max","records.likesOlder.interval","records.nicoru.pages","records.history.recordLocal","records.history.limit","records.like.showTab","records.nicoru.showTab","records.watchLater.showTab","records.history.showTab","records.defaultTab","records.lastTab","records.openMode","records.closeOnOpen","records.confirmRemove","records.showGone","records.showNumber","records.messageMode","records.showResume","records.showThumbnail","records.showOwner","records.dateFormat","records.panelWidth","records.thumbnailWidth","records.titleFontSize","records.titleLines","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.tagEdit","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","sharedVideoNg.enabled","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.useGpu","screenFilter.vibrance","screenFilter.shadows","screenFilter.highlights","screenFilter.cas","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -4136,6 +4136,13 @@ class ModernAdvancedSettingsModel {
 												links: [{ label: 'ニコつべSaver（Chrome ウェブストア）', url: 'https://chromewebstore.google.com/detail/%E3%83%8B%E3%82%B3%E3%81%A4%E3%81%B9saver/aghilngeclanbmagpeacpecnpachdpbc' }],
 												description: '初期状態はONです。視聴履歴を保存する拡張機能「ニコつべSaver」が、ZenzaWatch で見た動画も記録できるようにします。ニコつべSaver を入れていない場合は何も起きません。',
 												descriptionDetails: 'ニコつべSaver は、URL が動画のページになったときに、そのページから題名・投稿者・ジャンル・タグ・サムネイル・長さを読み取って記録します。検索ページなどにはこれらの部品が無いため、以前は ZenzaWatch で見た動画が記録されませんでした。\nONのとき、URL を書き換えている約3秒の間だけ、公式の視聴ページと同じ名前の部品を見えない形でページに置きます。その間はタブの題名も「動画の題名 - ニコニコ動画」になります（ニコつべSaver が題名をこの形で読み取るため）。ジャンルが無い動画は「未設定」として渡します。\n対応を確認したバージョン：ニコつべSaver 4.1（2026年11月）。\n参考：「ニコ動アーカイブ」は URL の書き換えだけで記録されるため、この設定は不要です（ただし拡張機能側の制限で、ショート動画は記録されず、5秒以内に次の動画へ進むと前の動画が記録されません）。' }]
+						]),
+						...group('外部連携', 'ニコニコランキングNG fix', [
+								['sharedVideoNg.enabled', '「ニコニコランキングNG fix」のNG動画を隠す', {
+												links: [{ label: 'ニコニコランキングNG fix（GitHub）', url: 'https://github.com/ButaMonky/nico-nico-ranking-ng-fix' }],
+												description: '初期状態はONです。ユーザースクリプト「ニコニコランキングNG fix」でNGになった動画を、ZenzaWatch でも使います。関連動画と、動画の最後に出るニコニ広告の一覧では隠します。プレイリストには入れません（投稿者の動画一覧から入れる時だけは除きません）。向こうのスクリプト（161.22 以降）の設定「NGリストをZenzaWatchへ渡す」もONの時に働きます（向こうの初期値もON）。入れていない場合は何も起きません。',
+												descriptionDetails: '自分で選んで開いた動画は止めません。すでにプレイリストに入っている動画もそのままです。向こうで「必ず表示」にした動画は隠しません。\n判定に使うのは動画IDだけです。投稿者・タイトル・タグなどでNGになる動画は、向こうのスクリプトが一度ランキングや検索で見つけて記憶した後に効きます（向こうの設定「NGになった動画を記憶する」がONの時）。\nZenzaWatch は一覧を読むだけで、保存も書き換えもしません。向こうで30日以上更新されていない一覧は使いません。'
+										}]
 						]),
 						...group('マウス・タッチ', 'マウス', [
 								['enableTogglePlayOnClick', '動画クリックで再生・停止', { description: '動画の画面をクリックすると、再生と一時停止を切り替えます。オフにすると、画面をクリックしても再生・一時停止は切り替わりません。' }]
@@ -15608,10 +15615,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.546-task1190';
+    var VER = '2.7.547-task1191';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-22 22:54Z 70053529';
+    var BUILD = '2026-12-22 23:24Z b1535bf4';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -20678,6 +20685,7 @@ const Config = (() => {
 				'filter.extraEasyThread': true, // 引用かんたんコメント
 				videoTagFilter: '',
 				videoOwnerFilter: '',
+				'sharedVideoNg.enabled': true, // Task1191: ニコニコランキングNG と共有する NG 動画の一覧を使う
 				enableCommentPanel: true,
 				enableCommentPanelAutoScroll: true,
 				'videoInfo.ownerVideoKindsStyle': 'row',
@@ -61402,6 +61410,32 @@ class PlayListModel extends VideoListModel {
 				this.items = [];
 				this.isUniq = true;
 		}
+		_dedupe(existing, incoming) {
+				const accepts = this._isRestoring ? null : this.accepts;
+				if (!accepts) {
+						return super._dedupe(existing, incoming);
+				}
+				const current = new Set(this.items);
+				return super._dedupe(existing, incoming.filter(item => current.has(item) || accepts(item)));
+		}
+		restoreItems(items) {
+				this._isRestoring = true;
+				try {
+						this.setItem(items);
+				}
+				finally {
+						this._isRestoring = false;
+				}
+		}
+		unserialize(itemDataList) {
+				this._isRestoring = true;
+				try {
+						super.unserialize(itemDataList);
+				}
+				finally {
+						this._isRestoring = false;
+				}
+		}
 }
 // already required
 const AdDecorationLoader = (() => {
@@ -61674,13 +61708,27 @@ class VideoList extends Emitter {
 		}
 }
 class RelatedVideoList extends VideoList {
+		setSharedNg(sharedNg) {
+				this._sharedNg = sharedNg;
+				sharedNg?.onChange(() => {
+						if (!this.view || !this._listData) {
+								return;
+						}
+						this.model.setItem(this._createItems(this._listData));
+				});
+		}
+		_createItems(listData) {
+				return listData.filter(itemData => itemData.id && (itemData.id === this._watchId ||
+						!this._sharedNg?.isNg(itemData.id, itemData.uniq_id)))
+						.map(itemData => new VideoListItem(itemData));
+		}
 		update(listData, watchId) {
 				if (!this.view) {
 						this._initializeView();
 				}
 				this._watchId = watchId;
-				const items = listData
-						.filter(itemData => itemData.id).map(itemData => new VideoListItem(itemData));
+				this._listData = listData;
+				const items = this._createItems(listData);
 				this.model.setItem(items);
 				this.view.scrollTop(0);
 		}
@@ -62724,6 +62772,7 @@ class PlayList extends VideoList {
 				this._isEnable = false;
 				this._isLoop = params.loop;
 				this.model = new PlayListModel({});
+				this.model.accepts = item => this._acceptsItem(item);
 				this.setRetentionLimit(params.retentionLimit);
 				this.model.on('item-removed', () => this._refreshIndex());
 				this.model.on('update', () => this._scheduleDetailFill());
@@ -62781,7 +62830,7 @@ class PlayList extends VideoList {
 				const restoredIndex = oldIndex < 0 ? -1 : oldIndex - start;
 				this.model.maxItems = Math.max(this._retentionLimit || 3000, restored.length);
 				if (preparedItems) {
-						this.model.setItem(preparedItems);
+						this.model.restoreItems(preparedItems);
 				}
 				else {
 						this.model.unserialize(restored);
@@ -63291,6 +63340,22 @@ class PlayList extends VideoList {
 						this._isStaleAdditiveLoad(additiveOwner) ||
 						(typeof isCurrent === 'function' && !isCurrent());
 		}
+		_acceptsItem(item) {
+				return !!item.isActive || item === this._activeItem || !!this._sharedNgAllowed?.has(item) ||
+						!global.sharedVideoNg?.isNg(item.watchId, item.uniqId);
+		}
+		_allowSharedNg(items) {
+				this._sharedNgAllowed ||= new WeakSet();
+				for (const item of items) {
+						this._sharedNgAllowed.add(item);
+				}
+		}
+		_sharedNgNotice(items, options, isUploader = false) {
+				const playing = [options.watchId, this._activeItem?.watchId].filter(Boolean).map(String);
+				this._allowSharedNg(isUploader ? items : items.filter(item => playing.includes(String(item.watchId))));
+				const count = items.filter(item => !this._acceptsItem(item)).length;
+				return count ? `（共有NGの動画${count}件は除きました）` : '';
+		}
 		load(playlist, options, msgInfo, isCurrent) {
 				this._initializeView();
 				options = options || {};
@@ -63411,6 +63476,7 @@ class PlayList extends VideoList {
 												'プレイリストの取得に失敗しました'
 								});
 						}
+						const sharedNgNotice = this._sharedNgNotice(videoListItems, options, isUploader);
 						if (options.shuffle) {
 								videoListItems = _.shuffle(videoListItems);
 						}
@@ -63419,6 +63485,9 @@ class PlayList extends VideoList {
 						}
 						const bounded = this._boundedBulkItems(videoListItems, !options.insert && !options.append);
 						videoListItems = bounded.items;
+						if (sharedNgNotice && !videoListItems.length && !bounded.overflow) {
+								return { status: 'ok', message: '追加できる動画がありませんでした' + sharedNgNotice };
+						}
 						this._reserveLoadedItems(videoListItems, !options.insert && !options.append);
 						let added = null;
 						let overflow = bounded.overflow;
@@ -63440,13 +63509,13 @@ class PlayList extends VideoList {
 						if (overflow && added === 0) {
 								return Promise.resolve({
 										status: 'ok',
-										message: `プレイリストの上限により${overflow}件追加できませんでした${capacityNotice}`
+										message: `プレイリストの上限により${overflow}件追加できませんでした${capacityNotice}${sharedNgNotice}`
 								});
 						}
 						if (added === 0) {
 								return Promise.resolve({
 										status: 'ok',
-										message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）${capacityNotice}`
+										message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）${capacityNotice}${sharedNgNotice}`
 								});
 						}
 						return Promise.resolve({
@@ -63455,7 +63524,7 @@ class PlayList extends VideoList {
 										uploaderLabel() + (added !== null ? `（プレイリストに${added}件追加${overflow ? `・上限により${overflow}件追加できませんでした` : ''}）` : '') :
 										added !== null ?
 												`プレイリストに${added}件追加しました${overflow ? `（上限により${overflow}件追加できませんでした）` : ''}` :
-												'プレイリストに読み込みしました') + capacityNotice + shortsNotice
+												'プレイリストに読み込みしました') + capacityNotice + shortsNotice + sharedNgNotice
 						});
 				}, error => {
 						if (this._isStalePlaylistLoad(replaceOwner, isCurrent, additiveOwner)) {
@@ -63522,6 +63591,8 @@ class PlayList extends VideoList {
 								}
 								return notice ? { status: 'ok', message: '追加できる動画がありませんでした' + notice } : Promise.reject({});
 						}
+						const sharedNgNotice = this._sharedNgNotice(videoListItems, options);
+						const searchNotice = sharedNgNotice + PlayList.searchNotice(searchResult);
 						if (options.playlistSort) {
 								videoListItems = _.sortBy(videoListItems, (item) => item.postedAt + item.sortTitle);
 						}
@@ -63530,6 +63601,9 @@ class PlayList extends VideoList {
 						}
 						const bounded = this._boundedBulkItems(videoListItems, !options.insert && !options.append);
 						videoListItems = bounded.items;
+						if (sharedNgNotice && !videoListItems.length && !bounded.overflow) {
+								return { status: 'ok', message: '追加できる動画がありませんでした' + searchNotice };
+						}
 						this._reserveLoadedItems(videoListItems, !options.insert && !options.append);
 						let added = null;
 						if (options.insert) {
@@ -63545,7 +63619,7 @@ class PlayList extends VideoList {
 						if (added === 0) {
 								return Promise.resolve({
 										status: 'ok',
-										message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）` + PlayList.searchNotice(searchResult)
+										message: `追加できる動画がありませんでした（${videoListItems.length}件すべて既にプレイリストにあります）` + searchNotice
 								});
 						}
 						return Promise.resolve({
@@ -63553,7 +63627,7 @@ class PlayList extends VideoList {
 								message: (added !== null ?
 										`検索結果を${added}件プレイリストに追加しました` :
 										'検索結果をプレイリストに読み込みしました') +
-										(bounded.overflow ? `（上限により${bounded.overflow}件追加できませんでした）` : '') + PlayList.searchNotice(searchResult)
+										(bounded.overflow ? `（上限により${bounded.overflow}件追加できませんでした）` : '') + searchNotice
 						});
 				}, error => {
 						if (this._isStalePlaylistLoad(replaceOwner, isCurrent, additiveOwner)) {
@@ -63613,12 +63687,13 @@ class PlayList extends VideoList {
 						ids.push(key);
 				}
 				const existing = ids.filter(id => this.model.findByWatchId(id));
-				const fresh = ids.filter(id => !this.model.findByWatchId(id));
+				const sharedNg = ids.filter(id => !this.model.findByWatchId(id) && id !== String(options.watchId) && !!global.sharedVideoNg?.isNg(id));
+				const fresh = ids.filter(id => !this.model.findByWatchId(id) && !sharedNg.includes(id));
 				const room = Math.max(0, (this.model.maxItems || 0) - this.model.length);
 				const accepted = fresh.slice(0, room);
 				const overflow = fresh.slice(room);
 				Object.assign(report, { requested: ids.length, existing: existing.length, accepted: accepted.length,
-						overflow, capacity: this.model.maxItems, before: this.model.length, added: 0 });
+						overflow, capacity: this.model.maxItems, before: this.model.length, added: 0, sharedNg: sharedNg.length });
 				if (isCancelled()) {
 						return null;
 				}
@@ -63626,6 +63701,7 @@ class PlayList extends VideoList {
 						return 0;
 				}
 				const items = accepted.map(id => VideoListItem.createBlankInfo(id, hints && hints[id]));
+				this._allowSharedNg(items.filter(item => item.watchId === String(options.watchId)));
 				const beforeIds = new Set(this.model.items.map(item => item.watchId));
 				const anchor = options.insert && options.insertAfterWatchId ? this.model.findByWatchId(options.insertAfterWatchId) : null;
 				const added = anchor ? this._insertAllAt(items, this.model.indexOf(anchor) + 1, options) :
@@ -63713,6 +63789,9 @@ class PlayList extends VideoList {
 				}
 				return n;
 		}
+		_notifySharedNg(item) {
+				this.emit('command', 'notify', `共有NGの動画なので、プレイリストに入れませんでした: ${item.title}`);
+		}
 		insert(watchId) {
 				this._initializeView();
 				if (this._activeItem && this._activeItem.watchId === watchId) {
@@ -63738,6 +63817,9 @@ class PlayList extends VideoList {
 						}
 						info.id = info.isChannel ? info.id : watchId;
 						const item = VideoListItem.createByThumbInfo(info);
+						if (!this._acceptsItem(item)) {
+								return this._notifySharedNg(item);
+						}
 						model.insertItem(item, index);
 						this._refreshIndex(true);
 						this.emit('update');
@@ -63806,6 +63888,9 @@ class PlayList extends VideoList {
 						}
 						info.id = watchId;
 						const item = VideoListItem.createByThumbInfo(info);
+						if (!this._acceptsItem(item)) {
+								return this._notifySharedNg(item);
+						}
 						model.appendItem(item);
 						this._refreshIndex();
 						this.emit('update');
@@ -79141,12 +79226,13 @@ const NicoVideoPlayerDialogPlaylistSources = {
 				const overflowNote = overflow.length ?
 						`／プレイリストの上限（${report.capacity}件）のため${overflow.length}件は未追加` : '';
 				const existingNote = report.existing ? `／${report.existing}件は既にプレイリストにあります` : '';
+				const sharedNgNote = report.sharedNg ? `／共有NGの動画${report.sharedNg}件は除外` : '';
 				const pending = added > 0 ? '。表示情報を補完しています' : '';
-				if (added === 0 && !overflow.length) {
+				if (added === 0 && !overflow.length && !sharedNgNote) {
 						this.execCommand('notify', `追加できる動画がありませんでした（${detail}はすべて既にプレイリストにあります${truncated}）`);
 				}
 				else {
-						this.execCommand('notify', `プレイリストに${added}件追加しました（${detail}${skipped > 0 ? `／動画以外${skipped}件は除外` : ''}${existingNote}${overflowNote}${truncated}）${pending}`);
+						this.execCommand('notify', `プレイリストに${added}件追加しました（${detail}${skipped > 0 ? `／動画以外${skipped}件は除外` : ''}${existingNote}${sharedNgNote}${overflowNote}${truncated}）${pending}`);
 				}
 				if (added > 0) {
 						this._fillCommonsTreeDisplayInfo(videoId, tree, { signal, isCurrent });
@@ -79233,6 +79319,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
 				const overflow = Array.isArray(report.overflow) ? report.overflow : [];
 				const notes = [
 						report.existing ? `${report.existing}件は既にプレイリストにあります` : '',
+						report.sharedNg ? `共有NGの動画${report.sharedNg}件は除外` : '',
 						overflow.length ? `プレイリストの上限（${report.capacity}件）のため${overflow.length}件は未追加` : '',
 						marker ? '' : '記事の形式が想定と違うため、本文以外の動画も含まれる可能性があります'
 				].filter(Boolean);
@@ -82936,7 +83023,8 @@ const NicoVideoPlayerDialogNicoadEnd = {
 				const requestId = this._requestId;
 				const tags = (videoInfo.tagList || []).map((t) => t && (t.name || t.tag || t.text))
 						.filter((t) => typeof t === 'string' && t).slice(0, 30);
-				const url = 'https://api.nicoad.nicovideo.jp/v1/nicoad?frameId=12&limit=10' +
+				const sharedNg = global.sharedVideoNg?.isActive ? global.sharedVideoNg : null;
+				const url = `https://api.nicoad.nicovideo.jp/v1/nicoad?frameId=12&limit=${sharedNg ? 20 : 10}` +
 						'&tags=' + encodeURIComponent(tags.join(',')) + '&excludeVideoIds=' + encodeURIComponent(videoId) +
 						'&allowSensitiveContents=true&decoration=video';
 				const diagnostic = typeof RequestDiagnostics === 'undefined' ? null :
@@ -82954,7 +83042,7 @@ const NicoVideoPlayerDialogNicoadEnd = {
 						diagnostic?.decoded(res, body?.meta, valid ? undefined : 'data.nicoads', false);
 						if (!valid)
 								return;
-						items = NicoVideoPlayerDialog.nicoadEndItems(body);
+						items = NicoVideoPlayerDialog.nicoadEndItems(body, (ad) => !!sharedNg?.isNg(ad.contentId));
 				}
 				catch (e) {
 						diagnostic?.failure(RequestDiagnostics.readFailure(res, e));
@@ -84971,10 +85059,10 @@ class NicoVideoPlayerDialog extends Emitter {
 				global.emitter.emitAsync('videoEnded');
 				void this._showNicoadEndScreen();
 		}
-		static nicoadEndItems(body) {
+		static nicoadEndItems(body, isNg = () => false) {
 				const list = Array.isArray(body?.data?.nicoads) ? body.data.nicoads : [];
 				return list.filter((ad) => ad && typeof ad.contentId === 'string' && /^(?:sm|nm|so|ss)\d+$/.test(ad.contentId) &&
-						ad.contentType !== 'live').slice(0, 10).map((ad) => ({
+						ad.contentType !== 'live' && !isNg(ad)).slice(0, 10).map((ad) => ({
 						id: ad.contentId,
 						title: typeof ad.title === 'string' ? ad.title : ad.contentId,
 						thumbnail: typeof ad.thumbnailUrl === 'string' && /^https:\/\//.test(ad.thumbnailUrl) ? ad.thumbnailUrl : '',
@@ -90584,6 +90672,7 @@ class VideoInfoPanel extends Emitter {
 								debugCheckAdDecoration: this._config.props.debugCheckAdDecoration
 						});
 						this._relatedVideoList.on('command', this._onCommand.bind(this));
+						this._relatedVideoList.setSharedNg?.(global.sharedVideoNg);
 				}
 				const timerGeneration = this._autoZenTubeTimerGeneration =
 						(this._autoZenTubeTimerGeneration || 0) + 1;
@@ -99493,6 +99582,88 @@ const HlsRuntime = {
 };
 // already required
 // already required
+const SharedNgList = (() => {
+		const KEY = 'nrnShare.ng.v1';
+		const EVENT = 'nrn-share-ng-updated';
+		const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+		const MAX_IDS = 50000;
+		const MAX_CHARS = 4000000;
+		const parse = (raw) => {
+				if (typeof raw !== 'string' || !raw || raw.length > MAX_CHARS) {
+						return null;
+				}
+				let data;
+				try {
+						data = JSON.parse(raw);
+				}
+				catch (_) {
+						return null;
+				}
+				if (!data || typeof data !== 'object' || data.v !== 1 || typeof data.updatedAt !== 'number' || !Number.isFinite(data.updatedAt)) {
+						return null;
+				}
+				const ids = Array.isArray(data.videoIds) ? data.videoIds.slice(0, MAX_IDS) : [];
+				return {
+						updatedAt: data.updatedAt,
+						videos: new Set(ids.filter((id) => typeof id === 'string' && /^(?:[a-z]{2})?\d{1,20}$/.test(id)))
+				};
+		};
+		class Reader {
+				constructor(options) {
+						this._options = options;
+						this._raw = null;
+						this._data = null;
+						this._listeners = new Set();
+						const target = options.target || window;
+						target.addEventListener(EVENT, () => this.reload());
+						target.addEventListener('storage', (e) => {
+								const key = e.key;
+								if (key === KEY || key === null) {
+										this.reload();
+								}
+						});
+						this.reload();
+				}
+				reload() {
+						let raw = null;
+						try {
+								raw = (this._options.storage || window.localStorage).getItem(KEY);
+						}
+						catch (_) {
+								raw = null;
+						}
+						if (raw === this._raw) {
+								return;
+						}
+						this._raw = raw;
+						this._data = parse(raw);
+						this.notify();
+				}
+				notify() {
+						for (const listener of [...this._listeners]) {
+								try {
+										listener();
+								}
+								catch (e) {
+										window.console.warn('shared NG update failed', e);
+								}
+						}
+				}
+				onChange(listener) {
+						this._listeners.add(listener);
+						return () => { this._listeners.delete(listener); };
+				}
+				get isActive() {
+						const data = this._data;
+						return !!data && data.videos.size > 0 &&
+								(this._options.now || Date.now)() - data.updatedAt < MAX_AGE && this._options.isEnabled();
+				}
+				isNg(...videoIds) {
+						return this.isActive && videoIds.some(id => !!id && this._data.videos.has(String(id)));
+				}
+		}
+		return { KEY, EVENT, MAX_AGE, parse, create: (options) => new Reader(options) };
+})();
 const { initialize } = (() => {
 // already required
 class PagePreviewGuard {
@@ -101002,6 +101173,12 @@ const replaceRedirectLinks = async () => {
 				}
 				if (typeof NotificationJournal !== 'undefined') {
 						installScriptErrorJournal();
+				}
+				if (location.host === 'www.nicovideo.jp') {
+						const sharedNg = global.sharedVideoNg = SharedNgList.create({
+								isEnabled: () => !Config.safeMode && Config.getValue('sharedVideoNg.enabled') !== false
+						});
+						Config.onkey?.('sharedVideoNg.enabled', () => sharedNg.notify());
 				}
 				const pendingCache = idleSearch ? warmWatchCache() : undefined;
 				const hlsReady = HlsRuntime.install(ZenzaWatch, { Emitter, dimport });
@@ -106744,7 +106921,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.546-task1190",hls:typeof Hls!=='undefined',
+   version:"2.7.547-task1191",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

@@ -684,6 +684,7 @@ class VideoInfoPanel extends Emitter {
                 debugCheckAdDecoration: this._config.props.debugCheckAdDecoration
             });
             this._relatedVideoList.on('command', this._onCommand.bind(this));
+            this._relatedVideoList.setSharedNg?.(global.sharedVideoNg);
         }
         // A newer canplay/video/description invalidates earlier queued switches.
         const timerGeneration = this._autoZenTubeTimerGeneration =

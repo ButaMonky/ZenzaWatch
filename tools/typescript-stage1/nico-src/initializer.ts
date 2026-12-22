@@ -17,6 +17,7 @@ declare const BroadcastEmitter: typeof import('./messageUtil').BroadcastEmitter;
 declare const CONSTANT: import('./shared-types/Constant').ZenzaConstant;
 declare const CommentLayoutWorker: typeof import('./external/CommentLayoutWorker').CommentLayoutWorker;
 declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
+declare const SharedNgList: typeof import('./SharedNgList').SharedNgList;
 declare const Config: import('./shared-types/ZenzaConfig').ZenzaConfig;
 declare const CustomElements: typeof import('./CustomElements').CustomElements;
 declare const HoverMenu: typeof import('./HoverMenu').HoverMenu;
@@ -602,6 +603,13 @@ const {initialize} = (() => {
       RequestDiagnostics.setSink(recordRequestDiagnostic);
     }
     if (typeof NotificationJournal !== 'undefined') { installScriptErrorJournal(); }
+    // Task1191: 別のスクリプト（ニコニコランキングNG）と共有する NG 動画の一覧。www.nicovideo.jp の localStorage にだけある
+    if (location.host === 'www.nicovideo.jp') {
+      const sharedNg = global.sharedVideoNg = SharedNgList.create({
+        isEnabled: () => !(Config as Loose).safeMode && Config.getValue('sharedVideoNg.enabled') !== false
+      });
+      Config.onkey?.('sharedVideoNg.enabled', () => sharedNg.notify());
+    }
     const pendingCache = idleSearch ? warmWatchCache() : undefined;
     const hlsReady = HlsRuntime.install(ZenzaWatch, {Emitter, dimport});
     const searchWorkers = idleSearch && earlyHoverMenu ? earlyHoverMenu.waitForPlayerIdle()

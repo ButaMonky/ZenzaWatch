@@ -29,13 +29,29 @@ declare const RecommendAPILoader: {load(params: {videoId: string; isCurrent?: ()
 class RelatedVideoList extends VideoList {
   declare _watchId: string;
   declare _requestGeneration?: number;
+  declare _sharedNg?: import('./SharedNgList').SharedNgReader | undefined;
+  declare _listData?: Record<string, unknown>[];
+  /** Task1191: 共有NGの動画を隠す。一覧が変わったら、通信し直さずに今の関連動画へ当て直す。 */
+  setSharedNg(sharedNg?: import('./SharedNgList').SharedNgReader): void {
+    this._sharedNg = sharedNg;
+    sharedNg?.onChange(() => {
+      if (!this.view || !this._listData) { return; }
+      this.model.setItem(this._createItems(this._listData));
+    });
+  }
+  _createItems(listData: Record<string, unknown>[]): unknown[] {
+    // 先頭に出す再生中の動画は、自分で開いたものなので隠さない
+    return listData.filter(itemData => itemData.id && (itemData.id === this._watchId ||
+      !this._sharedNg?.isNg(itemData.id, itemData.uniq_id)))
+      .map(itemData => new VideoListItem(itemData));
+  }
   update(listData: Record<string, unknown>[], watchId: string) {
     if (!this.view) {
       this._initializeView();
     }
     this._watchId = watchId;
-    const items = listData
-      .filter(itemData => itemData.id).map(itemData => new VideoListItem(itemData));
+    this._listData = listData;
+    const items = this._createItems(listData);
     // A related-video list belongs to exactly one video, not the playlist.
     // A zero-item response must clear the previous video's rows and maps.
     this.model.setItem(items);

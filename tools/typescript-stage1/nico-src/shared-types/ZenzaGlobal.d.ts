@@ -25,4 +25,6 @@ export interface ZenzaGlobal {
   innerHeight: number;
   NICORU: Loose;
   dll: Record<string, Loose>;
+  /** Task1191: 別のスクリプトが書いた NG 動画の一覧（SharedNgList）。起動時に initializer が入れる */
+  sharedVideoNg?: import('../SharedNgList').SharedNgReader;
 }

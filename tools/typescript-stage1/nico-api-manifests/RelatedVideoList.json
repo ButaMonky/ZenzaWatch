@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/RelatedVideoList.ts",
   "runtime": "packages/zenza/src/Playlist/RelatedVideoList.js",
-  "sourceSha256": "1b59eba516e2c4bec7d37f77207a7853b0def7bfd4171082946b883bbde3b670",
-  "runtimeSha256": "ff73bbd3a0aaa5d2d987dc46e0bf516d676d964952abcb757ee73bcad7682c12"
+  "sourceSha256": "e549c06b2c5ddd4920748f950fba23488f5b1bceb58e2b02d11e4f920b32509d",
+  "runtimeSha256": "be2d001755ade05a40f6c64d0033a2c4b397389637979a4452323831b326d6b6"
 }

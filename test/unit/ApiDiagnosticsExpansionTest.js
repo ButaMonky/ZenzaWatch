@@ -38,7 +38,7 @@ describe('API diagnostics expansion (offline)',()=>{
   ]);
  });
  it('keeps the end-screen frame response separate from the HTTP status',async()=>{
-  const {ctx,events}=world({NicoVideoPlayerDialog:{isExternalPlayback:()=>false,nicoadEndItems:()=>[]},
+  const {ctx,events}=world({global:{},NicoVideoPlayerDialog:{isExternalPlayback:()=>false,nicoadEndItems:()=>[]},
    fetch:async()=>new Response(JSON.stringify({meta:{status:403},data:{nicoads:[]}}))});
   const role=run(beginSection('src/NicoVideoPlayerDialogNicoadEnd.js')+';NicoVideoPlayerDialogNicoadEnd',ctx);
   await role._showNicoadEndScreen.call({_playerConfig:{props:{'uaa.enable':true}},_videoInfo:{videoId:'sm9'},

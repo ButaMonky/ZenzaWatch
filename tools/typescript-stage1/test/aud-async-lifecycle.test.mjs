@@ -72,7 +72,7 @@ test('Nicoru rejects the original request without alerting a different video',as
 });
 
 for(const list of [[{id:1}],[]])test('search with '+list.length+' fetched items preserves warnings when nothing is added',async()=>{
- const C=load('PlayList','PlayList',{VideoListItem:{createByMylistItem:x=>x}});
+ const C=load('PlayList','PlayList',{global:{},VideoListItem:{createByMylistItem:x=>x}});
  const p=Object.create(C.prototype),result={list,partial:true,unappliedConditions:['genre']};
  Object.assign(p,{_initializeView(){},_nicoSearchApiLoader:{searchMore:async()=>result},_beginReplaceLoad(){},_beginAdditiveLoad(){},_waitForAdditiveTurn:p=>p,_isStalePlaylistLoad:()=>false,_boundedBulkItems:items=>({items}),_reserveLoadedItems(){},_appendAll:()=>0,emit(){}});
  const r=await p.loadSearchVideo('x',{append:true},10);assert.equal(r.status,'ok');assert(r.message.includes(C.searchNotice(result)));

@@ -1,3 +1,5 @@
+import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';
+import {RecordsPanel} from '../packages/zenza/src/records/RecordsPanel';
 import {PlaybackStartupTrace} from './PlaybackStartupTrace';
 import * as $ from 'jquery';
 import * as _ from 'lodash';
@@ -73,6 +75,8 @@ import {NicoVideoPlayerDialogCommands} from './NicoVideoPlayerDialogCommands';
 //@require ManualBookmarkDock
 //@require SavedVideoThumbnail
 //@require NotificationHistoryPanel
+//@require RecordsSync
+//@require RecordsPanel
 //@require VideoHoverMenu
 //@require NicoVideoPlayerDialogView
 //@require VariablesMapper
@@ -1160,6 +1164,7 @@ class NicoVideoPlayerDialog extends Emitter {
         console.timeEnd('Video readiness notification');
         this._playerConfig.props.lastWatchId = this._watchId;
         WatchInfoCacheDb.putBestEffort(this._watchId, { watchCount: 1 });
+        this._recordVideo('history', videoInfo);
         await this.promise('playlist-ready');
         // An older canPlay wait must not finish for a newly opened video.
         if (!this._state.isLoading || this._requestId !== requestId ||

@@ -14,6 +14,10 @@ type Dialog = import('./NicoVideoPlayerDialog').NicoVideoPlayerDialog;
 declare const NicoVideoPlayerDialog: typeof import('./NicoVideoPlayerDialog').NicoVideoPlayerDialog;
 // legacy-to-ts: names provided by other bundled modules
 declare const NotificationHistoryPanel: typeof import('./NotificationHistoryPanel').NotificationHistoryPanel;
+declare const RecordsPanel: typeof import('./RecordsPanel').RecordsPanel;
+declare const LikesOlderPanel: typeof import('./LikesOlderPanel').LikesOlderPanel;
+declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
+declare const WatchInfoCacheDb: typeof import('./WatchInfoCacheDb').WatchInfoCacheDb;
 declare const NotificationJournal: typeof import('./NotificationJournal').NotificationJournal;
 declare const _: import('./shared-types/Lodash').LodashSubset;
 
@@ -39,6 +43,53 @@ const NicoVideoPlayerDialogNotifications = {
   _closeNotificationHistory(this: Dialog) {
     this._notificationHistoryDock?.dispose();
     this._notificationHistoryDock = null;
+    this._recordsDock?.dispose();
+    this._recordsDock = null;
+  },
+  /** いいね・ニコられた・あとで見る・視聴履歴の記録（Task1187）。枠は通知履歴と共有する。 */
+  _toggleRecords(this: Dialog) {
+    if (!this._state.isOpen) { return; }
+    const container = this._$playerContainer && this._$playerContainer[0];
+    const button = container && container.querySelector('.recordsSwitch');
+    const service = RecordsSync.shared();
+    if (!button) { return; }
+    if (!service) {
+      this.execCommand('alert', '記録はニコニコ動画（www.nicovideo.jp）のページで使えます');
+      return;
+    }
+    if (!this._recordsDock) {
+      this._recordsDock = NotificationHistoryPanel.mountDock({container, button, view: RecordsPanel.createView({
+        service,
+        getValue: key => this._playerConfig.getValue(key),
+        setValue: (key, value) => this._playerConfig.setValue(key, value),
+        openVideo: (videoId, time) => {
+          if (videoId === this._watchId) {
+            if (time !== undefined) { this.execCommand('seekTo', time); }
+            return;
+          }
+          void this.open(videoId, {openNow: true, ...(time === undefined ? {} : {currentTime: time})});
+        },
+        loadResume: async () => new Map((await WatchInfoCacheDb.listSavedPoints())
+          .filter(point => !!point.automaticTime).map(point => [point.watchId, point.automaticTime as number])),
+        mountLikesOlder: host => LikesOlderPanel.mount(host, {service,
+          getValue: key => this._playerConfig.getValue(key),
+          notify: message => this.execCommand('notify', message)}),
+        close: () => this._recordsDock?.close(false),
+        notify: message => this.execCommand('notify', message)
+      })});
+    }
+    this._recordsDock.toggle();
+  },
+  /** 記録の失敗は再生やいいねの操作に影響させない。 */
+  _recordVideo(this: Dialog, kind: 'like' | 'history', videoInfo: Loose, message = '') {
+    const service = RecordsSync.shared();
+    if (!service || !videoInfo || (kind === 'history' && this._playerConfig.getValue('records.history.recordLocal') === false)) { return; }
+    LikesOlderPanel.warnIfPending(service, text => this.execCommand('alert', text)).catch(() => {});
+    const owner = videoInfo.owner || {};
+    service.recordAdded(kind, {
+      videoId: videoInfo.videoId, title: videoInfo.title || '', thumbnailUrl: videoInfo.thumbnail || '',
+      duration: Number(videoInfo.duration) || 0, ownerId: String(owner.id || ''), ownerName: owner.name || ''
+    }, {message}).catch(() => { console.warn('Records update failed'); });
   },
 };
 

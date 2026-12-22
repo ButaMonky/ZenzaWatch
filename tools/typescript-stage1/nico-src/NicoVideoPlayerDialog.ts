@@ -236,6 +236,7 @@ class NicoVideoPlayerDialog extends Emitter {
   declare _ngPanel: Loose;
   declare _nicoVideoPlayerInit: Loose;
   declare _notificationHistoryDock: Loose;
+  declare _recordsDock: Loose;
   declare _offScreenLayer: Loose;
   declare _playerConfig: Loose;
   declare _playlist: Loose;
@@ -1198,6 +1199,7 @@ class NicoVideoPlayerDialog extends Emitter {
     console.timeEnd('Video readiness notification');
     this._playerConfig.props.lastWatchId = this._watchId;
     WatchInfoCacheDb.putBestEffort(this._watchId as string, {watchCount: 1});
+    this._recordVideo('history', videoInfo);
 
     await this.promise('playlist-ready');
 

@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/NotificationHistoryPanel.ts",
   "runtime": "src/NotificationHistoryPanel.js",
-  "sourceSha256": "1042081926b5be3019ddceeea0be4a3762f14a28e2ce361d431e6eea88202fdf",
-  "runtimeSha256": "b9ef3af1004bf6d44e7d3840621ba4b959f1a90f5048a7401abc5ae29ef01906"
+  "sourceSha256": "d6afe2b2cfdf544dbdd4aca1530ab6c1f03355ef37f2de62bafd9add19f5dc2f",
+  "runtimeSha256": "41170ce1a31438bd82627ba22b00abb15ec1520a66102dc7986edb7cd5cae65b"
 }

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/RecordsSync.ts",
+  "runtime": "packages/zenza/src/records/RecordsSync.js",
+  "sourceSha256": "7aeeb137ee72c3c68f4fd69404b10387b40d76b0afe3fb9e1f391fc93c782a3d",
+  "runtimeSha256": "71cbaf64ede52a56ff122d502f8003fdb114e15902f8d63026f7b9b0e41f4d72"
+}

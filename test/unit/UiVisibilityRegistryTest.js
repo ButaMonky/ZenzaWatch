@@ -55,7 +55,7 @@ describe('Task318 centralized visibility manifest',()=>{
         'The recovery path must be described: '+key);
     }
     // Task1134: シリーズの前後の動画ボタンの2つを足した
-    assert.strictEqual(settings().filter(item=>item.scope!=='scene').length,40,
+    assert.strictEqual(settings().filter(item=>item.scope!=='scene').length,41, // Task1187: 「いいね・視聴の記録」のボタン
       'preserve original thirty-seven visibility settings plus the notification button');
     assert.strictEqual(settings().filter(item=>item.scope==='scene').length,7);
   });

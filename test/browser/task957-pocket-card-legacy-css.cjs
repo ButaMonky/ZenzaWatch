@@ -12,7 +12,7 @@ assert(start>=0&&end>start,'legacy popup link CSS moved');
 const legacy=source.slice(start,end);
 // Simulate the actual optional NG stylesheet, which adds a
 // display:block!important fallback when NG is disabled.
-const ngStart=source.indexOf('      body.is-ng-disable .is-ng-rejected {');
+const ngStart=source.indexOf('      body.is-ng-disable .is-ng-rejected:not(');
 const ngEnd=source.indexOf('      /* チャンネル検索 */',ngStart);
 assert(ngStart>=0&&ngEnd>ngStart,'legacy NG disabled CSS moved');
 const legacyNg=source.slice(ngStart,ngEnd);

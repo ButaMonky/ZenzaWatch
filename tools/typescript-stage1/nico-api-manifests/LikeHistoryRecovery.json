@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/LikeHistoryRecovery.ts",
+  "runtime": "packages/lib/src/nico/LikeHistoryRecovery.js",
+  "sourceSha256": "da85657f7da0e37886c806765785fe98009f9f36d144aebb4dcf9c99fff094b3",
+  "runtimeSha256": "e8f7be8e2237d03e1e60a67d6de85c31e3ff341ae79303731603bc7251506792"
+}

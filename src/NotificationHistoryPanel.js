@@ -397,16 +397,20 @@ const NotificationHistoryPanel = (() => {
         lines.push('修正箇所の目安　' + location, '修復ガイド（開発リポジトリ内）　' + repairGuide);
         return lines.join('\n');
     };
+    const ensureStyle = () => {
+        if (document.getElementById(STYLE_ID)) {
+            return;
+        }
+        const sheet = element('style');
+        sheet.id = STYLE_ID;
+        sheet.textContent = style;
+        (document.head || document.documentElement).append(sheet);
+    };
     const mount = (root, events, isVisible = () => !!root?.classList.contains('activeTab')) => {
         if (!root || root.querySelector('.zenzaNotificationHistory')) {
             return;
         }
-        if (!document.getElementById(STYLE_ID)) {
-            const sheet = element('style');
-            sheet.id = STYLE_ID;
-            sheet.textContent = style;
-            (document.head || document.documentElement).append(sheet);
-        }
+        ensureStyle();
         const view = element('section', 'zenzaNotificationHistory');
         view.setAttribute('aria-label', 'ZenzaWatch 通知・エラー履歴');
         const toolbar = element('div', 'znh-toolbar');
@@ -772,18 +776,38 @@ const NotificationHistoryPanel = (() => {
             view.remove();
         };
     };
-    const mountDock = ({ container, button }) => {
-        const existing = docks.get(container);
+    const historyView = {
+        label: '通知・エラー履歴', className: '',
+        mount(dock, isVisible) {
+            let refresh = () => { };
+            const dispose = mount(dock, {
+                on: (_event, listener) => { refresh = listener; },
+                off: () => { refresh = () => { }; }
+            }, isVisible);
+            return {
+                open: () => refresh(),
+                focusTarget: () => dock.querySelector('.znh-detail:not([hidden]) [data-history-back], .znh-toolbar:not([hidden]) input'),
+                dispose: () => { dispose?.(); }
+            };
+        }
+    };
+    let openDock = null;
+    const mountDock = ({ container, button, view = historyView }) => {
+        const existing = docks.get(button);
         if (existing) {
             return existing;
         }
+        ensureStyle();
         const dock = element('section', 'zenzaNotificationDock');
         dock.id = 'zenzaNotificationDock-' + ++nextDockId;
         dock.hidden = true;
         dock.setAttribute('role', 'dialog');
-        dock.setAttribute('aria-label', '通知・エラー履歴');
+        if (view.className) {
+            dock.classList.add(view.className);
+        }
+        dock.setAttribute('aria-label', view.label);
         const header = element('div', 'znh-dock-header');
-        header.append(element('strong', '', '通知・エラー履歴'));
+        header.append(element('strong', '', view.label));
         dock.append(header);
         container.append(dock);
         let open = false;
@@ -864,24 +888,23 @@ const NotificationHistoryPanel = (() => {
         };
         let previousFocus = null;
         let addedContainerTabIndex = false;
-        let refresh = () => { };
         const oldControls = button.getAttribute('aria-controls');
         const oldExpanded = button.getAttribute('aria-expanded');
         const oldPopup = button.getAttribute('aria-haspopup');
         button.setAttribute('aria-controls', dock.id);
         button.setAttribute('aria-haspopup', 'dialog');
         button.setAttribute('aria-expanded', 'false');
-        const disposeView = mount(dock, {
-            on: (_event, listener) => { refresh = listener; },
-            off: () => { refresh = () => { }; }
-        }, () => open);
+        const content = view.mount(dock, () => open);
         const close = (restoreFocus = true) => {
             if (!open) {
                 return;
             }
             open = false;
+            if (openDock === controller) {
+                openDock = null;
+            }
             dock.inert = true;
-            animate(false, () => { dock.hidden = true; dock.inert = false; });
+            animate(false, () => { dock.hidden = true; dock.inert = false; content.closed?.(); });
             button.setAttribute('aria-expanded', 'false');
             if (!restoreFocus) {
                 return;
@@ -952,6 +975,9 @@ const NotificationHistoryPanel = (() => {
                 }
                 previousFocus = document.activeElement;
                 cancelAnimation();
+                // ショートカットで別のパネルを開いた時も、重ねて出さない
+                openDock?.close(false);
+                openDock = controller;
                 open = true;
                 dock.inert = false;
                 dock.hidden = false;
@@ -962,8 +988,8 @@ const NotificationHistoryPanel = (() => {
                     observeLayoutChain(commentButton);
                 }
                 button.setAttribute('aria-expanded', 'true');
-                refresh();
-                dock.querySelector('.znh-detail:not([hidden]) [data-history-back], .znh-toolbar:not([hidden]) input')?.focus();
+                content.open();
+                content.focusTarget()?.focus();
                 animate(true);
             },
             close,
@@ -990,11 +1016,9 @@ const NotificationHistoryPanel = (() => {
                 if (addedContainerTabIndex && container.getAttribute('tabindex') === '-1') {
                     container.removeAttribute('tabindex');
                 }
-                if (disposeView) {
-                    disposeView();
-                }
+                content.dispose();
                 dock.remove();
-                docks.delete(container);
+                docks.delete(button);
                 for (const [name, value] of [
                     ['aria-controls', oldControls], ['aria-expanded', oldExpanded], ['aria-haspopup', oldPopup]
                 ]) {
@@ -1007,7 +1031,7 @@ const NotificationHistoryPanel = (() => {
                 }
             }
         };
-        docks.set(container, controller);
+        docks.set(button, controller);
         return controller;
     };
     return { mount, mountDock };

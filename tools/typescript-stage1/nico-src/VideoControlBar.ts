@@ -183,6 +183,11 @@ const historyTriggerKeyGuard = (event:KeyboardEvent) => {
         notificationButton.addEventListener('keydown', historyTriggerKeyGuard);
         notificationButton.addEventListener('keyup', historyTriggerKeyGuard);
       }
+      const recordsButton = $view.find('.recordsSwitch')[0];
+      if (recordsButton) {
+        recordsButton.addEventListener('keydown', historyTriggerKeyGuard);
+        recordsButton.addEventListener('keyup', historyTriggerKeyGuard);
+      }
       const screenFilterButton = $view.find('.screenFilterSwitch')[0];
       const updateScreenFilterButton = () => {
         screenFilterButton && screenFilterButton.classList.toggle('is-active', ScreenFilter.isActive());
@@ -2110,12 +2115,14 @@ util.addStyle(`
 
   /* Task 077c: 画面フィルターのボタン（「画」の左）。効いている時は水色に光る */
   .screenFilterSwitch .controlButtonInner,
+  .recordsSwitch .controlButtonInner,
   .commentHistorySwitch .controlButtonInner {
     width: 26px;
     height: 26px;
     vertical-align: middle;
   }
   .screenFilterSwitch svg,
+  .recordsSwitch svg,
   .commentHistorySwitch svg {
     display: block;
     width: 100%;
@@ -2126,16 +2133,21 @@ util.addStyle(`
   .playbackPointsSwitch:focus-visible{outline:2px solid #8ecbff;outline-offset:-2px}
   .playbackPointsSwitch,
   .notificationHistorySwitch,
+  .recordsSwitch,
   .commentHistorySwitch { border: 0; padding: 0; background: transparent; }
   /* Native action buttons receive focus on mouse-down. Keep their hit targets active,
      while preserving focus-within suppression for existing popup-menu containers. */
   .videoControlBar .playbackPointsSwitch:focus-within,
   .videoControlBar .notificationHistorySwitch:focus-within,
+  .videoControlBar .recordsSwitch:focus-within,
   .videoControlBar .commentHistorySwitch:focus-within { pointer-events: auto; }
   .notificationHistorySwitch:focus-visible,
+  .recordsSwitch:focus-visible,
   .commentHistorySwitch:focus-visible { outline: 2px solid var(--enabled-button-color, #9cf); outline-offset: -2px; }
   .notificationHistorySwitch:focus-visible .tooltip,
+  .recordsSwitch:focus-visible .tooltip,
   .commentHistorySwitch:focus-visible .tooltip { display: block; }
+  .recordsSwitch[aria-expanded=true] { color: var(--enabled-button-color); opacity: 1; }
   .screenFilterSwitch.is-active {
     color: var(--enabled-button-color);
     opacity: 1;
@@ -2562,6 +2574,11 @@ util.addStyle(`
             aria-label="通知履歴" aria-expanded="false" aria-controls="zenzaNotificationHistoryDock">
             <span class="controlButtonInner" aria-hidden="true">☷</span>
             <span class="tooltip">通知履歴</span>
+          </button>
+          <button type="button" class="recordsSwitch controlButton" data-command="toggle-records"
+            aria-label="いいね・視聴の記録" aria-expanded="false">
+            <span class="controlButtonInner" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h9M4 11h6M4 16h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/><path transform="translate(16.5 9.5)" d="M0 8.9l-.7-.6C-3.3 6-5 4.5-5 2.6-5 1.1-3.8 0-2.4 0-1.5 0-.6.4 0 1.1.6.4 1.5 0 2.4 0 3.8 0 5 1.1 5 2.6 5 4.5 3.3 6 .7 8.3z"/></svg></span>
+            <span class="tooltip">いいね・視聴の記録</span>
           </button>
         </div>
       </div>

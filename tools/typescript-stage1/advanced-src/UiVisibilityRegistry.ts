@@ -82,6 +82,8 @@ class UiVisibilityRegistry {
       {key:'ui.bar.history',scope:'bar',label:'コメント増量ボタン',icon:'▤',selector:'.commentHistorySwitch'},
       {key:'ui.bar.notificationHistory',scope:'bar',label:'通知・エラー履歴を開くボタン',icon:'🔔',selector:'.notificationHistorySwitch',
         description:'プレイヤー左下のhls横にある通知履歴ボタンを表示・非表示にします。履歴データは消去せず、設定したショートカットは引き続き使えます。'},
+      {key:'ui.bar.records',scope:'bar',label:'いいね・視聴の記録を開くボタン',icon:'♥',selector:'.recordsSwitch',
+        description:'いいね・ニコられた・あとで見る・視聴履歴の記録を開くボタンを表示・非表示にします。隠しても記録は続き、設定したショートカットも使えます。記録を止めるには「いいね・視聴の記録」の設定を使います。'},
       {key:'ui.bar.filter',scope:'bar',label:'画面フィルターボタン',icon:'filter-sparkle',selector:'.screenFilterSwitch'},
       {key:'ui.bar.quality',scope:'bar',label:'画質・動画サーバー選択',icon:'画',selector:'.videoServerTypeMenu'},
       {key:'ui.bar.screenMode',scope:'bar',label:'画面サイズ・モード選択',icon:'⛶',selector:'.screenModeMenu'},

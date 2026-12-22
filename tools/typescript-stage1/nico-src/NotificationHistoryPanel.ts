@@ -8,13 +8,27 @@ interface TabEvents {
   on(event: string, listener: () => void): unknown;
   off(event: string, listener: () => void): unknown;
 }
+/** 同じ枠（高さ・アニメーション・外を押すと閉じる）を使う中身。省略すると通知履歴。 */
+export interface DockView {
+  label: string;
+  className: string;
+  mount(dock: HTMLElement, isVisible: () => boolean): DockContent;
+}
+export interface DockContent {
+  open(): void;
+  /** 閉じるアニメーションが終わった後に呼ぶ。 */
+  closed?(): void;
+  focusTarget(): HTMLElement | null;
+  dispose(): void;
+}
 interface NotificationDockOptions {
   container: HTMLElement;
   button: HTMLButtonElement;
+  view?: DockView;
 }
-interface NotificationDockController {
+export interface NotificationDockController {
   toggle(): void;
-  close(): void;
+  close(restoreFocus?: boolean): void;
   dispose(): void;
   readonly isOpen: boolean;
 }
@@ -371,15 +385,17 @@ const NotificationHistoryPanel = (() => {
     lines.push('修正箇所の目安　' + location, '修復ガイド（開発リポジトリ内）　' + repairGuide);
     return lines.join('\n');
   };
+  const ensureStyle = (): void => {
+    if (document.getElementById(STYLE_ID)) { return; }
+    const sheet = element('style');
+    sheet.id = STYLE_ID;
+    sheet.textContent = style;
+    (document.head || document.documentElement).append(sheet);
+  };
   const mount = (root: HTMLElement | null, events?: TabEvents,
     isVisible: () => boolean = () => !!root?.classList.contains('activeTab')): (() => void) | void => {
     if (!root || root.querySelector('.zenzaNotificationHistory')) { return; }
-    if (!document.getElementById(STYLE_ID)) {
-      const sheet = element('style');
-      sheet.id = STYLE_ID;
-      sheet.textContent = style;
-      (document.head || document.documentElement).append(sheet);
-    }
+    ensureStyle();
     const view = element('section', 'zenzaNotificationHistory');
     view.setAttribute('aria-label', 'ZenzaWatch 通知・エラー履歴');
     const toolbar = element('div', 'znh-toolbar');
@@ -659,16 +675,35 @@ const NotificationHistoryPanel = (() => {
       view.remove();
     };
   };
-  const mountDock = ({container, button}: NotificationDockOptions): NotificationDockController => {
-    const existing = docks.get(container);
+  const historyView: DockView = {
+    label: '通知・エラー履歴', className: '',
+    mount(dock, isVisible) {
+      let refresh = (): void => {};
+      const dispose = mount(dock, {
+        on: (_event, listener) => { refresh = listener; },
+        off: () => { refresh = () => {}; }
+      }, isVisible);
+      return {
+        open: () => refresh(),
+        focusTarget: () => dock.querySelector<HTMLElement>(
+          '.znh-detail:not([hidden]) [data-history-back], .znh-toolbar:not([hidden]) input'),
+        dispose: () => { dispose?.(); }
+      };
+    }
+  };
+  let openDock: NotificationDockController | null = null;
+  const mountDock = ({container, button, view = historyView}: NotificationDockOptions): NotificationDockController => {
+    const existing = docks.get(button);
     if (existing) { return existing; }
+    ensureStyle();
     const dock = element('section', 'zenzaNotificationDock');
     dock.id = 'zenzaNotificationDock-' + ++nextDockId;
     dock.hidden = true;
     dock.setAttribute('role', 'dialog');
-    dock.setAttribute('aria-label', '通知・エラー履歴');
+    if (view.className) { dock.classList.add(view.className); }
+    dock.setAttribute('aria-label', view.label);
     const header = element('div', 'znh-dock-header');
-    header.append(element('strong', '', '通知・エラー履歴'));
+    header.append(element('strong', '', view.label));
     dock.append(header);
     container.append(dock);
     let open = false;
@@ -732,22 +767,19 @@ const NotificationHistoryPanel = (() => {
     };
     let previousFocus: HTMLElement | null = null;
     let addedContainerTabIndex = false;
-    let refresh = (): void => {};
     const oldControls = button.getAttribute('aria-controls');
     const oldExpanded = button.getAttribute('aria-expanded');
     const oldPopup = button.getAttribute('aria-haspopup');
     button.setAttribute('aria-controls', dock.id);
     button.setAttribute('aria-haspopup', 'dialog');
     button.setAttribute('aria-expanded', 'false');
-    const disposeView = mount(dock, {
-      on: (_event, listener) => { refresh = listener; },
-      off: () => { refresh = () => {}; }
-    }, () => open);
+    const content = view.mount(dock, () => open);
     const close = (restoreFocus = true): void => {
       if (!open) { return; }
       open = false;
+      if (openDock === controller) { openDock = null; }
       dock.inert = true;
-      animate(false, () => { dock.hidden = true; dock.inert = false; });
+      animate(false, () => { dock.hidden = true; dock.inert = false; content.closed?.(); });
       button.setAttribute('aria-expanded', 'false');
       if (!restoreFocus) { return; }
       const canFocus = (target: HTMLElement | null): target is HTMLElement => {
@@ -797,6 +829,9 @@ const NotificationHistoryPanel = (() => {
         if (open) { close(); return; }
         previousFocus = document.activeElement as HTMLElement | null;
         cancelAnimation();
+        // ショートカットで別のパネルを開いた時も、重ねて出さない
+        openDock?.close(false);
+        openDock = controller;
         open = true;
         dock.inert = false;
         dock.hidden = false;
@@ -804,8 +839,8 @@ const NotificationHistoryPanel = (() => {
         const commentButton = container.querySelector('.commentHistorySwitch') || document.querySelector('.commentHistorySwitch');
         if (commentButton) { resizeObserver?.observe(commentButton); observeLayoutChain(commentButton); }
         button.setAttribute('aria-expanded', 'true');
-        refresh();
-        dock.querySelector<HTMLElement>('.znh-detail:not([hidden]) [data-history-back], .znh-toolbar:not([hidden]) input')?.focus();
+        content.open();
+        content.focusTarget()?.focus();
         animate(true);
       },
       close,
@@ -828,9 +863,9 @@ const NotificationHistoryPanel = (() => {
         if (addedContainerTabIndex && container.getAttribute('tabindex') === '-1') {
           container.removeAttribute('tabindex');
         }
-        if (disposeView) { disposeView(); }
+        content.dispose();
         dock.remove();
-        docks.delete(container);
+        docks.delete(button);
         for (const [name, value] of [
           ['aria-controls', oldControls], ['aria-expanded', oldExpanded], ['aria-haspopup', oldPopup]
         ] as Array<[string, string | null]>) {
@@ -839,7 +874,7 @@ const NotificationHistoryPanel = (() => {
         }
       }
     };
-    docks.set(container, controller);
+    docks.set(button, controller);
     return controller;
   };
   return {mount, mountDock};

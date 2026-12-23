@@ -32,7 +32,7 @@
 // @exclude        *://ext.nicovideo.jp/thumb_channel/*
 // @grant          none
 // @author         segabito
-// @version        2.7.548-task1192
+// @version        2.7.549-task1193
 // @run-at         document-body
 // ==/UserScript==
 import {ZenzaLodash} from '../packages/lib/src/infra/lodashLite';

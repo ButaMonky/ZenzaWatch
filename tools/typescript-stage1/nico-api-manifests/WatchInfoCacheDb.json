@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/WatchInfoCacheDb.ts",
   "runtime": "packages/lib/src/nico/WatchInfoCacheDb.js",
-  "sourceSha256": "8358585a90f77c38914a4b984a66692ebb8bc61b3feb7a676690c4b4ff6a823a",
-  "runtimeSha256": "3a0c48cbd796a0d843bbf004660173ec45d40cc0d13b22470af6c4081be1690a"
+  "sourceSha256": "8c6d9728d5a8ef6cf9edc05c39cdc9cc164738083841a3d60ff4829945332e56",
+  "runtimeSha256": "c8897632a8af4829f61b43bef7f8887c0e14a21113e94baadbd49a20941c3c98"
 }

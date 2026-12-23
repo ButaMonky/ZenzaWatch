@@ -292,6 +292,28 @@ const WatchInfoCacheDb = (() => {
                 }
                 return record;
             },
+            /** ファイルから読み込んだ位置を足す。位置を覚えている動画は変えない（false）。 */
+            async importResume(point) {
+                const { watchId, time, title, thumbnailUrl, duration, viewedAt } = point;
+                if (!watchId || !Number.isFinite(time) || time <= 0) {
+                    throw new TypeError('Invalid imported resume point');
+                }
+                const old = await cacheDb.get({ key: watchId });
+                if (typeof old?.resumeOverride === 'number' || Number(old?.resume?.[0]?.time) > 0) {
+                    return false;
+                }
+                // 編集した位置として置く。前に「削除」した印があっても、本人が読み込んだ位置を優先するため。
+                const record = await cacheDb.update({
+                    key: watchId, patch: { watchId, updatedAt: Date.now(), resumeOverride: time },
+                    defaults: { videoId: watchId, threadId: '', ownerId: '', postedAt: 0, threadInfo: 0, heatMap: null, config: '',
+                        videoInfo: { videoId: watchId, watchId, title: title || watchId, thumbnail: thumbnailUrl, duration },
+                        ...(viewedAt ? { viewedAt } : {}) }
+                });
+                if (record?.watchId !== watchId) {
+                    throw new Error('Imported resume point was not acknowledged');
+                }
+                return true;
+            },
             async get(watchId) {
                 // Playback only needs the saved resume/comment snapshot to start.
                 // A timestamp touch is still requested, but its readwrite commit must
@@ -356,12 +378,13 @@ const WatchInfoCacheDb = (() => {
     const putBestEffort = (watchId, options = {}) => put(watchId, options)
         .catch(() => { console.warn('Watch info cache write failed'); });
     const clearAutomaticResume = (watchId, reason = 'deleted') => open().then(db => db.clearAutomaticResume(watchId, reason));
+    const importResume = (point) => open().then(db => db.importResume(point));
     const get = (watchId) => open().then(db => db.get(watchId));
     const del = (watchId) => open().then(db => db.delete(watchId));
     const close = () => open().then(db => db.close());
     const gc = (expireTime) => open().then(db => db.gc(expireTime));
     const api = (api) => NicoVideoApi = api;
-    return { initWorker, open, listSavedPoints, put, putBestEffort, clearAutomaticResume, get, delete: del, close, gc, api };
+    return { initWorker, open, listSavedPoints, put, putBestEffort, clearAutomaticResume, importResume, get, delete: del, close, gc, api };
 })();
 //===END===
 export {WatchInfoCacheDb};

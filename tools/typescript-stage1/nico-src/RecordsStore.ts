@@ -75,6 +75,8 @@ export interface RecordMeta {
   olderCursor?: string;
   /** history: 取得済みの一番新しい視聴日時。 */
   newestAt?: number;
+  /** まとめて消した日時。これより前の分は、公式の一覧にあっても取り直さない（ファイルからの読み込みは別）。 */
+  clearedAt?: number;
   /** account: 通信できない時に、最後に確かめた本人の記録を見せるため。 */
   userId?: string;
 }
@@ -83,6 +85,8 @@ export interface RecordMergeOptions {
   now: number;
   /** 結果に無ければ「見つからない」の印を付ける行。'all' は覚えている全部、null は判定しない。 */
   missing: readonly string[] | 'all' | null;
+  /** まとめて消した分も残す（本人が古い分の取得を頼んだ時）。 */
+  includeCleared?: boolean;
 }
 
 const RecordsStore = (() => {
@@ -144,6 +148,30 @@ const RecordsStore = (() => {
       next.removedAt = null;
       next.missingSince = null;
       if (kind === 'watchLater') { next.itemId = item.itemId; next.memo = item.memo; }
+    }
+    return next;
+  };
+
+  /** ファイルから読み込んだ記録を足す。今ある記録を優先し、欠けている所だけを埋める。同じファイルを何度読み込んでも増えない。 */
+  const mergeImported = (old: RecordEntry | undefined, item: RecordEntry): RecordEntry => {
+    if (!old) { return item; }
+    const next: RecordEntry = {...item, ...old, firstAt: Math.min(old.firstAt, item.firstAt)};
+    if (old.memo === undefined && item.memo !== undefined) { next.memo = item.memo; }
+    if (old.message || item.message) { next.message = old.message || item.message; }
+    if (item.kind === 'nicoru') {
+      next.at = Math.max(old.at, item.at);
+      next.count = Math.max(old.count || 1, item.count || 1);
+    }
+    if (item.kind === 'history') {
+      next.at = Math.max(old.at, item.at);
+      if (old.countedTo !== undefined && item.countedTo !== undefined) {
+        const from = old.countedFrom ?? old.countedTo, itemFrom = item.countedFrom ?? item.countedTo;
+        // 数えた範囲が重ならない時だけ、別々に見た回数として足す
+        const apart = item.countedTo < from || itemFrom > old.countedTo;
+        next.views = apart ? (old.views || 0) + (item.views || 0) : Math.max(old.views || 0, item.views || 0);
+        next.countedFrom = Math.min(from, itemFrom);
+        next.countedTo = Math.max(old.countedTo, item.countedTo);
+      }
     }
     return next;
   };
@@ -267,7 +295,10 @@ const RecordsStore = (() => {
 
     /** 取得した結果を重ねる。新しく覚えた件数を返す。 */
     const merge = (userId: string, kind: RecordKind, items: readonly RecordItem[], options: RecordMergeOptions):
-      Promise<number> => run('readwrite', ({videos, entries}, done) => {
+      Promise<number> => run('readwrite', ({videos, entries, meta}, done) => {
+      let clearedAt = 0;
+      const cleared = meta.get(syncKey(userId, kind));
+      cleared.onsuccess = () => { clearedAt = (cleared.result as RecordMeta | undefined)?.clearedAt || 0; };
       const request = entries.getAll(kindRange(userId, kind));
       request.onsuccess = () => {
         const rows = new Map((request.result as RecordEntry[]).map(entry => [entry.id, entry]));
@@ -276,6 +307,8 @@ const RecordsStore = (() => {
         let added = 0;
         for (const item of items) {
           const old = changed.get(item.id) || rows.get(item.id);
+          // いいね・あとで見るは、覚えている行なら公式の状態に合わせ続ける
+          if (item.at <= clearedAt && !options.includeCleared && (!old || kind === 'history' || kind === 'nicoru')) { continue; }
           if (!old) { added++; }
           changed.set(item.id, mergeEntry(old, item, userId, kind, options.startedAt));
           seenVideos.set(item.video.videoId, mergeVideo(seenVideos.get(item.video.videoId), item.video));
@@ -360,15 +393,54 @@ const RecordsStore = (() => {
       };
     });
 
+    /** 本人が選んだ種類を全部消す。keepAway なら、消した時点より前の分を公式の一覧から取り直さない。 */
+    const clear = (userId: string, kind: RecordKind, now: number, keepAway: boolean): Promise<number> =>
+      run('readwrite', (stores, done) => {
+        const request = stores.entries.getAll(kindRange(userId, kind));
+        request.onsuccess = () => {
+          const rows = request.result as RecordEntry[];
+          dropEntries(stores, rows);
+          const key = syncKey(userId, kind), get = stores.meta.get(key);
+          get.onsuccess = () => {
+            stores.meta.put(keepAway ? {...(get.result as RecordMeta | undefined), key, order: [], olderCursor: '', clearedAt: now} : {key});
+            done(rows.length);
+          };
+        };
+      });
+    /** ファイルの記録を足す。新しく増えた件数を返す。 */
+    const importRows = (userId: string, kind: RecordKind, rows: readonly RecordRow[]): Promise<number> =>
+      run('readwrite', ({videos, entries}, done) => {
+        const request = entries.getAll(kindRange(userId, kind));
+        request.onsuccess = () => {
+          const known = new Map((request.result as RecordEntry[]).map(entry => [entry.id, entry]));
+          let added = 0;
+          for (const {entry, video} of rows) {
+            const old = known.get(entry.id);
+            const next = mergeImported(old, {...entry, userId, kind, localAt: 0});
+            if (!old) { added++; }
+            known.set(entry.id, next);
+            if (!same(old, next)) { entries.put(next); }
+            const get = videos.get(video.videoId);
+            get.onsuccess = () => {
+              const current = get.result as RecordVideo | undefined;
+              // 今ある情報の方を新しいものとして重ねる
+              const merged = current ? mergeVideo(video, current) : video;
+              if (!same(current, merged)) { videos.put(merged); }
+            };
+          }
+          done(added);
+        };
+      });
+
     const close = () => {
       const current = opening;
       opening = null;
       void current?.then(db => db.close(), () => {});
     };
     return {list, counts, getVideos, fillVideo, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
-      forget, trim, close};
+      forget, trim, clear, importRows, close};
   };
-  return {create, mergeEntry, mergeVideo, scheduleKey, syncKey, DB_NAME};
+  return {create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME};
 })();
 export type RecordsRepository = ReturnType<typeof RecordsStore.create>;
 export {RecordsStore};

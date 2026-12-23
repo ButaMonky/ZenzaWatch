@@ -5,6 +5,7 @@ export interface BookmarkAtomicBackend {
     read(videoId: string): Promise<unknown>;
     list?(): Promise<BookmarkRow[]>;
     update(videoId: string, change: BookmarkUpdate): Promise<void>;
+    clear?(): Promise<void>;
     close(): void;
 }
 export type BookmarkRow = {
@@ -23,6 +24,8 @@ export declare class IndexedDbManualBookmarkBackend implements BookmarkAtomicBac
     read(videoId: string): Promise<unknown>;
     list(): Promise<BookmarkRow[]>;
     update(videoId: string, change: BookmarkUpdate): Promise<void>;
+    /** Explicit bulk delete requested by the user: removes every row, IDs included. */
+    clear(): Promise<void>;
     close(): void;
 }
 /** Enforces the per-video invariant before changing a persisted record. */
@@ -36,5 +39,8 @@ export declare class ManualBookmarkRepository {
     add(draft: ManualBookmarkDraft, duration: number): Promise<readonly ManualBookmark[]>;
     rename(videoId: string, id: string, label: string, now: number, duration: number): Promise<readonly ManualBookmark[]>;
     remove(videoId: string, id: string, duration: number): Promise<readonly ManualBookmark[]>;
+    /** Adds bookmarks from a backup file. Existing rows win; returns how many were added. */
+    merge(videoId: string, items: readonly ManualBookmark[]): Promise<number>;
+    clear(): Promise<void>;
     close(): void;
 }

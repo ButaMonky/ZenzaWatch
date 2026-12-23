@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.548-task1192
+// @version        2.7.549-task1193
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-23 06:38Z 7a50dac
+// build: 2026-12-23 08:31Z d4160d2
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15615,10 +15615,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.548-task1192';
+    var VER = '2.7.549-task1193';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-23 06:38Z 7a50dac';
+    var BUILD = '2026-12-23 08:31Z d4160d2';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -31856,6 +31856,19 @@ class IndexedDbManualBookmarkBackend {
 						};
 				});
 		}
+		async clear() {
+				const db = await this.open();
+				return new Promise((resolve, reject) => {
+						const transaction = db.transaction(storeName, 'readwrite');
+						this.activeTransactions.add(transaction);
+						transaction.oncomplete = () => { this.activeTransactions.delete(transaction); resolve(); };
+						transaction.onabort = () => {
+								this.activeTransactions.delete(transaction);
+								reject(transaction.error || new Error('Bookmark clear aborted'));
+						};
+						transaction.objectStore(storeName).clear();
+				});
+		}
 		close() {
 				const cancelOpening = this.cancelOpening;
 				this.cancelOpening = null;
@@ -31940,6 +31953,24 @@ class ManualBookmarkRepository {
 						return result;
 				});
 				return result;
+		}
+		async merge(videoId, items) {
+				if (!validateVideoId(videoId))
+						throw new TypeError('Invalid bookmark video ID');
+				let added = 0;
+				await this.backend.update(videoId, raw => {
+						const before = this.checked(raw, videoId, Number.MAX_VALUE);
+						const known = new Set(before.map(item => item.id));
+						const after = normalizeManualBookmarks([...before, ...items.filter(item => !known.has(item.id))], videoId, Number.MAX_VALUE);
+						added = after.length - before.length;
+						return after;
+				});
+				return added;
+		}
+		async clear() {
+				if (!this.backend.clear)
+						throw new Error('Bookmark clear unavailable');
+				await this.backend.clear();
 		}
 		close() { this.backend.close(); }
 }
@@ -72745,6 +72776,33 @@ const RecordsStore = (() => {
 				}
 				return next;
 		};
+		const mergeImported = (old, item) => {
+				if (!old) {
+						return item;
+				}
+				const next = { ...item, ...old, firstAt: Math.min(old.firstAt, item.firstAt) };
+				if (old.memo === undefined && item.memo !== undefined) {
+						next.memo = item.memo;
+				}
+				if (old.message || item.message) {
+						next.message = old.message || item.message;
+				}
+				if (item.kind === 'nicoru') {
+						next.at = Math.max(old.at, item.at);
+						next.count = Math.max(old.count || 1, item.count || 1);
+				}
+				if (item.kind === 'history') {
+						next.at = Math.max(old.at, item.at);
+						if (old.countedTo !== undefined && item.countedTo !== undefined) {
+								const from = old.countedFrom ?? old.countedTo, itemFrom = item.countedFrom ?? item.countedTo;
+								const apart = item.countedTo < from || itemFrom > old.countedTo;
+								next.views = apart ? (old.views || 0) + (item.views || 0) : Math.max(old.views || 0, item.views || 0);
+								next.countedFrom = Math.min(from, itemFrom);
+								next.countedTo = Math.max(old.countedTo, item.countedTo);
+						}
+				}
+				return next;
+		};
 		const create = (factory) => {
 				let opening = null;
 				const open = () => {
@@ -72866,7 +72924,10 @@ const RecordsStore = (() => {
 								done(ok);
 						};
 				});
-				const merge = (userId, kind, items, options) => run('readwrite', ({ videos, entries }, done) => {
+				const merge = (userId, kind, items, options) => run('readwrite', ({ videos, entries, meta }, done) => {
+						let clearedAt = 0;
+						const cleared = meta.get(syncKey(userId, kind));
+						cleared.onsuccess = () => { clearedAt = cleared.result?.clearedAt || 0; };
 						const request = entries.getAll(kindRange(userId, kind));
 						request.onsuccess = () => {
 								const rows = new Map(request.result.map(entry => [entry.id, entry]));
@@ -72875,6 +72936,9 @@ const RecordsStore = (() => {
 								let added = 0;
 								for (const item of items) {
 										const old = changed.get(item.id) || rows.get(item.id);
+										if (item.at <= clearedAt && !options.includeCleared && (!old || kind === 'history' || kind === 'nicoru')) {
+												continue;
+										}
 										if (!old) {
 												added++;
 										}
@@ -72967,15 +73031,54 @@ const RecordsStore = (() => {
 								done(extra.length);
 						};
 				});
+				const clear = (userId, kind, now, keepAway) => run('readwrite', (stores, done) => {
+						const request = stores.entries.getAll(kindRange(userId, kind));
+						request.onsuccess = () => {
+								const rows = request.result;
+								dropEntries(stores, rows);
+								const key = syncKey(userId, kind), get = stores.meta.get(key);
+								get.onsuccess = () => {
+										stores.meta.put(keepAway ? { ...get.result, key, order: [], olderCursor: '', clearedAt: now } : { key });
+										done(rows.length);
+								};
+						};
+				});
+				const importRows = (userId, kind, rows) => run('readwrite', ({ videos, entries }, done) => {
+						const request = entries.getAll(kindRange(userId, kind));
+						request.onsuccess = () => {
+								const known = new Map(request.result.map(entry => [entry.id, entry]));
+								let added = 0;
+								for (const { entry, video } of rows) {
+										const old = known.get(entry.id);
+										const next = mergeImported(old, { ...entry, userId, kind, localAt: 0 });
+										if (!old) {
+												added++;
+										}
+										known.set(entry.id, next);
+										if (!same(old, next)) {
+												entries.put(next);
+										}
+										const get = videos.get(video.videoId);
+										get.onsuccess = () => {
+												const current = get.result;
+												const merged = current ? mergeVideo(video, current) : video;
+												if (!same(current, merged)) {
+														videos.put(merged);
+												}
+										};
+								}
+								done(added);
+						};
+				});
 				const close = () => {
 						const current = opening;
 						opening = null;
 						void current?.then(db => db.close(), () => { });
 				};
 				return { list, counts, getVideos, fillVideo, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
-						forget, trim, close };
+						forget, trim, clear, importRows, close };
 		};
-		return { create, mergeEntry, mergeVideo, scheduleKey, syncKey, DB_NAME };
+		return { create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME };
 })();
 // already required
 // already required
@@ -74021,8 +74124,8 @@ const RecordsSync = (() => {
 						return { ...readItems('like', data.items), hasNext: summary.hasNext !== false,
 								canGetNextPage: summary.canGetNextPage === true && summary.hasNext === true };
 				};
-				const save = async (userId, kind, items, startedAt, missing) => {
-						const added = await repository.merge(userId, kind, items, { startedAt, now: now(), missing });
+				const save = async (userId, kind, items, startedAt, missing, includeCleared = false) => {
+						const added = await repository.merge(userId, kind, items, { startedAt, now: now(), missing, includeCleared });
 						if (lookupVideo) {
 								const ids = items.filter(item => !item.video.detailsKnown).map(item => item.video.videoId);
 								for (const video of ids.length ? await repository.getVideos(ids) : []) {
@@ -74270,19 +74373,33 @@ const RecordsSync = (() => {
 						await repository.forget(await getReaderId(), kind, id);
 						changed(kind);
 				};
+				const clear = async (kind, keepAway) => {
+						const userId = await getReaderId();
+						if (kind === 'like' && await likesInFlux(userId)) {
+								throw fail('API', '一時的に解除したいいねを戻し終えていないため、いいねの記録は消せません。先に「元に戻す」を終わらせてください。');
+						}
+						const removed = await repository.clear(userId, kind, now(), keepAway);
+						changed(kind);
+						return removed;
+				};
+				const importRows = async (kind, rows) => {
+						const added = await repository.importRows(await getReaderId(), kind, rows);
+						changed(kind);
+						return added;
+				};
 				const saveLikes = async (raw) => {
 						const { items, complete } = readItems('like', raw);
 						if (!complete) {
 								throw fail('SCHEMA', '読み取れないいいねがあるため、中止しました。');
 						}
 						const userId = await getUserId();
-						const added = await save(userId, 'like', items, now(), null);
+						const added = await save(userId, 'like', items, now(), null, true);
 						await repository.patchMeta(RecordsStore.syncKey(userId, 'like'), { order: [] });
 						changed('like');
 						return added;
 				};
 				return { subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, like, unlike,
-						addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, getUserId, saveLikes,
+						addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, clear, importRows, getUserId, saveLikes,
 						isSyncing: (kind) => running.has(kind),
 						errorOf: (kind) => errors.get(kind) || '',
 						repository };
@@ -74319,6 +74436,450 @@ const RecordsSync = (() => {
 		return { create, connect, shared, readItem, KINDS, PERIODIC };
 })();
 // already required
+// already required
+// already required
+const RecordsBackup = (() => {
+		const FORMAT = 'zenzawatch-memory';
+		const VERSION = 1;
+		const KINDS = [
+				{ kind: 'like', label: 'いいね' }, { kind: 'nicoru', label: 'ニコられた' }, { kind: 'watchLater', label: 'あとで見る' },
+				{ kind: 'history', label: '視聴履歴' }, { kind: 'bookmark', label: 'しおり・ABリピートの区間' }, { kind: 'resume', label: 'ここまで見た' }
+		];
+		const RECORD_KINDS = ['like', 'nicoru', 'watchLater', 'history'];
+		const labelOf = (kind) => KINDS.find(item => item.kind === kind).label;
+		const isRecordKind = (kind) => RECORD_KINDS.includes(kind);
+		const bag = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+		const array = (value) => Array.isArray(value) ? value : [];
+		const text = (value, max = 1000) => typeof value === 'string' ? value.slice(0, max) : '';
+		const num = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+		const time = (value) => {
+				const n = num(value);
+				return n !== undefined && n > 0 && n <= 8.64e15 ? n : undefined;
+		};
+		const videoIdOf = (value) => typeof value === 'string' && /^[a-z]{0,2}\d{1,16}$/i.test(value) ? value : '';
+		const thumbnailOf = (value) => {
+				try {
+						const url = new URL(text(value, 2000));
+						return url.protocol === 'https:' && /(?:^|\.)(?:nimg\.jp|nicovideo\.jp|smilevideo\.jp)$/.test(url.hostname) ? url.href : '';
+				}
+				catch {
+						return '';
+				}
+		};
+		const readVideo = (raw) => {
+				const video = bag(raw), videoId = videoIdOf(video.videoId);
+				return videoId ? { videoId, title: text(video.title), thumbnailUrl: thumbnailOf(video.thumbnailUrl), duration: num(video.duration) || 0,
+						ownerId: text(video.ownerId, 64), ownerName: text(video.ownerName), registeredAt: time(video.registeredAt) ?? null,
+						status: text(video.status, 32), detailsKnown: video.detailsKnown === true } : null;
+		};
+		const readEntry = (kind, raw) => {
+				const row = bag(raw), videoId = videoIdOf(row.videoId), at = time(row.at);
+				if (!videoId || at === undefined) {
+						return null;
+				}
+				const entry = { userId: '', kind, id: videoId, videoId, at, firstAt: Math.min(at, time(row.firstAt) ?? at),
+						removedAt: time(row.removedAt) ?? null, missingSince: time(row.missingSince) ?? null, localAt: 0 };
+				if (kind === 'like') {
+						const message = text(row.message, 10000);
+						if (message) {
+								entry.message = message;
+						}
+				}
+				else if (kind === 'watchLater') {
+						entry.memo = text(row.memo, 10000);
+				}
+				else if (kind === 'nicoru') {
+						const commentedAt = time(row.commentedAt), vpos = num(row.vpos);
+						if (commentedAt === undefined || vpos === undefined) {
+								return null;
+						}
+						Object.assign(entry, { id: videoId + '|' + commentedAt + '|' + vpos, commentedAt, vpos, body: text(row.body, 10000), count: num(row.count) || 1 });
+				}
+				else {
+						const views = num(row.views), countedFrom = time(row.countedFrom), countedTo = time(row.countedTo);
+						if (views && countedFrom && countedTo && countedFrom <= countedTo) {
+								Object.assign(entry, { views, countedFrom, countedTo });
+						}
+				}
+				return entry;
+		};
+		const readResume = (raw) => {
+				const row = bag(raw), watchId = videoIdOf(row.videoId), at = num(row.time), duration = num(row.duration) || 0;
+				if (!watchId || !at || (duration && at >= duration)) {
+						return null;
+				}
+				return { watchId, time: at, title: text(row.title), thumbnailUrl: thumbnailOf(row.thumbnailUrl), duration, viewedAt: time(row.viewedAt) };
+		};
+		const parse = (source) => {
+				let root;
+				try {
+						root = bag(JSON.parse(source.replace(/^\uFEFF/, '')));
+				}
+				catch {
+						throw new Error('ファイルを読み取れませんでした。壊れているか、別の種類のファイルです。');
+				}
+				if (root.format !== FORMAT || typeof root.version !== 'number') {
+						throw new Error('ZenzaWatch の記憶を書き出したファイルではありません。');
+				}
+				if (root.version > VERSION) {
+						throw new Error('新しい版の ZenzaWatch で書き出したファイルです。ZenzaWatch を更新してから読み込んでください。');
+				}
+				const data = { exportedAt: time(root.exportedAt) || 0, records: {}, bookmarks: [], resume: [], skipped: 0 };
+				const videos = new Map();
+				for (const raw of array(root.videos)) {
+						const video = readVideo(raw);
+						if (video) {
+								videos.set(video.videoId, video);
+						}
+				}
+				const records = bag(root.records);
+				for (const kind of RECORD_KINDS) {
+						const rows = [];
+						for (const raw of array(records[kind])) {
+								const entry = readEntry(kind, raw);
+								if (!entry) {
+										data.skipped++;
+										continue;
+								}
+								rows.push({ entry, video: videos.get(entry.videoId) || readVideo({ videoId: entry.videoId }) });
+						}
+						data.records[kind] = rows;
+				}
+				for (const raw of array(root.bookmarks)) {
+						const row = bag(raw), videoId = videoIdOf(row.videoId), given = array(row.items);
+						const items = videoId ? normalizeManualBookmarks(given.map(item => ({ ...bag(item), videoId })), videoId, Number.MAX_VALUE) : [];
+						data.skipped += given.length - items.length;
+						if (items.length) {
+								data.bookmarks.push({ videoId, items });
+						}
+				}
+				for (const raw of array(root.resume)) {
+						const point = readResume(raw);
+						if (point) {
+								data.resume.push(point);
+						}
+						else {
+								data.skipped++;
+						}
+				}
+				return data;
+		};
+		const countBookmarks = (rows) => rows.reduce((sum, row) => sum + row.items.length, 0);
+		const countData = (data) => {
+				const counts = { bookmark: countBookmarks(data.bookmarks), resume: data.resume.length };
+				for (const kind of RECORD_KINDS) {
+						counts[kind] = data.records[kind]?.length || 0;
+				}
+				return counts;
+		};
+		const create = ({ service, points, now = Date.now }) => {
+				const counts = async () => {
+						const [records, bookmarks, resume] = await Promise.all([service.counts().catch(() => ({})),
+								points.listBookmarks().then(countBookmarks, () => undefined), points.listResume().then(rows => rows.length, () => undefined)]);
+						return { ...records, ...(bookmarks === undefined ? {} : { bookmark: bookmarks }), ...(resume === undefined ? {} : { resume }) };
+				};
+				const exportText = async (kinds) => {
+						const videos = new Map(), records = {}, saved = {};
+						for (const kind of kinds.filter(isRecordKind)) {
+								const { rows } = await service.list(kind);
+								records[kind] = rows.map(({ entry, video }) => {
+										videos.set(video.videoId, video);
+										const { userId: _user, kind: _kind, id: _id, localAt: _local, itemId: _item, ...rest } = entry;
+										return rest;
+								});
+								saved[kind] = rows.length;
+						}
+						const bookmarks = kinds.includes('bookmark') ? (await points.listBookmarks()).filter(row => row.items.length) : [];
+						if (kinds.includes('bookmark')) {
+								saved.bookmark = countBookmarks(bookmarks);
+						}
+						const resume = kinds.includes('resume') ? (await points.listResume()).map(({ watchId, ...rest }) => ({ videoId: watchId, ...rest })) : [];
+						if (kinds.includes('resume')) {
+								saved.resume = resume.length;
+						}
+						return { counts: saved, text: JSON.stringify({ format: FORMAT, version: VERSION, exportedAt: now(),
+										videos: [...videos.values()], records, bookmarks, resume }) };
+				};
+				const each = async (kinds, work) => {
+						const result = { counts: {}, failed: [] };
+						for (const kind of kinds) {
+								try {
+										result.counts[kind] = await work(kind);
+								}
+								catch (error) {
+										const known = error;
+										result.failed.push({ kind, message: known?.kind && known.message || '保存先を書き換えられませんでした。' });
+								}
+						}
+						return result;
+				};
+				const importData = (data, kinds) => each(kinds, async (kind) => {
+						if (kind === 'bookmark') {
+								return data.bookmarks.length ? points.importBookmarks(data.bookmarks) : 0;
+						}
+						if (kind === 'resume') {
+								return data.resume.length ? points.importResume(data.resume) : 0;
+						}
+						const rows = data.records[kind] || [];
+						return rows.length ? service.importRows(kind, rows) : 0;
+				});
+				const clear = (kinds, keepAway) => each(kinds, kind => kind === 'bookmark' ? points.clearBookmarks() : kind === 'resume' ? points.clearResume() : service.clear(kind, keepAway));
+				return { counts, exportText, importData, clear };
+		};
+		const createPoints = (onResumeCleared) => {
+				const withBookmarks = async (work) => {
+						const repository = new ManualBookmarkRepository(new IndexedDbManualBookmarkBackend(window.indexedDB));
+						try {
+								return await work(repository);
+						}
+						finally {
+								repository.close();
+						}
+				};
+				const announce = () => {
+						try {
+								const channel = new BroadcastChannel('zenza-manual-bookmarks-v1');
+								channel.postMessage({ kind: 'changed' });
+								channel.close();
+						}
+						catch { /* 次に開いた時に読み直される */ }
+				};
+				const listBookmarks = () => withBookmarks(repository => repository.list());
+				const listResume = async () => (await WatchInfoCacheDb.listSavedPoints())
+						.filter(point => !!point.automaticTime).map(point => ({ watchId: point.watchId, time: point.automaticTime,
+						title: point.title, thumbnailUrl: point.thumbnailUrl || '', duration: point.duration, viewedAt: point.viewedAt }));
+				return {
+						listBookmarks, listResume,
+						importBookmarks: async (rows) => {
+								try {
+										return await withBookmarks(async (repository) => {
+												let added = 0;
+												for (const row of rows) {
+														added += await repository.merge(row.videoId, row.items);
+												}
+												return added;
+										});
+								}
+								finally {
+										announce();
+								}
+						},
+						clearBookmarks: async () => {
+								const count = await withBookmarks(async (repository) => {
+										const found = countBookmarks(await repository.list());
+										await repository.clear();
+										return found;
+								});
+								announce();
+								return count;
+						},
+						importResume: async (items) => {
+								let added = 0;
+								for (const item of items) {
+										if (await WatchInfoCacheDb.importResume(item)) {
+												added++;
+										}
+								}
+								return added;
+						},
+						clearResume: async () => {
+								const saved = await listResume();
+								for (const point of saved) {
+										await WatchInfoCacheDb.clearAutomaticResume(point.watchId, 'deleted');
+								}
+								onResumeCleared();
+								return saved.length;
+						}
+				};
+		};
+		const download = (host, content, at) => {
+				const pad = (value) => String(value).padStart(2, '0');
+				const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+				const link = document.createElement('a');
+				link.href = url;
+				link.download = `zenzawatch-memory-${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}-${pad(at.getHours())}${pad(at.getMinutes())}.json`;
+				host.append(link);
+				try {
+						link.click();
+				}
+				finally {
+						link.remove();
+						setTimeout(() => URL.revokeObjectURL(url), 60000);
+				}
+				return link.download;
+		};
+		const mount = (host, { backup, back, notify }) => {
+				let disposed = false, busy = false, known = {};
+				const el = (tag, content = '', className = '') => {
+						const node = document.createElement(tag);
+						node.textContent = content;
+						node.className = className;
+						return node;
+				};
+				const button = (label, run, className = '') => {
+						const node = el('button', label, className);
+						node.type = 'button';
+						node.addEventListener('click', run);
+						return node;
+				};
+				const buttons = (...nodes) => {
+						const row = el('div', '', 'zwr-buttons');
+						row.append(...nodes);
+						return row;
+				};
+				const section = (title, note, tone = '') => {
+						const node = el('section'), body = el('div');
+						node.dataset.tone = tone;
+						node.append(el('h4', title), el('p', note), body);
+						return { node, body };
+				};
+				const checks = new Map();
+				const choices = el('fieldset');
+				choices.append(el('legend', '対象にする記憶'));
+				for (const { kind, label } of KINDS) {
+						const row = el('label'), input = el('input'), count = el('span', '', 'zwr-count');
+						input.type = 'checkbox';
+						input.checked = true;
+						input.dataset.kind = kind;
+						input.addEventListener('change', () => showIdle());
+						row.append(input, el('span', label), count);
+						choices.append(row);
+						checks.set(kind, { input, count });
+				}
+				const selected = () => KINDS.map(item => item.kind).filter(kind => checks.get(kind).input.checked);
+				const result = el('div', '', 'zwr-result');
+				result.setAttribute('role', 'status');
+				const say = (message, error = false) => {
+						result.dataset.error = String(error);
+						result.textContent = message;
+						if (message) {
+								result.scrollIntoView({ block: 'nearest' });
+						}
+				};
+				const lines = (counts, format) => KINDS.filter(({ kind }) => counts[kind] !== undefined).map(({ kind, label }) => `${label}: ${format(counts[kind], kind)}`);
+				const failures = (failed) => failed.map(({ kind, message }) => `${labelOf(kind)}: ${message}`);
+				const saving = section('ファイルに書き出す', '選んだ記憶を1つのファイルに保存します。見た動画や自分のコメントが入るので、ほかの人には渡さないでください。');
+				const loading = section('ファイルから読み込む', '今ある記憶は消さずに、ファイルにあって今は無いものだけを足します。');
+				const erasing = section('まとめて消す', '選んだ記憶を、このブラウザから消します。ニコニコのいいね・あとで見る・視聴履歴は変わりません。', 'danger');
+				const file = el('input');
+				file.type = 'file';
+				file.accept = '.json,application/json';
+				file.hidden = true;
+				const refresh = async () => {
+						const counts = await backup.counts().catch(() => ({}));
+						if (disposed) {
+								return;
+						}
+						known = counts;
+						for (const [kind, { count }] of checks) {
+								count.textContent = known[kind] === undefined ? '' : `${known[kind]}件`;
+						}
+				};
+				const run = async (label, work) => {
+						if (busy) {
+								return;
+						}
+						busy = true;
+						const controls = [...host.querySelectorAll('button,input')];
+						for (const node of controls) {
+								node.disabled = true;
+						}
+						say(label);
+						try {
+								await work();
+						}
+						catch (error) {
+								say(error instanceof Error && error.message ? error.message : '失敗しました。', true);
+						}
+						finally {
+								busy = false;
+								for (const node of controls) {
+										node.disabled = false;
+								}
+								if (!disposed) {
+										showIdle();
+										void refresh();
+								}
+						}
+				};
+				const save = () => run('書き出しています…', async () => {
+						const kinds = selected(), { text: content, counts } = await backup.exportText(kinds);
+						const name = download(host, content, new Date());
+						say([`「${name}」に書き出しました。`, ...lines(counts, count => `${count}件`)].join('\n'));
+				});
+				const add = (data) => run('読み込んでいます…', async () => {
+						const total = countData(data), { counts, failed } = await backup.importData(data, selected());
+						const message = lines(counts, (count, kind) => `${count}件を足しました` + (total[kind] > count ? `（残り${total[kind] - count}件は、もうあるなどの理由で足していません）` : ''));
+						say(['読み込みが終わりました。すでにある記憶はそのままです。', ...message, ...failures(failed)].join('\n'), failed.length > 0);
+						notify(failed.length ? '一部の記憶を読み込めませんでした' : '記憶を読み込みました');
+				});
+				const erase = (keepAway) => run('消しています…', async () => {
+						const { counts, failed } = await backup.clear(selected(), keepAway);
+						say([...lines(counts, count => `${count}件を消しました`), ...failures(failed)].join('\n'), failed.length > 0);
+						notify(failed.length ? '一部の記憶を消せませんでした' : '選んだ記憶を消しました');
+				});
+				const confirmErase = () => {
+						const kinds = selected(), list = el('ul');
+						for (const kind of kinds) {
+								list.append(el('li', labelOf(kind) + (known[kind] === undefined ? '' : ` ${known[kind]}件`)));
+						}
+						const cancel = button('やめる', showIdle), keep = el('input'), keepRow = el('label');
+						keep.type = 'checkbox';
+						keep.checked = true;
+						keepRow.append(keep, el('span', 'ニコニコの一覧に残っている分も、これからの自動取得で戻さない'));
+						const nodes = [el('p', '次の記憶を消します。元に戻せません。残したい時は、先に書き出してください。'), list];
+						if (kinds.some(isRecordKind)) {
+								nodes.push(keepRow);
+						}
+						if (kinds.includes('resume')) {
+								nodes.push(el('p', '再生中の動画の位置は、続きを見るとまた記憶されます。'));
+						}
+						erasing.body.replaceChildren(...nodes, buttons(button('先に書き出す', () => { void save(); }), button('消す', () => { void erase(keep.checked); }, 'zwr-danger'), cancel));
+						cancel.focus();
+				};
+				const confirmLoad = (name, data) => {
+						const kinds = selected(), counts = countData(data), list = el('ul');
+						for (const kind of kinds) {
+								list.append(el('li', `${labelOf(kind)} ${counts[kind]}件`));
+						}
+						const start = button('足す', () => { void add(data); });
+						start.disabled = !kinds.some(kind => counts[kind]);
+						loading.body.replaceChildren(el('p', `「${name}」` + (data.exportedAt ? `（${new Date(data.exportedAt).toLocaleString()} に書き出し）` : '') + 'から、次の記憶を足します。'), list, ...(data.skipped ? [el('p', `読み取れない${data.skipped}件は足しません。`)] : []), buttons(start, button('やめる', showIdle)));
+						start.focus();
+				};
+				const showIdle = () => {
+						const none = selected().length === 0;
+						const actions = [button('ファイルに書き出す', () => { void save(); }), button('ファイルを選ぶ', () => file.click()),
+								button('選んだ記憶を消す', () => { say(''); confirmErase(); }, 'zwr-danger')];
+						for (const node of actions) {
+								node.disabled = none;
+						}
+						[saving, loading, erasing].forEach((part, index) => part.body.replaceChildren(buttons(actions[index])));
+				};
+				file.addEventListener('change', () => {
+						const chosen = file.files?.[0];
+						file.value = '';
+						if (!chosen) {
+								return;
+						}
+						say('ファイルを確かめています…');
+						chosen.text().then(parse).then(data => {
+								if (disposed) {
+										return;
+								}
+								say('');
+								confirmLoad(chosen.name, data);
+						}).catch((error) => say(error instanceof Error && error.message ? error.message : 'ファイルを読み取れませんでした。', true));
+				});
+				const backButton = button('← 一覧に戻る', back);
+				host.append(buttons(backButton, el('h3', '記憶の書き出し・読み込み・削除')), choices, result, saving.node, loading.node, erasing.node, file);
+				showIdle();
+				void refresh();
+				backButton.focus();
+				return () => { disposed = true; };
+		};
+		return { create, createPoints, mount, parse, KINDS };
+})();
 const RecordsPanel = (() => {
 		const STYLE_ID = 'zenzaRecordsStyle';
 		const LABEL = 'いいね・視聴の記録';
@@ -74350,7 +74911,7 @@ const RecordsPanel = (() => {
 		.zenzaRecords .zwr-tabs button[aria-selected=true]{color:#fff;border-bottom-color:#8ecbff}
 		.zenzaRecords .zwr-tabs button[data-kind=like][aria-selected=true]{border-bottom-color:#ff7b9c}
 		.zenzaRecords .zwr-count{font-size:11px;opacity:.75;margin-left:3px}
-		.zenzaRecords .zwr-tools{display:flex;flex-shrink:0;gap:6px;padding:8px 10px 4px}
+		.zenzaRecords .zwr-tools{display:flex;flex-wrap:wrap;flex-shrink:0;gap:6px;padding:8px 10px 4px}
 		.zenzaRecords .zwr-tools input{flex:1 1 90px;min-width:0}
 		.zenzaRecords :is(input,select){background:#101620;border:1px solid #455066;border-radius:5px;padding:4px 7px}
 		.zenzaRecords .zwr-tools select{max-width:42%}
@@ -74380,6 +74941,23 @@ const RecordsPanel = (() => {
 		.zenzaRecords .zwr-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px;font-size:12px}
 		.zenzaRecords .zwr-actions .zwr-danger{background:#7a2f3d;border-color:#a8485a}
 		.zenzaRecords .zwr-actions .zwr-ask{flex-basis:100%;color:#ffd6cd}
+		.zenzaRecords .zwr-backup{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 14px 16px;color-scheme:dark}
+		.zenzaRecords .zwr-backup :is(h3,h4,p,fieldset){margin:0 0 8px}
+		.zenzaRecords .zwr-backup h3{margin:0 0 0 6px;font-size:15px}
+		.zenzaRecords .zwr-backup fieldset{margin-top:8px}
+		.zenzaRecords .zwr-backup h4{font-size:14px}
+		.zenzaRecords .zwr-backup p{font-size:12px;color:#c3cde0}
+		.zenzaRecords .zwr-backup section{margin-top:10px;padding:10px 12px;border:1px solid #303c51;border-radius:6px;background:#1b2331}
+		.zenzaRecords .zwr-backup section[data-tone=danger]{border-color:#6b4450;background:#241d2b}
+		.zenzaRecords .zwr-backup fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;padding:8px 12px;border:1px solid #455066;border-radius:6px}
+		.zenzaRecords .zwr-backup legend{padding:0 4px;font-size:12px;color:#a9b5ca}
+		.zenzaRecords .zwr-backup label{display:flex;gap:6px;align-items:baseline;cursor:pointer}
+		.zenzaRecords .zwr-backup .zwr-buttons{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+		.zenzaRecords .zwr-backup ul{margin:0 0 8px;padding-left:1.4em}
+		.zenzaRecords .zwr-backup .zwr-danger{background:#7a2f3d;border-color:#a8485a}
+		.zenzaRecords .zwr-backup .zwr-result{margin-top:10px;font-size:13px;color:#d2f5e0;white-space:pre-wrap}
+		.zenzaRecords .zwr-backup .zwr-result[data-error=true]{color:#ffb4a8}
+		.zenzaRecords .zwr-backup .zwr-result:empty{display:none}
 	`;
 		const ensureStyle = (doc) => {
 				if (doc.getElementById(STYLE_ID)) {
@@ -74466,7 +75044,11 @@ const RecordsPanel = (() => {
 						const reload = el('button', '', '更新');
 						reload.type = 'button';
 						reload.title = 'ニコニコから今すぐ取得します';
-						tools.append(search, filter, reload);
+						const manage = el('button', 'zwr-manage', '書き出し・読み込み・削除');
+						manage.type = 'button';
+						manage.title = '記憶をファイルに書き出す・ファイルから足す・まとめて消す';
+						manage.hidden = !options.backup;
+						tools.append(search, filter, reload, manage);
 						const status = el('div', 'zwr-status');
 						status.setAttribute('role', 'status');
 						const extra = el('div', 'zwr-extra');
@@ -74480,7 +75062,9 @@ const RecordsPanel = (() => {
 						older.type = 'button';
 						older.style.cssText = 'display:block;margin:10px auto';
 						scroll.append(empty, listHost, older);
-						root.append(tabs, tools, status, extra, scroll);
+						const backupHost = el('div', 'zwr-backup');
+						backupHost.hidden = true;
+						root.append(tabs, tools, status, extra, scroll, backupHost);
 						dock.append(root);
 						let kind = 'like';
 						let rows = [];
@@ -74654,6 +75238,24 @@ const RecordsPanel = (() => {
 								release: () => { },
 								pinned: node => node.contains(document.activeElement)
 						});
+						let disposeBackup = () => { };
+						const showBackup = (show) => {
+								disposeBackup();
+								disposeBackup = () => { };
+								backupHost.replaceChildren();
+								for (const node of [tools, status, extra, scroll]) {
+										node.hidden = show;
+								}
+								backupHost.hidden = !show;
+								if (show && options.backup) {
+										disposeBackup = RecordsBackup.mount(backupHost, { backup: options.backup, notify, back: () => {
+														showBackup(false);
+														void load(true);
+														manage.focus();
+												} });
+								}
+						};
+						manage.addEventListener('click', () => showBackup(true));
 						const updateStatus = () => {
 								const syncing = service.isSyncing(kind), error = loadError || service.errorOf(kind);
 								reload.disabled = syncing || !service.enabled(kind);
@@ -74723,6 +75325,7 @@ const RecordsPanel = (() => {
 								service.syncIfDue(kind, minutes * 60000).catch(() => { });
 						};
 						const selectTab = (next) => {
+								showBackup(false);
 								kind = next;
 								rows = [];
 								meta = { key: '' };
@@ -74750,7 +75353,7 @@ const RecordsPanel = (() => {
 								selectTab(next);
 						};
 						for (const tab of TABS) {
-								const node = button('', () => { if (kind !== tab.kind) {
+								const node = button('', () => { if (kind !== tab.kind || !backupHost.hidden) {
 										chooseTab(tab.kind);
 								} });
 								node.setAttribute('role', 'tab');
@@ -74810,6 +75413,7 @@ const RecordsPanel = (() => {
 								},
 								closed() {
 										loadId++;
+										showBackup(false);
 										rows = [];
 										resume = new Map();
 										numbers = new Map();
@@ -74823,6 +75427,7 @@ const RecordsPanel = (() => {
 										clearTimeout(searchTimer);
 										unsubscribe();
 										list.dispose();
+										disposeBackup();
 										disposeExtra();
 										root.remove();
 								}
@@ -83086,6 +83691,15 @@ const NicoVideoPlayerDialogNotifications = {
 										mountLikesOlder: host => LikesOlderPanel.mount(host, { service,
 												getValue: key => this._playerConfig.getValue(key),
 												notify: message => this.execCommand('notify', message) }),
+										backup: RecordsBackup.create({ service, points: RecordsBackup.createPoints(() => {
+														const info = this._videoInfo;
+														if (!info) {
+																return;
+														}
+														info._cacheData = { ...(info._cacheData || {}), resume: [], resumeOverride: null,
+																resumeClearedAt: Date.now(), resumeClearReason: 'deleted' };
+														this._view?.videoControlBar?.refreshAutoResumePointers?.(info);
+												}) }),
 										close: () => this._recordsDock?.close(false),
 										notify: message => this.execCommand('notify', message)
 								}) });
@@ -104587,6 +105201,26 @@ const WatchInfoCacheDb = (() => {
 								}
 								return record;
 						},
+						async importResume(point) {
+								const { watchId, time, title, thumbnailUrl, duration, viewedAt } = point;
+								if (!watchId || !Number.isFinite(time) || time <= 0) {
+										throw new TypeError('Invalid imported resume point');
+								}
+								const old = await cacheDb.get({ key: watchId });
+								if (typeof old?.resumeOverride === 'number' || Number(old?.resume?.[0]?.time) > 0) {
+										return false;
+								}
+								const record = await cacheDb.update({
+										key: watchId, patch: { watchId, updatedAt: Date.now(), resumeOverride: time },
+										defaults: { videoId: watchId, threadId: '', ownerId: '', postedAt: 0, threadInfo: 0, heatMap: null, config: '',
+												videoInfo: { videoId: watchId, watchId, title: title || watchId, thumbnail: thumbnailUrl, duration },
+												...(viewedAt ? { viewedAt } : {}) }
+								});
+								if (record?.watchId !== watchId) {
+										throw new Error('Imported resume point was not acknowledged');
+								}
+								return true;
+						},
 						async get(watchId) {
 								const record = await cacheDb.get({ key: watchId });
 								if (record) {
@@ -104645,12 +105279,13 @@ const WatchInfoCacheDb = (() => {
 		const putBestEffort = (watchId, options = {}) => put(watchId, options)
 				.catch(() => { console.warn('Watch info cache write failed'); });
 		const clearAutomaticResume = (watchId, reason = 'deleted') => open().then(db => db.clearAutomaticResume(watchId, reason));
+		const importResume = (point) => open().then(db => db.importResume(point));
 		const get = (watchId) => open().then(db => db.get(watchId));
 		const del = (watchId) => open().then(db => db.delete(watchId));
 		const close = () => open().then(db => db.close());
 		const gc = (expireTime) => open().then(db => db.gc(expireTime));
 		const api = (api) => NicoVideoApi = api;
-		return { initWorker, open, listSavedPoints, put, putBestEffort, clearAutomaticResume, get, delete: del, close, gc, api };
+		return { initWorker, open, listSavedPoints, put, putBestEffort, clearAutomaticResume, importResume, get, delete: del, close, gc, api };
 })();
 function parseThumbInfo(xmlText) {
 		if (typeof xmlText !== 'string' || xmlText.status === 'ok') {
@@ -107065,7 +107700,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.548-task1192",hls:typeof Hls!=='undefined',
+   version:"2.7.549-task1193",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

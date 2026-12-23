@@ -1,7 +1,9 @@
 import {ManualBookmarkVirtualList} from '../resume/ManualBookmarkVirtualList';
+import {RecordsBackup} from './RecordsBackup';
 // GENERATED FROM tools/typescript-stage1/nico-src/RecordsPanel.ts (Task1187). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 //@require ManualBookmarkVirtualList
+//@require RecordsBackup
 const RecordsPanel = (() => {
     const STYLE_ID = 'zenzaRecordsStyle';
     const LABEL = 'いいね・視聴の記録';
@@ -33,7 +35,7 @@ const RecordsPanel = (() => {
     .zenzaRecords .zwr-tabs button[aria-selected=true]{color:#fff;border-bottom-color:#8ecbff}
     .zenzaRecords .zwr-tabs button[data-kind=like][aria-selected=true]{border-bottom-color:#ff7b9c}
     .zenzaRecords .zwr-count{font-size:11px;opacity:.75;margin-left:3px}
-    .zenzaRecords .zwr-tools{display:flex;flex-shrink:0;gap:6px;padding:8px 10px 4px}
+    .zenzaRecords .zwr-tools{display:flex;flex-wrap:wrap;flex-shrink:0;gap:6px;padding:8px 10px 4px}
     .zenzaRecords .zwr-tools input{flex:1 1 90px;min-width:0}
     .zenzaRecords :is(input,select){background:#101620;border:1px solid #455066;border-radius:5px;padding:4px 7px}
     .zenzaRecords .zwr-tools select{max-width:42%}
@@ -63,6 +65,23 @@ const RecordsPanel = (() => {
     .zenzaRecords .zwr-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px;font-size:12px}
     .zenzaRecords .zwr-actions .zwr-danger{background:#7a2f3d;border-color:#a8485a}
     .zenzaRecords .zwr-actions .zwr-ask{flex-basis:100%;color:#ffd6cd}
+    .zenzaRecords .zwr-backup{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 14px 16px;color-scheme:dark}
+    .zenzaRecords .zwr-backup :is(h3,h4,p,fieldset){margin:0 0 8px}
+    .zenzaRecords .zwr-backup h3{margin:0 0 0 6px;font-size:15px}
+    .zenzaRecords .zwr-backup fieldset{margin-top:8px}
+    .zenzaRecords .zwr-backup h4{font-size:14px}
+    .zenzaRecords .zwr-backup p{font-size:12px;color:#c3cde0}
+    .zenzaRecords .zwr-backup section{margin-top:10px;padding:10px 12px;border:1px solid #303c51;border-radius:6px;background:#1b2331}
+    .zenzaRecords .zwr-backup section[data-tone=danger]{border-color:#6b4450;background:#241d2b}
+    .zenzaRecords .zwr-backup fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;padding:8px 12px;border:1px solid #455066;border-radius:6px}
+    .zenzaRecords .zwr-backup legend{padding:0 4px;font-size:12px;color:#a9b5ca}
+    .zenzaRecords .zwr-backup label{display:flex;gap:6px;align-items:baseline;cursor:pointer}
+    .zenzaRecords .zwr-backup .zwr-buttons{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .zenzaRecords .zwr-backup ul{margin:0 0 8px;padding-left:1.4em}
+    .zenzaRecords .zwr-backup .zwr-danger{background:#7a2f3d;border-color:#a8485a}
+    .zenzaRecords .zwr-backup .zwr-result{margin-top:10px;font-size:13px;color:#d2f5e0;white-space:pre-wrap}
+    .zenzaRecords .zwr-backup .zwr-result[data-error=true]{color:#ffb4a8}
+    .zenzaRecords .zwr-backup .zwr-result:empty{display:none}
   `;
     const ensureStyle = (doc) => {
         if (doc.getElementById(STYLE_ID)) {
@@ -150,7 +169,11 @@ const RecordsPanel = (() => {
             const reload = el('button', '', '更新');
             reload.type = 'button';
             reload.title = 'ニコニコから今すぐ取得します';
-            tools.append(search, filter, reload);
+            const manage = el('button', 'zwr-manage', '書き出し・読み込み・削除');
+            manage.type = 'button';
+            manage.title = '記憶をファイルに書き出す・ファイルから足す・まとめて消す';
+            manage.hidden = !options.backup;
+            tools.append(search, filter, reload, manage);
             const status = el('div', 'zwr-status');
             status.setAttribute('role', 'status');
             const extra = el('div', 'zwr-extra');
@@ -164,7 +187,9 @@ const RecordsPanel = (() => {
             older.type = 'button';
             older.style.cssText = 'display:block;margin:10px auto';
             scroll.append(empty, listHost, older);
-            root.append(tabs, tools, status, extra, scroll);
+            const backupHost = el('div', 'zwr-backup');
+            backupHost.hidden = true;
+            root.append(tabs, tools, status, extra, scroll, backupHost);
             dock.append(root);
             let kind = 'like';
             let rows = [];
@@ -341,6 +366,25 @@ const RecordsPanel = (() => {
                 // 確認の途中や文字の選択中に、見えなくなった行を片付けない
                 pinned: node => node.contains(document.activeElement)
             });
+            let disposeBackup = () => { };
+            /** 一覧の代わりに、書き出し・読み込み・一括削除の画面を出す。 */
+            const showBackup = (show) => {
+                disposeBackup();
+                disposeBackup = () => { };
+                backupHost.replaceChildren();
+                for (const node of [tools, status, extra, scroll]) {
+                    node.hidden = show;
+                }
+                backupHost.hidden = !show;
+                if (show && options.backup) {
+                    disposeBackup = RecordsBackup.mount(backupHost, { backup: options.backup, notify, back: () => {
+                            showBackup(false);
+                            void load(true);
+                            manage.focus();
+                        } });
+                }
+            };
+            manage.addEventListener('click', () => showBackup(true));
             const updateStatus = () => {
                 const syncing = service.isSyncing(kind), error = loadError || service.errorOf(kind);
                 reload.disabled = syncing || !service.enabled(kind);
@@ -412,6 +456,7 @@ const RecordsPanel = (() => {
                 service.syncIfDue(kind, minutes * 60000).catch(() => { });
             };
             const selectTab = (next) => {
+                showBackup(false);
                 kind = next;
                 rows = [];
                 meta = { key: '' };
@@ -439,7 +484,7 @@ const RecordsPanel = (() => {
                 selectTab(next);
             };
             for (const tab of TABS) {
-                const node = button('', () => { if (kind !== tab.kind) {
+                const node = button('', () => { if (kind !== tab.kind || !backupHost.hidden) {
                     chooseTab(tab.kind);
                 } });
                 node.setAttribute('role', 'tab');
@@ -500,6 +545,7 @@ const RecordsPanel = (() => {
                 // 閉じている間は記録を持ち続けない
                 closed() {
                     loadId++;
+                    showBackup(false);
                     rows = [];
                     resume = new Map();
                     numbers = new Map();
@@ -513,6 +559,7 @@ const RecordsPanel = (() => {
                     clearTimeout(searchTimer);
                     unsubscribe();
                     list.dispose();
+                    disposeBackup();
                     disposeExtra();
                     root.remove();
                 }

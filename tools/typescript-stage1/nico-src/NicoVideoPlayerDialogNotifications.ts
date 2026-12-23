@@ -15,6 +15,7 @@ declare const NicoVideoPlayerDialog: typeof import('./NicoVideoPlayerDialog').Ni
 // legacy-to-ts: names provided by other bundled modules
 declare const NotificationHistoryPanel: typeof import('./NotificationHistoryPanel').NotificationHistoryPanel;
 declare const RecordsPanel: typeof import('./RecordsPanel').RecordsPanel;
+declare const RecordsBackup: typeof import('./RecordsBackup').RecordsBackup;
 declare const LikesOlderPanel: typeof import('./LikesOlderPanel').LikesOlderPanel;
 declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
 declare const WatchInfoCacheDb: typeof import('./WatchInfoCacheDb').WatchInfoCacheDb;
@@ -74,6 +75,14 @@ const NicoVideoPlayerDialogNotifications = {
         mountLikesOlder: host => LikesOlderPanel.mount(host, {service,
           getValue: key => this._playerConfig.getValue(key),
           notify: message => this.execCommand('notify', message)}),
+        backup: RecordsBackup.create({service, points: RecordsBackup.createPoints(() => {
+          // 再生中の動画の「ここまで見た」も、消した状態にそろえる
+          const info = this._videoInfo;
+          if (!info) { return; }
+          info._cacheData = {...(info._cacheData || {}), resume: [], resumeOverride: null,
+            resumeClearedAt: Date.now(), resumeClearReason: 'deleted'};
+          this._view?.videoControlBar?.refreshAutoResumePointers?.(info);
+        })}),
         close: () => this._recordsDock?.close(false),
         notify: message => this.execCommand('notify', message)
       })});

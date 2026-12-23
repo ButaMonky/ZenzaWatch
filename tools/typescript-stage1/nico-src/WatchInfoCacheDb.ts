@@ -71,11 +71,22 @@ export interface WatchInfoUpdateRequest {
     threadInfo: unknown;
     heatMap: unknown;
     config: unknown;
+    videoInfo?: unknown;
+    viewedAt?: number;
   };
   increment?: {watchCount: number};
   prepend?: {resume: Array<{now: number; time: number}>};
   append?: {comment: unknown[]};
   limits?: {resume: number};
+}
+/** 書き出したファイルの「ここまで見た」1件。 */
+export interface ImportedResumePoint {
+  watchId: string;
+  time: number;
+  title: string;
+  thumbnailUrl: string;
+  duration: number;
+  viewedAt?: number | undefined;
 }
 /** The stored row as acknowledged by update(); other fields are unvalidated. */
 export interface WatchInfoRecord {
@@ -83,6 +94,7 @@ export interface WatchInfoRecord {
   [key: string]: unknown;
 }
 export interface WatchInfoCache {
+  importResume(point: ImportedResumePoint): Promise<boolean>;
   listSavedPoints():Promise<SavedPointProjection[]>;
   /** Delete only automatic resume state; keep other watch metadata and comments. */
   clearAutomaticResume(watchId:string,reason?:'completed'|'deleted'):Promise<WatchInfoRecord>;
@@ -94,6 +106,7 @@ export interface WatchInfoCache {
   gc(expireTime?: number): Promise<unknown>;
 }
 export interface WatchInfoCacheDbClient {
+  importResume(point: ImportedResumePoint): Promise<boolean>;
   listSavedPoints():Promise<SavedPointProjection[]>;
   initWorker(): Promise<WatchInfoDb>;
   clearAutomaticResume(watchId:string,reason?:'completed'|'deleted'):Promise<WatchInfoRecord>;
@@ -345,6 +358,22 @@ const WatchInfoCacheDb: WatchInfoCacheDbClient = (() => {
         }
         return record as WatchInfoRecord;
       },
+      /** ファイルから読み込んだ位置を足す。位置を覚えている動画は変えない（false）。 */
+      async importResume(point: ImportedResumePoint): Promise<boolean> {
+        const {watchId, time, title, thumbnailUrl, duration, viewedAt} = point;
+        if (!watchId || !Number.isFinite(time) || time <= 0) { throw new TypeError('Invalid imported resume point'); }
+        const old = await cacheDb.get({key: watchId}) as {resumeOverride?: unknown; resume?: Array<{time?: unknown}>} | undefined;
+        if (typeof old?.resumeOverride === 'number' || Number(old?.resume?.[0]?.time) > 0) { return false; }
+        // 編集した位置として置く。前に「削除」した印があっても、本人が読み込んだ位置を優先するため。
+        const record = await cacheDb.update({
+          key: watchId, patch: {watchId, updatedAt: Date.now(), resumeOverride: time},
+          defaults: {videoId: watchId, threadId: '', ownerId: '', postedAt: 0, threadInfo: 0, heatMap: null, config: '',
+            videoInfo: {videoId: watchId, watchId, title: title || watchId, thumbnail: thumbnailUrl, duration},
+            ...(viewedAt ? {viewedAt} : {})}
+        }) as WatchInfoRecord | null;
+        if (record?.watchId !== watchId) { throw new Error('Imported resume point was not acknowledged'); }
+        return true;
+      },
       async get(watchId: string): Promise<unknown> {
         // Playback only needs the saved resume/comment snapshot to start.
         // A timestamp touch is still requested, but its readwrite commit must
@@ -403,13 +432,14 @@ const WatchInfoCacheDb: WatchInfoCacheDbClient = (() => {
     .catch(() => { console.warn('Watch info cache write failed'); });
   const clearAutomaticResume = (watchId:string,reason:'completed'|'deleted'='deleted'):Promise<WatchInfoRecord> =>
     open().then(db => db.clearAutomaticResume(watchId,reason));
+  const importResume = (point: ImportedResumePoint): Promise<boolean> => open().then(db => db.importResume(point));
   const get = (watchId: string): Promise<unknown> => open().then(db => db.get(watchId));
   const del = (watchId: string): Promise<unknown> => open().then(db => db.delete(watchId));
   const close = (): Promise<unknown> => open().then(db => db.close());
   const gc = (expireTime?: number): Promise<unknown> => open().then(db => db.gc(expireTime));
   const api = (api: WatchInfoDbBridge): WatchInfoDbBridge => NicoVideoApi = api;
 
-  return {initWorker, open, listSavedPoints, put, putBestEffort, clearAutomaticResume, get, delete: del, close, gc, api};
+  return {initWorker, open, listSavedPoints, put, putBestEffort, clearAutomaticResume, importResume, get, delete: del, close, gc, api};
 })();
 
 export {WatchInfoCacheDb};

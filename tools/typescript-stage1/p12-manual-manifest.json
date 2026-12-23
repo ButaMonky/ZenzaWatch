@@ -13,9 +13,9 @@
       "name": "ManualBookmarkStore",
       "source": "tools/typescript-stage1/p12-src/ManualBookmarkStore.ts",
       "runtime": "packages/zenza/src/resume/ManualBookmarkStore.js",
-      "sourceSha256": "eaf15bc7c6c4758c840d7cb9f54be434c4b39722f561bfa7582f200b72c5f104",
-      "emittedSha256": "7175f1e6bee0054c5859d3f16228f40739748248319b8becc8b470bd21a6d013",
-      "runtimeSha256": "26f6d10b9e7bdc28bcdd54b7ee7c8ca8c55d11995c2c1b86fb870cc601f22d86"
+      "sourceSha256": "f7b8a07251cf1cad012854b332704cde98b9bbae6d6f01eec53bc5c4fc43703f",
+      "emittedSha256": "c1c160b8021a6f34b8bc2ed971d05e32c145ad8b59c839643e79f1ee6ab30bae",
+      "runtimeSha256": "d1da3c1259177fbaf57ea222f9aca8799c144e7eae0d78d4db39f38abe0b446d"
     },
     {
       "name": "ManualBookmarkSession",

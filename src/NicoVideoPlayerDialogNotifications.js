@@ -1,3 +1,4 @@
+import {RecordsBackup} from '../packages/zenza/src/records/RecordsBackup';
 import {LikesOlderPanel} from '../packages/zenza/src/records/LikesOlderPanel';
 import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';
 import {RecordsPanel} from '../packages/zenza/src/records/RecordsPanel';
@@ -112,6 +113,16 @@ const NicoVideoPlayerDialogNotifications = {
                     mountLikesOlder: host => LikesOlderPanel.mount(host, { service,
                         getValue: key => this._playerConfig.getValue(key),
                         notify: message => this.execCommand('notify', message) }),
+                    backup: RecordsBackup.create({ service, points: RecordsBackup.createPoints(() => {
+                            // 再生中の動画の「ここまで見た」も、消した状態にそろえる
+                            const info = this._videoInfo;
+                            if (!info) {
+                                return;
+                            }
+                            info._cacheData = { ...(info._cacheData || {}), resume: [], resumeOverride: null,
+                                resumeClearedAt: Date.now(), resumeClearReason: 'deleted' };
+                            this._view?.videoControlBar?.refreshAutoResumePointers?.(info);
+                        }) }),
                     close: () => this._recordsDock?.close(false),
                     notify: message => this.execCommand('notify', message)
                 }) });

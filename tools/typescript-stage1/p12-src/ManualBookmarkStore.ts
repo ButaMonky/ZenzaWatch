@@ -13,6 +13,7 @@ export interface BookmarkAtomicBackend {
   read(videoId:string):Promise<unknown>;
   list?():Promise<BookmarkRow[]>;
   update(videoId:string,change:BookmarkUpdate):Promise<void>;
+  clear?():Promise<void>;
   close():void;
 }
 export type BookmarkRow={videoId:string;items:readonly ManualBookmark[]};
@@ -161,6 +162,18 @@ export class IndexedDbManualBookmarkBackend implements BookmarkAtomicBackend {
       };
     });
   }
+  /** Explicit bulk delete requested by the user: removes every row, IDs included. */
+  async clear():Promise<void>{
+    const db=await this.open();
+    return new Promise<void>((resolve,reject)=>{
+      const transaction=db.transaction(storeName,'readwrite');
+      this.activeTransactions.add(transaction);
+      transaction.oncomplete=()=>{this.activeTransactions.delete(transaction);resolve();};
+      transaction.onabort=()=>{this.activeTransactions.delete(transaction);
+        reject(transaction.error||new Error('Bookmark clear aborted'));};
+      transaction.objectStore(storeName).clear();
+    });
+  }
   close():void{
     // Invalidate this opening attempt before allowing another owner to reopen.
     // Its delayed success handler still closes the returned IDB connection.
@@ -243,6 +256,24 @@ export class ManualBookmarkRepository {
       return result;
     });
     return result;
+  }
+  /** Adds bookmarks from a backup file. Existing rows win; returns how many were added. */
+  async merge(videoId:string,items:readonly ManualBookmark[]):Promise<number>{
+    if(!validateVideoId(videoId))throw new TypeError('Invalid bookmark video ID');
+    let added=0;
+    await this.backend.update(videoId,raw=>{
+      const before=this.checked(raw,videoId,Number.MAX_VALUE);
+      const known=new Set(before.map(item=>item.id));
+      const after=normalizeManualBookmarks([...before,...items.filter(item=>!known.has(item.id))],
+        videoId,Number.MAX_VALUE);
+      added=after.length-before.length;
+      return after;
+    });
+    return added;
+  }
+  async clear():Promise<void>{
+    if(!this.backend.clear)throw new Error('Bookmark clear unavailable');
+    await this.backend.clear();
   }
   close():void{this.backend.close();}
 }

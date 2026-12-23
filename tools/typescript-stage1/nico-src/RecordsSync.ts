@@ -159,8 +159,8 @@ const RecordsSync = (() => {
     };
 
     const save = async (userId: string, kind: RecordKind, items: readonly RecordItem[], startedAt: number,
-      missing: readonly string[] | 'all' | null): Promise<number> => {
-      const added = await repository.merge(userId, kind, items, {startedAt, now: now(), missing});
+      missing: readonly string[] | 'all' | null, includeCleared = false): Promise<number> => {
+      const added = await repository.merge(userId, kind, items, {startedAt, now: now(), missing, includeCleared});
       if (lookupVideo) {
         const ids = items.filter(item => !item.video.detailsKnown).map(item => item.video.videoId);
         for (const video of ids.length ? await repository.getVideos(ids) : []) {
@@ -382,19 +382,36 @@ const RecordsSync = (() => {
       changed(kind);
     };
 
+    /** この端末の記録を種類ごと消す。ニコニコのいいね・あとで見る・視聴履歴は変えない。 */
+    const clear = async (kind: RecordKind, keepAway: boolean): Promise<number> => {
+      const userId = await getReaderId();
+      if (kind === 'like' && await likesInFlux(userId)) {
+        throw fail('API', '一時的に解除したいいねを戻し終えていないため、いいねの記録は消せません。先に「元に戻す」を終わらせてください。');
+      }
+      const removed = await repository.clear(userId, kind, now(), keepAway);
+      changed(kind);
+      return removed;
+    };
+    /** ファイルの記録を、今のアカウントの記録に足す。 */
+    const importRows = async (kind: RecordKind, rows: readonly RecordRow[]): Promise<number> => {
+      const added = await repository.importRows(await getReaderId(), kind, rows);
+      changed(kind);
+      return added;
+    };
+
     /** まとめて解除・いいねし直しをする機能から、解除する前に API の items をそのまま受け取って残す。 */
     const saveLikes = async (raw: readonly unknown[]): Promise<number> => {
       const {items, complete} = readItems('like', raw);
       // 1件でも読めなければ、解除へ進ませない
       if (!complete) { throw fail('SCHEMA', '読み取れないいいねがあるため、中止しました。'); }
       const userId = await getUserId();
-      const added = await save(userId, 'like', items, now(), null);
+      const added = await save(userId, 'like', items, now(), null, true);
       await repository.patchMeta(RecordsStore.syncKey(userId, 'like'), {order: []});
       changed('like');
       return added;
     };
     return {subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, like, unlike,
-      addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, getUserId, saveLikes,
+      addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, clear, importRows, getUserId, saveLikes,
       isSyncing: (kind: RecordKind) => running.has(kind),
       errorOf: (kind: RecordKind) => errors.get(kind) || '',
       repository};

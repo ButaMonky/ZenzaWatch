@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.547-task1191
+// @version        2.7.548-task1192
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-22 23:24Z b1535bf4
+// build: 2026-12-23 06:38Z 7a50dac
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15615,10 +15615,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.547-task1191';
+    var VER = '2.7.548-task1192';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-22 23:24Z b1535bf4';
+    var BUILD = '2026-12-23 06:38Z 7a50dac';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -28516,36 +28516,7 @@ const VideoInfoLoader = (function () {
 						throw error;
 				}
 		};
-		const normalizeWatchV4 = async (response, requestedWatchId, signal, isCurrent = () => true, noSideEffect = false) => {
-				const data = response?.$watchV4?.data;
-				if (!data || response.errorCode)
-						return response;
-				if (data.errorCode)
-						return data;
-				if (!validWatchV4Structure(data)) {
-						return { errorCode: 'WATCH_SCHEMA', reasonCode: 'MALFORMED_WATCH_V4', missing: missingWatchV4Field(data) || 'unknown' };
-				}
-				let lazy = {};
-				if (data.lazy?.authKey && typeof data.client.watchTrackId === 'string' &&
-						!!data.client.watchTrackId) {
-						try {
-								const timeout = 5000;
-								const result = await fetchOptionalMetadata('watch-lazy', requestedWatchId, `https://nvapi.nicovideo.jp/v4/watch/lazy/${encodeURIComponent(requestedWatchId)}`, {
-										method: 'POST', credentials: 'include', timeout, ...(signal ? { signal } : {}),
-										headers: {
-												'Content-Type': 'application/json', 'X-Frontend-Id': '6',
-												'X-Frontend-Version': '0', 'X-Request-With': 'https://www.nicovideo.jp'
-										},
-										body: JSON.stringify({ actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey,
-												...(noSideEffect ? { noSideEffect: true } : {}) })
-								}, isCurrent, body => record(body?.data) ? undefined : 'data');
-								if (result?.meta?.status === 200)
-										lazy = result.data || {};
-						}
-						catch (_) {
-								window.console.warn('watch v4 optional metadata unavailable');
-						}
-				}
+		const adaptWatchV4 = (data, lazy) => {
 				const initialOwner = data.metadata?.jsonLd?.owner;
 				const fallbackOwner = (() => {
 						if (!initialOwner || typeof initialOwner !== 'object') {
@@ -28617,13 +28588,53 @@ const VideoInfoLoader = (function () {
 								} }
 				};
 		};
+		const normalizeWatchV4 = async (response, requestedWatchId, signal, isCurrent = () => true, noSideEffect = false, onBase) => {
+				const data = response?.$watchV4?.data;
+				if (!data || response.errorCode)
+						return response;
+				if (data.errorCode)
+						return data;
+				if (!validWatchV4Structure(data)) {
+						return { errorCode: 'WATCH_SCHEMA', reasonCode: 'MALFORMED_WATCH_V4', missing: missingWatchV4Field(data) || 'unknown' };
+				}
+				onBase?.(adaptWatchV4(data, {}));
+				let lazy = {};
+				if (data.lazy?.authKey && typeof data.client.watchTrackId === 'string' &&
+						!!data.client.watchTrackId) {
+						try {
+								const timeout = 5000;
+								const result = await fetchOptionalMetadata('watch-lazy', requestedWatchId, `https://nvapi.nicovideo.jp/v4/watch/lazy/${encodeURIComponent(requestedWatchId)}`, {
+										method: 'POST', credentials: 'include', timeout, ...(signal ? { signal } : {}),
+										headers: {
+												'Content-Type': 'application/json', 'X-Frontend-Id': '6',
+												'X-Frontend-Version': '0', 'X-Request-With': 'https://www.nicovideo.jp'
+										},
+										body: JSON.stringify({ actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey,
+												...(noSideEffect ? { noSideEffect: true } : {}) })
+								}, isCurrent, body => record(body?.data) ? undefined : 'data');
+								if (result?.meta?.status === 200)
+										lazy = result.data || {};
+						}
+						catch (_) {
+								window.console.warn('watch v4 optional metadata unavailable');
+						}
+				}
+				return adaptWatchV4(data, lazy);
+		};
 		const recordWatchSideEffect = (watchId) => {
 				fetchWatchResponse(watchId, {}, () => false)
 						.then(page => normalizeWatchV4(page?.data?.response, watchId, undefined, () => false))
 						.catch(() => window.console.warn('watch history side effect unavailable'));
 		};
-		const parseWatchApiData = async function (json, requestedWatchId, publishCsrf = true, isCurrent = () => true, signal, noSideEffect = false) {
-				const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent, noSideEffect);
+		const reportPlayable = (base, watchId, isCurrent, onPlayable) => {
+				parseWatchApiData({ data: { response: base } }, watchId, false, isCurrent).then(data => {
+						if (data && !data.reject && data.isPlayable && isCurrent()) {
+								onPlayable(data);
+						}
+				}).catch(() => window.console.warn('early playback data unavailable'));
+		};
+		const parseWatchApiData = async function (json, requestedWatchId, publishCsrf = true, isCurrent = () => true, signal, noSideEffect = false, onPlayable) {
+				const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent, noSideEffect, onPlayable && (base => reportPlayable(base, requestedWatchId, isCurrent, onPlayable)));
 				if (!response) {
 						return null;
 				}
@@ -28874,7 +28885,7 @@ const VideoInfoLoader = (function () {
 				window.console.info('投稿者IDを補完しました');
 		};
 		const onLoadPromise = async (watchId, options, isRetry, isCurrent, resp) => {
-				const data = await parseWatchApiData(resp, watchId, true, isCurrent, options.signal);
+				const data = await parseWatchApiData(resp, watchId, true, isCurrent, options.signal, false, options.onPlayable);
 				requireActive(options);
 				if (!data) {
 						throw {
@@ -29015,8 +29026,26 @@ const VideoInfoLoader = (function () {
 				};
 		};
 		let pendingFirstOpen;
+		const preconnect = () => {
+				if (typeof document === 'undefined' || !document.head || location.host !== 'www.nicovideo.jp') {
+						return;
+				}
+				document.head.querySelectorAll('link[data-zenza-preconnect]').forEach(link => link.remove());
+				for (const [host, crossOrigin] of [
+						['nvapi', 'use-credentials'], ['nvapi', 'anonymous'], ['public.nvcomment', 'anonymous'],
+						['delivery.domand', 'use-credentials'], ['asset.domand', 'use-credentials']
+				]) {
+						const link = document.createElement('link');
+						link.rel = 'preconnect';
+						link.crossOrigin = crossOrigin;
+						link.href = `https://${host}.nicovideo.jp`;
+						link.dataset.zenzaPreconnect = '';
+						document.head.append(link);
+				}
+		};
 		const beginFirstOpenPageRead = (watchId, launchOptions, onWatchPage) => {
 				pendingFirstOpen?.controller.abort();
+				preconnect();
 				const controller = new AbortController();
 				const economy = launchOptions.economy === true;
 				const owner = {};
@@ -29026,7 +29055,12 @@ const VideoInfoLoader = (function () {
 						if (!page.data?.response?.$watchV4)
 								return page;
 						requireActive(options);
-						const normalized = await normalizeWatchV4(page.data.response, watchId, controller.signal, () => owner.isCurrent?.() ?? true);
+						const normalized = await normalizeWatchV4(page.data.response, watchId, controller.signal, () => owner.isCurrent?.() ?? true, false, base => { if (owner.onBase) {
+								owner.onBase(base);
+						}
+						else {
+								owner.base = base;
+						} });
 						requireActive(options);
 						return { ...page, data: { ...page.data, response: normalized } };
 				});
@@ -29050,6 +29084,17 @@ const VideoInfoLoader = (function () {
 						return;
 				}
 				read.owner.isCurrent = isCurrent;
+				const onPlayable = options.onPlayable;
+				if (onPlayable) {
+						const onBase = (base) => reportPlayable(base, watchId, isCurrent, onPlayable);
+						if (read.owner.base) {
+								onBase(read.owner.base);
+						}
+						else {
+								read.owner.onBase = onBase;
+						}
+						read.owner.base = undefined;
+				}
 				const signal = options.signal;
 				if (!signal)
 						return read.response;
@@ -29193,6 +29238,9 @@ const VideoInfoLoader = (function () {
 						const timeKey = `watchAPI:${generation}`;
 						console.time(timeKey);
 						const firstResponse = takeFirstOpen(watchId, options, launchOptions, isCurrent);
+						if (!firstResponse) {
+								preconnect();
+						}
 						return loadPromise(watchId, options, false, isCurrent, firstResponse).then((result) => {
 								console.timeEnd(timeKey);
 								return result;
@@ -78579,6 +78627,58 @@ const NicoVideoPlayerDialogPrefetch = {
 				}
 				return out.slice(0, 96);
 		},
+		_startEarlyPlayback(requestId, data) {
+				if (!requestId || this._requestId !== requestId || this._earlyPlayback?.requestId === requestId ||
+						this._prefetchPending?.requestId === requestId) {
+						return;
+				}
+				const videoInfo = new VideoInfoModel(data, null);
+				if (this._videoFilter.isNgVideo(videoInfo)) {
+						return;
+				}
+				const { serverType, videoQuality, useHLS } = this._selectVideoServer(videoInfo);
+				let session = null;
+				if (serverType === 'domand' && useHLS) {
+						session = VideoSessionWorker.create({ videoInfo, videoQuality, serverType, useHLS, prefetch: true })
+								.then(async (opened) => {
+								try {
+										return { session: opened, sessionInfo: await opened.connect() };
+								}
+								catch (error) {
+										Promise.resolve(opened.close()).catch(() => { });
+										throw error;
+								}
+						});
+						session.catch(() => { });
+				}
+				const msgInfo = data.msgInfo;
+				msgInfo.language = this._playerConfig.props.commentLanguage;
+				const controller = new AbortController();
+				const promise = this.threadLoader.load(msgInfo, { signal: controller.signal });
+				promise.catch(() => { });
+				this._earlyPlayback = {
+						requestId, serverType, videoQuality, session, msgInfo, comments: { controller, promise },
+						closeSession: () => { session?.then(opened => opened.session.close()).catch(() => { }); }
+				};
+		},
+		_takeEarlyPlayback(requestId, videoInfoData) {
+				const early = this._earlyPlayback;
+				this._earlyPlayback = { requestId, taken: true };
+				if (!early || early.taken || early.requestId !== requestId) {
+						return null;
+				}
+				videoInfoData.msgInfo = early.msgInfo;
+				return early;
+		},
+		_disposeEarlyPlayback() {
+				const early = this._earlyPlayback;
+				this._earlyPlayback = null;
+				if (!early || early.taken) {
+						return;
+				}
+				early.comments.controller.abort();
+				early.closeSession();
+		},
 		_takePrefetchComments(msgInfo, loadOptions = {}) {
 				const held = this._prefetchCompanions;
 				if (!held?.comments)
@@ -82242,10 +82342,11 @@ const NicoVideoPlayerDialogComments = {
 						previous.abort();
 				}
 		},
-		loadComment(msgInfo, loadOptions = {}) {
+		loadComment(msgInfo, loadOptions = {}, started = null) {
 				this._cancelCommentLoad();
 				const companion = this._takePrefetchComments(msgInfo, loadOptions);
 				if (companion) {
+						started?.controller.abort();
 						if (msgInfo && companion.threadInfo) {
 								msgInfo.threadInfo = companion.threadInfo;
 								if (companion.threadInfo.language) {
@@ -82258,13 +82359,15 @@ const NicoVideoPlayerDialogComments = {
 										this._onCommentLoadSuccess(heldRequestId, companion);
 						});
 				}
-				const controller = this._commentLoadController = new AbortController();
+				const controller = this._commentLoadController = started?.controller || new AbortController();
 				const requestId = this._requestId;
 				const isCurrent = () => this._commentLoadController === controller &&
 						this._requestId === requestId && !controller.signal.aborted;
-				msgInfo.language = this._playerConfig.props.commentLanguage;
-				this._playerConfig.props.commentLanguage = msgInfo.language;
-				return this.threadLoader.load(msgInfo, { ...loadOptions, signal: controller.signal }).then((result) => { if (isCurrent()) {
+				if (!started) {
+						msgInfo.language = this._playerConfig.props.commentLanguage;
+						this._playerConfig.props.commentLanguage = msgInfo.language;
+				}
+				return (started?.promise || this.threadLoader.load(msgInfo, { ...loadOptions, signal: controller.signal })).then((result) => { if (isCurrent()) {
 						this._onCommentLoadSuccess(requestId, result);
 				} }, (error) => { if (isCurrent()) {
 						this._onCommentLoadFail(requestId, error);
@@ -84356,6 +84459,7 @@ class NicoVideoPlayerDialog extends Emitter {
 						candidate.dispose();
 				this._updatePrefetchMarks();
 				this._cancelCommentLoad();
+				this._disposeEarlyPlayback();
 				this._abortCommonsTreeJob(); // Task197: switching video stops the parent/child job
 				this._outgoingAutoResumeSaveSuppress = this._isAutoResumeSaveSuppressed() ?
 						this._autoResumeSaveSuppress : undefined;
@@ -84478,6 +84582,8 @@ class NicoVideoPlayerDialog extends Emitter {
 				const trace = this._startupTrace;
 				if (trace)
 						loadOptions.onWatchPage = () => trace.mark('watch');
+				const requestId = this._requestId;
+				loadOptions.onPlayable = (data) => this._startEarlyPlayback(requestId, data);
 				if (reason) {
 						if (timing) {
 								timing.infoSource = 'network';
@@ -84500,34 +84606,41 @@ class NicoVideoPlayerDialog extends Emitter {
 						return VideoInfoLoader.load(watchId, loadOptions);
 				});
 		}
+		_selectVideoServer(videoInfo) {
+				const props = this._playerConfig.props;
+				let serverType = 'domand';
+				if (!videoInfo.isDomandOnly) {
+						if (props.autoDisableNew && videoInfo.maybeBetterQualityServerType === 'dmc') {
+								serverType = 'dmc';
+						}
+						else if (this._videoWatchOptions.videoServerType === 'domand' && videoInfo.isDomandAvailable) {
+								serverType = 'domand';
+						}
+						else if (videoInfo.isDmcOnly || (this._videoWatchOptions.videoServerType === 'dmc' && videoInfo.isDmcAvailable)) {
+								serverType = 'dmc';
+						}
+				}
+				const isHLSSupported = !!global.debug.isHLSSupported ||
+						document.createElement('video').canPlayType('application/vnd.apple.mpegURL') !== '' ||
+						document.createElement('video').canPlayType('application/x-mpegURL') !== '';
+				return {
+						serverType,
+						videoQuality: serverType === 'dmc' ? props.dmcVideoQuality : props.domandVideoQuality,
+						useHLS: isHLSSupported && (videoInfo.isHLSRequired || !props['video.hls.enableOnlyRequired'] || serverType != 'dmc')
+				};
+		}
 		async _onVideoInfoLoaderLoad(requestId, [videoInfoData, localCacheData]) {
 				console.log('Video info load completed');
 				if (this._requestId !== requestId) {
 						return;
 				}
 				this._markTiming('videoInfo');
+				const early = this._takeEarlyPlayback(requestId, videoInfoData);
 				const videoInfo = this._videoInfo = new VideoInfoModel(videoInfoData, localCacheData);
 				this._watchId = videoInfo.watchId;
 				this._startupTrace?.mark('info');
 				WatchInfoCacheDb.putBestEffort(this._watchId, { videoInfo });
-				let serverType;
-				let videoQuality;
-				if (!videoInfo.isDomandOnly && this._playerConfig.props.autoDisableNew && videoInfo.maybeBetterQualityServerType === 'dmc') {
-						serverType = 'dmc';
-						videoQuality = this._playerConfig.props.dmcVideoQuality;
-				}
-				else if (videoInfo.isDomandOnly || (this._videoWatchOptions.videoServerType === 'domand' && videoInfo.isDomandAvailable)) {
-						serverType = 'domand';
-						videoQuality = this._playerConfig.props.domandVideoQuality;
-				}
-				else if (videoInfo.isDmcOnly || (this._videoWatchOptions.videoServerType === 'dmc' && videoInfo.isDmcAvailable)) {
-						serverType = 'dmc';
-						videoQuality = this._playerConfig.props.dmcVideoQuality;
-				}
-				else {
-						serverType = 'domand';
-						videoQuality = this._playerConfig.props.domandVideoQuality;
-				}
+				const { serverType, videoQuality, useHLS } = this._selectVideoServer(videoInfo);
 				this._state.setState({
 						isDomandAvailable: videoInfo.isDomandAvailable,
 						isDmcAvailable: videoInfo.isDmcAvailable,
@@ -84543,11 +84656,6 @@ class NicoVideoPlayerDialog extends Emitter {
 						integratedLoudness: videoInfo.integratedLoudness, // Task1168: 測った音の大きさ（LUFS）
 						isChannel: videoInfo.isChannel
 				});
-				const isHLSRequired = videoInfo.isHLSRequired;
-				const isHLSSupported = !!global.debug.isHLSSupported ||
-						document.createElement('video').canPlayType('application/vnd.apple.mpegURL') !== '' ||
-						document.createElement('video').canPlayType('application/x-mpegURL') !== '';
-				const useHLS = isHLSSupported && (isHLSRequired || !this._playerConfig.props['video.hls.enableOnlyRequired'] || serverType != 'dmc');
 				const isStale = () => this._requestId !== requestId;
 				const pending = this._prefetchPending?.requestId === requestId ? this._prefetchPending.prepared : null;
 				if (this._prefetchPending?.requestId === requestId)
@@ -84573,7 +84681,10 @@ class NicoVideoPlayerDialog extends Emitter {
 				}
 				const earlyComments = !this._videoFilter.isNgVideo(videoInfo);
 				if (earlyComments) {
-						this.loadComment(videoInfo.msgInfo);
+						this.loadComment(videoInfo.msgInfo, {}, early?.comments);
+				}
+				else {
+						early?.comments?.controller.abort();
 				}
 				let session = null, cachedSessionInfo = null;
 				if (canAdopt) {
@@ -84598,6 +84709,32 @@ class NicoVideoPlayerDialog extends Emitter {
 				}
 				else if (pending) {
 						pending.dispose();
+				}
+				if (early?.session) {
+						if (!session && early.serverType === serverType && early.videoQuality === videoQuality) {
+								try {
+										const opened = await early.session;
+										if (isStale()) {
+												Promise.resolve(opened.session.close()).catch(() => { });
+												return;
+										}
+										await opened.session.promote();
+										if (isStale()) {
+												Promise.resolve(opened.session.close()).catch(() => { });
+												return;
+										}
+										session = opened.session;
+										cachedSessionInfo = opened.sessionInfo;
+								}
+								catch (_) {
+										if (isStale()) {
+												return;
+										}
+								}
+						}
+						else {
+								early.closeSession();
+						}
 				}
 				if (!session) {
 						try {
@@ -84712,6 +84849,7 @@ class NicoVideoPlayerDialog extends Emitter {
 						if (held && !held.adopted)
 								held.dispose();
 				}
+				this._disposeEarlyPlayback();
 				const checkpoint = this._startupTrace?.fail();
 				this._recordDiagnostic({
 						category: 'network', level: 'error',
@@ -85174,6 +85312,7 @@ class NicoVideoPlayerDialog extends Emitter {
 				this.pause();
 				this.hide();
 				this._cancelCommentLoad();
+				this._disposeEarlyPlayback();
 				this._abortCommonsTreeJob(); // Task197
 				this._playlistPrefetch?.reset();
 				if (this._prefetchPausedTimer) {
@@ -97837,6 +97976,10 @@ function createHlsVideoElement({ Config, Storage, debounce, throttle, HLS_JS_URL
 						get hls() {
 								return this._hls;
 						}
+						static hasMeasuredBandwidth(config) {
+								const estimate = Number(config?.abrEwmaDefaultEstimate);
+								return estimate > 0 && estimate !== 5e5 && estimate !== 5e6;
+						}
 						_destroyHLSJS() {
 								const hls = this._hls;
 								if (hls) {
@@ -97890,6 +98033,7 @@ function createHlsVideoElement({ Config, Storage, debounce, throttle, HLS_JS_URL
 										const prefetchActive = typeof startupLevel === 'number' && Number.isFinite(startupLevel);
 										this._fragmentLoader = createFragmentLoader(Hls, prefetchActive);
 										this._hlsConfig.fLoader = this._fragmentLoader;
+										this._hlsConfig.testBandwidth = !ZenzaVideoElement.hasMeasuredBandwidth(this._hlsConfig);
 										const hls = new Hls(Object.assign({}, this._hlsConfig, prefetchActive ? { loader: prefetchRuntime.wrapLoader(Hls.DefaultConfig.loader), startLevel: startupLevel } : {}, externalTrial ? {loader:externalTrial.gm.Loader,fLoader:externalTrial.gm.Loader,pLoader:externalTrial.gm.Loader} : {}));
 										this._hls = hls;
 										let lifetime = { phase: 'active', engine: hls };
@@ -106921,7 +107065,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.547-task1191",hls:typeof Hls!=='undefined',
+   version:"2.7.548-task1192",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

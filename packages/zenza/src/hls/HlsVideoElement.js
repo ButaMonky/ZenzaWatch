@@ -834,6 +834,15 @@ function createHlsVideoElement({ Config, Storage, debounce, throttle, HLS_JS_URL
             get hls() {
                 return this._hls;
             }
+            /**
+             * Task1192: 自動画質の時、hls.js は回線速度を測るために最低画質の先頭の区間を1つ読んで捨ててから、本番の画質を読み始める。
+             * 前回までの再生で測った速度を持っていれば、それで画質を選べるので測り直さない。
+             * 初期値（hls.js の 500kbps と Task079 の 5Mbps）のままなら、まだ測っていないので今まで通り測る。
+             */
+            static hasMeasuredBandwidth(config) {
+                const estimate = Number(config?.abrEwmaDefaultEstimate);
+                return estimate > 0 && estimate !== 5e5 && estimate !== 5e6;
+            }
             _destroyHLSJS() {
                 const hls = this._hls;
                 if (hls) {
@@ -892,6 +901,7 @@ function createHlsVideoElement({ Config, Storage, debounce, throttle, HLS_JS_URL
                     const prefetchActive = typeof startupLevel === 'number' && Number.isFinite(startupLevel);
                     this._fragmentLoader = createFragmentLoader(Hls, prefetchActive);
                     this._hlsConfig.fLoader = this._fragmentLoader;
+                    this._hlsConfig.testBandwidth = !ZenzaVideoElement.hasMeasuredBandwidth(this._hlsConfig);
                     const hls = new Hls(Object.assign({}, this._hlsConfig, prefetchActive ? { loader: prefetchRuntime.wrapLoader(Hls.DefaultConfig.loader), startLevel: startupLevel } : {}));
                     this._hls = hls;
                     let lifetime = { phase: 'active', engine: hls };

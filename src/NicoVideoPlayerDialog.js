@@ -641,6 +641,7 @@ class NicoVideoPlayerDialog extends Emitter {
             candidate.dispose();
         this._updatePrefetchMarks();
         this._cancelCommentLoad();
+        this._disposeEarlyPlayback();
         this._abortCommonsTreeJob(); // Task197: switching video stops the parent/child job
         // Keep the outgoing session's deletion barrier while the new request takes
         // ownership. Its final save below must not resurrect an acknowledged clear.
@@ -777,6 +778,8 @@ class NicoVideoPlayerDialog extends Emitter {
         const trace = this._startupTrace;
         if (trace)
             loadOptions.onWatchPage = () => trace.mark('watch');
+        const requestId = this._requestId;
+        loadOptions.onPlayable = (data) => this._startEarlyPlayback(requestId, data);
         if (reason) {
             if (timing) {
                 timing.infoSource = 'network';
@@ -799,34 +802,42 @@ class NicoVideoPlayerDialog extends Emitter {
             return VideoInfoLoader.load(watchId, loadOptions);
         });
     }
+    /** どのサーバー・画質・方式で再生するか。 */
+    _selectVideoServer(videoInfo) {
+        const props = this._playerConfig.props;
+        let serverType = 'domand';
+        if (!videoInfo.isDomandOnly) {
+            if (props.autoDisableNew && videoInfo.maybeBetterQualityServerType === 'dmc') {
+                serverType = 'dmc';
+            }
+            else if (this._videoWatchOptions.videoServerType === 'domand' && videoInfo.isDomandAvailable) {
+                serverType = 'domand';
+            }
+            else if (videoInfo.isDmcOnly || (this._videoWatchOptions.videoServerType === 'dmc' && videoInfo.isDmcAvailable)) {
+                serverType = 'dmc';
+            }
+        }
+        const isHLSSupported = !!global.debug.isHLSSupported ||
+            document.createElement('video').canPlayType('application/vnd.apple.mpegURL') !== '' ||
+            document.createElement('video').canPlayType('application/x-mpegURL') !== '';
+        return {
+            serverType,
+            videoQuality: serverType === 'dmc' ? props.dmcVideoQuality : props.domandVideoQuality,
+            useHLS: isHLSSupported && (videoInfo.isHLSRequired || !props['video.hls.enableOnlyRequired'] || serverType != 'dmc')
+        };
+    }
     async _onVideoInfoLoaderLoad(requestId, [videoInfoData, localCacheData]) {
         console.log('Video info load completed');
         if (this._requestId !== requestId) {
             return;
         }
         this._markTiming('videoInfo');
+        const early = this._takeEarlyPlayback(requestId, videoInfoData);
         const videoInfo = this._videoInfo = new VideoInfoModel(videoInfoData, localCacheData);
         this._watchId = videoInfo.watchId;
         this._startupTrace?.mark('info');
         WatchInfoCacheDb.putBestEffort(this._watchId, { videoInfo });
-        let serverType;
-        let videoQuality;
-        if (!videoInfo.isDomandOnly && this._playerConfig.props.autoDisableNew && videoInfo.maybeBetterQualityServerType === 'dmc') {
-            serverType = 'dmc';
-            videoQuality = this._playerConfig.props.dmcVideoQuality;
-        }
-        else if (videoInfo.isDomandOnly || (this._videoWatchOptions.videoServerType === 'domand' && videoInfo.isDomandAvailable)) {
-            serverType = 'domand';
-            videoQuality = this._playerConfig.props.domandVideoQuality;
-        }
-        else if (videoInfo.isDmcOnly || (this._videoWatchOptions.videoServerType === 'dmc' && videoInfo.isDmcAvailable)) {
-            serverType = 'dmc';
-            videoQuality = this._playerConfig.props.dmcVideoQuality;
-        }
-        else {
-            serverType = 'domand';
-            videoQuality = this._playerConfig.props.domandVideoQuality;
-        }
+        const { serverType, videoQuality, useHLS } = this._selectVideoServer(videoInfo);
         this._state.setState({
             isDomandAvailable: videoInfo.isDomandAvailable,
             isDmcAvailable: videoInfo.isDmcAvailable,
@@ -843,11 +854,6 @@ class NicoVideoPlayerDialog extends Emitter {
             integratedLoudness: videoInfo.integratedLoudness, // Task1168: 測った音の大きさ（LUFS）
             isChannel: videoInfo.isChannel
         });
-        const isHLSRequired = videoInfo.isHLSRequired;
-        const isHLSSupported = !!global.debug.isHLSSupported ||
-            document.createElement('video').canPlayType('application/vnd.apple.mpegURL') !== '' ||
-            document.createElement('video').canPlayType('application/x-mpegURL') !== '';
-        const useHLS = isHLSSupported && (isHLSRequired || !this._playerConfig.props['video.hls.enableOnlyRequired'] || serverType != 'dmc');
         // Task 090（監査v2 ZW-012）: セッションはこの読み込みのローカル変数で持ち、await の後ごとに、
         // 別の動画を開いた・閉じた（requestId が変わった）かを確かめる。古い読み込みの結果は画面へ入れない
         const isStale = () => this._requestId !== requestId;
@@ -881,7 +887,10 @@ class NicoVideoPlayerDialog extends Emitter {
         }
         const earlyComments = !this._videoFilter.isNgVideo(videoInfo);
         if (earlyComments) {
-            this.loadComment(videoInfo.msgInfo);
+            this.loadComment(videoInfo.msgInfo, {}, early?.comments);
+        }
+        else {
+            early?.comments?.controller.abort();
         }
         let session = null, cachedSessionInfo = null;
         if (canAdopt) {
@@ -906,6 +915,33 @@ class NicoVideoPlayerDialog extends Emitter {
         }
         else if (pending) {
             pending.dispose();
+        }
+        if (early?.session) {
+            if (!session && early.serverType === serverType && early.videoQuality === videoQuality) {
+                // Task1192: 補足情報を待つ間に取った再生の許可を使う。失敗していたら、下で今まで通り取り直す
+                try {
+                    const opened = await early.session;
+                    if (isStale()) {
+                        Promise.resolve(opened.session.close()).catch(() => { });
+                        return;
+                    }
+                    await opened.session.promote();
+                    if (isStale()) {
+                        Promise.resolve(opened.session.close()).catch(() => { });
+                        return;
+                    }
+                    session = opened.session;
+                    cachedSessionInfo = opened.sessionInfo;
+                }
+                catch (_) {
+                    if (isStale()) {
+                        return;
+                    }
+                }
+            }
+            else {
+                early.closeSession();
+            }
         }
         if (!session) {
             try {
@@ -1029,6 +1065,7 @@ class NicoVideoPlayerDialog extends Emitter {
             if (held && !held.adopted)
                 held.dispose();
         }
+        this._disposeEarlyPlayback();
         const checkpoint = this._startupTrace?.fail();
         this._recordDiagnostic({
             category: 'network', level: 'error',
@@ -1542,6 +1579,7 @@ class NicoVideoPlayerDialog extends Emitter {
         this.pause();
         this.hide();
         this._cancelCommentLoad();
+        this._disposeEarlyPlayback();
         this._abortCommonsTreeJob(); // Task197
         this._playlistPrefetch?.reset();
         if (this._prefetchPausedTimer) {

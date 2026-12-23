@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/hls-src/HlsVideoElement.ts",
   "runtime": "packages/zenza/src/hls/HlsVideoElement.js",
-  "sourceSha256": "759b9aedd0af7a8b0fb7828876c48f09263532123672c08613bfe7f5c6873ef3",
-  "runtimeSha256": "2594a4ad5a869d4da63b8fdf47aad3a7e7a11b3f35ca58997087e6e271ad7991"
+  "sourceSha256": "5a68c998e4d07cac7a0db1d19e404ee4b0a347edef53b55bbbf858bced85147f",
+  "runtimeSha256": "6329ac12c0e928f9fd383432d9e2c87fb88b891b8e8ae8ce787be76b14beb488"
 }

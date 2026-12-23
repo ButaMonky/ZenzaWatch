@@ -33,6 +33,11 @@ export interface LoadOptions {
   /** Optional cancellation supplied by a caller; playback Dialog currently does not wire it. */
   signal?: AbortSignal;
   onWatchPage?: () => void;
+  /**
+   * Task1192: called once the watch page alone is enough to play (before the optional owner/series
+   * reads). The data is the ordinary result except that the owner is the one embedded in the page.
+   */
+  onPlayable?: (data: Loose) => void;
   [key: string]: unknown;
 }
 export interface WatchLoadError {
@@ -147,41 +152,8 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
     }
   };
 
-  // Task153: adapt watch v4 at the boundary; keep the existing player contract.
-  // Task1128: prefetch must not leave a watch-history entry. The official player asks the lazy API for
-  // owner/series data with noSideEffect:true for playlist entries it has not played yet.
-  const normalizeWatchV4 = async (response: Loose | undefined, requestedWatchId: string, signal?: AbortSignal,
-    isCurrent: () => boolean = () => true, noSideEffect = false): Promise<Loose | undefined> => {
-    const data = response?.$watchV4?.data;
-    if (!data || (response as Loose).errorCode) return response;
-    if (data.errorCode) return data;
-    if (!validWatchV4Structure(data)) {
-      // Never retain raw responses, URLs or key material in diagnostics.
-      return {errorCode: 'WATCH_SCHEMA', reasonCode: 'MALFORMED_WATCH_V4', missing: missingWatchV4Field(data) || 'unknown'};
-    }
-
-    // Lazy keys are bound to the requested ID (including numeric channel IDs).
-    // Optional owner/series metadata must not make otherwise playable media fail.
-    let lazy: Loose = {};
-    if (data.lazy?.authKey && typeof data.client.watchTrackId === 'string' &&
-        !!data.client.watchTrackId) {
-      try {
-        const timeout = 5000;
-        const result = await fetchOptionalMetadata('watch-lazy', requestedWatchId,
-          `https://nvapi.nicovideo.jp/v4/watch/lazy/${encodeURIComponent(requestedWatchId)}`, {
-            method: 'POST', credentials: 'include', timeout, ...(signal ? {signal} : {}),
-            headers: {
-              'Content-Type': 'application/json', 'X-Frontend-Id': '6',
-              'X-Frontend-Version': '0', 'X-Request-With': 'https://www.nicovideo.jp'
-            },
-            body: JSON.stringify({actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey,
-              ...(noSideEffect ? {noSideEffect: true} : {})})
-          }, isCurrent, body => record(body?.data) ? undefined : 'data');
-        if (result?.meta?.status === 200) lazy = result.data || {};
-      } catch (_) {
-        window.console.warn('watch v4 optional metadata unavailable');
-      }
-    }
+  /** Pure conversion of a validated V4 payload. `lazy` is the optional owner/series response ({} when absent). */
+  const adaptWatchV4 = (data: Loose, lazy: Loose): Loose => {
     // Task182 (F05): lazy owner first; otherwise keep the identity carried by the
     // initial V4 data, accepting only a channel ID (ch+digits) or a numeric user ID.
     const initialOwner = data.metadata?.jsonLd?.owner;
@@ -251,15 +223,65 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
     };
   };
 
+  // Task153: adapt watch v4 at the boundary; keep the existing player contract.
+  // Task1128: prefetch must not leave a watch-history entry. The official player asks the lazy API for
+  // owner/series data with noSideEffect:true for playlist entries it has not played yet.
+  const normalizeWatchV4 = async (response: Loose | undefined, requestedWatchId: string, signal?: AbortSignal,
+    isCurrent: () => boolean = () => true, noSideEffect = false, onBase?: (base: Loose) => void): Promise<Loose | undefined> => {
+    const data = response?.$watchV4?.data;
+    if (!data || (response as Loose).errorCode) return response;
+    if (data.errorCode) return data;
+    if (!validWatchV4Structure(data)) {
+      // Never retain raw responses, URLs or key material in diagnostics.
+      return {errorCode: 'WATCH_SCHEMA', reasonCode: 'MALFORMED_WATCH_V4', missing: missingWatchV4Field(data) || 'unknown'};
+    }
+
+    // Task1192: the page already holds everything playback needs; hand it over before the optional read.
+    onBase?.(adaptWatchV4(data, {}));
+
+    // Lazy keys are bound to the requested ID (including numeric channel IDs).
+    // Optional owner/series metadata must not make otherwise playable media fail.
+    let lazy: Loose = {};
+    if (data.lazy?.authKey && typeof data.client.watchTrackId === 'string' &&
+        !!data.client.watchTrackId) {
+      try {
+        const timeout = 5000;
+        const result = await fetchOptionalMetadata('watch-lazy', requestedWatchId,
+          `https://nvapi.nicovideo.jp/v4/watch/lazy/${encodeURIComponent(requestedWatchId)}`, {
+            method: 'POST', credentials: 'include', timeout, ...(signal ? {signal} : {}),
+            headers: {
+              'Content-Type': 'application/json', 'X-Frontend-Id': '6',
+              'X-Frontend-Version': '0', 'X-Request-With': 'https://www.nicovideo.jp'
+            },
+            body: JSON.stringify({actionTrackId: data.client.watchTrackId, keyToken: data.lazy.authKey,
+              ...(noSideEffect ? {noSideEffect: true} : {})})
+          }, isCurrent, body => record(body?.data) ? undefined : 'data');
+        if (result?.meta?.status === 200) lazy = result.data || {};
+      } catch (_) {
+        window.console.warn('watch v4 optional metadata unavailable');
+      }
+    }
+    return adaptWatchV4(data, lazy);
+  };
+
   const recordWatchSideEffect = (watchId: string): void => {
     fetchWatchResponse(watchId, {}, () => false)
       .then(page => normalizeWatchV4(page?.data?.response, watchId, undefined, () => false))
       .catch(() => window.console.warn('watch history side effect unavailable'));
   };
 
+  /** Task1192: report playable page data early. An optional step: a failure leaves the ordinary read alone. */
+  const reportPlayable = (base: Loose, watchId: string, isCurrent: () => boolean, onPlayable: (data: Loose) => void): void => {
+    parseWatchApiData({data: {response: base}}, watchId, false, isCurrent).then(data => {
+      if (data && !data.reject && data.isPlayable && isCurrent()) { onPlayable(data); }
+    }).catch(() => window.console.warn('early playback data unavailable'));
+  };
+
   const parseWatchApiData = async function (json: Loose | null | undefined, requestedWatchId: string, publishCsrf = true,
-    isCurrent: () => boolean = () => true, signal?: AbortSignal, noSideEffect = false): Promise<Loose | null> {
-    const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent, noSideEffect);
+    isCurrent: () => boolean = () => true, signal?: AbortSignal, noSideEffect = false,
+    onPlayable?: (data: Loose) => void): Promise<Loose | null> {
+    const response = await normalizeWatchV4(json?.data?.response, requestedWatchId, signal, isCurrent, noSideEffect,
+      onPlayable && (base => reportPlayable(base, requestedWatchId, isCurrent, onPlayable)));
     if (!response) {
       return null;
     }
@@ -654,7 +676,7 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
   };
 
   const onLoadPromise = async (watchId: string, options: LoadOptions, isRetry: boolean, isCurrent: () => boolean, resp: Loose): Promise<Loose> => {
-    const data = await parseWatchApiData(resp, watchId, true, isCurrent, options.signal);
+    const data = await parseWatchApiData(resp, watchId, true, isCurrent, options.signal, false, options.onPlayable);
     requireActive(options);
     if (!data) {
       throw {
@@ -818,14 +840,38 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
   // path consumes its response once and keeps ownership of all playback effects.
   let pendingFirstOpen: {
     intent: object; watchId: string; economy: boolean; controller: AbortController;
-    response: Promise<Loose>; owner: {isCurrent?: () => boolean};
+    response: Promise<Loose>; owner: FirstOpenOwner;
   } | undefined;
+  /** `base` waits here when the page arrives before the dialog adopts the read. */
+  type FirstOpenOwner = {isCurrent?: () => boolean; base?: Loose | undefined; onBase?: (base: Loose) => void};
+
+  /**
+   * Task1192: open the connections playback always needs while the watch page is still loading.
+   * Only the handshake; nothing is requested. An already open connection is reused by the browser.
+   * Browsers keep requests without credentials (CORS preflights, comments) on separate connections.
+   */
+  const preconnect = (): void => {
+    if (typeof document === 'undefined' || !document.head || location.host !== 'www.nicovideo.jp') { return; }
+    document.head.querySelectorAll('link[data-zenza-preconnect]').forEach(link => link.remove());
+    for (const [host, crossOrigin] of [
+      ['nvapi', 'use-credentials'], ['nvapi', 'anonymous'], ['public.nvcomment', 'anonymous'],
+      ['delivery.domand', 'use-credentials'], ['asset.domand', 'use-credentials']
+    ] as const) {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.crossOrigin = crossOrigin;
+      link.href = `https://${host}.nicovideo.jp`;
+      link.dataset.zenzaPreconnect = '';
+      document.head.append(link);
+    }
+  };
 
   const beginFirstOpenPageRead = (watchId: string, launchOptions: {economy?: boolean}, onWatchPage?: () => void): (() => void) => {
     pendingFirstOpen?.controller.abort();
+    preconnect();
     const controller = new AbortController();
     const economy = launchOptions.economy === true;
-    const owner: {isCurrent?: () => boolean} = {};
+    const owner: FirstOpenOwner = {};
     const options = {economy, signal: controller.signal};
     const response = fetchWatchResponse(watchId, options, () => owner.isCurrent?.() === true).then(async page => {
       onWatchPage?.();
@@ -833,7 +879,8 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
       requireActive(options);
       // Owner/series use the selected video's V4 key. Start their normal read while
       // the dialog is being built; only the foreground loader publishes the result.
-      const normalized = await normalizeWatchV4(page.data.response, watchId, controller.signal, () => owner.isCurrent?.() ?? true);
+      const normalized = await normalizeWatchV4(page.data.response, watchId, controller.signal, () => owner.isCurrent?.() ?? true, false,
+        base => { if (owner.onBase) { owner.onBase(base); } else { owner.base = base; } });
       requireActive(options);
       return {...page, data: {...page.data, response: normalized}};
     });
@@ -859,6 +906,12 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
       return;
     }
     read.owner.isCurrent = isCurrent;
+    const onPlayable = options.onPlayable;
+    if (onPlayable) {
+      const onBase = (base: Loose): void => reportPlayable(base, watchId, isCurrent, onPlayable);
+      if (read.owner.base) { onBase(read.owner.base); } else { read.owner.onBase = onBase; }
+      read.owner.base = undefined;
+    }
     const signal = options.signal;
     if (!signal) return read.response;
     const abort = () => read.controller.abort();
@@ -1006,6 +1059,7 @@ const VideoInfoLoader: VideoInfoLoaderClient = (function () {
       const timeKey = `watchAPI:${generation}`;
       console.time(timeKey);
       const firstResponse = takeFirstOpen(watchId, options, launchOptions, isCurrent);
+      if (!firstResponse) { preconnect(); }
       return loadPromise(watchId, options, false, isCurrent, firstResponse).then(
         (result) => {
           console.timeEnd(timeKey);

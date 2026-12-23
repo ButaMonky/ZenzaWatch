@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/VideoInfoLoader.ts",
   "runtime": "packages/lib/src/nico/VideoInfoLoader.js",
-  "sourceSha256": "b07b30597969c6603dfbb2b03b6e52b67b7730b3b68f46b4f9729c16904a8de7",
-  "runtimeSha256": "ecd11549ade30ca2b1caabdfcaea0b4298e3adf5208a2e9e5a2eb0a94312e24c"
+  "sourceSha256": "5319b7a850af84236c06f947c78ea2e9d85c50fcc039f2eccf1007ead377f381",
+  "runtimeSha256": "65000213d2028611b1f41326c15947250a8671a5a5dc93db23b357a6d2fd7126"
 }

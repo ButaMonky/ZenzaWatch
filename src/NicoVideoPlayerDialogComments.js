@@ -255,10 +255,11 @@ const NicoVideoPlayerDialogComments = {
             previous.abort();
         }
     },
-    loadComment(msgInfo, loadOptions = {}) {
+    loadComment(msgInfo, loadOptions = {}, started = null) {
         this._cancelCommentLoad();
         const companion = this._takePrefetchComments(msgInfo, loadOptions);
         if (companion) {
+            started?.controller.abort();
             // 投稿・ニコる・削除は ThreadLoader が msgInfo.threadInfo を読む。通常の読み込みでは
             // ThreadLoader.load() が msgInfo へ書き込むが、先読みのコメントは先読み時の別の
             // msgInfo で読み込んでいるため、今の msgInfo には付いていなかった。
@@ -277,14 +278,17 @@ const NicoVideoPlayerDialogComments = {
                     this._onCommentLoadSuccess(heldRequestId, companion);
             });
         }
-        const controller = this._commentLoadController = new AbortController();
+        // Task1192: started は、動画情報の補足を待つ間に始めておいた同じ取得（_startEarlyPlayback）
+        const controller = this._commentLoadController = started?.controller || new AbortController();
         const requestId = this._requestId;
         const isCurrent = () => this._commentLoadController === controller &&
             this._requestId === requestId && !controller.signal.aborted;
-        msgInfo.language = this._playerConfig.props.commentLanguage;
-        this._playerConfig.props.commentLanguage = msgInfo.language;
+        if (!started) {
+            msgInfo.language = this._playerConfig.props.commentLanguage;
+            this._playerConfig.props.commentLanguage = msgInfo.language;
+        }
         // Never let caller options override the lifecycle-owned abort signal.
-        return this.threadLoader.load(msgInfo, { ...loadOptions, signal: controller.signal }).then((result) => { if (isCurrent()) {
+        return (started?.promise || this.threadLoader.load(msgInfo, { ...loadOptions, signal: controller.signal })).then((result) => { if (isCurrent()) {
             this._onCommentLoadSuccess(requestId, result);
         } }, (error) => { if (isCurrent()) {
             this._onCommentLoadFail(requestId, error);

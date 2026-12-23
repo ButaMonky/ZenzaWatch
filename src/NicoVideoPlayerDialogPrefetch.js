@@ -178,6 +178,67 @@ const NicoVideoPlayerDialogPrefetch = {
         }
         return out.slice(0, 96);
     },
+    /**
+     * Task1192: 視聴ページだけで再生できると分かった時点で、再生の許可とコメントを取り始める。
+     * 以前は投稿者・シリーズの補足情報（lazy。最長5秒）と投稿者の補完が終わるまで、どちらも始めていなかった。
+     * 画面へ入れるのは動画情報がそろってから（_onVideoInfoLoaderLoad）。ここでの失敗は、そこで今まで通り取り直す。
+     */
+    _startEarlyPlayback(requestId, data) {
+        // 先読み済みの再生の許可を持っている時は、そちらを使う
+        if (!requestId || this._requestId !== requestId || this._earlyPlayback?.requestId === requestId ||
+            this._prefetchPending?.requestId === requestId) {
+            return;
+        }
+        const videoInfo = new VideoInfoModel(data, null);
+        if (this._videoFilter.isNgVideo(videoInfo)) {
+            return;
+        }
+        const { serverType, videoQuality, useHLS } = this._selectVideoServer(videoInfo);
+        let session = null;
+        // 旧システム（dmc）は、再生を始めないセッションを作るとサーバー側に残るので対象にしない
+        if (serverType === 'domand' && useHLS) {
+            session = VideoSessionWorker.create({ videoInfo, videoQuality, serverType, useHLS, prefetch: true })
+                .then(async (opened) => {
+                try {
+                    return { session: opened, sessionInfo: await opened.connect() };
+                }
+                catch (error) {
+                    Promise.resolve(opened.close()).catch(() => { });
+                    throw error;
+                }
+            });
+            session.catch(() => { });
+        }
+        const msgInfo = data.msgInfo;
+        msgInfo.language = this._playerConfig.props.commentLanguage;
+        const controller = new AbortController();
+        const promise = this.threadLoader.load(msgInfo, { signal: controller.signal });
+        promise.catch(() => { });
+        this._earlyPlayback = {
+            requestId, serverType, videoQuality, session, msgInfo, comments: { controller, promise },
+            closeSession: () => { session?.then(opened => opened.session.close()).catch(() => { }); }
+        };
+    },
+    /** 動画情報がそろった時に一度だけ引き取る。以後、同じ動画では始めない。 */
+    _takeEarlyPlayback(requestId, videoInfoData) {
+        const early = this._earlyPlayback;
+        this._earlyPlayback = { requestId, taken: true };
+        if (!early || early.taken || early.requestId !== requestId) {
+            return null;
+        }
+        // ThreadLoader は渡した msgInfo に threadInfo を書く（投稿・ニコるで使う）。中身は同じなので、同じ物を使う
+        videoInfoData.msgInfo = early.msgInfo;
+        return early;
+    },
+    _disposeEarlyPlayback() {
+        const early = this._earlyPlayback;
+        this._earlyPlayback = null;
+        if (!early || early.taken) {
+            return;
+        }
+        early.comments.controller.abort();
+        early.closeSession();
+    },
     /** 先読み済みコメントを再生時に引き渡す。過去ログ指定と手動再読み込みでは使わない。 */
     _takePrefetchComments(msgInfo, loadOptions = {}) {
         const held = this._prefetchCompanions;

@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/ThreadLoader.ts",
   "runtime": "packages/lib/src/nico/ThreadLoader.js",
-  "sourceSha256": "d2f3d207f1b747a74993a179bcff1e525a7cd64d2853c515c299215dc5d1c4e5",
-  "runtimeSha256": "c12cb5b166f23c6e0a00bc2e8e3c92d393509f0257abd120098089aee05025ca"
+  "sourceSha256": "8d278685a8f704ea0ac207dc08fae64aa57d5e338772a811ddb5575c7b82c5bd",
+  "runtimeSha256": "5238650e5d0a43a5d1ecc2731d5c3f622e611af3e2dc38d117645aa84ac7be38"
 }

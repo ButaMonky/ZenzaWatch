@@ -997,7 +997,7 @@ const { ThreadLoader } = (() => {
             }
         }
         async getNicoruKey(threadId, options = {}) {
-            const url = `https://nvapi.nicovideo.jp/v1/comment/keys/nicoru?threadId=${threadId}`;
+            const url = `https://nvapi.nicovideo.jp/v1/comment/keys/nicoru?threadId=${threadId}&fork=${options.fork || 'main'}`;
             console.log('getNicoruKey request');
             try {
                 const response = options.action ? options.action.response = {} : {};
@@ -1021,16 +1021,23 @@ const { ThreadLoader } = (() => {
                 throw { result, message: `NicoruKeyの取得失敗 ${threadId}` };
             }
         }
-        async nicoru(msgInfo, chat) {
-            return observeAction('nicoru', msgInfo, action => this._nicoru(msgInfo, chat, action), `add/${chat?.fork || 0}/${chat?.no}`);
+        /** keys を渡すと、続けてニコる時に鍵を使い回す（公式と同じ。Task1201）。期限切れなら捨てるので、呼び直せば取り直す。 */
+        async nicoru(msgInfo, chat, options = {}) {
+            return observeAction('nicoru', msgInfo, action => this._nicoru(msgInfo, chat, action, options.keys), `add/${chat?.fork || 0}/${chat?.no}`);
         }
-        async _nicoru(msgInfo, chat, action) {
-            const { videoId, threadId, language } = msgInfo.threadInfo;
+        async _nicoru(msgInfo, chat, action, keys) {
+            const { videoId, language } = msgInfo.threadInfo;
+            // Task1201: コメントのスレッドは投稿先と違うことがある。鍵は公式と同じく、スレッドと種類（fork）ごとに取る。
+            const threadId = Number(chat.threadId) > 0 ? chat.threadId : msgInfo.threadInfo.threadId;
+            const fork = FORK_LABEL[chat.fork || 0];
             const url = new URL(`/v1/threads/${threadId}/nicorus`, msgInfo.nvComment.server);
-            const { nicoruKey } = await this.getNicoruKey(threadId, { language: language, action });
+            const keyName = `${threadId}:${fork}`;
+            const nicoruKey = keys?.get(keyName) ??
+                (await this.getNicoruKey(threadId, { language: language, fork, action })).nicoruKey;
+            keys?.set(keyName, nicoruKey);
             const packet = JSON.stringify({
                 content: chat.text,
-                fork: FORK_LABEL[chat.fork || 0],
+                fork,
                 no: chat.no,
                 nicoruKey,
                 videoId,
@@ -1060,9 +1067,13 @@ const { ThreadLoader } = (() => {
                 action.transportFailure = result;
                 const statusCode = result?.status ?? result?.httpStatus;
                 const errorCode = displayActionCode(result?.errorCode);
+                if (result?.errorCode === 'EXPIRED_TOKEN' || result?.errorCode === 'INVALID_TOKEN') {
+                    keys?.delete(keyName);
+                }
                 throw {
                     status: 'fail',
                     statusCode,
+                    errorCode: result?.errorCode,
                     message: errorCode ? `ニコれなかった＞＜ ${errorCode}` : 'ニコれなかった＞＜'
                 };
             }

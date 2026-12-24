@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.555-task1199
+// @version        2.7.557-task1201
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 18:44Z 49772f02
+// build: 2026-12-24 19:17Z 6c3776f0
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15626,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.555-task1199';
+    var VER = '2.7.557-task1201';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 18:44Z 49772f02';
+    var BUILD = '2026-12-24 19:17Z 6c3776f0';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -38372,7 +38372,7 @@ const { ThreadLoader } = (() => {
 						}
 				}
 				async getNicoruKey(threadId, options = {}) {
-						const url = `https://nvapi.nicovideo.jp/v1/comment/keys/nicoru?threadId=${threadId}`;
+						const url = `https://nvapi.nicovideo.jp/v1/comment/keys/nicoru?threadId=${threadId}&fork=${options.fork || 'main'}`;
 						console.log('getNicoruKey request');
 						try {
 								const response = options.action ? options.action.response = {} : {};
@@ -38396,16 +38396,21 @@ const { ThreadLoader } = (() => {
 								throw { result, message: `NicoruKeyの取得失敗 ${threadId}` };
 						}
 				}
-				async nicoru(msgInfo, chat) {
-						return observeAction('nicoru', msgInfo, action => this._nicoru(msgInfo, chat, action), `add/${chat?.fork || 0}/${chat?.no}`);
+				async nicoru(msgInfo, chat, options = {}) {
+						return observeAction('nicoru', msgInfo, action => this._nicoru(msgInfo, chat, action, options.keys), `add/${chat?.fork || 0}/${chat?.no}`);
 				}
-				async _nicoru(msgInfo, chat, action) {
-						const { videoId, threadId, language } = msgInfo.threadInfo;
+				async _nicoru(msgInfo, chat, action, keys) {
+						const { videoId, language } = msgInfo.threadInfo;
+						const threadId = Number(chat.threadId) > 0 ? chat.threadId : msgInfo.threadInfo.threadId;
+						const fork = FORK_LABEL[chat.fork || 0];
 						const url = new URL(`/v1/threads/${threadId}/nicorus`, msgInfo.nvComment.server);
-						const { nicoruKey } = await this.getNicoruKey(threadId, { language: language, action });
+						const keyName = `${threadId}:${fork}`;
+						const nicoruKey = keys?.get(keyName) ??
+								(await this.getNicoruKey(threadId, { language: language, fork, action })).nicoruKey;
+						keys?.set(keyName, nicoruKey);
 						const packet = JSON.stringify({
 								content: chat.text,
-								fork: FORK_LABEL[chat.fork || 0],
+								fork,
 								no: chat.no,
 								nicoruKey,
 								videoId,
@@ -38435,9 +38440,13 @@ const { ThreadLoader } = (() => {
 								action.transportFailure = result;
 								const statusCode = result?.status ?? result?.httpStatus;
 								const errorCode = displayActionCode(result?.errorCode);
+								if (result?.errorCode === 'EXPIRED_TOKEN' || result?.errorCode === 'INVALID_TOKEN') {
+										keys?.delete(keyName);
+								}
 								throw {
 										status: 'fail',
 										statusCode,
+										errorCode: result?.errorCode,
 										message: errorCode ? `ニコれなかった＞＜ ${errorCode}` : 'ニコれなかった＞＜'
 								};
 						}
@@ -60126,6 +60135,95 @@ class CommentListItem {
 		get isMine() { return this.nicoChat.isMine; }
 }
 CommentListItem._itemId = 0;
+class NicoruAllJob {
+		static INTERVAL = 1000;
+		static REST = 60000;
+		static MAX_LIMITED = 3;
+		static MAX_FAILURES = 5;
+		static FATAL = ['UNAUTHORIZED', 'FORBIDDEN', 'NOT_ALLOWED', 'PREMIUM_ONLY', 'BANNED', 'BOT_USER', 'MAINTENANCE'];
+		interval = NicoruAllJob.INTERVAL;
+		index = 0;
+		done = 0;
+		failed = 0;
+		resting = false;
+		stopped = false;
+		error = '';
+		constructor(params) {
+				Object.assign(this, params);
+				this._wake = null;
+		}
+		static targets(chats) {
+				return chats.filter(chat => !chat.nicotta && Number(chat.no) > 0 && chat.fork !== 1 && chat.fork !== 3);
+		}
+		get remainMs() { return (this.chats.length - this.index) * (this.interval + 200); }
+		stop() {
+				this.stopped = true;
+				this._wake?.();
+		}
+		_wait(ms) {
+				if (this.stopped) {
+						return Promise.resolve();
+				}
+				return new Promise(resolve => {
+						const timer = setTimeout(() => this._wake?.(), ms);
+						this._wake = () => { clearTimeout(timer); this._wake = null; resolve(); };
+				});
+		}
+		async run() {
+				let limited = 0, failures = 0, renewed = false;
+				while (!this.stopped && this.index < this.chats.length) {
+						const chat = this.chats[this.index];
+						if (chat.nicotta) {
+								this.index++;
+								continue;
+						}
+						try {
+								const result = await this.send(chat);
+								this.done++;
+								failures = 0;
+								this.onDone(chat, result);
+						}
+						catch (e) {
+								const error = e;
+								const status = Number(error?.statusCode ?? error?.result?.status ?? error?.result?.httpStatus) || 0;
+								const code = String(error?.errorCode ?? error?.result?.errorCode ?? '');
+								if (status === 429 || code === 'TOO_MANY_REQUESTS') {
+										if (++limited >= NicoruAllJob.MAX_LIMITED) {
+												this.error = 'ニコニコの回数制限にかかったため、やめました。時間をおいて、もう一度押すと続きから送れます';
+												break;
+										}
+										this.interval *= 2;
+										this.resting = true;
+										this.onUpdate();
+										await this._wait(NicoruAllJob.REST);
+										this.resting = false;
+										continue;
+								}
+								if ((code === 'EXPIRED_TOKEN' || code === 'INVALID_TOKEN') && !renewed) {
+										renewed = true;
+										await this._wait(this.interval);
+										continue;
+								}
+								if (status === 401 || status === 403 || NicoruAllJob.FATAL.includes(code)) {
+										this.error = 'ニコニコに断られたため、やめました' + (/^[A-Z_]+$/.test(code) ? `（${code}）` : '');
+										break;
+								}
+								this.failed++;
+								if (++failures >= NicoruAllJob.MAX_FAILURES) {
+										this.error = `続けて${failures}件失敗したため、やめました`;
+										break;
+								}
+						}
+						renewed = false;
+						this.index++;
+						this.onUpdate();
+						if (this.index < this.chats.length) {
+								await this._wait(this.interval);
+						}
+				}
+				this.stopped = true;
+		}
+}
 class CommentPanelView extends Emitter {
 		languages = [
 				['ja-jp', "日本語"],
@@ -60224,6 +60322,31 @@ class CommentPanelView extends Emitter {
 				}
 				global.emitter.emitAsync('hideHover');
 		}
+		setNicoruAllBar(text, buttons = []) {
+				const bar = this.$view[0].querySelector('.commentPanel-nicoruAll');
+				bar.hidden = !text;
+				bar.querySelector('.nicoruAll-text').textContent = text;
+				const box = bar.querySelector('.nicoruAll-buttons');
+				const key = JSON.stringify(buttons);
+				if (box.dataset.key === key) {
+						return;
+				}
+				box.dataset.key = key;
+				box.replaceChildren(...buttons.map(([command, label]) => {
+						const button = document.createElement('button');
+						button.type = 'button';
+						button.dataset.command = command;
+						button.textContent = label;
+						return button;
+				}));
+		}
+		markNicotta(chat) {
+				const row = (this._listView._itemViews || []).find((view) => view._item?.nicoChat === chat)?._view;
+				if (row) {
+						row.dataset.nicoru = chat.nicoru;
+						row.classList.add('nicotta');
+				}
+		}
 		_onThreadInfo(threadInfo) {
 				this._timeMachineView.update(threadInfo, { videoPostedAt: this.commentPanel?._player?._videoInfo?.postedAt });
 		}
@@ -60321,6 +60444,42 @@ CommentPanelView.__css__ = `
 			font-weight: bolder;
 			color: var(--zt-accent, #ff9);
 		}
+		.commentPanel-container {
+			position: relative;
+		}
+		.commentPanel-nicoruAll {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 10;
+			padding: 10px 12px;
+			border-top: 1px solid var(--zt-border-dark, #000);
+			background: var(--zt-surface-2, #333);
+			color: var(--zt-text-1, #ccc);
+			font-size: 13px;
+			line-height: 1.6;
+		}
+		.commentPanel-nicoruAll[hidden] {
+			display: none;
+		}
+		.nicoruAll-text {
+			white-space: pre-line;
+		}
+		.nicoruAll-buttons {
+			display: flex;
+			justify-content: flex-end;
+			gap: 8px;
+			margin-top: 8px;
+		}
+		.nicoruAll-buttons button {
+			padding: 4px 14px;
+			border: 1px solid var(--zt-border-dark, #333);
+			background: var(--zt-surface-3, #666);
+			color: inherit;
+			font-size: 13px;
+			cursor: pointer;
+		}
 	`.trim();
 CommentPanelView.__tpl__ = (`
 		<div class="commentPanel-container">
@@ -60343,6 +60502,12 @@ CommentPanelView.__tpl__ = (`
 							</li>
 						</ul>
 						<hr class="separator">
+						<ul>
+							<li class="commentPanel-command" data-command="nicoruAll">
+								コメントを全てニコる
+							</li>
+						</ul>
+						<hr class="separator">
 						<ul class="commentLanguageSelector">
 						</ul>
 						</div>
@@ -60351,6 +60516,7 @@ CommentPanelView.__tpl__ = (`
 				<div class="timeMachineContainer"></div>
 			</div>
 			<div class="commentPanel-frame"></div>
+			<div class="commentPanel-nicoruAll" role="status" hidden><div class="nicoruAll-text"></div><div class="nicoruAll-buttons"></div></div>
 		</div>
 	`).trim();
 class CommentPanel extends Emitter {
@@ -60455,6 +60621,15 @@ class CommentPanel extends Emitter {
 								if (item) {
 										this.emit('itemDetailResp', item);
 								}
+								break;
+						case 'nicoruAll':
+								void this._confirmNicoruAll();
+								break;
+						case 'nicoruAll-start':
+								void this._runNicoruAll();
+								break;
+						case 'nicoruAll-stop':
+								this._closeNicoruAll();
 								break;
 						case 'nicoru': {
 								if (!this._nicoruPending) {
@@ -60570,10 +60745,91 @@ class CommentPanel extends Emitter {
 				this._threadInfo = threadInfo;
 				this.emit('threadInfo', threadInfo);
 		}
+		async _confirmNicoruAll() {
+				if (this._nicoruAll?.running) {
+						return;
+				}
+				if (!nicoUtil.isLogin()) {
+						this.emit('command', 'alert', 'ニコるにはログインが必要です');
+						return;
+				}
+				const chats = NicoruAllJob.targets(this._model._items.map((item) => item.nicoChat));
+				if (!chats.length) {
+						this.emit('command', 'notify', 'ニコれるコメントがありません');
+						return;
+				}
+				let source;
+				try {
+						source = await new Promise((resolve, reject) => this.emit('command', 'nicoru-all', null, { resolve, reject }));
+				}
+				catch (e) {
+						this.emit('command', 'alert', e?.message || 'ニコれなかった＞＜');
+						return;
+				}
+				const job = new NicoruAllJob({
+						chats, send: source.send,
+						onDone: (chat, result) => {
+								const count = Number(result?.count);
+								chat.nicoru = result?.count !== undefined && Number.isFinite(count) ? count : (Number(chat.nicoru) || 0) + 1;
+								chat.nicotta = true;
+								if (typeof result?.id === 'string') {
+										chat.nicoruId = result.id;
+								}
+								this._view.markNicotta(chat);
+						},
+						onUpdate: () => this._showNicoruAllProgress()
+				});
+				this._nicoruAll = { job, title: source.title, record: source.record, running: false };
+				this._view.setNicoruAllBar(`一覧のコメント${chats.length}件をニコります（約${this._minutes(job.remainMs)}分）。\n` +
+						'相手に通知が届くことがあります。まとめて取り消すことはできません。短い時間にたくさん送るため、ニコニコから制限を受けるおそれがあります。', [['nicoruAll-stop', 'やめる'], ['nicoruAll-start', '始める']]);
+		}
+		_minutes(ms) { return Math.max(1, Math.ceil(ms / 60000)); }
+		_showNicoruAllProgress() {
+				const all = this._nicoruAll;
+				if (!all?.running) {
+						return;
+				}
+				const { job } = all;
+				this._view.setNicoruAllBar(`ニコっています ${job.index} / ${job.chats.length}件` + (job.failed ? `（失敗${job.failed}件）` : '') +
+						(job.resting ? '\n回数制限のため、1分休んでから続けます' : `　残り約${this._minutes(job.remainMs)}分`) +
+						(all.title ? `\n${all.title}` : ''), [['nicoruAll-stop', '止める']]);
+		}
+		async _runNicoruAll() {
+				const all = this._nicoruAll;
+				if (!all || all.running) {
+						return;
+				}
+				const { job } = all;
+				all.running = true;
+				this._showNicoruAllProgress();
+				await job.run();
+				if (job.done) {
+						all.record(job.done);
+				}
+				if (this._nicoruAll !== all) {
+						return;
+				}
+				this._nicoruAll = null;
+				const text = `${job.done}件ニコりました` + (job.failed ? `（失敗${job.failed}件）` : '') + (job.error ? `。${job.error}` : '');
+				this._view.setNicoruAllBar(text, [['nicoruAll-stop', '閉じる']]);
+				this.emit('command', job.error ? 'alert' : 'notify', text);
+		}
+		_closeNicoruAll() {
+				if (this._nicoruAll?.running) {
+						this._nicoruAll.job.stop();
+						return;
+				}
+				this._nicoruAll = null;
+				this._view?.setNicoruAllBar('');
+		}
 		_onPlayerOpen() {
 				this._model.clear();
+				if (!this._nicoruAll?.running) {
+						this._closeNicoruAll();
+				}
 		}
 		_onPlayerClose() {
+				this._closeNicoruAll();
 				this._model.clear();
 				this.stopTimer();
 		}
@@ -86063,6 +86319,28 @@ const NicoVideoPlayerDialogCommands = {
 										});
 										break;
 								}
+								case 'nicoru-all': {
+										const videoInfo = this._videoInfo;
+										const loader = this.threadLoader;
+										const msgInfo = videoInfo?.msgInfo;
+										const title = typeof videoInfo?.title === 'string' ? videoInfo.title : '';
+										const keys = new Map();
+										if (!msgInfo?.threadInfo) {
+												request?.reject?.({ message: 'コメントを読み込んでから使ってください' });
+												break;
+										}
+										request?.resolve?.({
+												title,
+												send: (chat) => loader.nicoru(msgInfo, chat, { keys }),
+												record: (count) => this._recordDiagnostic({
+														category: 'comment', level: 'success', source: 'nicoru',
+														message: `コメント${count}件をまとめてニコりました` + (title ? '（' + title + '）' : ''),
+														videoId: videoInfo?.watchId || videoInfo?.videoId,
+														details: { operation: 'nicoru-all', outcome: 'accepted' }
+												})
+										});
+										break;
+								}
 								case 'nicoru-cancel': {
 										const videoInfo = this._videoInfo;
 										const requestId = this._requestId;
@@ -109491,7 +109769,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.555-task1199",hls:typeof Hls!=='undefined',
+   version:"2.7.557-task1201",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

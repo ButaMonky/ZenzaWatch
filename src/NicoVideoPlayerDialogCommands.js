@@ -355,6 +355,29 @@ const NicoVideoPlayerDialogCommands = {
                     });
                     break;
                 }
+                case 'nicoru-all': {
+                    // Task1201: 動画を切り替えても、頼んだ時の動画のコメントへ送る。通知履歴には、まとめて1件だけ残す。
+                    const videoInfo = this._videoInfo;
+                    const loader = this.threadLoader;
+                    const msgInfo = videoInfo?.msgInfo;
+                    const title = typeof videoInfo?.title === 'string' ? videoInfo.title : '';
+                    const keys = new Map();
+                    if (!msgInfo?.threadInfo) {
+                        request?.reject?.({ message: 'コメントを読み込んでから使ってください' });
+                        break;
+                    }
+                    request?.resolve?.({
+                        title,
+                        send: (chat) => loader.nicoru(msgInfo, chat, { keys }),
+                        record: (count) => this._recordDiagnostic({
+                            category: 'comment', level: 'success', source: 'nicoru',
+                            message: `コメント${count}件をまとめてニコりました` + (title ? '（' + title + '）' : ''),
+                            videoId: videoInfo?.watchId || videoInfo?.videoId,
+                            details: { operation: 'nicoru-all', outcome: 'accepted' }
+                        })
+                    });
+                    break;
+                }
                 case 'nicoru-cancel': {
                     // Task1039: ニコるの取り消し（公式の DELETE /v1/users/me/nicoru/send/{nicoruId}）。
                     const videoInfo = this._videoInfo;

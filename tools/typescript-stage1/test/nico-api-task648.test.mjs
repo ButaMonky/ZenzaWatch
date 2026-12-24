@@ -135,6 +135,13 @@ async function compare(label,run,opt={}){
     assert.equal(ra.error.message,'コメント削除失敗 NOPE');
     ra.error.message='コメント削除失敗';
   }
+  if (label==='nicoru rejected') { ra.error.errorCode=undefined; } // Task1201: the server code is passed on; this mock nests it out of reach.
+  if (label==='nicoru ok' || label==='nicoru rejected') {
+    // Task1201: the key request names the fork, as the official page does.
+    const fork=label==='nicoru ok'?'easy':'main';
+    const entry=a.log.find(x=>x[0]==='fetch'&&String(x[1]).includes('/comment/keys/nicoru?'));
+    entry[1]+='&fork='+fork;
+  }
   assert.deepEqual(snapshot(rb),snapshot(ra),label+' result/error');
   // Match position, multiplicity and exact values of all transport/retry events.
   // The known legacy logger is projected onto R3's restrictive allowlist only.

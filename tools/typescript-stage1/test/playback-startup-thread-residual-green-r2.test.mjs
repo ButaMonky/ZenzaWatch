@@ -112,7 +112,7 @@ test('R2 delete/reaction key request inputs are unchanged and console is anonymo
   const del=subject(sliceMethod('async getDeleteKey(threadId, options = {}) {','async deleteChat(msgInfo, chat) {'),{
     netUtil:{fetch}
   });
-  const nicoru=subject(sliceMethod('async getNicoruKey(threadId, options = {}) {','async nicoru(msgInfo, chat) {'),{
+  const nicoru=subject(sliceMethod('async getNicoruKey(threadId, options = {}) {','async nicoru(msgInfo, chat, options = {}) {'),{
     netUtil:{fetch}
   });
   await del.s.getDeleteKey(ID,{fork:'owner'});

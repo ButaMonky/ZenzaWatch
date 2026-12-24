@@ -1564,6 +1564,99 @@ class CommentListItem {
 CommentListItem._itemId = 0;
 
 
+/**
+ * Task1201: コメントを全てニコる。1件ずつ間隔を空けて送る。
+ * ニコニコは続けてニコると 429（連続でニコることはできません）を返すので、休んでから間隔を倍にし、続くならやめる。
+ * ログイン切れ・利用停止・権限なしは、送り続けずにすぐやめる。
+ */
+class NicoruAllJob {
+  static INTERVAL = 1000;
+  static REST = 60000;
+  static MAX_LIMITED = 3;
+  static MAX_FAILURES = 5;
+  static FATAL = ['UNAUTHORIZED', 'FORBIDDEN', 'NOT_ALLOWED', 'PREMIUM_ONLY', 'BANNED', 'BOT_USER', 'MAINTENANCE'];
+  declare chats: Loose[];
+  declare send: (chat: Loose) => Promise<Loose>;
+  declare onDone: (chat: Loose, result: Loose) => void;
+  declare onUpdate: () => void;
+  declare _wake: (() => void) | null;
+  interval = NicoruAllJob.INTERVAL;
+  index = 0;
+  done = 0;
+  failed = 0;
+  resting = false;
+  stopped = false;
+  error = '';
+  constructor(params: {chats: Loose[]; send: (chat: Loose) => Promise<Loose>; onDone: (chat: Loose, result: Loose) => void; onUpdate: () => void}) {
+    Object.assign(this, params);
+    this._wake = null;
+  }
+  static targets(chats: Loose[]): Loose[] {
+    // 投稿者コメント（1）と AI コメント（3）は、公式でもニコれない
+    return chats.filter(chat => !chat.nicotta && Number(chat.no) > 0 && chat.fork !== 1 && chat.fork !== 3);
+  }
+  get remainMs() { return (this.chats.length - this.index) * (this.interval + 200); }
+  stop() {
+    this.stopped = true;
+    this._wake?.();
+  }
+  _wait(ms: number): Promise<void> {
+    if (this.stopped) { return Promise.resolve(); }
+    return new Promise(resolve => {
+      const timer = setTimeout(() => this._wake?.(), ms);
+      this._wake = () => { clearTimeout(timer); this._wake = null; resolve(); };
+    });
+  }
+  async run(): Promise<void> {
+    let limited = 0, failures = 0, renewed = false;
+    while (!this.stopped && this.index < this.chats.length) {
+      const chat = this.chats[this.index];
+      if (chat.nicotta) { this.index++; continue; }
+      try {
+        const result = await this.send(chat);
+        this.done++;
+        failures = 0;
+        this.onDone(chat, result);
+      } catch (e) {
+        const error = e as Loose;
+        const status = Number(error?.statusCode ?? error?.result?.status ?? error?.result?.httpStatus) || 0;
+        const code = String(error?.errorCode ?? error?.result?.errorCode ?? '');
+        if (status === 429 || code === 'TOO_MANY_REQUESTS') {
+          if (++limited >= NicoruAllJob.MAX_LIMITED) {
+            this.error = 'ニコニコの回数制限にかかったため、やめました。時間をおいて、もう一度押すと続きから送れます';
+            break;
+          }
+          this.interval *= 2;
+          this.resting = true;
+          this.onUpdate();
+          await this._wait(NicoruAllJob.REST);
+          this.resting = false;
+          continue;
+        }
+        if ((code === 'EXPIRED_TOKEN' || code === 'INVALID_TOKEN') && !renewed) {
+          renewed = true;
+          await this._wait(this.interval);
+          continue;
+        }
+        if (status === 401 || status === 403 || NicoruAllJob.FATAL.includes(code)) {
+          this.error = 'ニコニコに断られたため、やめました' + (/^[A-Z_]+$/.test(code) ? `（${code}）` : '');
+          break;
+        }
+        this.failed++;
+        if (++failures >= NicoruAllJob.MAX_FAILURES) {
+          this.error = `続けて${failures}件失敗したため、やめました`;
+          break;
+        }
+      }
+      renewed = false;
+      this.index++;
+      this.onUpdate();
+      if (this.index < this.chats.length) { await this._wait(this.interval); }
+    }
+    this.stopped = true;
+  }
+}
+
 class CommentPanelView extends Emitter {
   declare emit: Loose;
   declare static __tpl__: Loose;
@@ -1689,6 +1782,32 @@ class CommentPanelView extends Emitter {
     }
     global.emitter.emitAsync('hideHover');
   }
+  /** Task1201: 「全てニコる」の確認・進み具合・結果を、一覧の下に出す。text が空なら閉じる。 */
+  setNicoruAllBar(text: string, buttons: Array<[command: string, label: string]> = []) {
+    const bar = this.$view[0].querySelector('.commentPanel-nicoruAll') as HTMLElement;
+    bar.hidden = !text;
+    (bar.querySelector('.nicoruAll-text') as HTMLElement).textContent = text;
+    const box = bar.querySelector('.nicoruAll-buttons') as HTMLElement;
+    // 進み具合を書き直すたびにボタンを作り直すと、押している途中の操作が消える
+    const key = JSON.stringify(buttons);
+    if (box.dataset.key === key) { return; }
+    box.dataset.key = key;
+    box.replaceChildren(...buttons.map(([command, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.command = command;
+      button.textContent = label;
+      return button;
+    }));
+  }
+  /** 一覧に出ている行も、読み直さずにニコった表示へ変える。 */
+  markNicotta(chat: Loose) {
+    const row = (this._listView._itemViews || []).find((view: Loose) => view._item?.nicoChat === chat)?._view;
+    if (row) {
+      row.dataset.nicoru = chat.nicoru;
+      row.classList.add('nicotta');
+    }
+  }
   _onThreadInfo(threadInfo?: Loose) {
     this._timeMachineView.update(threadInfo, {videoPostedAt: this.commentPanel?._player?._videoInfo?.postedAt});
   }
@@ -1798,6 +1917,42 @@ CommentPanelView.__css__ = `
       color: var(--zt-accent, #ff9);
     }
 
+    .commentPanel-container {
+      position: relative;
+    }
+    .commentPanel-nicoruAll {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      padding: 10px 12px;
+      border-top: 1px solid var(--zt-border-dark, #000);
+      background: var(--zt-surface-2, #333);
+      color: var(--zt-text-1, #ccc);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .commentPanel-nicoruAll[hidden] {
+      display: none;
+    }
+    .nicoruAll-text {
+      white-space: pre-line;
+    }
+    .nicoruAll-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .nicoruAll-buttons button {
+      padding: 4px 14px;
+      border: 1px solid var(--zt-border-dark, #333);
+      background: var(--zt-surface-3, #666);
+      color: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
 
   `.trim();
 
@@ -1823,6 +1978,12 @@ CommentPanelView.__tpl__ = (`
               </li>
             </ul>
             <hr class="separator">
+            <ul>
+              <li class="commentPanel-command" data-command="nicoruAll">
+                コメントを全てニコる
+              </li>
+            </ul>
+            <hr class="separator">
             <ul class="commentLanguageSelector">
             </ul>
             </div>
@@ -1831,6 +1992,7 @@ CommentPanelView.__tpl__ = (`
         <div class="timeMachineContainer"></div>
       </div>
       <div class="commentPanel-frame"></div>
+      <div class="commentPanel-nicoruAll" role="status" hidden><div class="nicoruAll-text"></div><div class="nicoruAll-buttons"></div></div>
     </div>
   `).trim();
 
@@ -1843,6 +2005,7 @@ class CommentPanel extends Emitter {
   declare _language: Loose;
   declare _model: Loose;
   declare _nicoruPending: Loose;
+  declare _nicoruAll: {job: NicoruAllJob; title: string; record: (count: number) => void; running: boolean} | null;
   declare _player: Loose;
   declare _threadInfo: Loose;
   declare _thumbInfoLoader: Loose;
@@ -1958,6 +2121,15 @@ class CommentPanel extends Emitter {
           this.emit('itemDetailResp', item);
         }
         break;
+      case 'nicoruAll':
+        void this._confirmNicoruAll();
+        break;
+      case 'nicoruAll-start':
+        void this._runNicoruAll();
+        break;
+      case 'nicoruAll-stop':
+        this._closeNicoruAll();
+        break;
       case 'nicoru': {
         // One in-flight request per actual row. Do not present success before
         // the server confirms it, and never revive a row after a list switch.
@@ -2060,10 +2232,81 @@ class CommentPanel extends Emitter {
     this._threadInfo = threadInfo;
     this.emit('threadInfo', threadInfo);
   }
+  /** Task1201: 誤って押しても送らないよう、件数と時間を見せてから始める。 */
+  async _confirmNicoruAll() {
+    if (this._nicoruAll?.running) { return; }
+    if (!nicoUtil.isLogin()) {
+      this.emit('command', 'alert', 'ニコるにはログインが必要です');
+      return;
+    }
+    // 一覧に出ている順に送る。NGで隠れているコメントは含まない
+    const chats = NicoruAllJob.targets(this._model._items.map((item: Loose) => item.nicoChat));
+    if (!chats.length) {
+      this.emit('command', 'notify', 'ニコれるコメントがありません');
+      return;
+    }
+    let source: Loose;
+    try {
+      source = await new Promise((resolve, reject) => this.emit('command', 'nicoru-all', null, {resolve, reject}));
+    } catch (e) {
+      this.emit('command', 'alert', (e as Loose)?.message || 'ニコれなかった＞＜');
+      return;
+    }
+    const job = new NicoruAllJob({
+      chats, send: source.send,
+      onDone: (chat, result) => {
+        const count = Number(result?.count);
+        chat.nicoru = result?.count !== undefined && Number.isFinite(count) ? count : (Number(chat.nicoru) || 0) + 1;
+        chat.nicotta = true;
+        if (typeof result?.id === 'string') { chat.nicoruId = result.id; }
+        this._view.markNicotta(chat);
+      },
+      onUpdate: () => this._showNicoruAllProgress()
+    });
+    this._nicoruAll = {job, title: source.title, record: source.record, running: false};
+    this._view.setNicoruAllBar(`一覧のコメント${chats.length}件をニコります（約${this._minutes(job.remainMs)}分）。\n` +
+      '相手に通知が届くことがあります。まとめて取り消すことはできません。短い時間にたくさん送るため、ニコニコから制限を受けるおそれがあります。',
+      [['nicoruAll-stop', 'やめる'], ['nicoruAll-start', '始める']]);
+  }
+  _minutes(ms: number) { return Math.max(1, Math.ceil(ms / 60000)); }
+  _showNicoruAllProgress() {
+    const all = this._nicoruAll;
+    if (!all?.running) { return; }
+    const {job} = all;
+    this._view.setNicoruAllBar(`ニコっています ${job.index} / ${job.chats.length}件` + (job.failed ? `（失敗${job.failed}件）` : '') +
+      (job.resting ? '\n回数制限のため、1分休んでから続けます' : `　残り約${this._minutes(job.remainMs)}分`) +
+      (all.title ? `\n${all.title}` : ''), [['nicoruAll-stop', '止める']]);
+  }
+  async _runNicoruAll() {
+    const all = this._nicoruAll;
+    if (!all || all.running) { return; }
+    const {job} = all;
+    all.running = true;
+    this._showNicoruAllProgress();
+    await job.run();
+    if (job.done) { all.record(job.done); }
+    if (this._nicoruAll !== all) { return; }
+    this._nicoruAll = null;
+    const text = `${job.done}件ニコりました` + (job.failed ? `（失敗${job.failed}件）` : '') + (job.error ? `。${job.error}` : '');
+    this._view.setNicoruAllBar(text, [['nicoruAll-stop', '閉じる']]);
+    this.emit('command', job.error ? 'alert' : 'notify', text);
+  }
+  /** 確認の「やめる」・途中の「止める」・結果の「閉じる」。途中なら、送った件数を出して終わる。 */
+  _closeNicoruAll() {
+    if (this._nicoruAll?.running) {
+      this._nicoruAll.job.stop();
+      return;
+    }
+    this._nicoruAll = null;
+    this._view?.setNicoruAllBar('');
+  }
   _onPlayerOpen() {
     this._model.clear();
+    // 始めたものは、動画を切り替えても続ける。確認の途中なら閉じる
+    if (!this._nicoruAll?.running) { this._closeNicoruAll(); }
   }
   _onPlayerClose() {
+    this._closeNicoruAll();
     this._model.clear();
     this.stopTimer();
   }

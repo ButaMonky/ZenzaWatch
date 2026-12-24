@@ -356,7 +356,9 @@ const NicoVideoPlayerDialogPlaylistSources = {
       `／プレイリストの上限（${(report as Loose).capacity}件）のため${overflow.length}件は未追加` : '';
     const existingNote = (report as Loose).existing ? `／${(report as Loose).existing}件は既にプレイリストにあります` : '';
     const sharedNgNote = (report as Loose).sharedNg ? `／共有NGの動画${(report as Loose).sharedNg}件は除外` : '';
-    const pending = added > 0 ? '。表示情報を補完しています' : '';
+    // Task1197: 追加する時に情報がそろっていれば、表示情報の取得は要らない
+    const needsDisplayInfo = added > 0 && this._playlist.hasBlankItems !== false;
+    const pending = needsDisplayInfo ? '。表示情報を補完しています' : '';
     if (added === 0 && !overflow.length && !sharedNgNote) {
       this.execCommand('notify',
         `追加できる動画がありませんでした（${detail}はすべて既にプレイリストにあります${truncated}）`);
@@ -364,7 +366,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
       this.execCommand('notify',
         `プレイリストに${added}件追加しました（${detail}${skipped > 0 ? `／動画以外${skipped}件は除外` : ''}${existingNote}${sharedNgNote}${overflowNote}${truncated}）${pending}`);
     }
-    if (added > 0) {
+    if (needsDisplayInfo) {
       this._fillCommonsTreeDisplayInfo(videoId, tree, {signal, isCurrent});
     }
     this._playlist.insertCurrentVideo(this._videoInfo);
@@ -442,6 +444,11 @@ const NicoVideoPlayerDialogPlaylistSources = {
   async _sendVideosToPlaylist(this: Dialog, mode: SendMode, videos: readonly SendableVideo[]): Promise<void> {
     const playlist = this._playlist;
     if (!playlist || !this._state.isOpen) { return; }
+    // Task1197: 入れ替えで一覧が空のまま待たないように、情報を先に取る。待つ間に動画が変わってもよいように、再生中の動画は後で見る
+    const waiting = window.setTimeout(() => this.execCommand('notify', '動画の情報を取得中...'), 700);
+    const details = await playlist.loadDetails(videos.map(video => video.videoId), undefined, mode === 'replace');
+    window.clearTimeout(waiting);
+    if (this._playlist !== playlist || !this._state.isOpen) { return; }
     const info = this._videoInfo;
     const current = new Set([this._watchId, info?.watchId, info?.videoId, info?.contextWatchId].filter(Boolean).map(String));
     const ids = videos.map(video => video.videoId).filter(id => !current.has(id));
@@ -456,7 +463,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
     const report: Loose = {};
     const hints = Object.fromEntries(videos.map(({videoId, title, thumbnailUrl}) => [videoId, {title, thumbnailUrl}]));
     this._state.currentTab = 'playlist';
-    const added = await playlist.appendWatchIds(ids, {deferDetails: true, report, hints, insert: mode === 'next'});
+    const added = await playlist.appendWatchIds(ids, {deferDetails: true, details, report, hints, insert: mode === 'next'});
     const existing = (report.existing || 0) + videos.length - ids.length;
     const overflow = Array.isArray(report.overflow) ? report.overflow.length : 0;
     const notes = [

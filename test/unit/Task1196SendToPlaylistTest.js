@@ -8,7 +8,7 @@ const {stripTypeScriptTypes} = require('module');
 
 const load = (name, extra = {}) => {
   const source = fs.readFileSync(path.resolve(__dirname, `../../tools/typescript-stage1/nico-src/${name}.ts`), 'utf8');
-  const context = vm.createContext({console, ...extra});
+  const context = vm.createContext({console, window: {setTimeout, clearTimeout}, ...extra});
   vm.runInContext(stripTypeScriptTypes(source).replace(/^import .*$/gm, '').replace(/export\s*\{[^}]+\};?/g, '') +
     `\nglobalThis.result=${name};`, context);
   return context.result;
@@ -17,15 +17,16 @@ const videos = (...ids) => ids.map(videoId => ({videoId, title: '題名' + video
 
 describe('Task1196 プレイリストへ一括で送る', () => {
   const setup = ({ng = [], enabled = true, items = ['old', 'sm1']} = {}) => {
-    const notices = [], calls = [];
+    const notices = [], calls = [], t = {};
     const role = load('NicoVideoPlayerDialogPlaylistSources', {global: {sharedVideoNg: {isNg: id => ng.includes(id)}}});
     const playlist = {
       items, isEnable: enabled,
+      loadDetails: async ids => { t.beforeDetails = [...playlist.items]; t.onLoad && t.onLoad(); return new Map(ids.map(id => [id, {id}])); },
       insertCurrentVideo: info => { if (!playlist.items.includes(info.watchId)) { playlist.items.push(info.watchId); } },
       removeNonActiveItem: () => { playlist.items = ['sm1']; playlist.isEnable = false; },
       toggleEnable: v => { playlist.isEnable = v; },
       appendWatchIds: async (ids, options) => {
-        calls.push(options.insert);
+        calls.push(options);
         const fresh = ids.filter(id => !playlist.items.includes(id) && !ng.includes(id));
         Object.assign(options.report, {existing: ids.filter(id => playlist.items.includes(id)).length,
           sharedNg: ids.filter(id => ng.includes(id)).length, overflow: []});
@@ -35,7 +36,8 @@ describe('Task1196 プレイリストへ一括で送る', () => {
     };
     const dialog = {_playlist: playlist, _state: {isOpen: true}, _watchId: 'sm1', _videoInfo: {watchId: 'sm1', videoId: 'sm1'},
       execCommand: (name, message) => notices.push(message)};
-    return {playlist, notices, calls, send: (mode, list) => role._sendVideosToPlaylist.call(dialog, mode, list)};
+    Object.assign(t, {playlist, notices, calls, dialog, send: (mode, list) => role._sendVideosToPlaylist.call(dialog, mode, list)});
+    return t;
   };
 
   it('次に再生は、再生中の動画のすぐ後ろへ順番通りに入れる', async () => {
@@ -58,6 +60,18 @@ describe('Task1196 プレイリストへ一括で送る', () => {
     await t.send('replace', videos('sm1', 'sm2'));
     assert.deepStrictEqual(t.playlist.items, ['old', 'sm1']);
     assert.match(t.notices[0], /追加できる動画がありませんでした（1本は既にプレイリストにあります／共有NGの動画1本は除外）/);
+  });
+  it('Task1197: 情報を先に取り、そろってから一覧を入れ替える', async () => {
+    const t = setup();
+    await t.send('replace', videos('sm2', 'sm3'));
+    assert.deepStrictEqual(t.beforeDetails, ['old', 'sm1'], '待つ間は今の一覧のまま');
+    assert.deepStrictEqual([...t.calls[0].details.keys()], ['sm2', 'sm3']);
+  });
+  it('Task1197: 情報を待つ間にプレイヤーを閉じたら、何も変えない', async () => {
+    const t = setup();
+    t.onLoad = () => { t.dialog._state.isOpen = false; };
+    await t.send('replace', videos('sm2'));
+    assert.deepStrictEqual([t.playlist.items, t.calls.length, t.notices.length], [['old', 'sm1'], 0, 0]);
   });
   it('同じ動画は最初の1つにまとめ、並びは変えない', () => {
     const menu = load('SendToPlaylistMenu');

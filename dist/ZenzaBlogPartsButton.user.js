@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ZenzaBlogPartsButton
 // @namespace    https://github.com/segabito/
-// @version      1.1.126-task1196
+// @version      1.1.127-task1197
 // @description  ブログパーツや外部サイトの動画リンクから、そのページ上でZenzaWatchを開く
 // @match        https://*/*
 // @match        http://ext.nicovideo.jp/thumb/*
@@ -23,8 +23,8 @@
 // @sandbox      DOM
 // @inject-into  content
 // ==/UserScript==
-// build: 2026-12-24 12:09Z 4f68d12
-// Shared runtime normalized SHA256: 08e6b431cc3722e442befceb45f99fa0653bda660c3988aacc6f9e4757da1003
+// build: 2026-12-24 13:27Z e94e9f9f
+// Shared runtime normalized SHA256: 63a2094b9df395e89db79401e88025fd573007eb3274d6320170537a5bfbf5b6
 
 (() => {
  const externalModules=(()=>{const factories={"./site-rules":(exports,require)=>{"use strict";
@@ -1428,7 +1428,7 @@ function createDisplaySettings(w, gm, registered=[]) {
    displaySettings.publish();window.addEventListener('pagehide',()=>{disconnect();displaySettings.publish();},{once:true});return;
  }
  if(window!==window.top&&!playerFrame)return;
- extDiag('companion','boot',{playerFrame,version:"1.1.126-task1196",readyState:document.readyState});
+ extDiag('companion','boot',{playerFrame,version:"1.1.127-task1197",readyState:document.readyState});
  'use strict';
 
 // Private userscript storage carries messages. No ports, API responses or

@@ -863,6 +863,69 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
             }, undefined, true);
         }
         /**
+         * Task1197: 動画IDの一覧から、プレイリストの表示に使う情報をまとめて引く（1回の通信で最大100本）。
+         * 返す形は getthumbinfo を読んだ結果と同じ名前にそろえる（投稿者名とタグは無い）。
+         * 索引は約1日1回の更新なので、載っていない新しい動画などは返らない。呼ぶ側で1本ずつ補うこと。
+         * 取れた分ごとに onRows を呼ぶ。途中で失敗したら、残りは頼まずに投げる。
+         */
+        static async lookupVideoInfo(watchIds, onRows, isCurrent) {
+            const ids = [...new Set(watchIds)].filter(id => /^[a-z]{2}\d+$/.test(id));
+            if (!ids.length) {
+                return;
+            }
+            initializeCrossDomainGate();
+            const chunks = [];
+            for (let i = 0; i < ids.length; i += 100) {
+                chunks.push(ids.slice(i, i + 100));
+            }
+            const count = (value) => Number(value) || 0;
+            const loadChunk = async (chunk) => {
+                const params = [
+                    'q=',
+                    'targets=title',
+                    'fields=contentId,title,viewCounter,commentCounter,mylistCounter,likeCounter,lengthSeconds,thumbnailUrl,startTime',
+                    '_sort=-startTime',
+                    '_offset=0',
+                    `_limit=${chunk.length}`,
+                    '_context=ZenzaWatch',
+                    ...chunk.map((id, i) => `filters[contentId][${i}]=${id}`)
+                ];
+                const url = API_BASE_URL + '?' + params.join('&');
+                const rows = await readSearchPage('search', url, () => gate.fetch(url), (json, res, mark) => {
+                    const found = res.status < 300 && json?.meta?.status === 200 ? NicoSearchApiV2Loader.snapshotRows(json.data, mark) : null;
+                    if (!found) {
+                        throw new Error('snapshot video lookup failed');
+                    }
+                    return found;
+                }, isCurrent, true);
+                // 題名の無い行は使わない（1本ずつの取得に任せる）
+                onRows(rows.filter(row => typeof row.title === 'string' && row.title).map(row => ({
+                    id: row.contentId,
+                    title: row.title,
+                    duration: count(row.lengthSeconds),
+                    viewCount: count(row.viewCounter),
+                    commentCount: count(row.commentCounter),
+                    mylistCount: count(row.mylistCounter),
+                    ...(typeof row.likeCounter === 'number' ? { like: row.likeCounter } : {}),
+                    thumbnail: typeof row.thumbnailUrl === 'string' ? row.thumbnailUrl : '',
+                    postedAt: textUtil.dateToString(new Date(row.startTime))
+                })));
+            };
+            const worker = async () => {
+                for (let chunk = chunks.shift(); chunk; chunk = chunks.shift()) {
+                    ensureCurrent(isCurrent);
+                    try {
+                        await loadChunk(chunk);
+                    }
+                    catch (error) {
+                        chunks.length = 0;
+                        throw error;
+                    }
+                }
+            };
+            await Promise.all([worker(), worker(), worker()]);
+        }
+        /**
          * 100件以上検索する用
          */
         static async searchMore(word, params, maxLimit = 300, isCurrent) {

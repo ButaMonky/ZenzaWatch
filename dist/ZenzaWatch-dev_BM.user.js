@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.552-task1196
+// @version        2.7.553-task1197
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 12:09Z 4f68d12
+// build: 2026-12-24 13:27Z e94e9f9f
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15615,10 +15615,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.552-task1196';
+    var VER = '2.7.553-task1197';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 12:09Z 4f68d12';
+    var BUILD = '2026-12-24 13:27Z e94e9f9f';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -35642,6 +35642,62 @@ const { NicoSearchApiV2Query, NicoSearchApiV2Loader } = (function () {
 								}
 								return result;
 						}, undefined, true);
+				}
+				static async lookupVideoInfo(watchIds, onRows, isCurrent) {
+						const ids = [...new Set(watchIds)].filter(id => /^[a-z]{2}\d+$/.test(id));
+						if (!ids.length) {
+								return;
+						}
+						initializeCrossDomainGate();
+						const chunks = [];
+						for (let i = 0; i < ids.length; i += 100) {
+								chunks.push(ids.slice(i, i + 100));
+						}
+						const count = (value) => Number(value) || 0;
+						const loadChunk = async (chunk) => {
+								const params = [
+										'q=',
+										'targets=title',
+										'fields=contentId,title,viewCounter,commentCounter,mylistCounter,likeCounter,lengthSeconds,thumbnailUrl,startTime',
+										'_sort=-startTime',
+										'_offset=0',
+										`_limit=${chunk.length}`,
+										'_context=ZenzaWatch',
+										...chunk.map((id, i) => `filters[contentId][${i}]=${id}`)
+								];
+								const url = API_BASE_URL + '?' + params.join('&');
+								const rows = await readSearchPage('search', url, () => gate.fetch(url), (json, res, mark) => {
+										const found = res.status < 300 && json?.meta?.status === 200 ? NicoSearchApiV2Loader.snapshotRows(json.data, mark) : null;
+										if (!found) {
+												throw new Error('snapshot video lookup failed');
+										}
+										return found;
+								}, isCurrent, true);
+								onRows(rows.filter(row => typeof row.title === 'string' && row.title).map(row => ({
+										id: row.contentId,
+										title: row.title,
+										duration: count(row.lengthSeconds),
+										viewCount: count(row.viewCounter),
+										commentCount: count(row.commentCounter),
+										mylistCount: count(row.mylistCounter),
+										...(typeof row.likeCounter === 'number' ? { like: row.likeCounter } : {}),
+										thumbnail: typeof row.thumbnailUrl === 'string' ? row.thumbnailUrl : '',
+										postedAt: textUtil.dateToString(new Date(row.startTime))
+								})));
+						};
+						const worker = async () => {
+								for (let chunk = chunks.shift(); chunk; chunk = chunks.shift()) {
+										ensureCurrent(isCurrent);
+										try {
+												await loadChunk(chunk);
+										}
+										catch (error) {
+												chunks.length = 0;
+												throw error;
+										}
+								}
+						};
+						await Promise.all([worker(), worker(), worker()]);
 				}
 				static async searchMore(word, params, maxLimit = 300, isCurrent) {
 						ensureCurrent(isCurrent);
@@ -63859,7 +63915,8 @@ class PlayList extends VideoList {
 				}
 				const hints = options.hints && typeof options.hints === 'object' ? options.hints : null;
 				if (options.deferDetails === true) {
-						return this._appendIdsDeferred(watchIds, options, hints);
+						const details = options.details || await this.loadDetails(watchIds, options.isCancelled);
+						return this._appendIdsDeferred(watchIds, options, hints, details);
 				}
 				const loadOne = (watchId) => this._thumbInfoLoader.load(watchId).then(info => {
 						info.id = watchId;
@@ -63884,7 +63941,46 @@ class PlayList extends VideoList {
 				this.emit('update');
 				return added;
 		}
-		_appendIdsDeferred(watchIds, options = {}, hints = null) {
+		async loadDetails(watchIds, isCancelled, includeKnown = false) {
+				const details = new Map();
+				const ids = [...new Set(watchIds.filter(Boolean).map(String))].filter(id => {
+						const item = this.model.findByWatchId(id);
+						return item && !includeKnown ? item.isBlankData : !global.sharedVideoNg?.isNg(id);
+				}).slice(0, this.model.maxItems);
+				if (!ids.length || typeof NicoSearchApiV2Loader === 'undefined' ||
+						typeof NicoSearchApiV2Loader.lookupVideoInfo !== 'function') {
+						return details;
+				}
+				let late = false;
+				const isCurrent = typeof isCancelled === 'function' ? () => !isCancelled() : undefined;
+				const loading = NicoSearchApiV2Loader.lookupVideoInfo(ids, rows => {
+						this._detailsStalled = false;
+						for (const row of rows) {
+								details.set(row.id, row);
+						}
+						if (late) {
+								this._applyDetails(details);
+						}
+				}, isCurrent).catch(() => { });
+				if (!this._detailsStalled) {
+						let timer = 0;
+						await Promise.race([loading, new Promise(resolve => {
+										timer = window.setTimeout(() => { this._detailsStalled = !details.size; resolve(); }, PlayList.DETAILS_WAIT_MS);
+								})]);
+						window.clearTimeout(timer);
+				}
+				late = true;
+				return details;
+		}
+		get hasBlankItems() { return this.model.items.some(item => item.isBlankData); }
+		_applyDetails(details) {
+				for (const item of [...this.model.items]) {
+						if (item.isBlankData && details.has(item.watchId)) {
+								item.upgradeByThumbInfo(details.get(item.watchId));
+						}
+				}
+		}
+		_appendIdsDeferred(watchIds, options = {}, hints = null, details = new Map()) {
 				const isCancelled = typeof options.isCancelled === 'function' ? options.isCancelled : () => false;
 				const report = options.report && typeof options.report === 'object' ? options.report : {};
 				const seen = new Set();
@@ -63908,10 +64004,12 @@ class PlayList extends VideoList {
 				if (isCancelled()) {
 						return null;
 				}
+				this._applyDetails(details);
 				if (!accepted.length) {
 						return 0;
 				}
-				const items = accepted.map(id => VideoListItem.createBlankInfo(id, hints && hints[id]));
+				const items = accepted.map(id => details.has(id) ?
+						VideoListItem.createByThumbInfo(details.get(id)) : VideoListItem.createBlankInfo(id, hints && hints[id]));
 				this._allowSharedNg(items.filter(item => item.watchId === String(options.watchId)));
 				const beforeIds = new Set(this.model.items.map(item => item.watchId));
 				const anchor = options.insert && options.insertAfterWatchId ? this.model.findByWatchId(options.insertAfterWatchId) : null;
@@ -64332,6 +64430,7 @@ class PlayList extends VideoList {
 /* Task 073: 検索でプレイリストに読み込む最大件数。本家検索API(nvapi)の上限が5000件。 */
 PlayList.DETAIL_CONCURRENCY = 2;
 PlayList.DETAIL_FILL_DELAY_MS = 200;
+PlayList.DETAILS_WAIT_MS = 3000;
 PlayList.SEARCH_LIMIT_DEFAULT = 1000; // Task 193: 設定の初期値（search.limit）と同じ
 PlayList.SEARCH_LIMIT_MIN = 1;
 PlayList.SEARCH_LIMIT_MAX = 5000;
@@ -80254,14 +80353,15 @@ const NicoVideoPlayerDialogPlaylistSources = {
 						`／プレイリストの上限（${report.capacity}件）のため${overflow.length}件は未追加` : '';
 				const existingNote = report.existing ? `／${report.existing}件は既にプレイリストにあります` : '';
 				const sharedNgNote = report.sharedNg ? `／共有NGの動画${report.sharedNg}件は除外` : '';
-				const pending = added > 0 ? '。表示情報を補完しています' : '';
+				const needsDisplayInfo = added > 0 && this._playlist.hasBlankItems !== false;
+				const pending = needsDisplayInfo ? '。表示情報を補完しています' : '';
 				if (added === 0 && !overflow.length && !sharedNgNote) {
 						this.execCommand('notify', `追加できる動画がありませんでした（${detail}はすべて既にプレイリストにあります${truncated}）`);
 				}
 				else {
 						this.execCommand('notify', `プレイリストに${added}件追加しました（${detail}${skipped > 0 ? `／動画以外${skipped}件は除外` : ''}${existingNote}${sharedNgNote}${overflowNote}${truncated}）${pending}`);
 				}
-				if (added > 0) {
+				if (needsDisplayInfo) {
 						this._fillCommonsTreeDisplayInfo(videoId, tree, { signal, isCurrent });
 				}
 				this._playlist.insertCurrentVideo(this._videoInfo);
@@ -80361,6 +80461,12 @@ const NicoVideoPlayerDialogPlaylistSources = {
 				if (!playlist || !this._state.isOpen) {
 						return;
 				}
+				const waiting = window.setTimeout(() => this.execCommand('notify', '動画の情報を取得中...'), 700);
+				const details = await playlist.loadDetails(videos.map(video => video.videoId), undefined, mode === 'replace');
+				window.clearTimeout(waiting);
+				if (this._playlist !== playlist || !this._state.isOpen) {
+						return;
+				}
 				const info = this._videoInfo;
 				const current = new Set([this._watchId, info?.watchId, info?.videoId, info?.contextWatchId].filter(Boolean).map(String));
 				const ids = videos.map(video => video.videoId).filter(id => !current.has(id));
@@ -80376,7 +80482,7 @@ const NicoVideoPlayerDialogPlaylistSources = {
 				const report = {};
 				const hints = Object.fromEntries(videos.map(({ videoId, title, thumbnailUrl }) => [videoId, { title, thumbnailUrl }]));
 				this._state.currentTab = 'playlist';
-				const added = await playlist.appendWatchIds(ids, { deferDetails: true, report, hints, insert: mode === 'next' });
+				const added = await playlist.appendWatchIds(ids, { deferDetails: true, details, report, hints, insert: mode === 'next' });
 				const existing = (report.existing || 0) + videos.length - ids.length;
 				const overflow = Array.isArray(report.overflow) ? report.overflow.length : 0;
 				const notes = [
@@ -108146,7 +108252,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.552-task1196",hls:typeof Hls!=='undefined',
+   version:"2.7.553-task1197",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

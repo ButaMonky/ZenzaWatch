@@ -1158,7 +1158,8 @@ class PlayList extends VideoList {
         const hints = options.hints && typeof options.hints === 'object' ? options.hints : null;
         // Task196: 大量のID（親子作品の全件等）は、詳細の取得を待たずに一度で追加する（詳細は表示範囲から補完）
         if (options.deferDetails === true) {
-            return this._appendIdsDeferred(watchIds, options, hints);
+            const details = options.details || await this.loadDetails(watchIds, options.isCancelled);
+            return this._appendIdsDeferred(watchIds, options, hints, details);
         }
         const loadOne = (watchId) => this._thumbInfoLoader.load(watchId).then(info => {
             // APIにwatchIdを指定してもvideoIdが返るので上書きする. バッドノウハウ
@@ -1190,14 +1191,61 @@ class PlayList extends VideoList {
         return added;
     }
     /**
+     * Task1197: まだ情報の無い動画の情報を、100本ずつまとめて取る。戻り値は動画ID → 情報（取れなかった動画は入らない）。
+     * 待つのは DETAILS_WAIT_MS まで。過ぎたら取れた分だけで返し、後から届いた分は、入れた後の項目へ反映する。
+     * includeKnown は、もう情報のそろっている項目の分も取る（入れ替えで、その項目を外してから入れ直す時）。
+     * Firefox のように通信用の窓が動かない環境では毎回待ち切るので、一度何も取れなければ、次からは待たない。
+     */
+    async loadDetails(watchIds, isCancelled, includeKnown = false) {
+        const details = new Map();
+        const ids = [...new Set(watchIds.filter(Boolean).map(String))].filter(id => {
+            const item = this.model.findByWatchId(id);
+            return item && !includeKnown ? item.isBlankData : !global.sharedVideoNg?.isNg(id);
+        }).slice(0, this.model.maxItems);
+        if (!ids.length || typeof NicoSearchApiV2Loader === 'undefined' ||
+            typeof NicoSearchApiV2Loader.lookupVideoInfo !== 'function') {
+            return details;
+        }
+        let late = false;
+        const isCurrent = typeof isCancelled === 'function' ? () => !isCancelled() : undefined;
+        const loading = NicoSearchApiV2Loader.lookupVideoInfo(ids, rows => {
+            this._detailsStalled = false;
+            for (const row of rows) {
+                details.set(row.id, row);
+            }
+            if (late) {
+                this._applyDetails(details);
+            }
+        }, isCurrent).catch(() => { });
+        if (!this._detailsStalled) {
+            let timer = 0;
+            await Promise.race([loading, new Promise(resolve => {
+                    timer = window.setTimeout(() => { this._detailsStalled = !details.size; resolve(); }, PlayList.DETAILS_WAIT_MS);
+                })]);
+            window.clearTimeout(timer);
+        }
+        late = true;
+        return details;
+    }
+    get hasBlankItems() { return this.model.items.some(item => item.isBlankData); }
+    /** 情報不明のまま残っている項目を、まとめて取った情報で完全にする */
+    _applyDetails(details) {
+        for (const item of [...this.model.items]) {
+            if (item.isBlankData && details.has(item.watchId)) {
+                item.upgradeByThumbInfo(details.get(item.watchId));
+            }
+        }
+    }
+    /**
      * Task196: IDの一覧を、動画の詳細（getthumbinfo）の取得を待たずにプレイリストへ追加する。
      *  - 既にプレイリストにある動画は追加しない（詳細も取りに行かない）。
      *  - 上限（model.maxItems）に入りきらない分は追加せず、report.overflow に残す（既存の項目も新しい項目も黙って捨てない）。
      *  - 全件を1回で挿入する（何度にも分けて「再生中の次」へ入れると、後の分が前に来て順番が逆転するため）。
-     *  - 追加する項目は「情報不明（IDだけ）」で、表示範囲に入った項目から少しずつ詳細を補完する（_scheduleDetailFill）。
+     *  - details（loadDetails の結果）にある動画は、はじめから情報のそろった項目にする（Task1197）。
+     *  - それ以外の項目は「情報不明（IDだけ）」で、表示範囲に入った項目から少しずつ詳細を補完する（_scheduleDetailFill）。
      * 戻り値は追加した件数。取消された時は null（何も追加しない）。options.report に内訳を書く。
      */
-    _appendIdsDeferred(watchIds, options = {}, hints = null) {
+    _appendIdsDeferred(watchIds, options = {}, hints = null, details = new Map()) {
         const isCancelled = typeof options.isCancelled === 'function' ? options.isCancelled : () => false;
         const report = options.report && typeof options.report === 'object' ? options.report : {};
         const seen = new Set();
@@ -1222,10 +1270,12 @@ class PlayList extends VideoList {
         if (isCancelled()) {
             return null;
         }
+        this._applyDetails(details);
         if (!accepted.length) {
             return 0;
         }
-        const items = accepted.map(id => VideoListItem.createBlankInfo(id, hints && hints[id]));
+        const items = accepted.map(id => details.has(id) ?
+            VideoListItem.createByThumbInfo(details.get(id)) : VideoListItem.createBlankInfo(id, hints && hints[id]));
         this._allowSharedNg(items.filter(item => item.watchId === String(options.watchId)));
         const beforeIds = new Set(this.model.items.map(item => item.watchId));
         // Task199: a resumed batch can be placed right after a given item (the previous batch's last item)
@@ -1673,6 +1723,7 @@ class PlayList extends VideoList {
 /* Task 073: 検索でプレイリストに読み込む最大件数。本家検索API(nvapi)の上限が5000件。 */
 PlayList.DETAIL_CONCURRENCY = 2;
 PlayList.DETAIL_FILL_DELAY_MS = 200;
+PlayList.DETAILS_WAIT_MS = 3000;
 PlayList.SEARCH_LIMIT_DEFAULT = 1000; // Task 193: 設定の初期値（search.limit）と同じ
 PlayList.SEARCH_LIMIT_MIN = 1;
 PlayList.SEARCH_LIMIT_MAX = 5000;

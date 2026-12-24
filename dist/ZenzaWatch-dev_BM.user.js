@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.557-task1201
+// @version        2.7.558-task1202
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 19:17Z 6c3776f0
+// build: 2026-12-24 19:42Z e5fc438
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15626,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.557-task1201';
+    var VER = '2.7.558-task1202';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 19:17Z 6c3776f0';
+    var BUILD = '2026-12-24 19:42Z e5fc438';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -62848,6 +62848,11 @@ class VideoListView extends Emitter {
 				const onScrollEnd = _.debounce(() => ccl.remove('is-scrolling'), 500);
 				container.addEventListener('scroll', onScroll, { passive: true });
 				container.addEventListener('scroll', this._revealVisibleItems.bind(this), { passive: true });
+				if (this._className === 'playlist') {
+						const requestNowMark = this._requestNowMark.bind(this);
+						container.addEventListener('scroll', requestNowMark, { passive: true });
+						w.addEventListener('resize', requestNowMark, { passive: true });
+				}
 				if (this._dropfile) {
 						$body
 								.on('dragover', this._onBodyDragOverFile.bind(this))
@@ -62899,6 +62904,31 @@ class VideoListView extends Emitter {
 				if (changed) {
 						this.renderList(this.items).catch(error => console.warn('playlist viewport render', error));
 				}
+		}
+		_requestNowMark() {
+				if (this._nowMarkFrame || !this.contentWindow) {
+						return;
+				}
+				this._nowMarkFrame = this.contentWindow.requestAnimationFrame(() => {
+						this._nowMarkFrame = 0;
+						this._updateNowMark();
+				});
+		}
+		_updateNowMark() {
+				const container = this.listContainer;
+				if (this._className !== 'playlist' || !container || !this.list || !this.classList) {
+						return;
+				}
+				const active = this.list.querySelector('.videoItem.is-active');
+				let above = false, below = false;
+				if (active && container.clientHeight) {
+						const middle = active.offsetTop + active.offsetHeight / 2;
+						above = middle < container.scrollTop;
+						below = middle > container.scrollTop + container.clientHeight;
+				}
+				this.toggleClass('has-now', !!active);
+				this.toggleClass('is-now-above', above);
+				this.toggleClass('is-now-below', below);
 		}
 		_onMylistPocketInfo(itemView, { info, isNg, isFav }) {
 				const item = this.findItemByItemView(itemView);
@@ -63067,6 +63097,9 @@ class VideoListView extends Emitter {
 				console.timeEnd(timeLabel);
 				this._updateCSSVars();
 				this._setInviewObserver();
+				if (this._className === 'playlist') {
+						this._requestNowMark();
+				}
 		}
 		async _buildList(items) {
 				items = items || this.items || [];
@@ -63270,23 +63303,53 @@ VideoListView.__tpl__ = (`
 		opacity: 0.3;
 		transition: opacity 0.4s ease;
 	}
-	.scrollToActive {
-		--progress: calc(var(--active-index) / var(--list-length) * 100%);
+	/* Task1202: スクロールバーの上には、つまみをふさがない細い線だけを置く */
+	.nowLine {
+		--progress: calc((var(--active-index) + 0.5) / var(--list-length) * 100%);
 		display: none;
+		position: fixed;
 		top: var(--progress);
-		border-radius: 0;
-		bottom: auto;
 		right: 0;
-		transform: translateY(calc(var(--progress) * -1));
-		background: none;
-		opacity: 0.5;
-		color: #f99;
+		width: 16px;
+		height: 4px;
+		transform: translateY(-50%);
+		background: #ff8f8f;
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+		pointer-events: none;
+		z-index: 100;
+	}
+	.playlist.has-now .nowLine {
+		display: block;
+	}
+	.scrollToActive {
+		display: none;
+		right: 88px;
+		font-size: 19px;
+		font-weight: bold;
+		background: #f99;
+		color: #300;
+		opacity: 0;
+		visibility: hidden;
+		box-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+		transition: opacity 0.2s ease, visibility 0.2s;
 	}
 	.playlist .scrollToActive {
 		display: block;
 	}
+	.playlist.is-now-above .scrollToActive,
+	.playlist.is-now-below .scrollToActive {
+		opacity: 0.85;
+		visibility: visible;
+	}
+	.playlist .scrollToActive::before {
+		content: '↑';
+	}
+	.playlist.is-now-below .scrollToActive::before {
+		content: '↓';
+	}
 	.playlist .scrollToActive:hover {
-		background: #ccc;
+		opacity: 1;
+		box-shadow: 0 0 8px #fff;
 	}
 	.scrollToTop:hover {
 		opacity: 0.9;
@@ -63298,7 +63361,8 @@ VideoListView.__tpl__ = (`
 <div id="listContainer">
 	<div id="listContainerInner"></div>
 </div>
-<div class="scrollToActive command" title="いまここ" data-command="scrollToActiveItem">&#9658;</div>
+<div class="nowLine"></div>
+<div class="scrollToActive command" title="いまここ（再生中の動画へ移動）" data-command="scrollToActiveItem"></div>
 <div class="scrollToTop command" title="一番上にスクロール" data-command="scrollToTop">&#x2303;</div>
 </body>
 </html>
@@ -109769,7 +109833,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.557-task1201",hls:typeof Hls!=='undefined',
+   version:"2.7.558-task1202",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

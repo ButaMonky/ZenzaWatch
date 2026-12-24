@@ -20,6 +20,7 @@ TampermonkeyなどのUserscriptマネージャーをインストールした状�
 | **ZenzaWatch 本体** | [**インストール**](https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/ZenzaWatch-dev_BM.user.js) — 動画をZenzaWatchで再生します。管理画面では「ZenzaWatch DEV版 (BM ver.)」と表示されます。 |
 | MylistPocket | [インストール](https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/MylistPocket.user.js) — サムネイルから動画情報の確認やマイリスト追加ができます。 |
 | ZenzaBlogPartsButton | [インストール](https://raw.githubusercontent.com/ButaMonky/ZenzaWatch/develop/dist/ZenzaBlogPartsButton.user.js) — ブログパーツや外部サイトの動画リンクから、そのページ上でZenzaWatchを開けます。本体も必要です。 |
+| ニコニコランキングNG Fix | [インストール](https://raw.githubusercontent.com/ButaMonky/nico-nico-ranking-ng-fix/refs/heads/master/dist/nico-nico-ranking-ng.user.js) — ランキングや検索結果から、見たくない動画を隠します。本体も入れていると、NGにした動画をZenzaWatchの関連動画やプレイリストなどからも外します。管理画面では「Nico Nico Ranking NG Fix BMver」と表示されます。[別のリポジトリ](https://github.com/ButaMonky/nico-nico-ranking-ng-fix)で配布しています。 |
 | ~~ZenzaAdvancedSettings~~ | 本体に統合済み。インストール不要。 |
 | ~~ZenzaHLS（HLSサポート）~~ | 本体に統合済み。インストール不要。 |
 

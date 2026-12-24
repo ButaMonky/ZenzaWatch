@@ -9,6 +9,7 @@ import {global} from '../../../../src/ZenzaContext';
 // GENERATED FROM tools/typescript-stage1/nico-src/PlayListView.ts (Task900). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 class PlayListView extends Emitter {
+    _sortedLength = -1;
     constructor(...args) {
         super(...args);
         this.initialize(...args);
@@ -40,7 +41,7 @@ class PlayListView extends Emitter {
         });
         listView.on('command', this._onCommand.bind(this));
         listView.on('deflistAdd', this._onDeflistAdd.bind(this));
-        listView.on('moveItem', (src, dest) => this.emit('moveItem', src, dest));
+        listView.on('moveItem', (src, dest) => { this._markSort(null); this.emit('moveItem', src, dest); });
         listView.on('filedrop', (data) => this.emit('command', 'importFile', data));
         this._playlist.on('update', _.debounce(this._onPlaylistStatusUpdate.bind(this), 100));
         this._$view.on('click', this._onPlaylistCommandClick.bind(this));
@@ -91,13 +92,19 @@ class PlayListView extends Emitter {
             case 'toggleMenu':
                 e.stopPropagation();
                 e.preventDefault();
-                this._$menu.raf.addClass('show');
+                // メニューのすき間を押した時は閉じない。ボタンをもう一度押したら閉じる
+                if (e.target.closest('.playlist-menu')) {
+                    return;
+                }
+                this._fitMenu();
+                this._$menu.raf.toggleClass('show');
                 return;
             case 'shuffle':
             case 'sortBy':
             case 'reverse':
                 this.classList.add('shuffle');
                 window.setTimeout(() => this.classList.remove('shuffle'), 1000);
+                this._markSort(command === 'sortBy' ? param : null);
                 this.emit('command', command, param);
                 break;
             default:
@@ -105,8 +112,28 @@ class PlayListView extends Emitter {
         }
         global.emitter.emitAsync('hideHover');
     }
+    /** パネルが低い時は、メニューの中をスクロールさせて全部の項目を押せるようにする */
+    _fitMenu() {
+        const height = this._$view[0].clientHeight;
+        if (height) {
+            this._$menu[0].style.setProperty('--menu-max', `${Math.max(120, height - 48)}px`);
+        }
+    }
+    /** 最後に選んだ並べ替えに印を付ける。並びが変わる操作（シャッフル・移動・追加）で消す */
+    _markSort(param) {
+        this._sortedLength = param ? this._playlist.length : -1;
+        for (const li of this._$menu[0].querySelectorAll('[data-command="sortBy"]')) {
+            li.classList.toggle('selected', !!param && li.dataset.param === param);
+        }
+    }
     _onPlaylistStatusUpdate() {
         const playlist = this._playlist;
+        if (this._sortedLength >= 0 && playlist.length > this._sortedLength) {
+            this._markSort(null);
+        }
+        else if (this._sortedLength >= 0) {
+            this._sortedLength = playlist.length;
+        }
         this.classList.toggle('enable', playlist.isEnable);
         this.classList.toggle('loop', playlist.isLoop);
         this._index.textContent = playlist.getIndex() + 1;
@@ -215,16 +242,6 @@ PlayListView.__css__ = (`
       font-family: STIXGeneral;
     }
 
-    .playlist-container .shuffle {
-      font-size: 14px;
-    }
-    .playlist-container .shuffle::after {
-      content: '(´・ω・｀)';
-    }
-    .playlist-container .shuffle:hover::after {
-      content: '(｀・ω・´)';
-    }
-
     .playlist-frame {
       height: calc(100% - 32px);
       transition: opacity 0.3s;
@@ -243,29 +260,32 @@ PlayListView.__css__ = (`
       cursor: pointer;
     }
 
-    .playlist-count:before {
+    .playlist-count .menuTrigger {
+      position: relative;
+      z-index: 50001;
+      display: inline-block;
+      height: 28px;
+      line-height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+    }
+    .playlist-count .menuTrigger::before {
       content: '▼';
     }
-    .playlist-count:hover {
-      text-decoration: underline;
+    .playlist-count .menuTrigger:hover {
+      background: var(--zt-overlay-light, rgba(255, 255, 255, 0.12));
     }
-    .playlist-menu {
-      position: absolute;
-      right: 0px;
-      top: 24px;
-      min-width: 150px;
-      background: var(--zt-surface-2, #333) !important;
+    .playlist-count > .playlist-menu {
+      --menu-w: 304px;
+      --menu-tw: 96px;
+      right: 0;
+      top: 0;
     }
-
-    .playlist-menu li {
-      line-height: 20px;
-      border: none !important;
-    }
-
-    .playlist-menu .separator {
-      border: 1px inset;
-      border-radius: 3px;
-      margin: 8px 8px;
+    .playlist-menu .listInner {
+      --menu-cols: 2;
+      max-height: var(--menu-max, none);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .playlist-file-drop {
@@ -305,9 +325,11 @@ PlayListView.__css__ = (`
 
     .import-playlist-file-select {
       position: absolute;
+      left: 0;
+      top: 0;
       text-indent: -9999px;
       width: 100%;
-      height: 20px;
+      height: 100%;
       opacity: 0;
       cursor: pointer;
     }
@@ -322,51 +344,34 @@ PlayListView.__tpl__ = (`
           data-command="toggleLoop"><icon class="playlist-menu-icon">&#8635;</icon> リピート</label>
 
         <div class="playlist-count playlist-command" data-command="toggleMenu">
-          <span class="playlist-index">---</span> / <span class="playlist-length">---</span>
+          <span class="menuTrigger"><span class="playlist-index">---</span> / <span class="playlist-length">---</span></span>
           <div class="zenzaPopupMenu playlist-menu">
+            <p class="caption">並べ替え</p>
             <div class="listInner">
             <ul>
-              <li class="playlist-command" data-command="shuffle">
-                シャッフル
+              <li class="playlist-command is-wide" data-icon="shuffle" data-command="shuffle">シャッフル</li>
+              <li class="playlist-command" data-icon="reverse" data-command="reverse">逆順にする</li>
+              <li class="playlist-command" data-icon="date" data-command="sortBy" data-param="postedAt">投稿が古い順</li>
+              <li class="playlist-command" data-icon="play" data-command="sortBy" data-param="view:desc">再生が多い順</li>
+              <li class="playlist-command" data-icon="heart" data-command="sortBy" data-param="like:desc">いいねが多い順</li>
+              <li class="playlist-command" data-icon="comment" data-command="sortBy" data-param="comment:desc">コメントが多い順</li>
+              <li class="playlist-command" data-icon="title" data-command="sortBy" data-param="title">タイトル順</li>
+              <li class="playlist-command" data-icon="long" data-command="sortBy" data-param="duration:desc">動画が長い順</li>
+              <li class="playlist-command" data-icon="short" data-command="sortBy" data-param="duration">動画が短い順</li>
+            </ul>
+            <p class="menuHead">ファイル</p>
+            <ul>
+              <li class="playlist-command" data-icon="save" data-command="exportFile">保存</li>
+              <li class="playlist-command" data-icon="load" data-command="importFileMenu">
+                <input type="file" class="import-playlist-file-select" accept=".json" title="ファイルから読み込む">
+                読み込む
               </li>
-              <li class="playlist-command" data-command="reverse">
-                逆順にする
-              </li>
-              <li class="playlist-command" data-command="sortBy" data-param="postedAt">
-                古い順に並べる
-              </li>
-              <li class="playlist-command" data-command="sortBy" data-param="view:desc">
-                再生の多い順に並べる
-              </li>
-              <li class="playlist-command" data-command="sortBy" data-param="comment:desc">
-                コメントの多い順に並べる
-              </li>
-              <li class="playlist-command" data-command="sortBy" data-param="like:desc">
-                いいねの多い順に並べる
-              </li>
-              <li class="playlist-command" data-command="sortBy" data-param="title">
-                タイトル順に並べる
-              </li>
-              <li class="playlist-command" data-command="sortBy" data-param="duration:desc">
-                動画の長い順に並べる
-              </li>
-              <li class="playlist-command" data-command="sortBy" data-param="duration">
-                動画の短い順に並べる
-              </li>
-
-              <hr class="separator">
-              <li class="playlist-command" data-command="exportFile">ファイルに保存 &#x1F4BE;</li>
-
-              <li class="playlist-command" data-command="importFileMenu">
-                <input type="file" class="import-playlist-file-select" accept=".json">
-                ファイルから読み込む
-              </li>
-
-              <hr class="separator">
-              <li class="playlist-command" data-command="removePlayedItem">視聴済み動画を消す ●</li>
-              <li class="playlist-command" data-command="removeUnplayedItem">未視聴の動画を消す</li>
-              <li class="playlist-command" data-command="removeNonActiveItem">リストの消去 ×</li>
-
+            </ul>
+            <p class="menuHead">整理</p>
+            <ul>
+              <li class="playlist-command" data-icon="check" data-command="removePlayedItem">視聴済みを消す</li>
+              <li class="playlist-command" data-icon="unseen" data-command="removeUnplayedItem">未視聴を消す</li>
+              <li class="playlist-command is-wide is-danger" data-icon="trash" data-command="removeNonActiveItem">リストの消去</li>
             </ul>
             </div>
           </div>

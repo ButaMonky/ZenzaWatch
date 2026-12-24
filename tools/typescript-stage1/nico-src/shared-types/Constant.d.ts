@@ -6,6 +6,7 @@ export interface ZenzaConstant {
   SIDE_PLAYER_HEIGHT: number;
   BIG_PLAYER_WIDTH: number;
   BIG_PLAYER_HEIGHT: number;
+  MENU_OPEN: string;
   RIGHT_PANEL_WIDTH: number;
   BOTTOM_PANEL_HEIGHT: number;
   BLANK_VIDEO_URL: string;

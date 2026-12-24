@@ -12,7 +12,11 @@ function range(source,begin,end){const a=source.indexOf(begin),b=source.indexOf(
 const tick=String.fromCharCode(96),end=dialog.indexOf("className: 'videoHoverMenu'");
 const a=dialog.lastIndexOf('util.addStyle('+tick,end),b=dialog.lastIndexOf(tick+', {',end);
 assert(a>=0&&b>a);
-const css=range(bar,'  .controlButton {','  .settingPanelSwitch {')+
+// Task1203: メニューの開閉は constant.js の共通の CSS が受け持つ
+const constant=read('src/constant.js'),open=Function('return '+/MENU_OPEN: ([\s\S]*?),\n\s*BASE_Z_INDEX/.exec(constant)[1])();
+const menuCss=range(constant,'  .zenzaPopupMenu {','  .zenzaPopupMenu .caption {').split('${CONSTANT.MENU_OPEN}').join(open);
+assert(!menuCss.includes('${'),'unresolved menu CSS');
+const css=menuCss+range(bar,'  .controlButton {','  .settingPanelSwitch {')+
  range(bar,'.videoControlBar .volumeControl {','.videoControlBar .volumeRange {')+
  dialog.slice(a+'util.addStyle('.length+1,b);
 const boot=`window.Emitter=class{};window.ClassList=e=>e.classList;window.util={StyleSwitcher:{update(){}}};window.Fullscreen={now:()=>false};
@@ -31,13 +35,12 @@ const html='<!doctype html><meta charset="utf-8"><style>'+css+
  '.videoControlBar{position:absolute;left:0;right:0;bottom:0;height:64px;}'+
  '.playbackRateMenu{position:absolute;left:50%;bottom:0;}.volumeControl{position:absolute!important;left:10%;bottom:0;}'+
  '.menuItemContainer.leftBottom{position:absolute;left:8px;bottom:140px;}'+
- '.zenzaPopupMenu{visibility:hidden;pointer-events:none;position:absolute;bottom:40px;left:0;}'+
  '</style><div id="dialog" class="is-open"><div id="player" class="zenzaPlayerContainer">'+
  '<div class="hoverMenuContainer"><div class="menuItemContainer leftBottom"><div class="scalingUI">'+
  '<div class="menuButton showCommentSwitch"><span class="menuButtonInner">V</span></div></div></div></div>'+
  '<div class="videoControlBar"><div class="playbackRateMenu controlButton" tabindex="0">'+
  '<div class="controlButtonInner">1x</div><span class="tooltip">Playback rate</span>'+
- '<div class="zenzaPopupMenu"><button>Menu</button></div></div>'+
+ '<div class="zenzaPopupMenu is-up"><button>Menu</button></div></div>'+
  '<div class="volumeControl"><input class="volumeRange" type="range" min="0" max="1" step="0.01">'+
  '<span class="tooltip">Volume</span></div></div></div></div><script>'+boot+'</script>';
 const executable=process.env.CHROME_EXECUTABLE||(process.platform==='win32'?
@@ -82,7 +85,7 @@ async function evaluate(expression){const r=await send('Runtime.evaluate',{expre
    samples.push({width,selector,...result});
   }
  }
- const focused=await evaluate(`(()=>{drive();document.querySelector('.playbackRateMenu').focus();const popup=document.querySelector('.zenzaPopupMenu');return {visibility:getComputedStyle(popup).visibility,pointer:getComputedStyle(popup).pointerEvents}})()`);
+ const focused=await evaluate(`(()=>{drive();document.querySelector('.playbackRateMenu').focus();const popup=document.querySelector('.zenzaPopupMenu');return {visibility:getComputedStyle(popup).visibility,pointer:getComputedStyle(popup.querySelector('button')).pointerEvents}})()`);
  assert.deepStrictEqual(focused,{visibility:'visible',pointer:'auto'});
  const hidden=await evaluate(`(()=>{view.hide();drive();return document.querySelector('#player').classList.contains('is-hoverUiActive')})()`);
  assert.strictEqual(hidden,false,'closed view cannot regain UI from queued input');

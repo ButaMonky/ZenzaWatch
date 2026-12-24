@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.559-task1200
+// @version        2.7.560-task1203
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 20:17Z ce598f80
+// build: 2026-12-24 20:50Z 7a94798e
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15626,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.559-task1200';
+    var VER = '2.7.560-task1203';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 20:17Z ce598f80';
+    var BUILD = '2026-12-24 20:50Z 7a94798e';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -22188,6 +22188,9 @@ var bundledPlayerUi=(()=>{var G=Object.defineProperty;var mt=Object.getOwnProper
 
     // const modules = ZenzaWatch.modules;
 const CONSTANT = {
+		MENU_OPEN: '.show, :is(.controlButton, .menuButton, .commentPanel-menu-toggle):focus-within > .zenzaPopupMenu, ' +
+				':is(.controlButton, .menuButton) > .zenzaPopupMenu:hover, ' +
+				'.zenzaTweetButton:is(:hover, :focus-visible) + .shareQuickActions, .shareQuickActions:is(:hover, :focus-within)',
 		BASE_Z_INDEX: 6000002,
 		CONTROL_BAR_HEIGHT: 40,
 		SIDE_PLAYER_WIDTH: 400,
@@ -22269,83 +22272,159 @@ CONSTANT.COMMON_CSS = `
 	.ZenButton.show {
 		display: inline-block;
 	}
+	/* Task1203: ボタンから開くメニューの共通の見た目と動き。押したボタンの大きさから、そのまま広がって開く。
+		--menu-w: メニューの幅、--menu-tw / --menu-th: ボタンの幅と高さ、--menu-shift: 端からはみ出さないための横のずれ、--menu-tr: ボタンの右側にはみ出す幅。
+		縦に置く基準はボタンの上端（.is-up は下端）。帯の部分は押しても下へ通すので、ボタンの上を押すと閉じる。 */
 	.zenzaPopupMenu {
+		--menu-tw: 36px;
+		--menu-th: 32px;
+		--menu-shift: 0px;
+		--menu-from: inset(0 var(--menu-tr, 0px) calc(100% - var(--menu-th)) calc(100% - var(--menu-tw) - var(--menu-tr, 0px)) round 6px);
 		display: block;
 		position: absolute;
-		background: var(--base-bg-color);
-		color: #fff;
-		overflow: visible;
-		border: 1px solid var(--base-fore-color);
-		padding: 0;
-		opacity: 0.99;
 		box-sizing: border-box;
-		transition: opacity 0.3s ease;
+		width: var(--menu-w, 300px);
+		padding: 36px 8px 8px;
+		background: var(--zt-surface-3, #3b414d);
+		color: var(--zt-text-0, #fff);
+		border: 0;
+		border-radius: 10px;
+		font-size: 13px;
+		line-height: 30px;
+		text-align: left;
+		text-shadow: none;
+		white-space: nowrap;
 		z-index: 50000;
 		user-select: none;
+		cursor: default;
+		visibility: visible;
+		opacity: 1;
+		pointer-events: none;
+		clip-path: inset(0 0 0 0 round 10px);
+		transition: clip-path 0.24s cubic-bezier(.2,.8,.2,1), opacity 0.04s linear, visibility 0s;
 	}
-	.zenzaPopupMenu:not(.show) {
-		transition: none;
+	.zenzaPopupMenu.is-up {
+		--menu-from: inset(calc(100% - var(--menu-th)) calc(100% - var(--menu-tw) + var(--menu-shift)) 0 calc(0px - var(--menu-shift)) round 6px);
+		padding: 8px 8px 38px;
+	}
+	.zenzaPopupMenu > :not(.caption) {
+		pointer-events: auto;
+		transition: opacity 0.15s linear 0.07s, transform 0.22s cubic-bezier(.2,.8,.2,1) 0.04s;
+	}
+	/* 閉じている時。開いた印（.show、または開く条件ごとの :not）が無い間はボタンの大きさまで縮む */
+	.zenzaPopupMenu:not(${CONSTANT.MENU_OPEN}) {
 		visibility: hidden;
 		opacity: 0;
+		clip-path: var(--menu-from);
+		transition: clip-path 0.15s cubic-bezier(.4,0,.7,.4), opacity 0.05s linear 0.12s, visibility 0s linear 0.17s;
+	}
+	.zenzaPopupMenu:not(${CONSTANT.MENU_OPEN}) > * {
+		pointer-events: none;
+		opacity: 0;
+		transform: translateY(-10px);
+		transition: opacity 0.07s linear, transform 0s linear 0.17s;
+	}
+	.zenzaPopupMenu.is-up:not(${CONSTANT.MENU_OPEN}) > :not(.caption) {
+		transform: translateY(10px);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.zenzaPopupMenu, .zenzaPopupMenu > *, .zenzaPopupMenu li { transition: none !important; }
+	}
+	.zenzaPopupMenu .caption {
+		position: absolute;
+		top: 0;
+		left: 12px;
+		margin: 0;
+		padding: 0;
+		line-height: 34px;
+		font-weight: bold;
 		pointer-events: none;
 	}
+	.zenzaPopupMenu.is-up .caption {
+		top: auto;
+		bottom: 0;
+		left: calc(var(--menu-tw) + 10px - var(--menu-shift));
+	}
+	.zenzaPopupMenu.is-up.is-captionLeft .caption {
+		left: 12px;
+	}
+	.zenzaPopupMenu .menuHead {
+		margin: 8px 4px 3px;
+		font-size: 12px;
+		line-height: 18px;
+		color: var(--zt-text-1, #c9d0dd);
+	}
 	.zenzaPopupMenu ul {
+		display: grid;
+		grid-template-columns: repeat(var(--menu-cols, 1), minmax(0, 1fr));
+		gap: 4px;
+		margin: 0;
 		padding: 0;
 	}
 	.zenzaPopupMenu ul > li {
 		position: relative;
-		margin: 2px 4px;
-		white-space: nowrap;
-		cursor: pointer;
-		padding: 2px 8px;
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		min-width: 0;
+		margin: 0;
+		padding: 0 9px;
+		border: 0;
+		border-radius: 6px;
+		background: var(--zt-surface-1, #2a2f39);
+		font-size: 13px;
+		line-height: 30px;
 		list-style-type: none;
-		float: inherit;
-	}
-	.zenzaPopupMenu ul > li + li {
-		border-top: 1px dotted var(--item-border-color);
-	}
-	.zenzaPopupMenu ul > li.selected {
-		font-weight: bolder;
+		cursor: pointer;
+		transition: background-color 0.09s, transform 0.09s;
 	}
 	.zenzaPopupMenu ul > li:hover {
-		background: #663;
+		background: var(--zt-surface-mid, #566074);
 	}
-	.zenzaPopupMenu ul > li.separator {
-		border: 1px outset;
-		height: 2px;
-		width: 90%;
+	.zenzaPopupMenu ul > li:active {
+		transform: translateY(1px);
 	}
-	.zenzaPopupMenu li > span {
-		box-sizing: border-box;
-		margin-left: 8px;
-		display: inline-block;
-		cursor: pointer;
+	.zenzaPopupMenu ul > li.selected {
+		background: var(--zt-surface-light, #fff);
+		color: var(--zt-text-inverse, #14171d);
+		font-weight: bold;
 	}
-	.zenzaPopupMenu ul > li.selected > span:before {
-		content: '✔';
-		left: 0;
-		position: absolute;
+	.zenzaPopupMenu ul > li.is-wide {
+		grid-column: 1 / -1;
 	}
-	.zenzaPopupMenu.show {
-		opacity: 0.8;
+	.zenzaPopupMenu ul > li.is-danger {
+		color: var(--zt-danger-soft, #ffb0bb);
 	}
-	.zenzaPopupMenu .caption {
-		padding: 2px 4px;
-		text-align: center;
-		margin: 0;
-		font-weight: bolder;
-		background: #666;
-		color: #fff;
+	.zenzaPopupMenu ul.is-center > li {
+		justify-content: center;
+		padding: 0 2px;
 	}
-	.zenzaPopupMenu .triangle {
-		position: absolute;
+	.zenzaPopupMenu li[data-icon]::before {
+		content: '';
+		flex: none;
 		width: 16px;
 		height: 16px;
-		border: 1px solid #ccc;
-		border-width: 0 0 1px 1px;
-		background: #333;
-		box-sizing: border-box;
+		background: currentColor;
+		opacity: 0.75;
+		-webkit-mask: var(--menu-icon) center / contain no-repeat;
+		mask: var(--menu-icon) center / contain no-repeat;
 	}
+	.zenzaPopupMenu li[data-icon="shuffle"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3l8 9h3M3 15h3l2-2.4M12 8.3l2-2.3h3M15 3.5L17.5 6 15 8.5M15 12.5l2.5 2.5-2.5 2.5"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="reverse"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v12M3 13l3 3 3-3M14 16V4M11 7l3-3 3 3"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="date"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h13v11.5h-13zM3.5 8.5h13M7 3v3M13 3v3"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="play"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l10 6-10 6z"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="heart"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16.5S3 12.5 3 7.8A3.7 3.7 0 0 1 10 6a3.7 3.7 0 0 1 7 1.8c0 4.7-7 8.7-7 8.7z"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="comment"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14v9.5H9L5.5 16.5v-3H3z"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="title"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12M10 5v11"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="long"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="short"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M3 10h9M3 14h5"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="save"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M3.5 13v3.5h13V13"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="load"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M3.5 13v3.5h13V13"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="unseen"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10S5.5 5 10 5s7.5 5 7.5 5-3 5-7.5 5-7.5-5-7.5-5zM10 8.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM4 16.5L16 3.5"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="check"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l4 4L17 5"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="trash"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V3.5h4V6M5.5 6l.8 10.5h7.4L14.5 6"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="clock"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM10 6v4.3l3 1.7"/></svg>'); }
+	.zenzaPopupMenu li[data-icon="nicoru"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7 8v.5M13 8v.5M6.8 11.5c1.5 2.3 4.9 2.3 6.4 0"/></svg>'); }
 	body.showNicoVideoPlayerDialog #external_nicoplayer {
 		transform: translate(-9999px, 0);
 	}
@@ -48131,6 +48210,7 @@ class VideoControlBar extends Emitter {
 				]).then(() => this._onFirstVideoInitialized());
 				this._initializeDom();
 				this._initializePlaybackRateSelectMenu();
+				this._initializeSubMenuPlacement();
 				this._initializeVolumeControl();
 				this._initializeVideoServerTypeSelectMenu();
 				global.debug.videoControlBar = this;
@@ -48285,6 +48365,37 @@ class VideoControlBar extends Emitter {
 				$container.append($view);
 				this._visibility = UiVisibilityRegistry.connect(config, this._view, 'bar');
 				this.emitResolve('dom-ready');
+		}
+		_initializeSubMenuPlacement() {
+				for (const menu of this._$view[0].querySelectorAll('.zenzaSubMenu')) {
+						const owner = menu.closest('.controlButton');
+						const fit = () => {
+								const width = menu.offsetWidth;
+								const button = owner.getBoundingClientRect();
+								if (!width || !button.width) {
+										return;
+								}
+								const scale = button.width / owner.offsetWidth || 1;
+								const vw = document.documentElement.clientWidth || window.innerWidth;
+								const box = { left: 0, right: vw };
+								for (let el = owner.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+										if (getComputedStyle(el).overflow === 'visible') {
+												continue;
+										}
+										const r = el.getBoundingClientRect();
+										box.left = Math.max(box.left, r.left);
+										box.right = Math.min(box.right, r.right);
+								}
+								const margin = 4;
+								const over = Math.max(0, button.left + width * scale - (box.right - margin));
+								const shift = Math.round(Math.min(over, Math.max(0, button.left - box.left - margin)) / scale);
+								menu.style.setProperty('--menu-shift', `${-shift}px`);
+								const caption = menu.querySelector('.caption');
+								menu.classList.toggle('is-captionLeft', shift >= (caption?.offsetWidth || 0) + 20);
+						};
+						owner.addEventListener('mouseenter', fit);
+						owner.addEventListener('focusin', fit);
+				}
 		}
 		_initializePlaybackRateSelectMenu() {
 				const config = this._playerConfig;
@@ -48521,34 +48632,7 @@ class VideoControlBar extends Emitter {
 				config.onkey('domandVideoQuality', updateDomandVideoQuality);
 				config.onkey('dmcVideoQuality', updateDmcVideoQuality);
 				const owner = menu.closest('.videoServerTypeMenu');
-				const fitInside = () => {
-						const vw = document.documentElement.clientWidth || window.innerWidth;
-						const box = { left: 0, right: vw };
-						for (let el = owner?.parentElement || null; el && el !== document.documentElement; el = el.parentElement) {
-								if (getComputedStyle(el).overflow === 'visible') {
-										continue;
-								}
-								const r = el.getBoundingClientRect();
-								box.left = Math.max(box.left, r.left);
-								box.right = Math.min(box.right, r.right);
-						}
-						const btn = owner?.getBoundingClientRect?.();
-						if (!btn) {
-								return;
-						}
-						const width = menu.offsetWidth || 300;
-						const center = btn.left + btn.width / 2;
-						const margin = 6;
-						let shift = 0;
-						if (center + width / 2 > box.right - margin) {
-								shift = box.right - margin - (center + width / 2);
-						}
-						if (center + shift - width / 2 < box.left + margin) {
-								shift = box.left + margin - (center - width / 2);
-						}
-						menu.style.setProperty('--zwqm-shift', `${Math.round(shift)}px`);
-				};
-				const onOpen = () => { fitInside(); updateInfo(); updateAudioNote(); };
+				const onOpen = () => { updateInfo(); updateAudioNote(); };
 				owner?.addEventListener('focusin', onOpen);
 				owner?.addEventListener('mouseenter', onOpen);
 				$button.addClass('is-domand-playing');
@@ -49304,28 +49388,23 @@ startup.add('VideoControlBar:style', () => {
 	.videoControlBar .controlButton:focus-within {
 		pointer-events: none;
 	}
-	.videoControlBar .controlButton:focus-within .zenzaPopupMenu,
-	.videoControlBar .controlButton              .zenzaPopupMenu:hover {
-		pointer-events: auto;
-		visibility: visible;
-		opacity: 0.99;
-		pointer-events: auto;
-		transition: opacity 0.3s;
-	}
 	.videoControlBar .controlButton:focus-within .tooltip {
 		display: none;
 	}
-	/* Task1146: 画質・画面サイズなど操作バーの小さなメニューは、閉じる時もふわっと消す
-		（以前は開く時だけ動き、閉じる時はすぐ消えていた）。見えなくなるまでの間も押せないようにする。 */
-	.videoControlBar .controlButton .zenzaSubMenu:not(.show) {
-		transition: opacity 0.18s ease-in, visibility 0s linear 0.18s;
+	/* Task1203: メニューは押したボタンから広がる（共通の見た目と動きは constant.ts）。
+		ボタンの絵はメニューの上に残し、開いている間（と、閉じて縮む間）はほかのボタンより上に重ねる。 */
+	.controlButton[data-has-submenu] {
+		z-index: 0;
+		transition: opacity 0.4s ease, z-index 0s linear 0.17s;
 	}
-	.videoControlBar .controlButton:focus-within .zenzaSubMenu,
-	.videoControlBar .controlButton .zenzaSubMenu:hover {
-		transition: opacity 0.3s ease, visibility 0s linear 0s;
+	.controlButton[data-has-submenu]:is(:focus-within, :has(> .zenzaSubMenu:hover)) {
+		z-index: 10;
+		opacity: 1;
+		transition: opacity 0.1s ease, z-index 0s;
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.videoControlBar .controlButton .zenzaSubMenu:not(.show) { transition: none; }
+	.controlButton[data-has-submenu] > .controlButtonInner {
+		position: relative;
+		z-index: 50001;
 	}
 	.settingPanelSwitch {
 		width: 32px;
@@ -49337,23 +49416,9 @@ startup.add('VideoControlBar:style', () => {
 		left: 0;
 	}
 	.videoControlBar .zenzaSubMenu {
-		left: 50%;
-		transform: translate(-50%, 0);
-		bottom: 44px;
-		white-space: nowrap;
-	}
-	.videoControlBar .triangle {
-		transform: translate(-50%, 0) rotate(-45deg);
-		bottom: -8.5px;
-		left: 50%;
-	}
-	.videoControlBar .zenzaSubMenu::after {
-		content: '';
-		position: absolute;
-		display: block;
-		width: 110%;
-		height: 16px;
-		left: -5%;
+		left: -2px;
+		bottom: 0;
+		margin-left: var(--menu-shift);
 	}
 	.controlButtonInner {
 		display: inline-block;
@@ -49717,21 +49782,14 @@ startup.add('VideoControlBar:style', () => {
 			transform: translateX(-50%);
 		}
 	}
-	.playbackRateSelectMenu {
-		width: 180px;
-		text-align: left;
-		line-height: 20px;
-		font-size: 18px !important;
+	.videoControlBar .playbackRateSelectMenu {
+		--menu-w: 252px;
+		--menu-tw: 52px;
+		--menu-cols: 20;
 	}
-	.playbackRateSelectMenu ul {
-		margin: 2px 8px;
-	}
-	.playbackRateSelectMenu li {
-		padding: 3px 4px;
-	}
-	.screenModeMenu:focus-within {
-		background: var(--zt-surface-3, #888);
-	}
+	.playbackRateSelectMenu li { grid-column: span 4; font-variant-numeric: tabular-nums; }
+	.playbackRateSelectMenu li:nth-child(9) { grid-column: span 8; }
+	.playbackRateSelectMenu li:nth-child(n+10) { grid-column: span 5; }
 	.screenModeMenu:focus-within .tooltip {
 		display: none;
 	}
@@ -49777,36 +49835,19 @@ startup.add('VideoControlBar:style', () => {
 		color: var(--zt-text-2, #bbb);
 	}
 	.screenModeSelectMenu {
-		width: 148px;
-		padding: 2px 4px;
-		font-size: 12px;
-		line-height: 15px;
+		--menu-w: 204px;
+		--menu-cols: 3;
 	}
-	.screenModeSelectMenu ul {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-	}
-	.screenModeSelectMenu ul li {
-		display: inline-block;
-		text-align: center;
-		border: none !important;
-		margin: 0 !important;
-		padding: 0 !important;
-	}
-	.screenModeSelectMenu ul li span {
-		border: 1px solid var(--zt-border-light, #ccc);
-		width: 50px;
-		margin: 2px 8px;
-		padding: 4px 0;
-	}
-	body[data-screen-mode="3D"]       .screenModeSelectMenu li.mode3D span,
-	body[data-screen-mode="sideView"] .screenModeSelectMenu li.sideView span,
-	body[data-screen-mode="small"]    .screenModeSelectMenu li.small span,
-	body[data-screen-mode="normal"]   .screenModeSelectMenu li.normal span,
-	body[data-screen-mode="big"]      .screenModeSelectMenu li.big span,
-	body[data-screen-mode="wide"]     .screenModeSelectMenu li.wide span {
-		color: var(--zt-accent, #ff9);
-		border-color: var(--zt-accent, #ff0);
+	body[data-screen-mode="3D"]       .screenModeSelectMenu li.mode3D,
+	body[data-screen-mode="sideView"] .screenModeSelectMenu li.sideView,
+	body[data-screen-mode="small"]    .screenModeSelectMenu li.small,
+	body[data-screen-mode="normal"]   .screenModeSelectMenu li.normal,
+	body[data-screen-mode="big"]      .screenModeSelectMenu li.big,
+	body[data-screen-mode="wide"]     .screenModeSelectMenu li.wide {
+		background: var(--zt-surface-light, #fff);
+		color: var(--zt-text-inverse, #14171d);
+		font-weight: bold;
+		outline: none;
 	}
 	.fullscreenControlBarModeMenu {
 		display: none;
@@ -50117,35 +50158,21 @@ startup.add('VideoControlBar:style', () => {
 	.is-youTube .videoServerTypeMenu.forYouTube {
 		display: inline-block;
 	}
-	.videoServerTypeMenu:focus-within {
-		background: var(--zt-surface-3, #888);
-	}
 	.videoServerTypeMenu:focus-within .tooltip {
 		display: none;
 	}
 	/* Task1168: 「画」メニュー（音の大きさ → 画質 → 動画サーバー → 今の再生） */
-	.videoServerTypeSelectMenu  {
-		bottom: 44px;
-		left: 50%;
-		transform: translate(-50%, 0);
-		margin-left: var(--zwqm-shift, 0px);
-		width: 300px;
-		max-height: calc(100vh - 90px);
-		overflow-y: auto;
-		padding: 6px 0 4px;
-		text-align: left;
+	.videoControlBar .videoServerTypeSelectMenu {
+		--menu-w: 316px;
+		padding: 0 0 38px;
 		line-height: 1.4;
-		font-size: 13px !important;
-		text-shadow: none !important;
-		cursor: default;
 		white-space: normal;
 	}
-	/* Task1175: 吹き出しの尖り（三角）は出さない。ほかのパネル（画面フィルター・通知履歴など）と同じ四角い形 */
-	.videoControlBar .zwQualityMenu .triangle { display: none; }
-	/* Task1175: 開いている間は、マウスが離れても半透明にしない（ボタンの「乗せていない時は0.8」が中のメニューにまで効いていた） */
-	.videoControlBar .controlButton.videoServerTypeMenu:focus-within,
-	.videoControlBar .controlButton.videoServerTypeMenu:has(> .zwQualityMenu.show) { opacity: 1; }
-	.videoControlBar .zwQualityMenu { opacity: 1; }
+	.zwQualityMenu .zwqm-scroll {
+		max-height: calc(100vh - 90px);
+		overflow-y: auto;
+		padding-top: 6px;
+	}
 	.zwQualityMenu .zwqm-sec {
 		padding: 6px 12px 8px;
 		border-top: 1px solid var(--zt-border, rgba(255,255,255,.14));
@@ -50161,20 +50188,21 @@ startup.add('VideoControlBar:style', () => {
 	.zwQualityMenu button[title] { cursor: pointer; }
 	.zwQualityMenu button {
 		font: inherit; color: inherit; cursor: pointer;
-		border: 1px solid var(--zt-border, rgba(255,255,255,.28));
-		background: transparent; border-radius: 999px;
-		padding: 2px 10px; line-height: 1.5;
+		border: 0;
+		background: var(--zt-surface-1, #2a2f39); border-radius: 6px;
+		padding: 4px 10px; line-height: 1.5;
+		transition: background-color 0.09s, transform 0.09s;
 	}
-	.zwQualityMenu button:hover { background: var(--zt-surface-3, rgba(255,255,255,.12)); }
+	.zwQualityMenu button:hover { background: var(--zt-surface-mid, #566074); }
 	.zwQualityMenu .zwqm-switch[aria-pressed="true"],
 	.zwQualityMenu .zwqm-chip.selected {
-		background: var(--zt-info-strong, #3b5bdb);
-		border-color: var(--zt-info, #99f);
-		color: var(--zt-text-0, #fff);
+		background: var(--zt-surface-light, #fff);
+		color: var(--zt-text-inverse, #14171d);
+		font-weight: bold;
 	}
 	.zwQualityMenu .zwqm-chip.selected { pointer-events: none; }
 	.zwQualityMenu .zwqm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
-	.zwQualityMenu .zwqm-chips .zwqm-chip { font-size: 12px; padding: 1px 9px; }
+	.zwQualityMenu .zwqm-chips .zwqm-chip { font-size: 12px; padding: 4px 9px; }
 	/* Task1170: 1行目は 自動｜新システム 旧システム、2行目に個別の画質を一列に並べる */
 	.zwQualityMenu .zwqm-qrow { align-items: center; }
 	.zwQualityMenu .zwqm-autoSlot { display: inline-flex; }
@@ -50369,23 +50397,15 @@ startup.add('VideoControlBar:style', () => {
 		display: inline-block;
 	}
 	.fullscreenControlBarModeSelectMenu {
-		padding: 2px 4px;
-		font-size: 12px;
-		line-height: 15px;
-		font-size: 16px !important;
-		text-shadow: none !important;
-	}
-	.fullscreenControlBarModeSelectMenu ul {
-		margin: 2px 8px;
-	}
-	.fullscreenControlBarModeSelectMenu li {
-		padding: 3px 4px;
+		--menu-w: 236px;
 	}
 	.fullscreenControlBarModeMenu li:focus-within,
 	body[data-fullscreen-control-bar-mode="auto"] .fullscreenControlBarModeMenu [data-param="auto"],
 	body[data-fullscreen-control-bar-mode="always-show"] .fullscreenControlBarModeMenu [data-param="always-show"],
 	body[data-fullscreen-control-bar-mode="always-hide"] .fullscreenControlBarModeMenu [data-param="always-hide"] {
-		color: var(--zt-accent, #ff9);
+		background: var(--zt-surface-light, #fff);
+		color: var(--zt-text-inverse, #14171d);
+		font-weight: bold;
 		outline: none;
 	}
 `, { className: 'screenMode for-full videoControlBar', disabled: true });
@@ -50522,23 +50542,22 @@ VideoControlBar.__tpl__ = (`
 						<div class="playbackRateMenu controlButton" tabindex="-1" data-has-submenu="1" data-shortcut-hint="speed">
 							<div class="controlButtonInner"></div>
 							<div class="tooltip">再生速度</div>
-							<div class="playbackRateSelectMenu zenzaPopupMenu zenzaSubMenu">
-								<div class="triangle"></div>
+							<div class="playbackRateSelectMenu zenzaPopupMenu zenzaSubMenu is-up">
 								<p class="caption">再生速度</p>
-								<ul>
-									<li class="playbackRate" data-command="playbackRate" data-param="10"><span>10倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="5"  ><span>5倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="4"  ><span>4倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="3"  ><span>3倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="2"  ><span>2倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="1.75"><span>1.75倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="1.5"><span>1.5倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="1.25"><span>1.25倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="1.0"><span>標準速度(x1)</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="0.75"><span>0.75倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="0.5"><span>0.5倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="0.25"><span>0.25倍</span></li>
-									<li class="playbackRate" data-command="playbackRate" data-param="0.1"><span>0.1倍</span></li>
+								<ul class="is-center">
+									<li class="playbackRate" data-command="playbackRate" data-param="10"><span>×10</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="5"  ><span>×5</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="4"  ><span>×4</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="3"  ><span>×3</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="2"  ><span>×2</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="1.75"><span>×1.75</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="1.5"><span>×1.5</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="1.25"><span>×1.25</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="1.0"><span>標準</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="0.75"><span>×0.75</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="0.5"><span>×0.5</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="0.25"><span>×0.25</span></li>
+									<li class="playbackRate" data-command="playbackRate" data-param="0.1"><span>×0.1</span></li>
 								</ul>
 							</div>
 						</div>
@@ -50581,8 +50600,9 @@ VideoControlBar.__tpl__ = (`
 					<div class="videoServerTypeMenu controlButton" tabindex="-1" data-has-submenu="1">
 						<div class="controlButtonInner">画</div>
 						<div class="tooltip">音の大きさ・画質・動画サーバー</div>
-						<div class="videoServerTypeSelectMenu zenzaPopupMenu zenzaSubMenu zwQualityMenu">
-							<div class="triangle"></div>
+						<div class="videoServerTypeSelectMenu zenzaPopupMenu zenzaSubMenu zwQualityMenu is-up">
+							<p class="caption">音と画質</p>
+							<div class="zwqm-scroll">
 							<section class="zwqm-sec zwqm-audio">
 								<div class="zwqm-head">
 									<span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ（動画全体の平均）&#10;　マイナスの数字で、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（ニコニコの基準）／ -24 小さい ／ -35 とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;　+6dB で約2倍、+10dB で約3倍、+20dB で約10倍、-6dB で約半分の大きさ。&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15・動画 -35 → +20dB（約10倍）上げる ／ 動画 -9 → -6dB（約半分）に下げる&#10;（使い方は「目標」に、注意は「自動でそろえる」ボタンにマウスを乗せると出ます）">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
@@ -50627,15 +50647,15 @@ VideoControlBar.__tpl__ = (`
 								<div class="zwqm-head"><span class="zwqm-title">今の再生</span></div>
 								<dl class="zwqm-grid" data-zwqm-info></dl>
 							</section>
+							</div>
 						</div>
 					</div>
 					<div class="screenModeMenu controlButton" tabindex="-1" data-has-submenu="1">
 						<div class="tooltip">画面サイズ・モード変更</div>
 						<div class="controlButtonInner">&#9114;</div>
-						<div class="screenModeSelectMenu zenzaPopupMenu zenzaSubMenu">
-							<div class="triangle"></div>
+						<div class="screenModeSelectMenu zenzaPopupMenu zenzaSubMenu is-up">
 							<p class="caption">画面モード</p>
-							<ul>
+							<ul class="is-center">
 								<li class="screenMode mode3D"   data-command="screenMode" data-param="3D"><span>3D</span></li>
 								<li class="screenMode small"    data-command="screenMode" data-param="small"><span>小</span></li>
 								<li class="screenMode sideView" data-command="screenMode" data-param="sideView"><span>横</span></li>
@@ -50648,8 +50668,7 @@ VideoControlBar.__tpl__ = (`
 					<div class="fullscreenControlBarModeMenu controlButton" tabindex="-1" data-has-submenu="1">
 						<div class="tooltip">ツールバーの表示</div>
 						<div class="controlButtonInner">&#128204;</div>
-						<div class="fullscreenControlBarModeSelectMenu zenzaPopupMenu zenzaSubMenu">
-							<div class="triangle"></div>
+						<div class="fullscreenControlBarModeSelectMenu zenzaPopupMenu zenzaSubMenu is-up">
 							<p class="caption">ツールバーの表示</p>
 							<ul>
 								<li tabindex="-1" data-command="update-fullscreenControlBarMode" data-param="always-show"><span>常に固定</span></li>
@@ -60270,6 +60289,13 @@ class CommentPanelView extends Emitter {
 				this._onCommentPanelStatusUpdate();
 				this.model.on('currentTimeUpdate', this._onModelCurrentTimeUpdate.bind(this));
 				this.$view.on('click', this._onCommentListCommandClick.bind(this));
+				$menu[0].parentElement.addEventListener('focusin', () => {
+						const height = this.$view[0].clientHeight;
+						if (height) {
+								$menu[0].style.setProperty('--menu-max', `${Math.max(120, height - 48)}px`);
+						}
+						this._markSort();
+				});
 				global.emitter.on('hideHover', () => $menu.removeClass('show'));
 		}
 		toggleClass(className, v) {
@@ -60321,6 +60347,12 @@ class CommentPanelView extends Emitter {
 								this.emit('command', command, param);
 				}
 				global.emitter.emitAsync('hideHover');
+		}
+		_markSort() {
+				const key = this.model.currentSortKey;
+				for (const li of this._$menu[0].querySelectorAll('[data-command="sortBy"]')) {
+						li.classList.toggle('selected', li.dataset.param.split(':')[0] === key);
+				}
 		}
 		setNicoruAllBar(text, buttons = []) {
 				const bar = this.$view[0].querySelector('.commentPanel-nicoruAll');
@@ -60422,27 +60454,39 @@ CommentPanelView.__css__ = `
 		.commentPanel-menu-toggle:focus-within {
 			pointer-events: none;
 		}
-		.commentPanel-menu-toggle:focus-within .zenzaPopupMenu {
-			pointer-events: auto;
-			visibility: visible;
-			opacity: 0.99;
-			pointer-events: auto;
-			transition: opacity 0.3s;
+		.commentPanel-menu-toggle .menuTrigger {
+			position: relative;
+			z-index: 50001;
+			display: inline-block;
+			height: 28px;
+			line-height: 28px;
+			padding: 0 8px;
+			border-radius: 6px;
 		}
-		.commentPanel-menu {
-			position: absolute;
-			right: 0px;
-			top: 24px;
-			min-width: 150px;
+		.commentPanel-menu-toggle .menuTrigger:hover {
+			background: var(--zt-overlay-light, rgba(255, 255, 255, 0.12));
 		}
-		.commentPanel-menu li {
-			line-height: 20px;
+		.commentPanel-menu-toggle > .commentPanel-menu {
+			--menu-w: 304px;
+			--menu-tw: 88px;
+			right: 0;
+			top: 0;
+		}
+		.commentPanel-menu .listInner {
+			--menu-cols: 2;
+			max-height: var(--menu-max, none);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+		.commentPanel-menu .commentLanguageSelector {
+			--menu-cols: 3;
 		}
 		.commentPanel-container.lang-ja-jp .commentPanel-command[data-param=ja-jp],
 		.commentPanel-container.lang-en-us .commentPanel-command[data-param=en-us],
 		.commentPanel-container.lang-zh-tw .commentPanel-command[data-param=zh-tw] {
-			font-weight: bolder;
-			color: var(--zt-accent, #ff9);
+			font-weight: bold;
+			background: var(--zt-surface-light, #fff);
+			color: var(--zt-text-inverse, #14171d);
 		}
 		.commentPanel-container {
 			position: relative;
@@ -60487,28 +60531,21 @@ CommentPanelView.__tpl__ = (`
 				<label class="commentPanel-menu-button autoScroll commentPanel-command"
 					data-command="toggleScroll"><icon class="commentPanel-menu-icon">⬇️</icon> 自動スクロール</label>
 				<div class="commentPanel-command commentPanel-menu-toggle" tabindex="-1">
-					▼ メニュー
+					<span class="menuTrigger">▼ メニュー</span>
 					<div class="zenzaPopupMenu commentPanel-menu">
+						<p class="caption">並べ替え</p>
 						<div class="listInner">
 						<ul>
-							<li class="commentPanel-command" data-command="sortBy" data-param="vpos">
-								コメント位置順に並べる
-							</li>
-							<li class="commentPanel-command" data-command="sortBy" data-param="date:desc">
-								コメントの新しい順に並べる
-							</li>
-							<li class="commentPanel-command" data-command="sortBy" data-param="nicoru:desc">
-								ニコる数で並べる
-							</li>
+							<li class="commentPanel-command" data-icon="clock" data-command="sortBy" data-param="vpos">コメント位置順</li>
+							<li class="commentPanel-command" data-icon="date" data-command="sortBy" data-param="date:desc">新しい順</li>
+							<li class="commentPanel-command is-wide" data-icon="nicoru" data-command="sortBy" data-param="nicoru:desc">ニコる数が多い順</li>
 						</ul>
-						<hr class="separator">
+						<p class="menuHead">まとめて</p>
 						<ul>
-							<li class="commentPanel-command" data-command="nicoruAll">
-								コメントを全てニコる
-							</li>
+							<li class="commentPanel-command is-wide" data-icon="nicoru" data-command="nicoruAll">コメントを全てニコる</li>
 						</ul>
-						<hr class="separator">
-						<ul class="commentLanguageSelector">
+						<p class="menuHead">言語</p>
+						<ul class="commentLanguageSelector is-center">
 						</ul>
 						</div>
 					</div>
@@ -63389,6 +63426,7 @@ VideoListView.__tpl__ = (`
 </html>
 	`).trim();
 class PlayListView extends Emitter {
+		_sortedLength = -1;
 		constructor(...args) {
 				super(...args);
 				this.initialize(...args);
@@ -63420,7 +63458,7 @@ class PlayListView extends Emitter {
 				});
 				listView.on('command', this._onCommand.bind(this));
 				listView.on('deflistAdd', this._onDeflistAdd.bind(this));
-				listView.on('moveItem', (src, dest) => this.emit('moveItem', src, dest));
+				listView.on('moveItem', (src, dest) => { this._markSort(null); this.emit('moveItem', src, dest); });
 				listView.on('filedrop', (data) => this.emit('command', 'importFile', data));
 				this._playlist.on('update', _.debounce(this._onPlaylistStatusUpdate.bind(this), 100));
 				this._$view.on('click', this._onPlaylistCommandClick.bind(this));
@@ -63471,13 +63509,18 @@ class PlayListView extends Emitter {
 						case 'toggleMenu':
 								e.stopPropagation();
 								e.preventDefault();
-								this._$menu.raf.addClass('show');
+								if (e.target.closest('.playlist-menu')) {
+										return;
+								}
+								this._fitMenu();
+								this._$menu.raf.toggleClass('show');
 								return;
 						case 'shuffle':
 						case 'sortBy':
 						case 'reverse':
 								this.classList.add('shuffle');
 								window.setTimeout(() => this.classList.remove('shuffle'), 1000);
+								this._markSort(command === 'sortBy' ? param : null);
 								this.emit('command', command, param);
 								break;
 						default:
@@ -63485,8 +63528,26 @@ class PlayListView extends Emitter {
 				}
 				global.emitter.emitAsync('hideHover');
 		}
+		_fitMenu() {
+				const height = this._$view[0].clientHeight;
+				if (height) {
+						this._$menu[0].style.setProperty('--menu-max', `${Math.max(120, height - 48)}px`);
+				}
+		}
+		_markSort(param) {
+				this._sortedLength = param ? this._playlist.length : -1;
+				for (const li of this._$menu[0].querySelectorAll('[data-command="sortBy"]')) {
+						li.classList.toggle('selected', !!param && li.dataset.param === param);
+				}
+		}
 		_onPlaylistStatusUpdate() {
 				const playlist = this._playlist;
+				if (this._sortedLength >= 0 && playlist.length > this._sortedLength) {
+						this._markSort(null);
+				}
+				else if (this._sortedLength >= 0) {
+						this._sortedLength = playlist.length;
+				}
 				this.classList.toggle('enable', playlist.isEnable);
 				this.classList.toggle('loop', playlist.isLoop);
 				this._index.textContent = playlist.getIndex() + 1;
@@ -63589,15 +63650,6 @@ PlayListView.__css__ = (`
 		.playlist-container .toggleLoop icon {
 			font-family: STIXGeneral;
 		}
-		.playlist-container .shuffle {
-			font-size: 14px;
-		}
-		.playlist-container .shuffle::after {
-			content: '(´・ω・｀)';
-		}
-		.playlist-container .shuffle:hover::after {
-			content: '(｀・ω・´)';
-		}
 		.playlist-frame {
 			height: calc(100% - 32px);
 			transition: opacity 0.3s;
@@ -63614,27 +63666,32 @@ PlayListView.__css__ = (`
 			line-height: 32px;
 			cursor: pointer;
 		}
-		.playlist-count:before {
+		.playlist-count .menuTrigger {
+			position: relative;
+			z-index: 50001;
+			display: inline-block;
+			height: 28px;
+			line-height: 28px;
+			padding: 0 8px;
+			border-radius: 6px;
+		}
+		.playlist-count .menuTrigger::before {
 			content: '▼';
 		}
-		.playlist-count:hover {
-			text-decoration: underline;
+		.playlist-count .menuTrigger:hover {
+			background: var(--zt-overlay-light, rgba(255, 255, 255, 0.12));
 		}
-		.playlist-menu {
-			position: absolute;
-			right: 0px;
-			top: 24px;
-			min-width: 150px;
-			background: var(--zt-surface-2, #333) !important;
+		.playlist-count > .playlist-menu {
+			--menu-w: 304px;
+			--menu-tw: 96px;
+			right: 0;
+			top: 0;
 		}
-		.playlist-menu li {
-			line-height: 20px;
-			border: none !important;
-		}
-		.playlist-menu .separator {
-			border: 1px inset;
-			border-radius: 3px;
-			margin: 8px 8px;
+		.playlist-menu .listInner {
+			--menu-cols: 2;
+			max-height: var(--menu-max, none);
+			overflow-y: auto;
+			overscroll-behavior: contain;
 		}
 		.playlist-file-drop {
 			display: none;
@@ -63668,9 +63725,11 @@ PlayListView.__css__ = (`
 		}
 		.import-playlist-file-select {
 			position: absolute;
+			left: 0;
+			top: 0;
 			text-indent: -9999px;
 			width: 100%;
-			height: 20px;
+			height: 100%;
 			opacity: 0;
 			cursor: pointer;
 		}
@@ -63683,47 +63742,34 @@ PlayListView.__tpl__ = (`
 				<label class="playlist-menu-button toggleLoop playlist-command"
 					data-command="toggleLoop"><icon class="playlist-menu-icon">&#8635;</icon> リピート</label>
 				<div class="playlist-count playlist-command" data-command="toggleMenu">
-					<span class="playlist-index">---</span> / <span class="playlist-length">---</span>
+					<span class="menuTrigger"><span class="playlist-index">---</span> / <span class="playlist-length">---</span></span>
 					<div class="zenzaPopupMenu playlist-menu">
+						<p class="caption">並べ替え</p>
 						<div class="listInner">
 						<ul>
-							<li class="playlist-command" data-command="shuffle">
-								シャッフル
+							<li class="playlist-command is-wide" data-icon="shuffle" data-command="shuffle">シャッフル</li>
+							<li class="playlist-command" data-icon="reverse" data-command="reverse">逆順にする</li>
+							<li class="playlist-command" data-icon="date" data-command="sortBy" data-param="postedAt">投稿が古い順</li>
+							<li class="playlist-command" data-icon="play" data-command="sortBy" data-param="view:desc">再生が多い順</li>
+							<li class="playlist-command" data-icon="heart" data-command="sortBy" data-param="like:desc">いいねが多い順</li>
+							<li class="playlist-command" data-icon="comment" data-command="sortBy" data-param="comment:desc">コメントが多い順</li>
+							<li class="playlist-command" data-icon="title" data-command="sortBy" data-param="title">タイトル順</li>
+							<li class="playlist-command" data-icon="long" data-command="sortBy" data-param="duration:desc">動画が長い順</li>
+							<li class="playlist-command" data-icon="short" data-command="sortBy" data-param="duration">動画が短い順</li>
+						</ul>
+						<p class="menuHead">ファイル</p>
+						<ul>
+							<li class="playlist-command" data-icon="save" data-command="exportFile">保存</li>
+							<li class="playlist-command" data-icon="load" data-command="importFileMenu">
+								<input type="file" class="import-playlist-file-select" accept=".json" title="ファイルから読み込む">
+								読み込む
 							</li>
-							<li class="playlist-command" data-command="reverse">
-								逆順にする
-							</li>
-							<li class="playlist-command" data-command="sortBy" data-param="postedAt">
-								古い順に並べる
-							</li>
-							<li class="playlist-command" data-command="sortBy" data-param="view:desc">
-								再生の多い順に並べる
-							</li>
-							<li class="playlist-command" data-command="sortBy" data-param="comment:desc">
-								コメントの多い順に並べる
-							</li>
-							<li class="playlist-command" data-command="sortBy" data-param="like:desc">
-								いいねの多い順に並べる
-							</li>
-							<li class="playlist-command" data-command="sortBy" data-param="title">
-								タイトル順に並べる
-							</li>
-							<li class="playlist-command" data-command="sortBy" data-param="duration:desc">
-								動画の長い順に並べる
-							</li>
-							<li class="playlist-command" data-command="sortBy" data-param="duration">
-								動画の短い順に並べる
-							</li>
-							<hr class="separator">
-							<li class="playlist-command" data-command="exportFile">ファイルに保存 &#x1F4BE;</li>
-							<li class="playlist-command" data-command="importFileMenu">
-								<input type="file" class="import-playlist-file-select" accept=".json">
-								ファイルから読み込む
-							</li>
-							<hr class="separator">
-							<li class="playlist-command" data-command="removePlayedItem">視聴済み動画を消す ●</li>
-							<li class="playlist-command" data-command="removeUnplayedItem">未視聴の動画を消す</li>
-							<li class="playlist-command" data-command="removeNonActiveItem">リストの消去 ×</li>
+						</ul>
+						<p class="menuHead">整理</p>
+						<ul>
+							<li class="playlist-command" data-icon="check" data-command="removePlayedItem">視聴済みを消す</li>
+							<li class="playlist-command" data-icon="unseen" data-command="removeUnplayedItem">未視聴を消す</li>
+							<li class="playlist-command is-wide is-danger" data-icon="trash" data-command="removeNonActiveItem">リストの消去</li>
 						</ul>
 						</div>
 					</div>
@@ -77694,6 +77740,16 @@ class VideoHoverMenu {
 										e.stopPropagation();
 						});
 						myTrigger.addEventListener('focus', () => { delete myButton.dataset.dismissed; });
+						let wasOpen = false;
+						myTrigger.addEventListener('pointerdown', () => {
+								wasOpen = myButton.contains(document.activeElement) && !('dismissed' in myButton.dataset);
+						});
+						myTrigger.addEventListener('click', () => {
+								if (wasOpen) {
+										document.activeElement?.blur?.();
+								}
+								wasOpen = false;
+						});
 						myButton.addEventListener('pointerdown', () => { delete myButton.dataset.dismissed; });
 				}
 				const $mc = util.$(container.querySelectorAll('.menuItemContainer'));
@@ -77908,6 +77964,8 @@ startup.add('VideoHoverMenu:style', () => {
 				perspective: 150px;
 				perspective-origin: center;
 			}
+			/* 開いたメニューを、読み込み失敗時のボタン（同じ重なり順で後ろに書いてある）より手前に出す */
+			.menuItemContainer.rightTop:is(:hover, :focus-within) { z-index: 40001; }
 			.menuItemContainer.rightTop .scalingUI {
 				transform-origin: right top;
 			}
@@ -78064,20 +78122,8 @@ startup.add('VideoHoverMenu:style', () => {
 			.menuButtonInner {
 				will-change: opacity;
 			}
-			.menuButton:active .zenzaPopupMenu {
-				transform: translate(0, -2px);
-				transition: none;
-			}
 			.hoverMenuContainer .menuButton:focus-within {
 				pointer-events: none;
-			}
-			.hoverMenuContainer .menuButton:focus-within .zenzaPopupMenu,
-			.hoverMenuContainer .menuButton              .zenzaPopupMenu:hover {
-				pointer-events: auto;
-				visibility: visible;
-				opacity: 0.99;
-				pointer-events: auto;
-				transition: opacity 0.3s;
 			}
 			.rightTop .menuButton .tooltip {
 				top: auto;
@@ -78210,74 +78256,49 @@ startup.add('VideoHoverMenu:style', () => {
 			--share-anchor: 56px; /* center of the 32px share button at left:40px */
 			left: 0;
 			top: 36px;
-			width: min(228px, 100%);
+			width: min(236px, 100%);
 			display: none;
+			--menu-from: inset(0 calc(100% - var(--share-anchor) - 16px) 100% calc(var(--share-anchor) - 16px) round 6px);
 		}
 		.zenzaScreenMode_small .shareQuickActions.zenzaPopupMenu {
 			left: auto;
 			right: 0;
 			--share-anchor: calc(100% - 112px);
 		}
-		.shareQuickActions::before {
+		/* ボタンとの間をマウスが通る時に閉じないようにする。広がる形（clip-path）に切られないよう、ボタンの側へ付ける */
+		.zenzaTweetButton:hover:has(+ .shareQuickActions:not([hidden],[data-dismissed]))::after {
 			content: '';
 			position: absolute;
-			left: calc(var(--share-anchor) - 16px);
-			top: -6px;
-			width: 32px;
+			left: 0;
+			top: 100%;
+			width: 100%;
 			height: 6px;
-		}
-		.shareQuickActions.zenzaPopupMenu .triangle {
-			left: calc(var(--share-anchor) - 6px);
-			top: -6px;
-			width: 10px;
-			height: 10px;
-			transform: rotate(135deg);
-			background: inherit;
-			border-color: inherit;
-			pointer-events: none;
 		}
 		.zenzaTweetButton:not([hidden]):is(:hover,:focus-visible) + .shareQuickActions:not([hidden],[data-dismissed]),
 		.zenzaTweetButton:not([hidden]) + .shareQuickActions:not([hidden],[data-dismissed]):is(:hover,:focus-within) {
 			display: block;
-			visibility: visible;
-			opacity: 0.99;
-			pointer-events: auto;
-			animation: playerMenuOpen 160ms ease-out;
+			animation: playerMenuOpen 0.24s cubic-bezier(.2,.8,.2,1);
 		}
 		.zenzaTweetButton:has(+ .shareQuickActions:not([hidden])) .tooltip {display:none;}
 		@keyframes playerMenuOpen {
-			from { opacity: 0; transform: translateY(-3px); }
-			to { opacity: 0.99; transform: translateY(0); }
+			from { clip-path: var(--menu-from); }
 		}
-		.playerActionMenu.zenzaPopupMenu {
-			box-sizing: border-box;
-			background: #272d30;
-			color: #fff;
-			border: 1px solid #738087;
-			border-radius: 4px;
-			padding: 4px;
-			font: 13px/1.45 system-ui, sans-serif;
-			text-align: left;
-			text-shadow: none;
-			box-shadow: 0 2px 4px #0008;
-		}
-		.playerActionMenu ul {margin:0; padding:0;}
-		.playerActionMenu.zenzaPopupMenu ul > li {margin:0; padding:0; display:flex; align-items:stretch;}
-		.playerActionMenu.zenzaPopupMenu ul > li:hover {background:transparent;}
-		.playerActionMenu.zenzaPopupMenu ul > li + li {border-top:1px solid #475053;}
+		.playerActionMenu.zenzaPopupMenu {line-height:1.45; white-space:normal;}
+		.playerActionMenu.zenzaPopupMenu ul > li {gap:0; padding:0; align-items:stretch; line-height:1.45; overflow:hidden;}
+		.playerActionMenu.zenzaPopupMenu ul > li:is(:hover,:active) {background:var(--zt-surface-1, #2a2f39); transform:none;}
 		.playerActionMenu .playerMenuAction, .playerActionMenu .mylistOpen {
 			box-sizing:border-box; color:inherit; font:inherit; background:transparent;
-			border:0; padding:5px 8px; text-align:left; cursor:pointer;
+			border:0; padding:5px 9px; text-align:left; cursor:pointer; transition:background-color 0.09s;
 		}
 		.playerMenuAction {flex:1; min-width:0; white-space:normal; overflow-wrap:anywhere;}
 		.playerMenuAction strong {display:block; font-weight:600;}
-		.playerMenuAction small {display:block; font-size:11px; color:#c9d0d2;}
+		.playerMenuAction small {display:block; font-size:11px; color:var(--zt-text-1, #c9d0dd);}
 		.playerActionMenu .mylistOpen {
-			align-self:center; flex:none; margin:3px 0; border-left:1px solid #535e64;
-			font-size:12px; white-space:nowrap; text-decoration:none; color:#d0d6d7;
+			display:flex; align-items:center; flex:none; border-left:2px solid var(--zt-surface-3, #3b414d);
+			font-size:12px; white-space:nowrap; text-decoration:none; color:var(--zt-text-1, #c9d0dd);
 		}
-		.playerActionMenu :is(.playerMenuAction,.mylistOpen):is(:hover,:focus-visible) {background:#344c58;}
-		.playerActionMenu :is(.playerMenuAction,.mylistOpen):focus-visible {outline:2px solid #9ed4f4; outline-offset:-2px;}
+		.playerActionMenu :is(.playerMenuAction,.mylistOpen):is(:hover,:focus-visible) {background:var(--zt-surface-mid, #566074);}
+		.playerActionMenu :is(.playerMenuAction,.mylistOpen):focus-visible {outline:2px solid var(--zt-info-soft, #9ed4f4); outline-offset:-2px;}
 		.playerMenuAction:active {transform:translateY(1px);}
 		@media (prefers-reduced-motion: reduce) {
 			.playerActionMenu.zenzaPopupMenu {animation:none !important; transition:none !important;}
@@ -78327,23 +78348,23 @@ startup.add('VideoHoverMenu:style', () => {
 			animation-duration: 6s;
 			animation-timing-function: linear;
 		}
-		.mylistSelectMenu {
-			top:35px; left:-81px; width:228px;
-			backface-visibility:hidden;
+		.mylistSelectMenu.zenzaPopupMenu {
+			--menu-w: 236px;
+			--menu-tw: 34px;
+			top: -2px;
+			right: -2px;
 		}
 		.mylistAddMenu .menuButtonInner {pointer-events:auto;}
-		.mylistAddMenu:focus-within .mylistSelectMenu {animation:playerMenuOpen 160ms ease-out;}
+		.mylistAddMenu > .menuButtonInner {position:relative; z-index:50001;}
+		.mylistAddMenu:focus-within {z-index:10;}
 		.mylistAddMenu[data-dismissed] .mylistSelectMenu, .is-updatingMylist .mylistSelectMenu {display:none;}
 		.mylistSelectMenuInner {overflow:auto; max-height:50vh; overscroll-behavior:contain;}
-		.mylistSelectMenu.zenzaPopupMenu .triangle {
-			width:10px; height:10px; top:-6px; left:90px;
-			transform:rotate(135deg); background:inherit; border-color:inherit; pointer-events:none;
+		/* 小さい画面では左が足りないので、ボタンの右側へも広げる */
+		.zenzaScreenMode_small .mylistSelectMenu.zenzaPopupMenu {
+			--menu-tr: 65px;
+			right: -67px;
+			width: min(236px, var(--zenzaSmallWidth, 236px));
 		}
-		.zenzaScreenMode_small .mylistSelectMenu {
-			left:auto; right:-65px;
-			width:min(228px, var(--zenzaSmallWidth, 228px));
-		}
-		.zenzaScreenMode_small .mylistSelectMenu .triangle {left:auto; right:74px;}
 		.zenzaScreenMode_small .mylistSelectMenuInner {
 			max-height:min(50vh, max(52px, calc(var(--zenzaSmallHeight, 224px) - 52px)));
 		}
@@ -78517,7 +78538,7 @@ VideoHoverMenu.__tpl__ = (`
 						<div class="menuButtonInner">t</div>
 					</div>
 					<div class="shareQuickActions playerActionMenu zenzaPopupMenu" role="group" aria-label="クリップの投稿" hidden>
-						<div class="triangle" aria-hidden="true"></div>
+						<p class="caption">クリップの投稿</p>
 						<ul>
 							<li><button type="button" class="shareQuickAction playerMenuAction" data-command="shareNicoNext30"><strong>今から30秒を自動投稿</strong><small>ニコニコ連携 · そのままXに投稿</small></button></li>
 							<li><button type="button" class="shareQuickAction playerMenuAction" data-command="shareZenzaFull"><strong>全範囲を下書きに添付</strong><small>ZenzaでMP4を作成 · Xで確認して投稿</small></button></li>
@@ -78528,7 +78549,7 @@ VideoHoverMenu.__tpl__ = (`
 						<div class="tooltip">マイリスト登録</div>
 						<div class="menuButtonInner" role="button" tabindex="0" aria-label="マイリスト登録">My</div>
 						<div class="mylistSelectMenu playerActionMenu selectMenu zenzaPopupMenu forMember">
-							<div class="triangle"></div>
+							<p class="caption">マイリスト登録</p>
 							<div class="mylistSelectMenuInner">
 							</div>
 						</div>
@@ -110084,7 +110105,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.559-task1200",hls:typeof Hls!=='undefined',
+   version:"2.7.560-task1203",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

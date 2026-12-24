@@ -60,6 +60,7 @@ class VideoControlBar extends Emitter {
         ]).then(() => this._onFirstVideoInitialized());
         this._initializeDom();
         this._initializePlaybackRateSelectMenu();
+        this._initializeSubMenuPlacement();
         this._initializeVolumeControl();
         this._initializeVideoServerTypeSelectMenu();
         global.debug.videoControlBar = this;
@@ -218,6 +219,42 @@ class VideoControlBar extends Emitter {
         $container.append($view);
         this._visibility = UiVisibilityRegistry.connect(config, this._view, 'bar');
         this.emitResolve('dom-ready');
+    }
+    /**
+     * Task1203: ボタンから広がるメニューが、プレイヤーの端からはみ出さないように横へずらす。
+     * 開く動きの始まり（ボタンの位置）もこのずれから決まるので、開く前（マウスを乗せた時）に測っておく。
+     */
+    _initializeSubMenuPlacement() {
+        for (const menu of this._$view[0].querySelectorAll('.zenzaSubMenu')) {
+            const owner = menu.closest('.controlButton');
+            const fit = () => {
+                const width = menu.offsetWidth;
+                const button = owner.getBoundingClientRect();
+                if (!width || !button.width) {
+                    return;
+                }
+                const scale = button.width / owner.offsetWidth || 1;
+                const vw = document.documentElement.clientWidth || window.innerWidth;
+                const box = { left: 0, right: vw };
+                for (let el = owner.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+                    if (getComputedStyle(el).overflow === 'visible') {
+                        continue;
+                    }
+                    const r = el.getBoundingClientRect();
+                    box.left = Math.max(box.left, r.left);
+                    box.right = Math.min(box.right, r.right);
+                }
+                const margin = 4;
+                const over = Math.max(0, button.left + width * scale - (box.right - margin));
+                const shift = Math.round(Math.min(over, Math.max(0, button.left - box.left - margin)) / scale);
+                menu.style.setProperty('--menu-shift', `${-shift}px`);
+                // 見出しは、ボタンの左に収まる時は左端、収まらない時はボタンの右へ置く
+                const caption = menu.querySelector('.caption');
+                menu.classList.toggle('is-captionLeft', shift >= (caption?.offsetWidth || 0) + 20);
+            };
+            owner.addEventListener('mouseenter', fit);
+            owner.addEventListener('focusin', fit);
+        }
     }
     _initializePlaybackRateSelectMenu() {
         const config = this._playerConfig;
@@ -462,36 +499,7 @@ class VideoControlBar extends Emitter {
         // メニューを開いた時に、解像度・上げられるかを読み直す
         // （$button は ZenTube 用の「画」も含むので、メニューを持つ方へ付ける）
         const owner = menu.closest('.videoServerTypeMenu');
-        // 幅が広くなったので、プレイヤーの端からはみ出す時は内側へ寄せる
-        const fitInside = () => {
-            // 外側で切られる（overflow が visible でない）親すべての内側へ収める
-            const vw = document.documentElement.clientWidth || window.innerWidth;
-            const box = { left: 0, right: vw };
-            for (let el = owner?.parentElement || null; el && el !== document.documentElement; el = el.parentElement) {
-                if (getComputedStyle(el).overflow === 'visible') {
-                    continue;
-                }
-                const r = el.getBoundingClientRect();
-                box.left = Math.max(box.left, r.left);
-                box.right = Math.min(box.right, r.right);
-            }
-            const btn = owner?.getBoundingClientRect?.();
-            if (!btn) {
-                return;
-            }
-            const width = menu.offsetWidth || 300;
-            const center = btn.left + btn.width / 2;
-            const margin = 6;
-            let shift = 0;
-            if (center + width / 2 > box.right - margin) {
-                shift = box.right - margin - (center + width / 2);
-            }
-            if (center + shift - width / 2 < box.left + margin) {
-                shift = box.left + margin - (center - width / 2);
-            }
-            menu.style.setProperty('--zwqm-shift', `${Math.round(shift)}px`);
-        };
-        const onOpen = () => { fitInside(); updateInfo(); updateAudioNote(); };
+        const onOpen = () => { updateInfo(); updateAudioNote(); };
         owner?.addEventListener('focusin', onOpen);
         owner?.addEventListener('mouseenter', onOpen);
         $button.addClass('is-domand-playing');
@@ -1292,28 +1300,23 @@ startup.add('VideoControlBar:style', () => {
   .videoControlBar .controlButton:focus-within {
     pointer-events: none;
   }
-  .videoControlBar .controlButton:focus-within .zenzaPopupMenu,
-  .videoControlBar .controlButton              .zenzaPopupMenu:hover {
-    pointer-events: auto;
-    visibility: visible;
-    opacity: 0.99;
-    pointer-events: auto;
-    transition: opacity 0.3s;
-  }
   .videoControlBar .controlButton:focus-within .tooltip {
     display: none;
   }
-  /* Task1146: 画質・画面サイズなど操作バーの小さなメニューは、閉じる時もふわっと消す
-     （以前は開く時だけ動き、閉じる時はすぐ消えていた）。見えなくなるまでの間も押せないようにする。 */
-  .videoControlBar .controlButton .zenzaSubMenu:not(.show) {
-    transition: opacity 0.18s ease-in, visibility 0s linear 0.18s;
+  /* Task1203: メニューは押したボタンから広がる（共通の見た目と動きは constant.ts）。
+     ボタンの絵はメニューの上に残し、開いている間（と、閉じて縮む間）はほかのボタンより上に重ねる。 */
+  .controlButton[data-has-submenu] {
+    z-index: 0;
+    transition: opacity 0.4s ease, z-index 0s linear 0.17s;
   }
-  .videoControlBar .controlButton:focus-within .zenzaSubMenu,
-  .videoControlBar .controlButton .zenzaSubMenu:hover {
-    transition: opacity 0.3s ease, visibility 0s linear 0s;
+  .controlButton[data-has-submenu]:is(:focus-within, :has(> .zenzaSubMenu:hover)) {
+    z-index: 10;
+    opacity: 1;
+    transition: opacity 0.1s ease, z-index 0s;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .videoControlBar .controlButton .zenzaSubMenu:not(.show) { transition: none; }
+  .controlButton[data-has-submenu] > .controlButtonInner {
+    position: relative;
+    z-index: 50001;
   }
 
   .settingPanelSwitch {
@@ -1326,25 +1329,9 @@ startup.add('VideoControlBar:style', () => {
     left: 0;
   }
   .videoControlBar .zenzaSubMenu {
-    left: 50%;
-    transform: translate(-50%, 0);
-    bottom: 44px;
-    white-space: nowrap;
-  }
-
-  .videoControlBar .triangle {
-    transform: translate(-50%, 0) rotate(-45deg);
-    bottom: -8.5px;
-    left: 50%;
-  }
-
-  .videoControlBar .zenzaSubMenu::after {
-    content: '';
-    position: absolute;
-    display: block;
-    width: 110%;
-    height: 16px;
-    left: -5%;
+    left: -2px;
+    bottom: 0;
+    margin-left: var(--menu-shift);
   }
 
   .controlButtonInner {
@@ -1735,24 +1722,15 @@ startup.add('VideoControlBar:style', () => {
     }
   }
 
-  .playbackRateSelectMenu {
-    width: 180px;
-    text-align: left;
-    line-height: 20px;
-    font-size: 18px !important;
+  .videoControlBar .playbackRateSelectMenu {
+    --menu-w: 252px;
+    --menu-tw: 52px;
+    --menu-cols: 20;
   }
+  .playbackRateSelectMenu li { grid-column: span 4; font-variant-numeric: tabular-nums; }
+  .playbackRateSelectMenu li:nth-child(9) { grid-column: span 8; }
+  .playbackRateSelectMenu li:nth-child(n+10) { grid-column: span 5; }
 
-  .playbackRateSelectMenu ul {
-    margin: 2px 8px;
-  }
-
-  .playbackRateSelectMenu li {
-    padding: 3px 4px;
-  }
-
-  .screenModeMenu:focus-within {
-    background: var(--zt-surface-3, #888);
-  }
   .screenModeMenu:focus-within .tooltip {
     display: none;
   }
@@ -1800,39 +1778,20 @@ startup.add('VideoControlBar:style', () => {
   }
 
   .screenModeSelectMenu {
-    width: 148px;
-    padding: 2px 4px;
-    font-size: 12px;
-    line-height: 15px;
+    --menu-w: 204px;
+    --menu-cols: 3;
   }
 
-  .screenModeSelectMenu ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .screenModeSelectMenu ul li {
-    display: inline-block;
-    text-align: center;
-    border: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  .screenModeSelectMenu ul li span {
-    border: 1px solid var(--zt-border-light, #ccc);
-    width: 50px;
-    margin: 2px 8px;
-    padding: 4px 0;
-  }
-
-  body[data-screen-mode="3D"]       .screenModeSelectMenu li.mode3D span,
-  body[data-screen-mode="sideView"] .screenModeSelectMenu li.sideView span,
-  body[data-screen-mode="small"]    .screenModeSelectMenu li.small span,
-  body[data-screen-mode="normal"]   .screenModeSelectMenu li.normal span,
-  body[data-screen-mode="big"]      .screenModeSelectMenu li.big span,
-  body[data-screen-mode="wide"]     .screenModeSelectMenu li.wide span {
-    color: var(--zt-accent, #ff9);
-    border-color: var(--zt-accent, #ff0);
+  body[data-screen-mode="3D"]       .screenModeSelectMenu li.mode3D,
+  body[data-screen-mode="sideView"] .screenModeSelectMenu li.sideView,
+  body[data-screen-mode="small"]    .screenModeSelectMenu li.small,
+  body[data-screen-mode="normal"]   .screenModeSelectMenu li.normal,
+  body[data-screen-mode="big"]      .screenModeSelectMenu li.big,
+  body[data-screen-mode="wide"]     .screenModeSelectMenu li.wide {
+    background: var(--zt-surface-light, #fff);
+    color: var(--zt-text-inverse, #14171d);
+    font-weight: bold;
+    outline: none;
   }
 
   .fullscreenControlBarModeMenu {
@@ -2160,36 +2119,22 @@ startup.add('VideoControlBar:style', () => {
   }
 
 
-  .videoServerTypeMenu:focus-within {
-    background: var(--zt-surface-3, #888);
-  }
   .videoServerTypeMenu:focus-within .tooltip {
     display: none;
   }
 
   /* Task1168: 「画」メニュー（音の大きさ → 画質 → 動画サーバー → 今の再生） */
-  .videoServerTypeSelectMenu  {
-    bottom: 44px;
-    left: 50%;
-    transform: translate(-50%, 0);
-    margin-left: var(--zwqm-shift, 0px);
-    width: 300px;
-    max-height: calc(100vh - 90px);
-    overflow-y: auto;
-    padding: 6px 0 4px;
-    text-align: left;
+  .videoControlBar .videoServerTypeSelectMenu {
+    --menu-w: 316px;
+    padding: 0 0 38px;
     line-height: 1.4;
-    font-size: 13px !important;
-    text-shadow: none !important;
-    cursor: default;
     white-space: normal;
   }
-  /* Task1175: 吹き出しの尖り（三角）は出さない。ほかのパネル（画面フィルター・通知履歴など）と同じ四角い形 */
-  .videoControlBar .zwQualityMenu .triangle { display: none; }
-  /* Task1175: 開いている間は、マウスが離れても半透明にしない（ボタンの「乗せていない時は0.8」が中のメニューにまで効いていた） */
-  .videoControlBar .controlButton.videoServerTypeMenu:focus-within,
-  .videoControlBar .controlButton.videoServerTypeMenu:has(> .zwQualityMenu.show) { opacity: 1; }
-  .videoControlBar .zwQualityMenu { opacity: 1; }
+  .zwQualityMenu .zwqm-scroll {
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    padding-top: 6px;
+  }
   .zwQualityMenu .zwqm-sec {
     padding: 6px 12px 8px;
     border-top: 1px solid var(--zt-border, rgba(255,255,255,.14));
@@ -2205,20 +2150,21 @@ startup.add('VideoControlBar:style', () => {
   .zwQualityMenu button[title] { cursor: pointer; }
   .zwQualityMenu button {
     font: inherit; color: inherit; cursor: pointer;
-    border: 1px solid var(--zt-border, rgba(255,255,255,.28));
-    background: transparent; border-radius: 999px;
-    padding: 2px 10px; line-height: 1.5;
+    border: 0;
+    background: var(--zt-surface-1, #2a2f39); border-radius: 6px;
+    padding: 4px 10px; line-height: 1.5;
+    transition: background-color 0.09s, transform 0.09s;
   }
-  .zwQualityMenu button:hover { background: var(--zt-surface-3, rgba(255,255,255,.12)); }
+  .zwQualityMenu button:hover { background: var(--zt-surface-mid, #566074); }
   .zwQualityMenu .zwqm-switch[aria-pressed="true"],
   .zwQualityMenu .zwqm-chip.selected {
-    background: var(--zt-info-strong, #3b5bdb);
-    border-color: var(--zt-info, #99f);
-    color: var(--zt-text-0, #fff);
+    background: var(--zt-surface-light, #fff);
+    color: var(--zt-text-inverse, #14171d);
+    font-weight: bold;
   }
   .zwQualityMenu .zwqm-chip.selected { pointer-events: none; }
   .zwQualityMenu .zwqm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
-  .zwQualityMenu .zwqm-chips .zwqm-chip { font-size: 12px; padding: 1px 9px; }
+  .zwQualityMenu .zwqm-chips .zwqm-chip { font-size: 12px; padding: 4px 9px; }
   /* Task1170: 1行目は 自動｜新システム 旧システム、2行目に個別の画質を一列に並べる */
   .zwQualityMenu .zwqm-qrow { align-items: center; }
   .zwQualityMenu .zwqm-autoSlot { display: inline-flex; }
@@ -2427,26 +2373,16 @@ startup.add('VideoControlBar:style', () => {
   }
 
   .fullscreenControlBarModeSelectMenu {
-    padding: 2px 4px;
-    font-size: 12px;
-    line-height: 15px;
-    font-size: 16px !important;
-    text-shadow: none !important;
-  }
-
-  .fullscreenControlBarModeSelectMenu ul {
-    margin: 2px 8px;
-  }
-
-  .fullscreenControlBarModeSelectMenu li {
-    padding: 3px 4px;
+    --menu-w: 236px;
   }
 
   .fullscreenControlBarModeMenu li:focus-within,
   body[data-fullscreen-control-bar-mode="auto"] .fullscreenControlBarModeMenu [data-param="auto"],
   body[data-fullscreen-control-bar-mode="always-show"] .fullscreenControlBarModeMenu [data-param="always-show"],
   body[data-fullscreen-control-bar-mode="always-hide"] .fullscreenControlBarModeMenu [data-param="always-hide"] {
-    color: var(--zt-accent, #ff9);
+    background: var(--zt-surface-light, #fff);
+    color: var(--zt-text-inverse, #14171d);
+    font-weight: bold;
     outline: none;
   }
 
@@ -2595,25 +2531,24 @@ VideoControlBar.__tpl__ = (`
             <div class="playbackRateMenu controlButton" tabindex="-1" data-has-submenu="1" data-shortcut-hint="speed">
               <div class="controlButtonInner"></div>
               <div class="tooltip">再生速度</div>
-              <div class="playbackRateSelectMenu zenzaPopupMenu zenzaSubMenu">
-                <div class="triangle"></div>
+              <div class="playbackRateSelectMenu zenzaPopupMenu zenzaSubMenu is-up">
                 <p class="caption">再生速度</p>
-                <ul>
-                  <li class="playbackRate" data-command="playbackRate" data-param="10"><span>10倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="5"  ><span>5倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="4"  ><span>4倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="3"  ><span>3倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="2"  ><span>2倍</span></li>
+                <ul class="is-center">
+                  <li class="playbackRate" data-command="playbackRate" data-param="10"><span>×10</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="5"  ><span>×5</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="4"  ><span>×4</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="3"  ><span>×3</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="2"  ><span>×2</span></li>
 
-                  <li class="playbackRate" data-command="playbackRate" data-param="1.75"><span>1.75倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="1.5"><span>1.5倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="1.25"><span>1.25倍</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="1.75"><span>×1.75</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="1.5"><span>×1.5</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="1.25"><span>×1.25</span></li>
 
-                  <li class="playbackRate" data-command="playbackRate" data-param="1.0"><span>標準速度(x1)</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="0.75"><span>0.75倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="0.5"><span>0.5倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="0.25"><span>0.25倍</span></li>
-                  <li class="playbackRate" data-command="playbackRate" data-param="0.1"><span>0.1倍</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="1.0"><span>標準</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="0.75"><span>×0.75</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="0.5"><span>×0.5</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="0.25"><span>×0.25</span></li>
+                  <li class="playbackRate" data-command="playbackRate" data-param="0.1"><span>×0.1</span></li>
                 </ul>
               </div>
             </div>
@@ -2668,8 +2603,9 @@ VideoControlBar.__tpl__ = (`
             <div class="controlButtonInner">画</div>
 
             <div class="tooltip">音の大きさ・画質・動画サーバー</div>
-            <div class="videoServerTypeSelectMenu zenzaPopupMenu zenzaSubMenu zwQualityMenu">
-              <div class="triangle"></div>
+            <div class="videoServerTypeSelectMenu zenzaPopupMenu zenzaSubMenu zwQualityMenu is-up">
+              <p class="caption">音と画質</p>
+              <div class="zwqm-scroll">
               <section class="zwqm-sec zwqm-audio">
                 <div class="zwqm-head">
                   <span class="zwqm-title" title="【音の大きさの単位】&#10;■ LUFS（ラフス）＝ 動画そのものの音の大きさ（動画全体の平均）&#10;　マイナスの数字で、0に近いほど大きい音です。&#10;　-9 かなり大きい ／ -15 ふつう（ニコニコの基準）／ -24 小さい ／ -35 とても小さい&#10;■ dB（デシベル）＝ 上げ下げする量&#10;　+6dB で約2倍、+10dB で約3倍、+20dB で約10倍、-6dB で約半分の大きさ。&#10;【自動でそろえる仕組み】&#10;目標（LUFS）− この動画の大きさ（LUFS）＝ 上げ下げする量（dB）&#10;例：目標 -15・動画 -35 → +20dB（約10倍）上げる ／ 動画 -9 → -6dB（約半分）に下げる&#10;（使い方は「目標」に、注意は「自動でそろえる」ボタンにマウスを乗せると出ます）">音の大きさ <span class="zwqm-help" aria-hidden="true">？</span></span>
@@ -2714,16 +2650,16 @@ VideoControlBar.__tpl__ = (`
                 <div class="zwqm-head"><span class="zwqm-title">今の再生</span></div>
                 <dl class="zwqm-grid" data-zwqm-info></dl>
               </section>
+              </div>
             </div>
           </div>
 
           <div class="screenModeMenu controlButton" tabindex="-1" data-has-submenu="1">
             <div class="tooltip">画面サイズ・モード変更</div>
             <div class="controlButtonInner">&#9114;</div>
-            <div class="screenModeSelectMenu zenzaPopupMenu zenzaSubMenu">
-              <div class="triangle"></div>
+            <div class="screenModeSelectMenu zenzaPopupMenu zenzaSubMenu is-up">
               <p class="caption">画面モード</p>
-              <ul>
+              <ul class="is-center">
                 <li class="screenMode mode3D"   data-command="screenMode" data-param="3D"><span>3D</span></li>
                 <li class="screenMode small"    data-command="screenMode" data-param="small"><span>小</span></li>
                 <li class="screenMode sideView" data-command="screenMode" data-param="sideView"><span>横</span></li>
@@ -2737,8 +2673,7 @@ VideoControlBar.__tpl__ = (`
           <div class="fullscreenControlBarModeMenu controlButton" tabindex="-1" data-has-submenu="1">
             <div class="tooltip">ツールバーの表示</div>
             <div class="controlButtonInner">&#128204;</div>
-            <div class="fullscreenControlBarModeSelectMenu zenzaPopupMenu zenzaSubMenu">
-              <div class="triangle"></div>
+            <div class="fullscreenControlBarModeSelectMenu zenzaPopupMenu zenzaSubMenu is-up">
               <p class="caption">ツールバーの表示</p>
               <ul>
                 <li tabindex="-1" data-command="update-fullscreenControlBarMode" data-param="always-show"><span>常に固定</span></li>

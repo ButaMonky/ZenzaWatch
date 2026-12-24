@@ -1595,6 +1595,14 @@ class CommentPanelView extends Emitter {
         this._onCommentPanelStatusUpdate();
         this.model.on('currentTimeUpdate', this._onModelCurrentTimeUpdate.bind(this));
         this.$view.on('click', this._onCommentListCommandClick.bind(this));
+        // パネルが低い時は、メニューの中をスクロールさせて全部の項目を押せるようにする
+        $menu[0].parentElement.addEventListener('focusin', () => {
+            const height = this.$view[0].clientHeight;
+            if (height) {
+                $menu[0].style.setProperty('--menu-max', `${Math.max(120, height - 48)}px`);
+            }
+            this._markSort();
+        });
         global.emitter.on('hideHover', () => $menu.removeClass('show'));
     }
     toggleClass(className, v) {
@@ -1647,6 +1655,13 @@ class CommentPanelView extends Emitter {
                 this.emit('command', command, param);
         }
         global.emitter.emitAsync('hideHover');
+    }
+    /** 今の並び順に印を付ける（動画を開き直すと位置順に戻るので、開くたびに読み直す） */
+    _markSort() {
+        const key = this.model.currentSortKey;
+        for (const li of this._$menu[0].querySelectorAll('[data-command="sortBy"]')) {
+            li.classList.toggle('selected', li.dataset.param.split(':')[0] === key);
+        }
     }
     /** Task1201: 「全てニコる」の確認・進み具合・結果を、一覧の下に出す。text が空なら閉じる。 */
     setNicoruAllBar(text, buttons = []) {
@@ -1758,30 +1773,40 @@ CommentPanelView.__css__ = `
     .commentPanel-menu-toggle:focus-within {
       pointer-events: none;
     }
-    .commentPanel-menu-toggle:focus-within .zenzaPopupMenu {
-      pointer-events: auto;
-      visibility: visible;
-      opacity: 0.99;
-      pointer-events: auto;
-      transition: opacity 0.3s;
+    .commentPanel-menu-toggle .menuTrigger {
+      position: relative;
+      z-index: 50001;
+      display: inline-block;
+      height: 28px;
+      line-height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
     }
-
-    .commentPanel-menu {
-      position: absolute;
-      right: 0px;
-      top: 24px;
-      min-width: 150px;
+    .commentPanel-menu-toggle .menuTrigger:hover {
+      background: var(--zt-overlay-light, rgba(255, 255, 255, 0.12));
     }
-
-    .commentPanel-menu li {
-      line-height: 20px;
+    .commentPanel-menu-toggle > .commentPanel-menu {
+      --menu-w: 304px;
+      --menu-tw: 88px;
+      right: 0;
+      top: 0;
+    }
+    .commentPanel-menu .listInner {
+      --menu-cols: 2;
+      max-height: var(--menu-max, none);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .commentPanel-menu .commentLanguageSelector {
+      --menu-cols: 3;
     }
 
     .commentPanel-container.lang-ja-jp .commentPanel-command[data-param=ja-jp],
     .commentPanel-container.lang-en-us .commentPanel-command[data-param=en-us],
     .commentPanel-container.lang-zh-tw .commentPanel-command[data-param=zh-tw] {
-      font-weight: bolder;
-      color: var(--zt-accent, #ff9);
+      font-weight: bold;
+      background: var(--zt-surface-light, #fff);
+      color: var(--zt-text-inverse, #14171d);
     }
 
     .commentPanel-container {
@@ -1829,28 +1854,21 @@ CommentPanelView.__tpl__ = (`
           data-command="toggleScroll"><icon class="commentPanel-menu-icon">⬇️</icon> 自動スクロール</label>
 
         <div class="commentPanel-command commentPanel-menu-toggle" tabindex="-1">
-          ▼ メニュー
+          <span class="menuTrigger">▼ メニュー</span>
           <div class="zenzaPopupMenu commentPanel-menu">
+            <p class="caption">並べ替え</p>
             <div class="listInner">
             <ul>
-              <li class="commentPanel-command" data-command="sortBy" data-param="vpos">
-                コメント位置順に並べる
-              </li>
-              <li class="commentPanel-command" data-command="sortBy" data-param="date:desc">
-                コメントの新しい順に並べる
-              </li>
-              <li class="commentPanel-command" data-command="sortBy" data-param="nicoru:desc">
-                ニコる数で並べる
-              </li>
+              <li class="commentPanel-command" data-icon="clock" data-command="sortBy" data-param="vpos">コメント位置順</li>
+              <li class="commentPanel-command" data-icon="date" data-command="sortBy" data-param="date:desc">新しい順</li>
+              <li class="commentPanel-command is-wide" data-icon="nicoru" data-command="sortBy" data-param="nicoru:desc">ニコる数が多い順</li>
             </ul>
-            <hr class="separator">
+            <p class="menuHead">まとめて</p>
             <ul>
-              <li class="commentPanel-command" data-command="nicoruAll">
-                コメントを全てニコる
-              </li>
+              <li class="commentPanel-command is-wide" data-icon="nicoru" data-command="nicoruAll">コメントを全てニコる</li>
             </ul>
-            <hr class="separator">
-            <ul class="commentLanguageSelector">
+            <p class="menuHead">言語</p>
+            <ul class="commentLanguageSelector is-center">
             </ul>
             </div>
           </div>

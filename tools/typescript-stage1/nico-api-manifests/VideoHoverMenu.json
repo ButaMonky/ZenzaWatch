@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/VideoHoverMenu.ts",
   "runtime": "src/VideoHoverMenu.js",
-  "sourceSha256": "53411b9cf098a4762980110d04a08a7caafc8dfe68de6b0588bbff4a3143961b",
-  "runtimeSha256": "8015ed325706fac04f5fb10dd217fa3573b23ad7ee03c13919e5c0368bba4da8"
+  "sourceSha256": "e75f23af83c5bb7f095791cfba9267ee8dea45ade45005fb18342c67e3743034",
+  "runtimeSha256": "68c06dcb9139441d59a63dd086c48fa782bb6550d982c422c6982246705a0ec3"
 }

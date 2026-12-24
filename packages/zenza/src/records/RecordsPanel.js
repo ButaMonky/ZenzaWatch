@@ -1,9 +1,11 @@
 import {ManualBookmarkVirtualList} from '../resume/ManualBookmarkVirtualList';
 import {RecordsBackup} from './RecordsBackup';
+import {SendToPlaylistMenu} from './SendToPlaylistMenu';
 // GENERATED FROM tools/typescript-stage1/nico-src/RecordsPanel.ts (Task1187). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 //@require ManualBookmarkVirtualList
 //@require RecordsBackup
+//@require SendToPlaylistMenu
 const RecordsPanel = (() => {
     const STYLE_ID = 'zenzaRecordsStyle';
     const LABEL = 'いいね・視聴の記録';
@@ -21,7 +23,10 @@ const RecordsPanel = (() => {
     };
     const css = `
     .zenzaRecordsDock{width:min(var(--zw-records-width,720px),calc(100% - 16px));background:#171e2a;border-color:#455066;font-family:sans-serif}
-    .zenzaRecordsDock .znh-dock-header{border-color:#303c51}
+    .zenzaRecordsDock .znh-dock-header{flex-wrap:wrap;gap:4px 8px;padding:6px 10px 6px 12px;border-color:#303c51}
+    .zenzaRecordsDock .znh-dock-header [hidden]{display:none!important}
+    .zenzaRecordsDock .znh-dock-header .zwr-status{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;color:#a9b5ca}
+    .zenzaRecordsDock .zwr-head-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}
     .zenzaRecords{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;font-size:14px;line-height:1.5}
     .zenzaRecords *{box-sizing:border-box}
     .zenzaRecords [hidden]{display:none!important}
@@ -193,12 +198,29 @@ const RecordsPanel = (() => {
             dock.append(root);
             let kind = 'like';
             let rows = [];
+            /** 検索・絞り込みをした後の、今出ている行。 */
+            let shownRows = [];
             let meta = { key: '' };
             let resume = new Map();
             /** 何番目の動画か。検索や絞り込みをしても変えない。 */
             let numbers = new Map();
             let loadId = 0, loaded = false, loadError = '', disposed = false;
             let disposeExtra = () => { };
+            // 一覧を広くするため、操作のボタンと取得の状態は題名の行に置く
+            const headActions = el('div', 'zwr-head-actions');
+            const likesOlderHost = el('div');
+            headActions.append(likesOlderHost);
+            dock.querySelector('.znh-dock-header').append(headActions);
+            const sendMenu = options.sendToPlaylist ? SendToPlaylistMenu.mount(headActions, {
+                getVideos: () => {
+                    const videos = shownRows.filter(row => !isUnavailable(row));
+                    return {
+                        videos: videos.map(({ entry, video }) => ({ videoId: entry.videoId, title: video.title, thumbnailUrl: video.thumbnailUrl })),
+                        skipped: new Set(shownRows.filter(isUnavailable).map(row => row.entry.videoId)).size
+                    };
+                },
+                send: options.sendToPlaylist
+            }) : null;
             const button = (label, run, className = '') => {
                 const node = el('button', className, label);
                 node.type = 'button';
@@ -376,6 +398,8 @@ const RecordsPanel = (() => {
                     node.hidden = show;
                 }
                 backupHost.hidden = !show;
+                sendMenu?.close();
+                headActions.hidden = show;
                 if (show && options.backup) {
                     disposeBackup = RecordsBackup.mount(backupHost, { backup: options.backup, notify, back: () => {
                             showBackup(false);
@@ -391,6 +415,13 @@ const RecordsPanel = (() => {
                 older.hidden = kind !== 'nicoru' || !meta.olderCursor;
                 older.disabled = syncing;
                 status.dataset.error = String(!syncing && !!error);
+                // 長い知らせは題名の行に入りきらないので、一覧の上に1行使って出す
+                if (service.enabled(kind) && (syncing || !error)) {
+                    headActions.before(status);
+                }
+                else {
+                    tools.after(status);
+                }
                 status.textContent = !service.enabled(kind) ? 'この種類の記録は上級者設定で OFF になっています。' :
                     syncing ? 'ニコニコから取得しています…' : error ||
                         (meta.lastSuccessAt ? `最後に取得: ${formatAgo(meta.lastSuccessAt, Date.now())}` : 'まだ取得していません');
@@ -399,6 +430,7 @@ const RecordsPanel = (() => {
                 const shown = select(rows, search.value, filter.value, resume, { showGone: flag('showGone') });
                 const order = select(rows, '', filter.value === 'count' ? 'count' : '', resume, { showGone: flag('showGone') });
                 numbers = new Map(order.map((row, index) => [row.entry.id, index + 1]));
+                shownRows = shown;
                 list.setItems(shown, reset);
                 // 新しい動画が増えると、出ている行の番号もずれる
                 for (const node of listHost.querySelectorAll('.zwr-number')) {
@@ -445,7 +477,7 @@ const RecordsPanel = (() => {
             const mountExtra = () => {
                 disposeExtra();
                 extra.replaceChildren();
-                disposeExtra = kind === 'like' && options.mountLikesOlder ? options.mountLikesOlder(extra) : () => { };
+                disposeExtra = kind === 'like' && options.mountLikesOlder ? options.mountLikesOlder(extra, likesOlderHost) : () => { };
             };
             const refreshIfOld = () => {
                 const minutes = Number(getValue('records.refreshOnOpen') ?? 5);
@@ -547,6 +579,7 @@ const RecordsPanel = (() => {
                     loadId++;
                     showBackup(false);
                     rows = [];
+                    shownRows = [];
                     resume = new Map();
                     numbers = new Map();
                     list.setItems([], true);
@@ -561,6 +594,9 @@ const RecordsPanel = (() => {
                     list.dispose();
                     disposeBackup();
                     disposeExtra();
+                    sendMenu?.dispose();
+                    headActions.remove();
+                    status.remove();
                     root.remove();
                 }
             };

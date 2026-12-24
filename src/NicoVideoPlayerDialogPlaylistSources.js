@@ -479,6 +479,45 @@ const NicoVideoPlayerDialogPlaylistSources = {
             this._playlist.insertCurrentVideo(this._videoInfo);
         }
     },
+    /**
+     * Task1196: いいね・しおりなどの記録の動画を、まとめてプレイリストへ入れる。
+     * 再生中の動画を先にプレイリストへ置き、その次・最後・入れ替えのどれでも、再生中の動画から続けて見られるようにする。
+     * もうプレイリストにある動画は、位置も含めてそのまま残す。
+     */
+    async _sendVideosToPlaylist(mode, videos) {
+        const playlist = this._playlist;
+        if (!playlist || !this._state.isOpen) {
+            return;
+        }
+        const info = this._videoInfo;
+        const current = new Set([this._watchId, info?.watchId, info?.videoId, info?.contextWatchId].filter(Boolean).map(String));
+        const ids = videos.map(video => video.videoId).filter(id => !current.has(id));
+        // 1本も入らない時に、今のプレイリストだけを消してしまわない
+        const usable = ids.filter(id => !global.sharedVideoNg?.isNg(id));
+        if (info) {
+            playlist.insertCurrentVideo(info);
+        }
+        if (mode === 'replace' && usable.length) {
+            const wasEnabled = playlist.isEnable;
+            playlist.removeNonActiveItem();
+            playlist.toggleEnable(wasEnabled);
+        }
+        const report = {};
+        const hints = Object.fromEntries(videos.map(({ videoId, title, thumbnailUrl }) => [videoId, { title, thumbnailUrl }]));
+        this._state.currentTab = 'playlist';
+        const added = await playlist.appendWatchIds(ids, { deferDetails: true, report, hints, insert: mode === 'next' });
+        const existing = (report.existing || 0) + videos.length - ids.length;
+        const overflow = Array.isArray(report.overflow) ? report.overflow.length : 0;
+        const notes = [
+            existing ? `${existing}本は既にプレイリストにあります` : '',
+            report.sharedNg ? `共有NGの動画${report.sharedNg}本は除外` : '',
+            overflow ? `プレイリストの上限（${report.capacity}件）のため${overflow}本は未追加` : '',
+            added && !playlist.isEnable ? '連続再生はOFFです' : ''
+        ].filter(Boolean);
+        const place = { next: '再生中の動画の次に', last: 'プレイリストの最後に', replace: 'プレイリストを入れ替えて' }[mode];
+        this.execCommand('notify', (added ? `${place}${added}本入れました` : 'プレイリストに追加できる動画がありませんでした') +
+            (notes.length ? `（${notes.join('／')}）` : ''));
+    },
     _abortCommonsTreeJob() {
         const job = this._commonsTreeJob;
         this._commonsTreeJob = null;

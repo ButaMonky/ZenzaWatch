@@ -47,6 +47,8 @@ class ManualBookmarkPanel {
     libraryFilter = 'all';
     libraryVirtual = null;
     videoThumbnailLeases = new Map();
+    libraryShown = [];
+    disposeLibrarySend = null;
     libraryResetScroll = false;
     libraryDrafts = new Map();
     expandedVideos = new Set();
@@ -727,6 +729,9 @@ class ManualBookmarkPanel {
             return;
         if (this.library)
             this.captureLibraryDrafts();
+        this.disposeLibrarySend?.();
+        this.disposeLibrarySend = null;
+        this.libraryShown = [];
         this.libraryVirtual?.dispose();
         this.libraryVirtual = null;
         this.releaseVideoThumbnails();
@@ -1088,11 +1093,12 @@ class ManualBookmarkPanel {
         this.root.closest('.zenzaManualBookmarkDock')?.classList.add('zw-library-wide');
         const sticky = doc.createElement('div');
         sticky.className = 'zw-library-sticky-header';
-        sticky.append(this.libraryButton('back', '← 今の動画へ'));
         region.append(sticky);
+        // 一覧を広くするため、見出しと操作を1行にまとめる
         const title = doc.createElement('h3');
         title.textContent = '保存一覧';
-        region.append(title);
+        sticky.append(this.libraryButton('back', '← 今の動画へ'), title);
+        this.disposeLibrarySend = this.deps.mountLibrarySend?.(sticky, () => this.libraryShown) ?? null;
         const search = doc.createElement('input');
         search.type = 'search';
         search.dataset.librarySearch = '1';
@@ -1150,6 +1156,7 @@ class ManualBookmarkPanel {
                 (matches || item.label.toLocaleLowerCase().includes(query)));
             return { video, automatic, bookmarks };
         }).filter(item => item.automatic || item.bookmarks.length);
+        this.libraryShown = matching.map(item => item.video);
         const videoCount = matching.length, count = matching.reduce((sum, item) => sum + item.bookmarks.length + Number(item.automatic), 0);
         if (!this.libraryVirtual) {
             const scroller = this.root.closest('.zenzaManualBookmarkDock') || this.root;
@@ -1450,6 +1457,8 @@ class ManualBookmarkPanel {
         this.clearPreviews();
         this.libraryDrafts.clear();
         this.libraryGeneration++;
+        this.disposeLibrarySend?.();
+        this.disposeLibrarySend = null;
         this.libraryVirtual?.dispose();
         this.libraryVirtual = null;
         this.releaseVideoThumbnails();

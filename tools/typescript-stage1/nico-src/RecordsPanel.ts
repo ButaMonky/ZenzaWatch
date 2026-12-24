@@ -8,8 +8,10 @@ import type {DockView} from './NotificationHistoryPanel';
 import type {RecordsBackupService} from './RecordsBackup';
 import type {RecordKind, RecordMeta, RecordRow} from './RecordsStore';
 import type {RecordsService} from './RecordsSync';
+import type {SendToPlaylist} from './SendToPlaylistMenu';
 
 declare const RecordsBackup: typeof import('./RecordsBackup').RecordsBackup;
+declare const SendToPlaylistMenu: typeof import('./SendToPlaylistMenu').SendToPlaylistMenu;
 declare const ManualBookmarkVirtualList: typeof import('./external/ManualBookmarkVirtualList').ManualBookmarkVirtualList;
 
 export interface RecordsPanelOptions {
@@ -20,10 +22,12 @@ export interface RecordsPanelOptions {
   openVideo: (videoId: string, time?: number) => void;
   /** 「ここまで見た」の位置（秒）。記録には写さず、watch-info から読む。 */
   loadResume: () => Promise<Map<string, number>>;
-  /** 「50件より前のいいねを取得」の画面を、いいねの一覧の上に置く。戻り値で片付ける。 */
-  mountLikesOlder?: (host: HTMLElement) => () => void;
+  /** 「50件より前のいいねを取得」。始める前のボタンは題名の行、注意や進み具合は一覧の上に置く。戻り値で片付ける。 */
+  mountLikesOlder?: (host: HTMLElement, buttonHost: HTMLElement) => () => void;
   /** 書き出し・読み込み・一括削除。 */
   backup?: RecordsBackupService;
+  /** 今出ている一覧の動画を、まとめてプレイリストへ入れる。 */
+  sendToPlaylist?: SendToPlaylist;
   /** 動画を開いた後にパネルを閉じる。 */
   close: () => void;
   notify?: (message: string) => void;
@@ -46,7 +50,10 @@ const RecordsPanel = (() => {
   };
   const css = `
     .zenzaRecordsDock{width:min(var(--zw-records-width,720px),calc(100% - 16px));background:#171e2a;border-color:#455066;font-family:sans-serif}
-    .zenzaRecordsDock .znh-dock-header{border-color:#303c51}
+    .zenzaRecordsDock .znh-dock-header{flex-wrap:wrap;gap:4px 8px;padding:6px 10px 6px 12px;border-color:#303c51}
+    .zenzaRecordsDock .znh-dock-header [hidden]{display:none!important}
+    .zenzaRecordsDock .znh-dock-header .zwr-status{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;color:#a9b5ca}
+    .zenzaRecordsDock .zwr-head-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}
     .zenzaRecords{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;font-size:14px;line-height:1.5}
     .zenzaRecords *{box-sizing:border-box}
     .zenzaRecords [hidden]{display:none!important}
@@ -202,12 +209,30 @@ const RecordsPanel = (() => {
 
       let kind: RecordKind = 'like';
       let rows: RecordRow[] = [];
+      /** 検索・絞り込みをした後の、今出ている行。 */
+      let shownRows: RecordRow[] = [];
       let meta: RecordMeta = {key: ''};
       let resume: Map<string, number> = new Map();
       /** 何番目の動画か。検索や絞り込みをしても変えない。 */
       let numbers: Map<string, number> = new Map();
       let loadId = 0, loaded = false, loadError = '', disposed = false;
       let disposeExtra = () => {};
+
+      // 一覧を広くするため、操作のボタンと取得の状態は題名の行に置く
+      const headActions = el('div', 'zwr-head-actions');
+      const likesOlderHost = el('div');
+      headActions.append(likesOlderHost);
+      dock.querySelector('.znh-dock-header')!.append(headActions);
+      const sendMenu = options.sendToPlaylist ? SendToPlaylistMenu.mount(headActions, {
+        getVideos: () => {
+          const videos = shownRows.filter(row => !isUnavailable(row));
+          return {
+            videos: videos.map(({entry, video}) => ({videoId: entry.videoId, title: video.title, thumbnailUrl: video.thumbnailUrl})),
+            skipped: new Set(shownRows.filter(isUnavailable).map(row => row.entry.videoId)).size
+          };
+        },
+        send: options.sendToPlaylist
+      }) : null;
 
       const button = (label: string, run: () => void, className = ''): HTMLButtonElement => {
         const node = el('button', className, label);
@@ -359,6 +384,8 @@ const RecordsPanel = (() => {
         backupHost.replaceChildren();
         for (const node of [tools, status, extra, scroll]) { node.hidden = show; }
         backupHost.hidden = !show;
+        sendMenu?.close();
+        headActions.hidden = show;
         if (show && options.backup) {
           disposeBackup = RecordsBackup.mount(backupHost, {backup: options.backup, notify, back: () => {
             showBackup(false);
@@ -375,6 +402,8 @@ const RecordsPanel = (() => {
         older.hidden = kind !== 'nicoru' || !meta.olderCursor;
         older.disabled = syncing;
         status.dataset.error = String(!syncing && !!error);
+        // 長い知らせは題名の行に入りきらないので、一覧の上に1行使って出す
+        if (service.enabled(kind) && (syncing || !error)) { headActions.before(status); } else { tools.after(status); }
         status.textContent = !service.enabled(kind) ? 'この種類の記録は上級者設定で OFF になっています。' :
           syncing ? 'ニコニコから取得しています…' : error ||
           (meta.lastSuccessAt ? `最後に取得: ${formatAgo(meta.lastSuccessAt, Date.now())}` : 'まだ取得していません');
@@ -383,6 +412,7 @@ const RecordsPanel = (() => {
         const shown = select(rows, search.value, filter.value, resume, {showGone: flag('showGone')});
         const order = select(rows, '', filter.value === 'count' ? 'count' : '', resume, {showGone: flag('showGone')});
         numbers = new Map(order.map((row, index) => [row.entry.id, index + 1]));
+        shownRows = shown;
         list.setItems(shown, reset);
         // 新しい動画が増えると、出ている行の番号もずれる
         for (const node of listHost.querySelectorAll<HTMLElement>('.zwr-number')) {
@@ -422,7 +452,7 @@ const RecordsPanel = (() => {
       const mountExtra = () => {
         disposeExtra();
         extra.replaceChildren();
-        disposeExtra = kind === 'like' && options.mountLikesOlder ? options.mountLikesOlder(extra) : () => {};
+        disposeExtra = kind === 'like' && options.mountLikesOlder ? options.mountLikesOlder(extra, likesOlderHost) : () => {};
       };
       const refreshIfOld = () => {
         const minutes = Number(getValue('records.refreshOnOpen') ?? 5);
@@ -512,6 +542,7 @@ const RecordsPanel = (() => {
           loadId++;
           showBackup(false);
           rows = [];
+          shownRows = [];
           resume = new Map();
           numbers = new Map();
           list.setItems([], true);
@@ -526,6 +557,9 @@ const RecordsPanel = (() => {
           list.dispose();
           disposeBackup();
           disposeExtra();
+          sendMenu?.dispose();
+          headActions.remove();
+          status.remove();
           root.remove();
         }
       };

@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/NicoVideoPlayerDialogViewBookmarks.ts",
   "runtime": "src/NicoVideoPlayerDialogViewBookmarks.js",
-  "sourceSha256": "a5104bfe53128b8c50089773ad19e893c841a5ee4a364563e858985e3be766d9",
-  "runtimeSha256": "49440720671337eb89bad078fe81428995c73b4f3e477c746a56ed304726823e"
+  "sourceSha256": "babc11c2ed18421f034d2cb3c66b989c0810cdc325d38ae2ad719d90ab46827d",
+  "runtimeSha256": "86d0b4cbe781c9cbb536d72e374e22b5ae0c838027a898e3c573bfd41ed62886"
 }

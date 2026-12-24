@@ -29,6 +29,8 @@ export interface ManualBookmarkPanelDependencies {
     createVideoThumbnail?: (host: HTMLElement, video: ManualBookmarkLibraryEntry) => () => void;
     createScenePreview?: (host: HTMLElement, videoId: string, time: number) => () => void;
     loadLibrary?: () => Promise<readonly ManualBookmarkLibraryEntry[]>;
+    /** 保存一覧に出ている動画をまとめてプレイリストへ送るボタンを置く。戻り値で片付ける。 */
+    mountLibrarySend?: (host: HTMLElement, videos: () => readonly ManualBookmarkLibraryEntry[]) => () => void;
     openLibraryPosition?: (videoId: string, time: number, endTime?: number) => void;
     editLibraryBookmark?: (videoId: string, id: string, changes: {
         time: number;
@@ -93,6 +95,8 @@ export declare class ManualBookmarkPanel {
     private libraryFilter;
     private libraryVirtual;
     private videoThumbnailLeases;
+    private libraryShown;
+    private disposeLibrarySend;
     private libraryResetScroll;
     private libraryDrafts;
     private expandedVideos;

@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.551-task1195
+// @version        2.7.552-task1196
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 11:45Z bef75c6d
+// build: 2026-12-24 12:09Z 4f68d12
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15615,10 +15615,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.551-task1195';
+    var VER = '2.7.552-task1196';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 11:45Z bef75c6d';
+    var BUILD = '2026-12-24 12:09Z 4f68d12';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -32513,6 +32513,8 @@ class ManualBookmarkPanel {
 		libraryFilter = 'all';
 		libraryVirtual = null;
 		videoThumbnailLeases = new Map();
+		libraryShown = [];
+		disposeLibrarySend = null;
 		libraryResetScroll = false;
 		libraryDrafts = new Map();
 		expandedVideos = new Set();
@@ -33185,6 +33187,9 @@ class ManualBookmarkPanel {
 						return;
 				if (this.library)
 						this.captureLibraryDrafts();
+				this.disposeLibrarySend?.();
+				this.disposeLibrarySend = null;
+				this.libraryShown = [];
 				this.libraryVirtual?.dispose();
 				this.libraryVirtual = null;
 				this.releaseVideoThumbnails();
@@ -33538,11 +33543,11 @@ class ManualBookmarkPanel {
 				this.root.closest('.zenzaManualBookmarkDock')?.classList.add('zw-library-wide');
 				const sticky = doc.createElement('div');
 				sticky.className = 'zw-library-sticky-header';
-				sticky.append(this.libraryButton('back', '← 今の動画へ'));
 				region.append(sticky);
 				const title = doc.createElement('h3');
 				title.textContent = '保存一覧';
-				region.append(title);
+				sticky.append(this.libraryButton('back', '← 今の動画へ'), title);
+				this.disposeLibrarySend = this.deps.mountLibrarySend?.(sticky, () => this.libraryShown) ?? null;
 				const search = doc.createElement('input');
 				search.type = 'search';
 				search.dataset.librarySearch = '1';
@@ -33600,6 +33605,7 @@ class ManualBookmarkPanel {
 								(matches || item.label.toLocaleLowerCase().includes(query)));
 						return { video, automatic, bookmarks };
 				}).filter(item => item.automatic || item.bookmarks.length);
+				this.libraryShown = matching.map(item => item.video);
 				const videoCount = matching.length, count = matching.reduce((sum, item) => sum + item.bookmarks.length + Number(item.automatic), 0);
 				if (!this.libraryVirtual) {
 						const scroller = this.root.closest('.zenzaManualBookmarkDock') || this.root;
@@ -33896,6 +33902,8 @@ class ManualBookmarkPanel {
 				this.clearPreviews();
 				this.libraryDrafts.clear();
 				this.libraryGeneration++;
+				this.disposeLibrarySend?.();
+				this.disposeLibrarySend = null;
 				this.libraryVirtual?.dispose();
 				this.libraryVirtual = null;
 				this.releaseVideoThumbnails();
@@ -34277,7 +34285,8 @@ class ManualBookmarkDock {
 		.zenzaManualBookmarkDock .zw-library-search{display:flex;gap:8px;flex-wrap:wrap}
 		.zenzaManualBookmarkDock .zw-library-search input{flex:1;min-width:150px}
 		.zenzaManualBookmarkDock select{background:#101722;color:#f4f7ff;border:1px solid #53627b;border-radius:5px;padding:6px;font:inherit}
-		.zenzaManualBookmarkDock .zw-library-sticky-header{position:sticky;top:0;z-index:3;background:#171e2a;padding:4px 0;border-bottom:1px solid #354056}
+		.zenzaManualBookmarkDock .zw-library-sticky-header{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:3;background:#171e2a;padding:0 0 4px;margin-bottom:8px;border-bottom:1px solid #354056}
+		.zenzaManualBookmarkDock .zw-library-sticky-header>h3{margin:0}
 		.zenzaManualBookmarkDock .zw-library-virtual-item{display:flow-root}
 		.zenzaManualBookmarkDock .zw-library-thumbnail-host{flex:none;width:var(--zw-video-thumb-width,80px);aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#253346;color:#b9c9d9;font-size:12px;line-height:1.4}
 		.zenzaManualBookmarkDock .zw-library-thumbnail-host .zw-library-thumbnail-image{display:block;width:100%;height:100%;object-fit:cover}
@@ -73721,6 +73730,10 @@ const LikesOlderPanel = (() => {
 		.zenzaLikesOlder .zlo-idle{position:relative;display:inline-block}
 		.zenzaLikesOlder .zlo-tip{position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:min(440px,78vw);padding:9px 11px;border:1px solid #a8485a;border-radius:6px;background:#2b1a21;color:#fff;box-shadow:0 6px 18px #000a;font-size:12px;line-height:1.6;visibility:hidden;opacity:0;transition:opacity .12s,visibility .12s;pointer-events:none}
 		.zenzaLikesOlder .zlo-idle:is(:hover,:focus-within) .zlo-tip{visibility:visible;opacity:1}
+		.znh-dock-header .zenzaLikesOlder button{padding:2px 9px;border:1px solid #455066;border-radius:5px;background:#303c51;color:#e8eefb;font:13px/1.5 sans-serif;cursor:pointer}
+		.znh-dock-header .zenzaLikesOlder button:hover{background:#3d4c66}
+		.znh-dock-header .zenzaLikesOlder button:focus-visible{outline:2px solid #8ecbff;outline-offset:1px}
+		.znh-dock-header .zenzaLikesOlder .zlo-tip{left:auto;right:0;width:min(440px,60vw)}
 		.zenzaLikesOlder .zlo-tip strong{color:#ffb4a8}
 		.zenzaLikesOlder .zlo-tip>*{margin:0 0 4px}
 		.zenzaRecords .zwr-extra:has(.zlo-idle){overflow:visible}
@@ -73974,7 +73987,7 @@ const LikesOlderPanel = (() => {
 				render();
 		};
 		const mount = (host, options) => {
-				const { service, getValue } = options;
+				const { service, getValue, buttonHost } = options;
 				ensureStyle();
 				let disposed = false, confirming = false, userId = '';
 				let state = { pending: 0, failed: [] }, elsewhere = false;
@@ -74034,6 +74047,7 @@ const LikesOlderPanel = (() => {
 						if (disposed) {
 								return;
 						}
+						buttonHost?.replaceChildren();
 						if (running) {
 								showRunning(host, running);
 								return;
@@ -74056,12 +74070,20 @@ const LikesOlderPanel = (() => {
 										renderFailed(box);
 								}
 								if (getValue('records.likesOlder.showButton') !== false) {
-										if (!result && !state.failed.length) {
-												box.classList.add('is-idle');
+										const idle = idleButton(() => { confirming = true; render(); });
+										if (buttonHost) {
+												const slot = el('div', '', 'zenzaLikesOlder is-idle');
+												slot.append(idle);
+												buttonHost.append(slot);
 										}
-										box.append(idleButton(() => { confirming = true; render(); }));
+										else {
+												if (!box.childNodes.length) {
+														box.classList.add('is-idle');
+												}
+												box.append(idle);
+										}
 								}
-								else if (!box.childNodes.length) {
+								if (!box.childNodes.length) {
 										host.replaceChildren();
 										return;
 								}
@@ -74094,7 +74116,7 @@ const LikesOlderPanel = (() => {
 						render();
 				}
 				void load();
-				return () => { disposed = true; listeners.delete(listener); };
+				return () => { disposed = true; listeners.delete(listener); buttonHost?.replaceChildren(); };
 		};
 		return { mount, inFlux, warnIfPending, watch, minutesFor };
 })();
@@ -75003,6 +75025,147 @@ const RecordsBackup = (() => {
 		};
 		return { create, createPoints, mount, parse, KINDS };
 })();
+const SendToPlaylistMenu = (() => {
+		const STYLE_ID = 'zenzaSendToPlaylistStyle';
+		const ITEMS = [
+				['next', '次に再生に入れる', '再生中の動画のすぐ後ろに入れます'],
+				['last', '最後に追加', 'プレイリストの最後に入れます'],
+				['replace', 'プレイリストを入れ替える', '今のプレイリストを消して入れます。再生中の動画は残ります']
+		];
+		const css = `
+		.zwSendMenu{position:relative;flex:0 0 auto;margin-left:auto;font:13px/1.5 sans-serif;color:#e8eefb;text-align:left}
+		.zwSendMenu [hidden]{display:none!important}
+		.zwSendMenu.zwSendMenu button{box-sizing:border-box;min-height:0;margin:0;font:inherit;color:#fff;border-radius:5px;cursor:pointer}
+		.zwSendMenu.zwSendMenu button:focus-visible{outline:2px solid #8ecbff;outline-offset:1px}
+		.zwSendMenu.zwSendMenu .zw-send-open{padding:2px 10px;background:#2f6fae;border:1px solid #5a9bdc}
+		.zwSendMenu.zwSendMenu .zw-send-open:hover{background:#3b80c4}
+		.zwSendMenu .zw-send-popup{position:absolute;z-index:10;top:calc(100% + 4px);right:0;width:max-content;min-width:230px;max-width:min(320px,80vw);padding:6px;background:#22304a;border:1px solid #5a6d8f;border-radius:7px;box-shadow:0 6px 20px #000a}
+		.zwSendMenu.zwSendMenu .zw-send-head{margin:2px 8px 5px;font-size:12px;color:#b7c2d6;white-space:pre-line}
+		.zwSendMenu.zwSendMenu .zw-send-popup button{display:block;width:100%;padding:6px 10px;border:0;background:none;text-align:left}
+		.zwSendMenu.zwSendMenu .zw-send-popup button:hover:not(:disabled),.zwSendMenu.zwSendMenu .zw-send-popup button:focus-visible{background:#3a5079}
+		.zwSendMenu.zwSendMenu .zw-send-popup button:disabled{opacity:.5;cursor:default}
+		@media(pointer:coarse){.zwSendMenu.zwSendMenu button{min-height:40px}}
+	`;
+		const unique = (videos) => {
+				const seen = new Set();
+				return videos.filter(({ videoId }) => {
+						if (!videoId || seen.has(videoId)) {
+								return false;
+						}
+						seen.add(videoId);
+						return true;
+				});
+		};
+		const mount = (host, { getVideos, send }) => {
+				if (!document.getElementById(STYLE_ID)) {
+						const style = document.createElement('style');
+						style.id = STYLE_ID;
+						style.textContent = css;
+						document.head.append(style);
+				}
+				const node = document.createElement('div');
+				node.className = 'zwSendMenu';
+				const opener = document.createElement('button');
+				opener.type = 'button';
+				opener.className = 'zw-send-open';
+				opener.textContent = '▶ プレイリストへ ▾';
+				opener.title = '今出ている一覧の動画を、まとめてプレイリストに入れます';
+				opener.setAttribute('aria-haspopup', 'menu');
+				opener.setAttribute('aria-expanded', 'false');
+				const popup = document.createElement('div');
+				popup.className = 'zw-send-popup';
+				popup.hidden = true;
+				const head = document.createElement('p');
+				head.className = 'zw-send-head';
+				const menu = document.createElement('div');
+				menu.setAttribute('role', 'menu');
+				menu.setAttribute('aria-label', 'プレイリストへの入れ方');
+				popup.append(head, menu);
+				node.append(opener, popup);
+				host.append(node);
+				let videos = [];
+				let sending = false;
+				const close = () => {
+						popup.hidden = true;
+						opener.setAttribute('aria-expanded', 'false');
+						videos = [];
+				};
+				const items = ITEMS.map(([mode, label, title]) => {
+						const item = document.createElement('button');
+						item.type = 'button';
+						item.dataset.sendMode = mode;
+						item.textContent = label;
+						item.title = title;
+						item.setAttribute('role', 'menuitem');
+						item.addEventListener('click', () => {
+								if (sending || !videos.length) {
+										return;
+								}
+								const target = videos;
+								sending = true;
+								close();
+								opener.focus();
+								void send(mode, target).catch(() => { console.warn('Send to playlist failed'); }).then(() => { sending = false; });
+						});
+						return item;
+				});
+				menu.append(...items);
+				const open = () => {
+						const list = getVideos();
+						videos = unique(list.videos);
+						head.textContent = (videos.length ? `今出ている一覧の動画 ${videos.length}本` : '送れる動画がありません') +
+								(list.skipped ? `\n見られない動画${list.skipped}本は送りません` : '');
+						for (const item of items) {
+								item.disabled = !videos.length;
+						}
+						popup.hidden = false;
+						opener.setAttribute('aria-expanded', 'true');
+						if (videos.length) {
+								items[0].focus();
+						}
+				};
+				opener.addEventListener('click', () => { if (popup.hidden) {
+						open();
+				}
+				else {
+						close();
+				} });
+				menu.addEventListener('keydown', event => {
+						const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+						if (!step) {
+								return;
+						}
+						event.preventDefault();
+						const index = items.indexOf(event.target);
+						items[(index + step + items.length) % items.length].focus();
+				});
+				const onKeyDown = (event) => {
+						if (popup.hidden || event.key !== 'Escape') {
+								return;
+						}
+						event.preventDefault();
+						event.stopImmediatePropagation();
+						close();
+						opener.focus();
+				};
+				const onOutside = (event) => {
+						if (!popup.hidden && !event.composedPath().includes(node)) {
+								close();
+						}
+				};
+				window.addEventListener('keydown', onKeyDown, true);
+				document.addEventListener('pointerdown', onOutside, true);
+				return {
+						node, close,
+						dispose() {
+								window.removeEventListener('keydown', onKeyDown, true);
+								document.removeEventListener('pointerdown', onOutside, true);
+								node.remove();
+						}
+				};
+		};
+		return { mount, unique };
+})();
 const RecordsPanel = (() => {
 		const STYLE_ID = 'zenzaRecordsStyle';
 		const LABEL = 'いいね・視聴の記録';
@@ -75020,7 +75183,10 @@ const RecordsPanel = (() => {
 		};
 		const css = `
 		.zenzaRecordsDock{width:min(var(--zw-records-width,720px),calc(100% - 16px));background:#171e2a;border-color:#455066;font-family:sans-serif}
-		.zenzaRecordsDock .znh-dock-header{border-color:#303c51}
+		.zenzaRecordsDock .znh-dock-header{flex-wrap:wrap;gap:4px 8px;padding:6px 10px 6px 12px;border-color:#303c51}
+		.zenzaRecordsDock .znh-dock-header [hidden]{display:none!important}
+		.zenzaRecordsDock .znh-dock-header .zwr-status{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;color:#a9b5ca}
+		.zenzaRecordsDock .zwr-head-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}
 		.zenzaRecords{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;font-size:14px;line-height:1.5}
 		.zenzaRecords *{box-sizing:border-box}
 		.zenzaRecords [hidden]{display:none!important}
@@ -75191,11 +75357,26 @@ const RecordsPanel = (() => {
 						dock.append(root);
 						let kind = 'like';
 						let rows = [];
+						let shownRows = [];
 						let meta = { key: '' };
 						let resume = new Map();
 						let numbers = new Map();
 						let loadId = 0, loaded = false, loadError = '', disposed = false;
 						let disposeExtra = () => { };
+						const headActions = el('div', 'zwr-head-actions');
+						const likesOlderHost = el('div');
+						headActions.append(likesOlderHost);
+						dock.querySelector('.znh-dock-header').append(headActions);
+						const sendMenu = options.sendToPlaylist ? SendToPlaylistMenu.mount(headActions, {
+								getVideos: () => {
+										const videos = shownRows.filter(row => !isUnavailable(row));
+										return {
+												videos: videos.map(({ entry, video }) => ({ videoId: entry.videoId, title: video.title, thumbnailUrl: video.thumbnailUrl })),
+												skipped: new Set(shownRows.filter(isUnavailable).map(row => row.entry.videoId)).size
+										};
+								},
+								send: options.sendToPlaylist
+						}) : null;
 						const button = (label, run, className = '') => {
 								const node = el('button', className, label);
 								node.type = 'button';
@@ -75370,6 +75551,8 @@ const RecordsPanel = (() => {
 										node.hidden = show;
 								}
 								backupHost.hidden = !show;
+								sendMenu?.close();
+								headActions.hidden = show;
 								if (show && options.backup) {
 										disposeBackup = RecordsBackup.mount(backupHost, { backup: options.backup, notify, back: () => {
 														showBackup(false);
@@ -75385,6 +75568,12 @@ const RecordsPanel = (() => {
 								older.hidden = kind !== 'nicoru' || !meta.olderCursor;
 								older.disabled = syncing;
 								status.dataset.error = String(!syncing && !!error);
+								if (service.enabled(kind) && (syncing || !error)) {
+										headActions.before(status);
+								}
+								else {
+										tools.after(status);
+								}
 								status.textContent = !service.enabled(kind) ? 'この種類の記録は上級者設定で OFF になっています。' :
 										syncing ? 'ニコニコから取得しています…' : error ||
 												(meta.lastSuccessAt ? `最後に取得: ${formatAgo(meta.lastSuccessAt, Date.now())}` : 'まだ取得していません');
@@ -75393,6 +75582,7 @@ const RecordsPanel = (() => {
 								const shown = select(rows, search.value, filter.value, resume, { showGone: flag('showGone') });
 								const order = select(rows, '', filter.value === 'count' ? 'count' : '', resume, { showGone: flag('showGone') });
 								numbers = new Map(order.map((row, index) => [row.entry.id, index + 1]));
+								shownRows = shown;
 								list.setItems(shown, reset);
 								for (const node of listHost.querySelectorAll('.zwr-number')) {
 										node.textContent = String(numbers.get(node.dataset.id) || '');
@@ -75438,7 +75628,7 @@ const RecordsPanel = (() => {
 						const mountExtra = () => {
 								disposeExtra();
 								extra.replaceChildren();
-								disposeExtra = kind === 'like' && options.mountLikesOlder ? options.mountLikesOlder(extra) : () => { };
+								disposeExtra = kind === 'like' && options.mountLikesOlder ? options.mountLikesOlder(extra, likesOlderHost) : () => { };
 						};
 						const refreshIfOld = () => {
 								const minutes = Number(getValue('records.refreshOnOpen') ?? 5);
@@ -75538,6 +75728,7 @@ const RecordsPanel = (() => {
 										loadId++;
 										showBackup(false);
 										rows = [];
+										shownRows = [];
 										resume = new Map();
 										numbers = new Map();
 										list.setItems([], true);
@@ -75552,6 +75743,9 @@ const RecordsPanel = (() => {
 										list.dispose();
 										disposeBackup();
 										disposeExtra();
+										sendMenu?.dispose();
+										headActions.remove();
+										status.remove();
 										root.remove();
 								}
 						};
@@ -76912,6 +77106,11 @@ const NicoVideoPlayerDialogViewBookmarks = {
 								setRecordingEnabled: (enabled) => this._playerConfig.setValue('resume.recordEnabled', enabled),
 								createScenePreview: (host, videoId, time) => this.videoControlBar?.storyboard?.createSavedPreview?.(host, videoId, time) || (() => { }),
 								loadLibrary: () => this._loadSavedPointLibrary(repository),
+								mountLibrarySend: (host, videos) => {
+										const menu = SendToPlaylistMenu.mount(host, { getVideos: () => ({ videos: videos() }),
+												send: (mode, list) => this._dialog._sendVideosToPlaylist(mode, list) });
+										return () => menu.dispose();
+								},
 								createVideoThumbnail: (host, video) => videoThumbnails.attach(host, video.videoId, video.thumbnailUrl),
 								openLibraryPosition: (videoId, time, endTime) => {
 										void this._openSavedLibraryPosition(videoId, time, endTime);
@@ -80156,6 +80355,39 @@ const NicoVideoPlayerDialogPlaylistSources = {
 				if (this._videoInfo) {
 						this._playlist.insertCurrentVideo(this._videoInfo);
 				}
+		},
+		async _sendVideosToPlaylist(mode, videos) {
+				const playlist = this._playlist;
+				if (!playlist || !this._state.isOpen) {
+						return;
+				}
+				const info = this._videoInfo;
+				const current = new Set([this._watchId, info?.watchId, info?.videoId, info?.contextWatchId].filter(Boolean).map(String));
+				const ids = videos.map(video => video.videoId).filter(id => !current.has(id));
+				const usable = ids.filter(id => !global.sharedVideoNg?.isNg(id));
+				if (info) {
+						playlist.insertCurrentVideo(info);
+				}
+				if (mode === 'replace' && usable.length) {
+						const wasEnabled = playlist.isEnable;
+						playlist.removeNonActiveItem();
+						playlist.toggleEnable(wasEnabled);
+				}
+				const report = {};
+				const hints = Object.fromEntries(videos.map(({ videoId, title, thumbnailUrl }) => [videoId, { title, thumbnailUrl }]));
+				this._state.currentTab = 'playlist';
+				const added = await playlist.appendWatchIds(ids, { deferDetails: true, report, hints, insert: mode === 'next' });
+				const existing = (report.existing || 0) + videos.length - ids.length;
+				const overflow = Array.isArray(report.overflow) ? report.overflow.length : 0;
+				const notes = [
+						existing ? `${existing}本は既にプレイリストにあります` : '',
+						report.sharedNg ? `共有NGの動画${report.sharedNg}本は除外` : '',
+						overflow ? `プレイリストの上限（${report.capacity}件）のため${overflow}本は未追加` : '',
+						added && !playlist.isEnable ? '連続再生はOFFです' : ''
+				].filter(Boolean);
+				const place = { next: '再生中の動画の次に', last: 'プレイリストの最後に', replace: 'プレイリストを入れ替えて' }[mode];
+				this.execCommand('notify', (added ? `${place}${added}本入れました` : 'プレイリストに追加できる動画がありませんでした') +
+						(notes.length ? `（${notes.join('／')}）` : ''));
 		},
 		_abortCommonsTreeJob() {
 				const job = this._commonsTreeJob;
@@ -83811,7 +84043,7 @@ const NicoVideoPlayerDialogNotifications = {
 										},
 										loadResume: async () => new Map((await WatchInfoCacheDb.listSavedPoints())
 												.filter(point => !!point.automaticTime).map(point => [point.watchId, point.automaticTime])),
-										mountLikesOlder: host => LikesOlderPanel.mount(host, { service,
+										mountLikesOlder: (host, buttonHost) => LikesOlderPanel.mount(host, { service, buttonHost,
 												getValue: key => this._playerConfig.getValue(key),
 												notify: message => this.execCommand('notify', message) }),
 										backup: RecordsBackup.create({ service, points: RecordsBackup.createPoints(() => {
@@ -83823,6 +84055,7 @@ const NicoVideoPlayerDialogNotifications = {
 																resumeClearedAt: Date.now(), resumeClearReason: 'deleted' };
 														this._view?.videoControlBar?.refreshAutoResumePointers?.(info);
 												}) }),
+										sendToPlaylist: (mode, videos) => this._sendVideosToPlaylist(mode, videos),
 										close: () => this._recordsDock?.close(false),
 										notify: message => this.execCommand('notify', message)
 								}) });
@@ -107913,7 +108146,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.551-task1195",hls:typeof Hls!=='undefined',
+   version:"2.7.552-task1196",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

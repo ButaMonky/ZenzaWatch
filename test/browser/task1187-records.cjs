@@ -266,8 +266,8 @@ const testStore = async page => {
     // 50件より前: 注意を読んでチェックするまで始められない
     await press('.zwr-tabs [data-kind=like]');
     await page.waitFor(() => /50件より前/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {label: '50件より前のボタン'});
-    await press('.zenzaLikesOlder button');
-    const caution = await text('.zenzaLikesOlder');
+    await press('.zlo-idle button');
+    const caution = await text('.zwr-extra .zenzaLikesOlder');
     for (const word of ['削除・非公開', '通知', '利用を制限', '約50分']) { assert.ok(caution.includes(word), '注意に「' + word + '」がある'); }
     assert.equal(await page.evaluate(() => document.querySelector('.zlo-danger').disabled), true);
     await press('.zenzaLikesOlder input');
@@ -294,7 +294,7 @@ const testStore = async page => {
     await page.waitFor(() => /1件のいいねが、まだ元に戻っていない/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {label: '戻し終えていない知らせ'});
     await press('.zlo-danger');
     await page.waitFor(() => /閉じないでください/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {label: '進み具合'});
-    await page.waitFor(() => /1件のいいねを元に戻しました/.test(document.querySelector('.zenzaLikesOlder')?.textContent || ''), {timeout: 30000, label: '元に戻した'});
+    await page.waitFor(() => /1件のいいねを元に戻しました/.test(document.querySelector('.zwr-extra .zenzaLikesOlder')?.textContent || ''), {timeout: 30000, label: '元に戻した'});
     assert.ok(requests.includes('POST /v1/users/me/likes/items?videoId=sm100'));
     await press('.zwr-tabs [data-kind=history]');
 

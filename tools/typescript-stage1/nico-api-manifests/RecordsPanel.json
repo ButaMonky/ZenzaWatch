@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/RecordsPanel.ts",
   "runtime": "packages/zenza/src/records/RecordsPanel.js",
-  "sourceSha256": "703e334daf21f933c87743d86c0e879522b24a0445f0d3363ad975befed865d5",
-  "runtimeSha256": "6cf1343c9b8ded440c1b3bae8ff7505df435afce657d34f5111c60b6d2fc140d"
+  "sourceSha256": "8242df5883e6a92bc9f76acd029a2987b655bc4beefb385be4ee2b8a6dc10445",
+  "runtimeSha256": "b42d41d708bc38fd2bb4d51015d0e29eace5c6886532cb9f04d47d7829880144"
 }

@@ -1,3 +1,4 @@
+import {SendToPlaylistMenu} from '../packages/zenza/src/records/SendToPlaylistMenu';
 import {RecordsSync} from '../packages/zenza/src/records/RecordsSync';
 import * as $ from 'jquery';
 import * as _ from 'lodash';
@@ -90,6 +91,11 @@ const NicoVideoPlayerDialogViewBookmarks = {
                 setRecordingEnabled: (enabled) => this._playerConfig.setValue('resume.recordEnabled', enabled),
                 createScenePreview: (host, videoId, time) => this.videoControlBar?.storyboard?.createSavedPreview?.(host, videoId, time) || (() => { }),
                 loadLibrary: () => this._loadSavedPointLibrary(repository),
+                mountLibrarySend: (host, videos) => {
+                    const menu = SendToPlaylistMenu.mount(host, { getVideos: () => ({ videos: videos() }),
+                        send: (mode, list) => this._dialog._sendVideosToPlaylist(mode, list) });
+                    return () => menu.dispose();
+                },
                 createVideoThumbnail: (host, video) => videoThumbnails.attach(host, video.videoId, video.thumbnailUrl),
                 openLibraryPosition: (videoId, time, endTime) => {
                     void this._openSavedLibraryPosition(videoId, time, endTime);

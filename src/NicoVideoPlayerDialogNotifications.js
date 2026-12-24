@@ -110,7 +110,7 @@ const NicoVideoPlayerDialogNotifications = {
                     },
                     loadResume: async () => new Map((await WatchInfoCacheDb.listSavedPoints())
                         .filter(point => !!point.automaticTime).map(point => [point.watchId, point.automaticTime])),
-                    mountLikesOlder: host => LikesOlderPanel.mount(host, { service,
+                    mountLikesOlder: (host, buttonHost) => LikesOlderPanel.mount(host, { service, buttonHost,
                         getValue: key => this._playerConfig.getValue(key),
                         notify: message => this.execCommand('notify', message) }),
                     backup: RecordsBackup.create({ service, points: RecordsBackup.createPoints(() => {
@@ -123,6 +123,7 @@ const NicoVideoPlayerDialogNotifications = {
                                 resumeClearedAt: Date.now(), resumeClearReason: 'deleted' };
                             this._view?.videoControlBar?.refreshAutoResumePointers?.(info);
                         }) }),
+                    sendToPlaylist: (mode, videos) => this._sendVideosToPlaylist(mode, videos),
                     close: () => this._recordsDock?.close(false),
                     notify: message => this.execCommand('notify', message)
                 }) });

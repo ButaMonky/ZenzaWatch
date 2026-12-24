@@ -18,6 +18,10 @@ const LikesOlderPanel = (() => {
     .zenzaLikesOlder .zlo-idle{position:relative;display:inline-block}
     .zenzaLikesOlder .zlo-tip{position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:min(440px,78vw);padding:9px 11px;border:1px solid #a8485a;border-radius:6px;background:#2b1a21;color:#fff;box-shadow:0 6px 18px #000a;font-size:12px;line-height:1.6;visibility:hidden;opacity:0;transition:opacity .12s,visibility .12s;pointer-events:none}
     .zenzaLikesOlder .zlo-idle:is(:hover,:focus-within) .zlo-tip{visibility:visible;opacity:1}
+    .znh-dock-header .zenzaLikesOlder button{padding:2px 9px;border:1px solid #455066;border-radius:5px;background:#303c51;color:#e8eefb;font:13px/1.5 sans-serif;cursor:pointer}
+    .znh-dock-header .zenzaLikesOlder button:hover{background:#3d4c66}
+    .znh-dock-header .zenzaLikesOlder button:focus-visible{outline:2px solid #8ecbff;outline-offset:1px}
+    .znh-dock-header .zenzaLikesOlder .zlo-tip{left:auto;right:0;width:min(440px,60vw)}
     .zenzaLikesOlder .zlo-tip strong{color:#ffb4a8}
     .zenzaLikesOlder .zlo-tip>*{margin:0 0 4px}
     .zenzaRecords .zwr-extra:has(.zlo-idle){overflow:visible}
@@ -284,7 +288,7 @@ const LikesOlderPanel = (() => {
     };
     /** 「いいね」タブの一覧の上に置く。戻り値で片付ける（実行中の処理は続く）。 */
     const mount = (host, options) => {
-        const { service, getValue } = options;
+        const { service, getValue, buttonHost } = options;
         ensureStyle();
         let disposed = false, confirming = false, userId = '';
         let state = { pending: 0, failed: [] }, elsewhere = false;
@@ -345,6 +349,7 @@ const LikesOlderPanel = (() => {
             if (disposed) {
                 return;
             }
+            buttonHost?.replaceChildren();
             if (running) {
                 showRunning(host, running);
                 return;
@@ -367,12 +372,20 @@ const LikesOlderPanel = (() => {
                     renderFailed(box);
                 }
                 if (getValue('records.likesOlder.showButton') !== false) {
-                    if (!result && !state.failed.length) {
-                        box.classList.add('is-idle');
+                    const idle = idleButton(() => { confirming = true; render(); });
+                    if (buttonHost) {
+                        const slot = el('div', '', 'zenzaLikesOlder is-idle');
+                        slot.append(idle);
+                        buttonHost.append(slot);
                     }
-                    box.append(idleButton(() => { confirming = true; render(); }));
+                    else {
+                        if (!box.childNodes.length) {
+                            box.classList.add('is-idle');
+                        }
+                        box.append(idle);
+                    }
                 }
-                else if (!box.childNodes.length) {
+                if (!box.childNodes.length) {
                     host.replaceChildren();
                     return;
                 }
@@ -406,7 +419,7 @@ const LikesOlderPanel = (() => {
             render();
         }
         void load();
-        return () => { disposed = true; listeners.delete(listener); };
+        return () => { disposed = true; listeners.delete(listener); buttonHost?.replaceChildren(); };
     };
     return { mount, inFlux, warnIfPending, watch, minutesFor };
 })();

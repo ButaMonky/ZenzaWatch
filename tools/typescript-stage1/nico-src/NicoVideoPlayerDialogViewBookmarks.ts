@@ -17,6 +17,7 @@ declare const IndexedDbManualBookmarkBackend: typeof import('./external/ManualBo
 declare const ManualBookmarkRepository: typeof import('./external/ManualBookmarkStore').ManualBookmarkRepository;
 declare const ManualBookmarkSession: typeof import('./external/ManualBookmarkSession').ManualBookmarkSession;
 declare const ManualBookmarkDock: typeof import('./external/ManualBookmarkDock').ManualBookmarkDock;
+declare const SendToPlaylistMenu: typeof import('./SendToPlaylistMenu').SendToPlaylistMenu;
 declare const SavedVideoThumbnail: typeof import('./SavedVideoThumbnail').SavedVideoThumbnail;
 declare const ThumbInfoLoader: typeof import('./ThumbInfoLoader').ThumbInfoLoader;
 declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
@@ -62,6 +63,11 @@ const NicoVideoPlayerDialogViewBookmarks = {
         createScenePreview:(host:HTMLElement,videoId:string,time:number)=>
           this.videoControlBar?.storyboard?.createSavedPreview?.(host,videoId,time)||(()=>{}),
         loadLibrary:()=>this._loadSavedPointLibrary(repository),
+        mountLibrarySend:(host,videos)=>{
+          const menu=SendToPlaylistMenu.mount(host,{getVideos:()=>({videos:videos()}),
+            send:(mode,list)=>this._dialog._sendVideosToPlaylist(mode,list)});
+          return ()=>menu.dispose();
+        },
         createVideoThumbnail:(host:HTMLElement,video:Loose)=>
           videoThumbnails!.attach(host,video.videoId,video.thumbnailUrl),
         openLibraryPosition:(videoId:string,time:number,endTime?:number)=>{

@@ -19,6 +19,8 @@ export interface ManualBookmarkPanelDependencies {
   createVideoThumbnail?:(host:HTMLElement,video:ManualBookmarkLibraryEntry)=>()=>void;
   createScenePreview?:(host:HTMLElement,videoId:string,time:number)=>()=>void;
   loadLibrary?:()=>Promise<readonly ManualBookmarkLibraryEntry[]>;
+  /** 保存一覧に出ている動画をまとめてプレイリストへ送るボタンを置く。戻り値で片付ける。 */
+  mountLibrarySend?:(host:HTMLElement,videos:()=>readonly ManualBookmarkLibraryEntry[])=>()=>void;
   openLibraryPosition?:(videoId:string,time:number,endTime?:number)=>void;
   editLibraryBookmark?:(videoId:string,id:string,changes:{time:number;endTime?:number;label:string},duration:number)=>Promise<void>;
   deleteLibraryBookmark?:(videoId:string,id:string,duration:number)=>Promise<void>;
@@ -83,6 +85,8 @@ export class ManualBookmarkPanel {
   private libraryFilter='all';
   private libraryVirtual:ManualBookmarkVirtualList<{video:ManualBookmarkLibraryEntry;automatic:boolean;bookmarks:readonly ManualBookmark[]}>|null=null;
   private videoThumbnailLeases=new Map<HTMLElement,()=>void>();
+  private libraryShown:readonly ManualBookmarkLibraryEntry[]=[];
+  private disposeLibrarySend:(()=>void)|null=null;
   private libraryResetScroll=false;
   private libraryDrafts=new Map<string,{values:Record<string,string>;open:boolean}>();
   private expandedVideos=new Set<string>();
@@ -518,6 +522,7 @@ export class ManualBookmarkPanel {
   private render(snapshot:ManualBookmarkPanelSnapshot):void{
     if(this.disposed)return;
     if(this.library)this.captureLibraryDrafts();
+    this.disposeLibrarySend?.();this.disposeLibrarySend=null;this.libraryShown=[];
     this.libraryVirtual?.dispose();this.libraryVirtual=null;this.releaseVideoThumbnails();
     // A refresh of the same video must not silently discard an unsaved rename.
     // A changed canonical label (including our own completed rename) wins.
@@ -783,8 +788,11 @@ export class ManualBookmarkPanel {
   private renderLibrary():void {
     const doc=this.root.ownerDocument,region=doc.createElement('section');
     this.root.closest('.zenzaManualBookmarkDock')?.classList.add('zw-library-wide');
-    const sticky=doc.createElement('div');sticky.className='zw-library-sticky-header';sticky.append(this.libraryButton('back','← 今の動画へ'));region.append(sticky);
-    const title=doc.createElement('h3');title.textContent='保存一覧';region.append(title);
+    const sticky=doc.createElement('div');sticky.className='zw-library-sticky-header';region.append(sticky);
+    // 一覧を広くするため、見出しと操作を1行にまとめる
+    const title=doc.createElement('h3');title.textContent='保存一覧';
+    sticky.append(this.libraryButton('back','← 今の動画へ'),title);
+    this.disposeLibrarySend=this.deps.mountLibrarySend?.(sticky,()=>this.libraryShown)??null;
     const search=doc.createElement('input');search.type='search';search.dataset.librarySearch='1';
     search.placeholder='動画名・しおり名で検索';search.setAttribute('aria-label',search.placeholder);search.value=this.librarySearch;
     const filter=doc.createElement('select');filter.dataset.libraryFilter='1';filter.setAttribute('aria-label','保存情報の種類');
@@ -815,6 +823,7 @@ export class ManualBookmarkPanel {
         (matches||item.label.toLocaleLowerCase().includes(query)));
       return {video,automatic,bookmarks};
     }).filter(item=>item.automatic||item.bookmarks.length);
+    this.libraryShown=matching.map(item=>item.video);
     const videoCount=matching.length,count=matching.reduce((sum,item)=>sum+item.bookmarks.length+Number(item.automatic),0);
     if(!this.libraryVirtual){
       const scroller=this.root.closest<HTMLElement>('.zenzaManualBookmarkDock')||this.root;
@@ -977,6 +986,7 @@ export class ManualBookmarkPanel {
   dispose():void{
     if(this.disposed)return;
     this.loop=null;this.deps.repeatState?.(false);this.deps.onRepeatRangeChange?.(null);this.clearPreviews();this.libraryDrafts.clear();this.libraryGeneration++;
+    this.disposeLibrarySend?.();this.disposeLibrarySend=null;
     this.libraryVirtual?.dispose();this.libraryVirtual=null;this.releaseVideoThumbnails();this.libraryDrafts.clear();
     this.disposed=true;this.pointGeneration++;this.pointBusyRequest=null;this.unsubscribe();
     this.root.removeEventListener('keydown',this.keyHandler);

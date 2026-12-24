@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "source": "tools/typescript-stage1/nico-src/SendToPlaylistMenu.ts",
+  "runtime": "packages/zenza/src/records/SendToPlaylistMenu.js",
+  "sourceSha256": "d6637e241cc03e4acf7cc1dd9e00bbeef9112faf114bd286ca4d2408b2798d08",
+  "runtimeSha256": "2f949d28cc032ada86a909076cfb2aa67b211caf00f218b766fd253ea6e1b537"
+}

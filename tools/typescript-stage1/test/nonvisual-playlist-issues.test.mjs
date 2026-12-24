@@ -27,12 +27,6 @@ function playlist(){
  const seed=active=>{p.model.setItem([h.item('sm1',{played:true}),h.item('sm2',{played:true}),h.item('sm3',{played:true})]);p.setIndex(active,true);save();saves.length=0;};
  return {...h,p,saves,save,seed,timers,logs};
 }
-test('#139 reset played flags schedules exactly one session update containing cleared flags',()=>{
- const h=playlist();h.seed(0);let updates=0;h.p.on('update',()=>updates++);
- h.p._onCommand('resetPlayedItemFlag');h.save();
- assert.equal(updates,1);assert.equal(h.saves.length,1);
- assert(h.saves[0].items.every(item=>item.played===false));
-});
 for(const active of [-1,0,2])test(`#139 shuffle persists changed order with initial index ${active}`,()=>{
  const h=playlist();h.seed(active);const before=h.p.model.items.map(x=>x.watchId);let updates=0;h.p.on('update',()=>updates++);
  h.p.shuffle();h.save();assert.equal(updates,1);assert.equal(h.saves.length,1);

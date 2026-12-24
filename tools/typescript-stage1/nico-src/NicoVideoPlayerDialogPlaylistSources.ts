@@ -38,8 +38,13 @@ const NicoVideoPlayerDialogPlaylistSources = {
   _playlistLoadAppends(this: Dialog): boolean {
     return !!this._playlist?.isEnable && !this._playerConfig?.props?.['playlist.replaceOnLoad'];
   },
+  /** 今開いている動画のID。チャンネル動画などは複数ある。 */
+  _currentVideoIds(this: Dialog): string[] {
+    const info = this._videoInfo;
+    return [this._watchId, info?.watchId, info?.videoId, info?.contextWatchId].filter(Boolean).map(String);
+  },
   _onPlaylistInsert(this: Dialog, watchId?: Loose) {
-    this._playlist.insert(watchId);
+    this._playlist.insert(watchId, this._currentVideoIds());
   },
   _capturePlaylistLoadOwner(this: Dialog): ZenzaPlaylistLoadOwner {
     return {

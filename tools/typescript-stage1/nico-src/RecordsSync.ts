@@ -40,6 +40,18 @@ export interface RecordsSyncOptions {
   now?: () => number;
   wait?: (ms: number) => Promise<void>;
 }
+/** 記憶した動画のうち、見たものとして扱うID（プレイリストの視聴済みの印に使う）。 */
+export interface WatchedVideos {
+  has(videoId: string): boolean;
+  /** 最初の読み込みが終わったか。失敗した時も終わったとみなす。 */
+  readonly isReady: boolean;
+  /** 本人の記録を読めているか。false の時は、無い動画を「見ていない」と言い切れない。 */
+  readonly isKnown: boolean;
+  ready(): Promise<void>;
+  refresh(): void;
+  /** 増えた・減った動画のIDを知らせる。初めて呼ばれた時に読み込みを始める。 */
+  subscribe(listener: (changed: ReadonlySet<string>) => void): () => void;
+}
 interface LikesPage {items: RecordItem[]; hasNext: boolean; canGetNextPage: boolean; complete: boolean}
 
 export interface RecordsEvents {on(name: string, listener: (watchId: string, memo?: string) => void): unknown}
@@ -57,6 +69,9 @@ const RecordsSync = (() => {
   const KINDS: readonly RecordKind[] = ['like', 'nicoru', 'watchLater', 'history'];
   /** ニコられたは件数が多く、増えるのを待つ理由も無いので、画面を開いた時だけ取得する。 */
   const PERIODIC: readonly RecordKind[] = ['like', 'watchLater', 'history'];
+  /** 見たとみなす記録。「あとで見る」は、まだ見ていない動画の一覧なので入れない。 */
+  const WATCHED: readonly RecordKind[] = ['history', 'like', 'nicoru'];
+  const WATCHED_DELAY = 300;
   type Bag = Record<string, unknown>;
   const bag = (value: unknown): Bag => value && typeof value === 'object' ? value as Bag : {};
   const text = (value: unknown): string => typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
@@ -104,8 +119,8 @@ const RecordsSync = (() => {
   const create = ({repository, call, likeApi, mylistApi, getValue, lookupVideo, lookupStats,
     likesInFlux = async () => false, now = Date.now,
     wait = ms => new Promise<void>(resolve => { setTimeout(resolve, ms); })}: RecordsSyncOptions) => {
-    /** updated は、記録の中身が変わった時だけ true（取得を始めた時などは false）。 */
-    type Listener = (kind: RecordKind, updated: boolean) => void;
+    /** updated は、記録の中身が変わった時だけ true（取得を始めた時などは false）。1本だけ足した時は added にそのID。 */
+    type Listener = (kind: RecordKind, updated: boolean, added?: string) => void;
     const listeners = new Set<Listener>();
     const running = new Map<RecordKind, Promise<number>>();
     const errors = new Map<RecordKind, string>();
@@ -115,9 +130,9 @@ const RecordsSync = (() => {
     /** 今、数を調べている動画。 */
     const asking = new Set<string>();
 
-    const changed = (kind: RecordKind, updated = true) => {
+    const changed = (kind: RecordKind, updated = true, added?: string) => {
       for (const listener of [...listeners]) {
-        try { listener(kind, updated); } catch { /* 表示の失敗で記録を止めない */ }
+        try { listener(kind, updated, added); } catch { /* 表示の失敗で記録を止めない */ }
       }
     };
     const subscribe = (listener: Listener) => {
@@ -415,6 +430,59 @@ const RecordsSync = (() => {
         async () => onUpdate(await repository.getVideos(videoIds)));
     };
     const likedIds = async (): Promise<Set<string>> => repository.likedIds(await getReaderId());
+    /**
+     * Task1200: 見た動画のIDを1つの Set で持つ。1本の判定は Set を1回引くだけで、保存先は読まない。
+     * 再生した分は足すだけにし、まとめて変わった時だけ鍵を読み直す。最後に確かめた本人の記録を使い、通信はしない。
+     */
+    const watched: WatchedVideos = (() => {
+      const watchers = new Set<(ids: ReadonlySet<string>) => void>();
+      let ids = new Set<string>(), owner = '', isReady = false, isKnown = false, stale = false;
+      let loading: Promise<void> | null = null, timer: ReturnType<typeof setTimeout> | undefined;
+      const tell = (diff: ReadonlySet<string>) => {
+        for (const watcher of diff.size ? [...watchers] : []) {
+          try { watcher(diff); } catch { /* 表示の失敗で記録を止めない */ }
+        }
+      };
+      const read = async () => {
+        let next = ids;
+        do {
+          stale = false;
+          owner = loggedOut ? '' : user?.id || (await repository.getMeta('account')).userId || '';
+          next = owner ? await repository.videoIdsOf(owner, WATCHED) : new Set();
+        } while (stale);
+        isKnown = !!owner;
+        const before = ids, diff = new Set<string>();
+        ids = next;
+        for (const id of next) { if (!before.has(id)) { diff.add(id); } }
+        for (const id of before) { if (!next.has(id)) { diff.add(id); } }
+        tell(diff);
+      };
+      const load = (): Promise<void> => loading ||= read().catch(() => { isKnown = false; console.warn('Records read failed'); })
+        .finally(() => { loading = null; isReady = true; });
+      const refresh = () => {
+        if (!watchers.size) { return; }
+        stale = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => { void load(); }, WATCHED_DELAY);
+      };
+      subscribe((kind, updated, added) => {
+        if (!updated || !WATCHED.includes(kind)) { return; }
+        if (!added || loading || !isReady || owner !== user?.id) { refresh(); return; }
+        if (!ids.has(added)) { ids.add(added); tell(new Set([added])); }
+      });
+      return {
+        has: id => ids.has(id),
+        get isReady() { return isReady; },
+        get isKnown() { return isKnown; },
+        ready: () => isReady ? Promise.resolve() : load(),
+        refresh,
+        subscribe: listener => {
+          watchers.add(listener);
+          if (!isReady) { void load(); }
+          return () => { watchers.delete(listener); };
+        }
+      };
+    })();
     const counts = async () => repository.counts(await getReaderId(), KINDS);
 
     const localVideo = (video: Partial<RecordVideo> & {videoId: string}): RecordVideo => ({
@@ -426,7 +494,7 @@ const RecordsSync = (() => {
       if (!enabled(kind) || !isVideoId(video.videoId)) { return; }
       const at = now();
       await repository.recordLocal(await getUserId(), kind, {id: video.videoId, at, video: localVideo(video), ...extra}, at);
-      changed(kind);
+      changed(kind, true, video.videoId);
     };
     const recordRemoved = async (kind: RecordKind, videoId: string): Promise<void> => {
       if (await repository.recordRemoved(await getUserId(), kind, videoId, now())) { changed(kind); }
@@ -481,7 +549,7 @@ const RecordsSync = (() => {
       changed('like');
       return added;
     };
-    return {subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, refreshSaved, forgetSaved: () => repository.forgetSaved(), likedIds, like, unlike,
+    return {subscribe, watched, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, refreshSaved, forgetSaved: () => repository.forgetSaved(), likedIds, like, unlike,
       addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, clear, importRows, getUserId, saveLikes,
       isSyncing: (kind: RecordKind) => running.has(kind),
       errorOf: (kind: RecordKind) => errors.get(kind) || '',
@@ -532,6 +600,8 @@ const RecordsSync = (() => {
     });
     emitter.on('deflistRemove', (watchId: string) => { service.recordRemoved('watchLater', watchId).catch(quiet); });
     service.start(() => document.visibilityState === 'visible');
+    // ほかのタブで見た分も、このタブに戻った時に反映する
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { service.watched.refresh(); } });
     // 一時的に解除したいいねは、記録の設定に関係なく、必ず元に戻す
     LikesOlderPanel.watch({service, getValue, notify: () => {}});
     return service;

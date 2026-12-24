@@ -341,6 +341,9 @@ PlayListView.__tpl__ = (`
               <li class="playlist-command" data-command="sortBy" data-param="comment:desc">
                 コメントの多い順に並べる
               </li>
+              <li class="playlist-command" data-command="sortBy" data-param="like:desc">
+                いいねの多い順に並べる
+              </li>
               <li class="playlist-command" data-command="sortBy" data-param="title">
                 タイトル順に並べる
               </li>
@@ -360,8 +363,8 @@ PlayListView.__tpl__ = (`
               </li>
 
               <hr class="separator">
-              <li class="playlist-command" data-command="resetPlayedItemFlag">すべて未視聴にする</li>
               <li class="playlist-command" data-command="removePlayedItem">視聴済み動画を消す ●</li>
+              <li class="playlist-command" data-command="removeUnplayedItem">未視聴の動画を消す</li>
               <li class="playlist-command" data-command="removeNonActiveItem">リストの消去 ×</li>
 
             </ul>

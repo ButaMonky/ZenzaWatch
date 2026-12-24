@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.558-task1202
+// @version        2.7.559-task1200
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 19:42Z e5fc438
+// build: 2026-12-24 20:17Z ce598f80
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -3993,7 +3993,7 @@ class ModernAdvancedSettingsModel {
 												description: 'オンにすると、同じブラウザでこの設定をオンにしているZenzaWatchのタブどうしで、プレイリストの中身（並び・追加・削除・再生済みの印）を共有します。今どの動画を再生しているかと連続再生のオン・オフは、タブごとに別々です。オフのタブはほかのタブに影響しません。オンにしていても開いたままのタブはそのままで、再読み込みすると共有中のプレイリストに置き換わります。初期値はオフです。'
 										}],
 								['enableNicosJumpVideo', '@ジャンプのジャンプ先の動画をプレイリストに入れる', {
-												description: '投稿者コメントの「＠ジャンプ sm…」を見つけた時、ジャンプ先の動画をプレイリストに入れます。連続再生中は末尾に、そうでない時は今の動画の次に入ります。勝手にジャンプ先へ移ることはありません。初期値はオンです。'
+												description: '投稿者コメントの「＠ジャンプ sm…」を見つけた時、ジャンプ先の動画をプレイリストに入れます。今の動画の次に入ります。もうプレイリストの後ろの方にある動画は、今の動画の次へ移します。今の動画より前にある動画は動かしません。勝手にジャンプ先へ移ることはありません。初期値はオンです。'
 										}],
 								['enableNicosJumpSeek', '@ジャンプの同じ動画の中の時間移動', {
 												description: '投稿者コメントの「＠ジャンプ #1:23」や「＠ジャンプ #目印」で、同じ動画の指定した時間・目印（＠ジャンプマーカー）へ移ります。オフにすると移りません。初期値はオンです。'
@@ -15626,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.558-task1202';
+    var VER = '2.7.559-task1200';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 19:42Z e5fc438';
+    var BUILD = '2026-12-24 20:17Z ce598f80';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -61389,6 +61389,17 @@ class VideoListItem {
 		get commentCount() { return parseInt(this._rawData.num_res, 10); }
 		get mylistCount() { return parseInt(this._rawData.mylist_counter, 10); }
 		get viewCount() { return parseInt(this._rawData.view_counter, 10); }
+		get likeCount() {
+				const like = this._rawData.like ?? this._rawData.like_counter;
+				return Number.isSafeInteger(like) && like >= 0 ? like : undefined;
+		}
+		set likeCount(v) {
+				if (v === undefined || v === this.likeCount) {
+						return;
+				}
+				this._rawData.like = v;
+				this.updateTimestamp();
+		}
 		get isActive() { return this.state.isActive; }
 		set isActive(v) {
 				if (this.isActive === v) {
@@ -61438,9 +61449,11 @@ class VideoListItem {
 				this.state.isUpdating = v;
 				this.notifyUpdate();
 		}
-		get isPlayed() { return this.state.isPlayed; }
+		get isPlayed() {
+				return this.state.isPlayed || !!this._groupList?.isWatched?.(this);
+		}
 		set isPlayed(v) {
-				if (this.isPlayed === v) {
+				if (this.state.isPlayed === v) {
 						return;
 				}
 				this.state.isPlayed = v;
@@ -61485,7 +61498,7 @@ class VideoListItem {
 						...VideoListItem.cardMetadata(this._rawData),
 						active: this.isActive,
 						last_activated: this.state.lastActivated || 0,
-						played: this.isPlayed,
+						played: this.state.isPlayed,
 						uniq_id: this._uniq_id,
 						id: this._watchId,
 						title: this._rawData.title,
@@ -61685,7 +61698,7 @@ class VideoListModel extends Emitter {
 				return a;
 		}
 		static _mergeState(keep, drop) {
-				if (drop.isPlayed && !keep.isPlayed) {
+				if (drop.state?.isPlayed && !keep.state?.isPlayed) {
 						keep.isPlayed = true;
 				}
 				if (drop.state && keep.state && (drop.state.lastActivated || 0) > (keep.state.lastActivated || 0)) {
@@ -61836,12 +61849,11 @@ class VideoListModel extends Emitter {
 		removePlayedItem() {
 				this.removeByFilter(item => item.isActive || !item.isPlayed);
 		}
+		removeUnplayedItem() {
+				this.removeByFilter(item => item.isActive || item.isPlayed);
+		}
 		removeNonActiveItem() {
 				this.removeByFilter(item => item.isActive);
-		}
-		resetPlayedItemFlag() {
-				this.items.forEach(item => item.isPlayed = false);
-				this.onUpdate();
 		}
 		shuffle() {
 				this.items = _.shuffle(this.items);
@@ -61892,6 +61904,15 @@ class VideoListModel extends Emitter {
 						view: 'viewCount',
 						postedAt: 'postedAt',
 				};
+				if (key === 'like') {
+						const known = _.sortBy(this.items.filter(item => item.likeCount !== undefined), item => item.likeCount);
+						if (isDesc) {
+								known.reverse();
+						}
+						this.items = [...known, ...this.items.filter(item => item.likeCount === undefined)];
+						this.onUpdate();
+						return;
+				}
 				const prop = table[key];
 				if (!prop) {
 						return;
@@ -63681,6 +63702,9 @@ PlayListView.__tpl__ = (`
 							<li class="playlist-command" data-command="sortBy" data-param="comment:desc">
 								コメントの多い順に並べる
 							</li>
+							<li class="playlist-command" data-command="sortBy" data-param="like:desc">
+								いいねの多い順に並べる
+							</li>
 							<li class="playlist-command" data-command="sortBy" data-param="title">
 								タイトル順に並べる
 							</li>
@@ -63697,8 +63721,8 @@ PlayListView.__tpl__ = (`
 								ファイルから読み込む
 							</li>
 							<hr class="separator">
-							<li class="playlist-command" data-command="resetPlayedItemFlag">すべて未視聴にする</li>
 							<li class="playlist-command" data-command="removePlayedItem">視聴済み動画を消す ●</li>
+							<li class="playlist-command" data-command="removeUnplayedItem">未視聴の動画を消す</li>
 							<li class="playlist-command" data-command="removeNonActiveItem">リストの消去 ×</li>
 						</ul>
 						</div>
@@ -63738,6 +63762,22 @@ class PlayList extends VideoList {
 								this.scrollToActiveItem();
 						}
 				});
+		}
+		connectWatched(watched) {
+				this._watched = watched;
+				const isIn = (ids, item) => ids.has(item.watchId) || ids.has(item.uniqId);
+				this.model.isWatched = item => isIn(watched, item);
+				const redraw = (changed) => {
+						const items = this.model.items.filter(item => !item.state.isPlayed && isIn(changed, item));
+						for (const item of items) {
+								item.updateTimestamp();
+						}
+						if (items.length) {
+								this.model.onUpdate();
+						}
+				};
+				watched.subscribe(redraw);
+				redraw(watched);
 		}
 		static normalizeRetentionLimit(value) {
 				return typeof value === 'number' && Number.isInteger(value) && value >= 1000 &&
@@ -63963,9 +64003,8 @@ class PlayList extends VideoList {
 						case 'removePlayedItem':
 								this.removePlayedItem();
 								break;
-						case 'resetPlayedItemFlag':
-								this.model.resetPlayedItemFlag();
-								this.emit('update');
+						case 'removeUnplayedItem':
+								this.removeUnplayedItem();
 								break;
 						case 'removeNonActiveItem':
 								this.removeNonActiveItem();
@@ -64905,7 +64944,27 @@ class PlayList extends VideoList {
 		_notifySharedNg(item) {
 				this.emit('command', 'notify', `共有NGの動画なので、プレイリストに入れませんでした: ${item.title}`);
 		}
-		insert(watchId) {
+		_findCurrent(currentIds) {
+				return currentIds.filter(Boolean).map(id => this.model.findByWatchId(id)).find(Boolean);
+		}
+		insertJumpTarget(watchId, currentIds, isCurrent) {
+				this._initializeView();
+				const model = this.model, item = model.findByWatchId(watchId);
+				if (!item) {
+						void this.insert(watchId, currentIds, isCurrent);
+						return true;
+				}
+				const anchor = this._findCurrent(currentIds) || this._activeItem;
+				if (!anchor || item === this._activeItem || model.indexOf(item) <= model.indexOf(anchor) + 1) {
+						return false;
+				}
+				const next = model.items.filter(other => other !== item);
+				next.splice(next.indexOf(anchor) + 1, 0, item);
+				model._commit(next, 'tail');
+				this._refreshIndex(true);
+				return true;
+		}
+		insert(watchId, currentIds = [], isCurrent = () => true) {
 				this._initializeView();
 				if (this._activeItem && this._activeItem.watchId === watchId) {
 						return Promise.resolve();
@@ -64915,6 +64974,13 @@ class PlayList extends VideoList {
 				const anchor = this._activeItem;
 				const getInsertIndex = () => {
 						if (this.model !== model || (this._additiveListGeneration || 0) !== generation) {
+								return null;
+						}
+						const current = this._findCurrent(currentIds);
+						if (current) {
+								return model.indexOf(current) + 1;
+						}
+						if (!isCurrent()) {
 								return null;
 						}
 						if (anchor) {
@@ -65071,10 +65137,12 @@ class PlayList extends VideoList {
 				this.emit('update');
 		}
 		reverse() {
+				this._nextOrder();
 				this.model.reverse();
 				this._refreshIndex();
 		}
 		shuffle() {
+				this._nextOrder();
 				this.model.shuffle();
 				if (this._activeItem) {
 						this.model.removeItem(this._activeItem);
@@ -65086,15 +65154,90 @@ class PlayList extends VideoList {
 				}
 				this.view.scrollTop(0);
 		}
+		_nextOrder() { return this._orderSeq = (this._orderSeq || 0) + 1; }
+		async _loadLikes(isCurrent) {
+				const missing = new Map(this.model.items.filter(item => item.likeCount === undefined)
+						.map(item => [item.watchId, item]));
+				if (!missing.size || typeof NicoSearchApiV2Loader === 'undefined' ||
+						typeof NicoSearchApiV2Loader.lookupVideoInfo !== 'function') {
+						return;
+				}
+				let found = false;
+				const timers = [];
+				const loading = NicoSearchApiV2Loader.lookupVideoInfo([...missing.keys()], rows => {
+						found = true;
+						for (const row of rows) {
+								const item = missing.get(row.id);
+								if (item?.isBlankData) {
+										item.upgradeByThumbInfo(row);
+								}
+								else if (item) {
+										item.likeCount = row.like;
+								}
+						}
+				}, isCurrent).catch(() => { });
+				timers.push(window.setTimeout(() => {
+						if (isCurrent()) {
+								this.emit('command', 'notify', 'いいね数を取得中...');
+						}
+				}, 700));
+				await Promise.race([loading, new Promise(resolve => {
+								timers.push(window.setTimeout(() => { if (!found) {
+										resolve();
+								} }, PlayList.DETAILS_WAIT_MS), window.setTimeout(resolve, PlayList.LIKES_WAIT_MS));
+						})]);
+				for (const timer of timers) {
+						window.clearTimeout(timer);
+				}
+		}
+		async _sortByLike(isDesc) {
+				const order = this._nextOrder(), generation = this._additiveListGeneration || 0;
+				const isCurrent = () => this._orderSeq === order && (this._additiveListGeneration || 0) === generation;
+				await this._loadLikes(isCurrent);
+				if (!isCurrent()) {
+						return;
+				}
+				this._applySort('like', isDesc);
+				const unknown = this.model.items.filter(item => item.likeCount === undefined).length;
+				if (unknown) {
+						this.emit('command', 'notify', `いいね数の分からない動画${unknown}本は、最後に並べました`);
+				}
+		}
 		sortBy(key, isDesc) {
+				if (key === 'like') {
+						void this._sortByLike(!!isDesc);
+						return;
+				}
+				this._nextOrder();
+				this._applySort(key, isDesc);
+		}
+		_applySort(key, isDesc) {
 				this.model.sortBy(key, isDesc);
 				this._refreshIndex(true);
 				setTimeout(() => {
 						this.view.scrollToItem(this._activeItem);
 				}, 1000);
 		}
-		removePlayedItem() {
-				this.model.removePlayedItem();
+		removePlayedItem() { this._removeByWatched(true); }
+		removeUnplayedItem() { this._removeByWatched(false); }
+		_removeByWatched(played) {
+				if (this._watched && !this._watched.isReady) {
+						void this._watched.ready().then(() => this._removeByWatched(played));
+						return;
+				}
+				if (!played && !this._watched?.isKnown) {
+						this.emit('command', 'alert', '視聴の記憶を読めないため、未視聴の動画を消せませんでした');
+						return;
+				}
+				const before = this.model.length, label = played ? '視聴済み' : '未視聴';
+				if (played) {
+						this.model.removePlayedItem();
+				}
+				else {
+						this.model.removeUnplayedItem();
+				}
+				const removed = before - this.model.length;
+				this.emit('command', 'notify', removed ? `${label}の動画を${removed}本消しました` : `消せる${label}の動画はありませんでした`);
 				this._refreshIndex(true);
 				setTimeout(() => this.view.scrollToItem(this._activeItem), 1000);
 		}
@@ -65235,6 +65378,7 @@ class PlayList extends VideoList {
 PlayList.DETAIL_CONCURRENCY = 2;
 PlayList.DETAIL_FILL_DELAY_MS = 200;
 PlayList.DETAILS_WAIT_MS = 3000;
+PlayList.LIKES_WAIT_MS = 20000;
 PlayList.SEARCH_LIMIT_DEFAULT = 1000; // Task 193: 設定の初期値（search.limit）と同じ
 PlayList.SEARCH_LIMIT_MIN = 1;
 PlayList.SEARCH_LIMIT_MAX = 5000;
@@ -74023,6 +74167,18 @@ const RecordsStore = (() => {
 						request.onsuccess = () => done(new Set(request.result
 								.filter(entry => entry.removedAt === null && entry.missingSince === null).map(entry => entry.videoId)));
 				});
+				const videoIdsOf = (userId, kinds) => run('readonly', ({ entries }, done) => {
+						const ids = new Set();
+						for (const kind of kinds) {
+								const request = entries.getAllKeys(kindRange(userId, kind));
+								request.onsuccess = () => {
+										for (const key of request.result) {
+												ids.add(key[2].split('|', 1)[0]);
+										}
+								};
+						}
+						done(ids);
+				});
 				const getMeta = (key) => run('readonly', ({ meta }, done) => {
 						const request = meta.get(key);
 						request.onsuccess = () => done(request.result || { key });
@@ -74197,7 +74353,7 @@ const RecordsStore = (() => {
 						opening = null;
 						void current?.then(db => db.close(), () => { });
 				};
-				return { list, counts, getVideos, fillVideo, saveStats, forgetSaved, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+				return { list, counts, getVideos, fillVideo, saveStats, forgetSaved, likedIds, videoIdsOf, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
 						forget, trim, clear, importRows, close };
 		};
 		return { create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME };
@@ -75125,6 +75281,8 @@ const RecordsSync = (() => {
 		const STATS_CHUNK = 100;
 		const KINDS = ['like', 'nicoru', 'watchLater', 'history'];
 		const PERIODIC = ['like', 'watchLater', 'history'];
+		const WATCHED = ['history', 'like', 'nicoru'];
+		const WATCHED_DELAY = 300;
 		const bag = (value) => value && typeof value === 'object' ? value : {};
 		const text = (value) => typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
 		const num = (value) => typeof value === 'number' && Number.isFinite(value) ? value : 0;
@@ -75182,10 +75340,10 @@ const RecordsSync = (() => {
 				let user = null;
 				let userRequest = null;
 				const asking = new Set();
-				const changed = (kind, updated = true) => {
+				const changed = (kind, updated = true, added) => {
 						for (const listener of [...listeners]) {
 								try {
-										listener(kind, updated);
+										listener(kind, updated, added);
 								}
 								catch { /* 表示の失敗で記録を止めない */ }
 						}
@@ -75544,6 +75702,78 @@ const RecordsSync = (() => {
 						await fetchStats(videoIds.map(videoId => ({ videoId, statsAt: known.get(videoId) })), videoIds, async () => onUpdate(await repository.getVideos(videoIds)));
 				};
 				const likedIds = async () => repository.likedIds(await getReaderId());
+				const watched = (() => {
+						const watchers = new Set();
+						let ids = new Set(), owner = '', isReady = false, isKnown = false, stale = false;
+						let loading = null, timer;
+						const tell = (diff) => {
+								for (const watcher of diff.size ? [...watchers] : []) {
+										try {
+												watcher(diff);
+										}
+										catch { /* 表示の失敗で記録を止めない */ }
+								}
+						};
+						const read = async () => {
+								let next = ids;
+								do {
+										stale = false;
+										owner = loggedOut ? '' : user?.id || (await repository.getMeta('account')).userId || '';
+										next = owner ? await repository.videoIdsOf(owner, WATCHED) : new Set();
+								} while (stale);
+								isKnown = !!owner;
+								const before = ids, diff = new Set();
+								ids = next;
+								for (const id of next) {
+										if (!before.has(id)) {
+												diff.add(id);
+										}
+								}
+								for (const id of before) {
+										if (!next.has(id)) {
+												diff.add(id);
+										}
+								}
+								tell(diff);
+						};
+						const load = () => loading ||= read().catch(() => { isKnown = false; console.warn('Records read failed'); })
+								.finally(() => { loading = null; isReady = true; });
+						const refresh = () => {
+								if (!watchers.size) {
+										return;
+								}
+								stale = true;
+								clearTimeout(timer);
+								timer = setTimeout(() => { void load(); }, WATCHED_DELAY);
+						};
+						subscribe((kind, updated, added) => {
+								if (!updated || !WATCHED.includes(kind)) {
+										return;
+								}
+								if (!added || loading || !isReady || owner !== user?.id) {
+										refresh();
+										return;
+								}
+								if (!ids.has(added)) {
+										ids.add(added);
+										tell(new Set([added]));
+								}
+						});
+						return {
+								has: id => ids.has(id),
+								get isReady() { return isReady; },
+								get isKnown() { return isKnown; },
+								ready: () => isReady ? Promise.resolve() : load(),
+								refresh,
+								subscribe: listener => {
+										watchers.add(listener);
+										if (!isReady) {
+												void load();
+										}
+										return () => { watchers.delete(listener); };
+								}
+						};
+				})();
 				const counts = async () => repository.counts(await getReaderId(), KINDS);
 				const localVideo = (video) => ({
 						title: '', thumbnailUrl: '', duration: 0, ownerId: '', ownerName: '', registeredAt: null,
@@ -75555,7 +75785,7 @@ const RecordsSync = (() => {
 						}
 						const at = now();
 						await repository.recordLocal(await getUserId(), kind, { id: video.videoId, at, video: localVideo(video), ...extra }, at);
-						changed(kind);
+						changed(kind, true, video.videoId);
 				};
 				const recordRemoved = async (kind, videoId) => {
 						if (await repository.recordRemoved(await getUserId(), kind, videoId, now())) {
@@ -75608,7 +75838,7 @@ const RecordsSync = (() => {
 						changed('like');
 						return added;
 				};
-				return { subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, refreshSaved, forgetSaved: () => repository.forgetSaved(), likedIds, like, unlike,
+				return { subscribe, watched, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, refreshSaved, forgetSaved: () => repository.forgetSaved(), likedIds, like, unlike,
 						addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, clear, importRows, getUserId, saveLikes,
 						isSyncing: (kind) => running.has(kind),
 						errorOf: (kind) => errors.get(kind) || '',
@@ -75659,6 +75889,9 @@ const RecordsSync = (() => {
 				});
 				emitter.on('deflistRemove', (watchId) => { service.recordRemoved('watchLater', watchId).catch(quiet); });
 				service.start(() => document.visibilityState === 'visible');
+				document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') {
+						service.watched.refresh();
+				} });
 				LikesOlderPanel.watch({ service, getValue, notify: () => { } });
 				return service;
 		};
@@ -81648,8 +81881,12 @@ const NicoVideoPlayerDialogPlaylistSources = {
 		_playlistLoadAppends() {
 				return !!this._playlist?.isEnable && !this._playerConfig?.props?.['playlist.replaceOnLoad'];
 		},
+		_currentVideoIds() {
+				const info = this._videoInfo;
+				return [this._watchId, info?.watchId, info?.videoId, info?.contextWatchId].filter(Boolean).map(String);
+		},
 		_onPlaylistInsert(watchId) {
-				this._playlist.insert(watchId);
+				this._playlist.insert(watchId, this._currentVideoIds());
 		},
 		_capturePlaylistLoadOwner() {
 				return {
@@ -85727,6 +85964,19 @@ const NicoVideoPlayerDialogNotifications = {
 				}
 				this._recordsDock.toggle();
 		},
+		_connectWatchedVideos() {
+				const playlist = this._playlist;
+				const connect = () => {
+						const service = RecordsSync.shared();
+						if (service) {
+								playlist.connectWatched(service.watched);
+						}
+						return !!service;
+				};
+				if (!connect()) {
+						void global.emitter.promise('init').then(connect, () => { });
+				}
+		},
 		_recordVideo(kind, videoInfo, message = '') {
 				const service = RecordsSync.shared();
 				if (!service || !videoInfo || (kind === 'history' && this._playerConfig.getValue('records.history.recordLocal') === false)) {
@@ -87682,17 +87932,12 @@ class NicoVideoPlayerDialog extends Emitter {
 				if (!target || !this._playlist || !this._playerConfig.props.enableNicosJumpVideo) {
 						return;
 				}
-				const current = [this._watchId, this._videoInfo?.watchId, this._videoInfo?.videoId].filter(Boolean).map(String);
-				if (current.includes(target) || this._playlist.findByWatchId(target)) {
+				const current = this._currentVideoIds(), requestId = this._requestId;
+				if (current.includes(target)) {
 						return;
 				}
-				if (this.isPlaylistEnable) {
+				if (this._playlist.insertJumpTarget(target, current, () => this._requestId === requestId)) {
 						this.execCommand('notify', `@ジャンプ: ${target}`);
-						this.execCommand('playlistAppend', target);
-				}
-				else {
-						this.execCommand('notify', `@ジャンプ: ${target}`);
-						this.execCommand('playlistInsert', target);
 				}
 		}
 		_onVideoPlay() {
@@ -88008,6 +88253,12 @@ class NicoVideoPlayerDialog extends Emitter {
 						enableAdDecoration: this._playerConfig.props.enableAdDecoration,
 						debugCheckAdDecoration: this._playerConfig.props.debugCheckAdDecoration
 				});
+				try {
+						this._connectWatchedVideos();
+				}
+				catch (err) {
+						window.console.warn('playlist watched fail', err);
+				}
 				if (typeof this._playerConfig.onkey === 'function') {
 						this._playerConfig.onkey('playlist.maxItems', () => {
 								this._playlist?.setRetentionLimit(this._playerConfig.props['playlist.maxItems']);
@@ -109833,7 +110084,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.558-task1202",hls:typeof Hls!=='undefined',
+   version:"2.7.559-task1200",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

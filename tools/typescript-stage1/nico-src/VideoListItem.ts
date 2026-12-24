@@ -282,6 +282,17 @@ class VideoListItem {
   get commentCount() { return parseInt(this._rawData.num_res, 10); }
   get mylistCount() { return parseInt(this._rawData.mylist_counter, 10); }
   get viewCount() { return parseInt(this._rawData.view_counter, 10); }
+  /** いいね数。取れていなければ undefined（0 と区別する）。 */
+  get likeCount(): number | undefined {
+    const like = this._rawData.like ?? this._rawData.like_counter;
+    return Number.isSafeInteger(like) && like >= 0 ? like : undefined;
+  }
+  /** 並べ替えのためにまとめて取った数を入れる。描き直しは呼ぶ側がまとめて行う。 */
+  set likeCount(v: number | undefined) {
+    if (v === undefined || v === this.likeCount) { return; }
+    this._rawData.like = v;
+    this.updateTimestamp();
+  }
   get isActive() { return this.state.isActive; }
   set isActive(v: Loose) {
     if (this.isActive === v) { return; }
@@ -319,9 +330,15 @@ class VideoListItem {
     this.state.isUpdating = v;
     this.notifyUpdate();
   }
-  get isPlayed() { return this.state.isPlayed; }
+  /**
+   * Task1200: このプレイリストで再生したか、記憶した動画（いいね・ニコられた・視聴履歴）にあれば視聴済み。
+   * 記憶は写さず、その都度 model に聞く（記憶が変われば印も変わる）。
+   */
+  get isPlayed() {
+    return this.state.isPlayed || !!this._groupList?.isWatched?.(this);
+  }
   set isPlayed(v: Loose) {
-    if (this.isPlayed === v) { return; }
+    if (this.state.isPlayed === v) { return; }
     this.state.isPlayed = v;
     this.notifyUpdate();
   }
@@ -357,7 +374,8 @@ class VideoListItem {
       ...VideoListItem.cardMetadata(this._rawData),
       active: this.isActive,
       last_activated: this.state.lastActivated || 0,
-      played: this.isPlayed,
+      // Task1200: 記憶から付けた印は保存しない
+      played: this.state.isPlayed,
       uniq_id: this._uniq_id,
       // Task 093: 以前は rawData.id（最初のID）を書いていたため、watchId を変えた後に保存・復元すると古いIDに戻っていた
       id: this._watchId,

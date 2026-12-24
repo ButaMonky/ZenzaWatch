@@ -1263,26 +1263,20 @@ class NicoVideoPlayerDialog extends Emitter {
      * Task1135: 投稿者コメントの「＠ジャンプ sm…」を見つけたら、その時点でプレイリストへ入れる。
      * 以前は「再生できる状態になった瞬間」にだけ入れていたので、コメントの読み込みが映像より遅いと
      * 間に合わず、次に開いた別の動画のときに前の動画のジャンプ先が入っていた。
-     * - 連続再生中: プレイリストの末尾に追加する（今の並びの途中に割り込まない）
-     * - 連続再生していない時: 従来通り、今の動画の次に入れる
-     * - すでにプレイリストにある動画・今の動画そのものは入れない（同じ動画をくり返し入れる無限ループ対策）
+     * Task1200: 連続再生中かどうかに関係なく、今の動画の次に入れる。もう後ろの方にある動画は、今の動画の次へ移す。
+     * 今の動画そのものと、今の動画より前にある動画には何もしない（同じ動画をくり返す無限ループ対策）。
      */
     _onNicosJumpVideo(watchId) {
         const target = String(watchId || '');
         if (!target || !this._playlist || !this._playerConfig.props.enableNicosJumpVideo) {
             return;
         }
-        const current = [this._watchId, this._videoInfo?.watchId, this._videoInfo?.videoId].filter(Boolean).map(String);
-        if (current.includes(target) || this._playlist.findByWatchId(target)) {
+        const current = this._currentVideoIds(), requestId = this._requestId;
+        if (current.includes(target)) {
             return;
         }
-        if (this.isPlaylistEnable) {
+        if (this._playlist.insertJumpTarget(target, current, () => this._requestId === requestId)) {
             this.execCommand('notify', `@ジャンプ: ${target}`);
-            this.execCommand('playlistAppend', target);
-        }
-        else {
-            this.execCommand('notify', `@ジャンプ: ${target}`);
-            this.execCommand('playlistInsert', target);
         }
     }
     _onVideoPlay() {
@@ -1618,6 +1612,13 @@ class NicoVideoPlayerDialog extends Emitter {
             enableAdDecoration: this._playerConfig.props.enableAdDecoration,
             debugCheckAdDecoration: this._playerConfig.props.debugCheckAdDecoration
         });
+        // Task1200: 視聴済みの印を記憶した動画から付ける。失敗しても、プレイリストの準備は止めない
+        try {
+            this._connectWatchedVideos();
+        }
+        catch (err) {
+            window.console.warn('playlist watched fail', err);
+        }
         if (typeof this._playerConfig.onkey === 'function') {
             this._playerConfig.onkey('playlist.maxItems', () => {
                 this._playlist?.setRetentionLimit(this._playerConfig.props['playlist.maxItems']);

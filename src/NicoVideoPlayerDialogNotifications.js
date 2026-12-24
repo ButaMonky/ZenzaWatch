@@ -130,6 +130,23 @@ const NicoVideoPlayerDialogNotifications = {
         }
         this._recordsDock.toggle();
     },
+    /**
+     * Task1200: プレイリストの視聴済みの印に、記憶した動画を使う。記録を使えない場所では何もしない。
+     * 動画のページで起動した時は、記録の準備より先にプレイヤーが開くので、起動が終わるのを待つ。
+     */
+    _connectWatchedVideos() {
+        const playlist = this._playlist;
+        const connect = () => {
+            const service = RecordsSync.shared();
+            if (service) {
+                playlist.connectWatched(service.watched);
+            }
+            return !!service;
+        };
+        if (!connect()) {
+            void global.emitter.promise('init').then(connect, () => { });
+        }
+    },
     /** 記録の失敗は再生やいいねの操作に影響させない。 */
     _recordVideo(kind, videoInfo, message = '') {
         const service = RecordsSync.shared();

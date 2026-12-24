@@ -29,12 +29,14 @@ interface PlaylistModelLike {
   serialize(): unknown[];
   unserialize(data: unknown): void;
   removeByFilter(filterFunc: (item: Loose) => unknown): boolean;
-  resetPlayedItemFlag(): void;
   removePlayedItem(): void;
+  removeUnplayedItem(): void;
   removeNonActiveItem(): void;
   reverse(): void;
   shuffle(): void;
   sortBy(key: string, isDesc: boolean): void;
+  isWatched?: ((item: Loose) => boolean) | null;
+  onUpdate(): void;
   _dedupe(existing: Loose[], incoming: Loose[]): Loose[];
   _commit(next: Loose[], trimFrom: string): Loose[];
 }
@@ -110,12 +112,16 @@ class PlayList extends VideoList {
   declare _onShareStorage: ((e: StorageEvent) => void) | null;
   /** Task1197: まとめての取得が、待っても1件も返らなかった */
   declare _detailsStalled?: boolean;
+  /** Task1200: 記憶した動画のうち、見たもの。記憶を使えない場所では null */
+  declare _watched?: import('./RecordsSync').WatchedVideos | null;
+  declare _orderSeq?: number;
   declare _thumbInfoLoader: {load(watchId: string): Promise<Loose>};
   declare model: PlaylistModelLike;
   declare view: Loose;
   declare static DETAIL_CONCURRENCY: number;
   declare static DETAIL_FILL_DELAY_MS: number;
   declare static DETAILS_WAIT_MS: number;
+  declare static LIKES_WAIT_MS: number;
   declare static SEARCH_LIMIT_DEFAULT: number;
   declare static SEARCH_LIMIT_MIN: number;
   declare static SEARCH_LIMIT_MAX: number;
@@ -152,6 +158,19 @@ class PlayList extends VideoList {
         this.scrollToActiveItem();
       }
     });
+  }
+  /** Task1200: 視聴済みの印を、記憶した動画から付ける。記憶が変わった時は、印の変わる動画だけを描き直す。 */
+  connectWatched(watched: import('./RecordsSync').WatchedVideos) {
+    this._watched = watched;
+    const isIn = (ids: {has(id: string): boolean}, item: Loose) => ids.has(item.watchId) || ids.has(item.uniqId);
+    this.model.isWatched = item => isIn(watched, item);
+    const redraw = (changed: {has(id: string): boolean}) => {
+      const items = this.model.items.filter(item => !item.state.isPlayed && isIn(changed, item));
+      for (const item of items) { item.updateTimestamp(); }
+      if (items.length) { this.model.onUpdate(); }
+    };
+    watched.subscribe(redraw);
+    redraw(watched);
   }
   static normalizeRetentionLimit(value: unknown): number {
     return typeof value === 'number' && Number.isInteger(value) && value >= 1000 &&
@@ -377,9 +396,8 @@ class PlayList extends VideoList {
       case 'removePlayedItem':
         this.removePlayedItem();
         break;
-      case 'resetPlayedItemFlag':
-        this.model.resetPlayedItemFlag();
-        this.emit('update');
+      case 'removeUnplayedItem':
+        this.removeUnplayedItem();
         break;
       case 'removeNonActiveItem':
         this.removeNonActiveItem();
@@ -1334,7 +1352,36 @@ class PlayList extends VideoList {
   _notifySharedNg(item: Loose): void {
     this.emit('command', 'notify', `共有NGの動画なので、プレイリストに入れませんでした: ${item.title}`);
   }
-  insert(watchId?: Loose) {
+  /** 今の動画の項目。まだ一覧に入っていなければ undefined。 */
+  _findCurrent(currentIds: readonly Loose[]): Loose {
+    return currentIds.filter(Boolean).map(id => this.model.findByWatchId(id)).find(Boolean);
+  }
+  /**
+   * Task1200: ＠ジャンプのジャンプ先を、今の動画の次に置く。
+   * もう一覧の後ろの方にあれば、今の動画の次へ移す。今の動画より前にある動画は動かさない（同じ動画を行き来して終わらなくなるため）。
+   * 何もしなかった時は false。
+   */
+  insertJumpTarget(watchId: string, currentIds: readonly Loose[], isCurrent: () => boolean): boolean {
+    this._initializeView();
+    const model = this.model, item = model.findByWatchId(watchId);
+    if (!item) {
+      void this.insert(watchId, currentIds, isCurrent);
+      return true;
+    }
+    const anchor = this._findCurrent(currentIds) || this._activeItem;
+    if (!anchor || item === this._activeItem || model.indexOf(item) <= model.indexOf(anchor) + 1) { return false; }
+    const next = model.items.filter(other => other !== item);
+    next.splice(next.indexOf(anchor) + 1, 0, item);
+    model._commit(next, 'tail');
+    this._refreshIndex(true);
+    return true;
+  }
+  /**
+   * 今の動画の次に入れる。currentIds は今開いている動画のID。
+   * 動画は再生できるようになってから一覧に入るので、頼んだ時の _activeItem は1本前の動画のことがある。
+   * Task1200: 情報が届いた時に今の動画が一覧にあれば、必ずその次に入れる（以前は1本前の動画の次＝今の動画の前に入っていた）。
+   */
+  insert(watchId?: Loose, currentIds: readonly Loose[] = [], isCurrent: () => boolean = () => true) {
     this._initializeView();
     if (this._activeItem && this._activeItem.watchId === watchId) {
       return Promise.resolve();
@@ -1347,6 +1394,10 @@ class PlayList extends VideoList {
     // Re-resolve the original playing item against the same playlist model.
     const getInsertIndex = () => {
       if (this.model !== model || (this._additiveListGeneration || 0) !== generation) { return null; }
+      const current = this._findCurrent(currentIds);
+      if (current) { return model.indexOf(current) + 1; }
+      // 一覧に入る前に別の動画へ移っていた
+      if (!isCurrent()) { return null; }
       if (anchor) {
         const currentIndex = model.indexOf(anchor);
         return currentIndex >= 0 ? currentIndex + 1 : null;
@@ -1513,10 +1564,12 @@ class PlayList extends VideoList {
   }
   // Task 093: 並びを逆にした後、再生位置（_index）を再生中の item の新しい位置に直して update を出す（保存にも反映）
   reverse() {
+    this._nextOrder();
     this.model.reverse();
     this._refreshIndex();
   }
   shuffle() {
+    this._nextOrder();
     this.model.shuffle();
     if (this._activeItem) {
       this.model.removeItem(this._activeItem);
@@ -1527,15 +1580,77 @@ class PlayList extends VideoList {
     }
     this.view.scrollTop(0);
   }
+  /** 並べ替えの番号を進める。いいね数を待っている並べ替えは、後から別の並べ替えをしたらやめる。 */
+  _nextOrder(): number { return this._orderSeq = (this._orderSeq || 0) + 1; }
+  /**
+   * Task1200: いいね数の無い動画の分を、100本ずつまとめて取る。
+   * 通信用の窓が動かない環境（Firefox など）では何も届かないので、最初の1件は DETAILS_WAIT_MS までしか待たない。
+   */
+  async _loadLikes(isCurrent: () => boolean): Promise<void> {
+    const missing = new Map<string, Loose>(this.model.items.filter(item => item.likeCount === undefined)
+      .map(item => [item.watchId, item]));
+    if (!missing.size || typeof NicoSearchApiV2Loader === 'undefined' ||
+        typeof NicoSearchApiV2Loader.lookupVideoInfo !== 'function') { return; }
+    let found = false;
+    const timers: number[] = [];
+    const loading = NicoSearchApiV2Loader.lookupVideoInfo([...missing.keys()], rows => {
+      found = true;
+      for (const row of rows) {
+        const item = missing.get(row.id);
+        if (item?.isBlankData) { item.upgradeByThumbInfo(row); }
+        else if (item) { item.likeCount = row.like; }
+      }
+    }, isCurrent).catch((): void => {});
+    timers.push(window.setTimeout(() => {
+      if (isCurrent()) { this.emit('command', 'notify', 'いいね数を取得中...'); }
+    }, 700));
+    await Promise.race([loading, new Promise<void>(resolve => {
+      timers.push(window.setTimeout(() => { if (!found) { resolve(); } }, PlayList.DETAILS_WAIT_MS),
+        window.setTimeout(resolve, PlayList.LIKES_WAIT_MS));
+    })]);
+    for (const timer of timers) { window.clearTimeout(timer); }
+  }
+  async _sortByLike(isDesc: boolean): Promise<void> {
+    const order = this._nextOrder(), generation = this._additiveListGeneration || 0;
+    const isCurrent = () => this._orderSeq === order && (this._additiveListGeneration || 0) === generation;
+    await this._loadLikes(isCurrent);
+    if (!isCurrent()) { return; }
+    this._applySort('like', isDesc);
+    const unknown = this.model.items.filter(item => item.likeCount === undefined).length;
+    if (unknown) { this.emit('command', 'notify', `いいね数の分からない動画${unknown}本は、最後に並べました`); }
+  }
   sortBy(key?: Loose, isDesc?: Loose) {
+    if (key === 'like') {
+      void this._sortByLike(!!isDesc);
+      return;
+    }
+    this._nextOrder();
+    this._applySort(key, isDesc);
+  }
+  _applySort(key: Loose, isDesc: Loose) {
     this.model.sortBy(key, isDesc);
     this._refreshIndex(true);
     setTimeout(() => {
       this.view.scrollToItem(this._activeItem);
     }, 1000);
   }
-  removePlayedItem() {
-    this.model.removePlayedItem();
+  removePlayedItem() { this._removeByWatched(true); }
+  /** 再生中の動画は残す。記憶を読めない時は、見た動画まで消してしまうので何もしない。 */
+  removeUnplayedItem() { this._removeByWatched(false); }
+  _removeByWatched(played: boolean): void {
+    // 記憶をまだ読み終えていなければ、終わってから消す
+    if (this._watched && !this._watched.isReady) {
+      void this._watched.ready().then(() => this._removeByWatched(played));
+      return;
+    }
+    if (!played && !this._watched?.isKnown) {
+      this.emit('command', 'alert', '視聴の記憶を読めないため、未視聴の動画を消せませんでした');
+      return;
+    }
+    const before = this.model.length, label = played ? '視聴済み' : '未視聴';
+    if (played) { this.model.removePlayedItem(); } else { this.model.removeUnplayedItem(); }
+    const removed = before - this.model.length;
+    this.emit('command', 'notify', removed ? `${label}の動画を${removed}本消しました` : `消せる${label}の動画はありませんでした`);
     this._refreshIndex(true);
     setTimeout(() => this.view.scrollToItem(this._activeItem), 1000);
   }
@@ -1668,6 +1783,7 @@ class PlayList extends VideoList {
 PlayList.DETAIL_CONCURRENCY = 2;
 PlayList.DETAIL_FILL_DELAY_MS = 200;
 PlayList.DETAILS_WAIT_MS = 3000;
+PlayList.LIKES_WAIT_MS = 20000;
 PlayList.SEARCH_LIMIT_DEFAULT = 1000; // Task 193: 設定の初期値（search.limit）と同じ
 PlayList.SEARCH_LIMIT_MIN = 1;
 PlayList.SEARCH_LIMIT_MAX = 5000;

@@ -15,6 +15,8 @@ declare class VideoListModel {
 class PlayListModel extends VideoListModel {
   /** Task1191: 新しく入れてよい動画か。PlayList が決める。一覧にある動画には使わない。 */
   declare accepts?: ((item: unknown) => boolean) | null;
+  /** Task1200: 記憶した動画にあるか。PlayList が決める。 */
+  declare isWatched?: ((item: unknown) => boolean) | null;
   declare _isRestoring?: boolean;
 
   initialize(params: unknown) {

@@ -105,7 +105,7 @@ class VideoListModel extends Emitter {
 
   // 外す item の再生済み・最後に再生した時刻を、残す item へ引き継ぐ
   static _mergeState(keep: Loose, drop: Loose) {
-    if (drop.isPlayed && !keep.isPlayed) { keep.isPlayed = true; }
+    if (drop.state?.isPlayed && !keep.state?.isPlayed) { keep.isPlayed = true; }
     if (drop.state && keep.state && (drop.state.lastActivated || 0) > (keep.state.lastActivated || 0)) {
       keep.state.lastActivated = drop.state.lastActivated;
     }
@@ -293,13 +293,12 @@ class VideoListModel extends Emitter {
     this.removeByFilter(item => item.isActive || !item.isPlayed);
   }
 
-  removeNonActiveItem() {
-    this.removeByFilter(item => item.isActive);
+  removeUnplayedItem() {
+    this.removeByFilter(item => item.isActive || item.isPlayed);
   }
 
-  resetPlayedItemFlag() {
-    this.items.forEach(item => item.isPlayed = false);
-    this.onUpdate();
+  removeNonActiveItem() {
+    this.removeByFilter(item => item.isActive);
   }
 
   shuffle() {
@@ -360,6 +359,14 @@ class VideoListModel extends Emitter {
       view: 'viewCount',
       postedAt: 'postedAt',
     };
+    if (key === 'like') {
+      // Task1200: いいね数の分からない動画は、どちら向きでも最後に置く
+      const known = _.sortBy(this.items.filter(item => item.likeCount !== undefined), item => item.likeCount);
+      if (isDesc) { known.reverse(); }
+      this.items = [...known, ...this.items.filter(item => item.likeCount === undefined)];
+      this.onUpdate();
+      return;
+    }
     const prop = table[key];
     if (!prop) {
       return;

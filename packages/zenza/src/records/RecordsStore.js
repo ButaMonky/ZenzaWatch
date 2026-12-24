@@ -298,6 +298,19 @@ const RecordsStore = (() => {
             request.onsuccess = () => done(new Set(request.result
                 .filter(entry => entry.removedAt === null && entry.missingSince === null).map(entry => entry.videoId)));
         });
+        /** 記録にある動画のID。行の中身は読まず、鍵だけを読むので速い（ニコられたの鍵は「動画ID|コメント」）。 */
+        const videoIdsOf = (userId, kinds) => run('readonly', ({ entries }, done) => {
+            const ids = new Set();
+            for (const kind of kinds) {
+                const request = entries.getAllKeys(kindRange(userId, kind));
+                request.onsuccess = () => {
+                    for (const key of request.result) {
+                        ids.add(key[2].split('|', 1)[0]);
+                    }
+                };
+            }
+            done(ids);
+        });
         const getMeta = (key) => run('readonly', ({ meta }, done) => {
             const request = meta.get(key);
             request.onsuccess = () => done(request.result || { key });
@@ -484,7 +497,7 @@ const RecordsStore = (() => {
             opening = null;
             void current?.then(db => db.close(), () => { });
         };
-        return { list, counts, getVideos, fillVideo, saveStats, forgetSaved, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+        return { list, counts, getVideos, fillVideo, saveStats, forgetSaved, likedIds, videoIdsOf, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
             forget, trim, clear, importRows, close };
     };
     return { create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME };

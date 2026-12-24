@@ -20,6 +20,7 @@ declare const LikesOlderPanel: typeof import('./LikesOlderPanel').LikesOlderPane
 declare const RecordsSync: typeof import('./RecordsSync').RecordsSync;
 declare const WatchInfoCacheDb: typeof import('./WatchInfoCacheDb').WatchInfoCacheDb;
 declare const NotificationJournal: typeof import('./NotificationJournal').NotificationJournal;
+declare const global: import('./shared-types/ZenzaGlobal').ZenzaGlobal;
 declare const _: import('./shared-types/Lodash').LodashSubset;
 
 /** 通知と通知履歴パネル。 */
@@ -89,6 +90,19 @@ const NicoVideoPlayerDialogNotifications = {
       })});
     }
     this._recordsDock.toggle();
+  },
+  /**
+   * Task1200: プレイリストの視聴済みの印に、記憶した動画を使う。記録を使えない場所では何もしない。
+   * 動画のページで起動した時は、記録の準備より先にプレイヤーが開くので、起動が終わるのを待つ。
+   */
+  _connectWatchedVideos(this: Dialog) {
+    const playlist = this._playlist;
+    const connect = () => {
+      const service = RecordsSync.shared();
+      if (service) { playlist.connectWatched(service.watched); }
+      return !!service;
+    };
+    if (!connect()) { void global.emitter.promise('init').then(connect, () => {}); }
   },
   /** 記録の失敗は再生やいいねの操作に影響させない。 */
   _recordVideo(this: Dialog, kind: 'like' | 'history', videoInfo: Loose, message = '') {

@@ -1,6 +1,7 @@
 'use strict';
 // Task1135: 「＠ジャンプ sm…」のジャンプ先は、コメントで見つけた時点でプレイリストへ入れる。
-// 連続再生中は末尾に追加、連続再生していない時は今の次に入れる。再生できる状態（canPlay）を待たない。
+// 連続再生中かどうかに関係なく、今の動画の次に入れる（Task1200）。再生できる状態（canPlay）を待たない。
+// 入る位置そのものは test/unit/Task1200PlaylistTest.js で確かめる。
 // Task1136: 検索欄の文章の中の動画IDを拾う。
 const assert=require('assert'),fs=require('fs'),path=require('path');
 const parser=require('@babel/parser');
@@ -22,23 +23,20 @@ function dialog({playlistEnable,inList=[],enable=true}){
   Object.defineProperty(d,'isPlaylistEnable',{get:()=>playlistEnable});
   Object.assign(d,{_watchId:'sm1',_videoInfo:{watchId:'sm1',videoId:'sm1'},
     _playerConfig:{props:{enableNicosJumpVideo:enable}},
-    _playlist:{findByWatchId:id=>inList.includes(id)?{watchId:id}:null},
+    _playlist:{insertJumpTarget:(id,current)=>{ if(inList.includes(id)){return false;} commands.push(['insertJumpTarget',id,Array.from(current)]);return true; }},
     execCommand:(c,p)=>commands.push([c,p])});
   return {d,commands};
 }
 describe('Task1135 ＠ジャンプは見つけた時点でプレイリストへ',()=>{
 const test=it;
-test('連続再生中は末尾に追加する',()=>{
-  const {d,commands}=dialog({playlistEnable:true});
-  d._onNicosJumpVideo('sm9');
-  assert.deepStrictEqual(commands.find(c=>c[0].startsWith('playlist')),['playlistAppend','sm9']);
+test('連続再生中でも、していなくても、今の動画の次に入れる',()=>{
+  for(const playlistEnable of [true,false]){
+    const {d,commands}=dialog({playlistEnable});
+    d._onNicosJumpVideo('sm9');
+    assert.deepStrictEqual(commands,[['insertJumpTarget','sm9',['sm1','sm1','sm1']],['notify','@ジャンプ: sm9']]);
+  }
 });
-test('連続再生していない時は今の次に入れる',()=>{
-  const {d,commands}=dialog({playlistEnable:false});
-  d._onNicosJumpVideo('sm9');
-  assert.deepStrictEqual(commands.find(c=>c[0].startsWith('playlist')),['playlistInsert','sm9']);
-});
-test('すでにリストにある動画・今の動画・設定OFFでは入れない',()=>{
+test('動かさない動画・今の動画・設定OFFでは何もしない',()=>{
   for(const [opt,id] of [[{playlistEnable:true,inList:['sm9']},'sm9'],[{playlistEnable:true},'sm1'],[{playlistEnable:true,enable:false},'sm9']]){
     const {d,commands}=dialog(opt);
     d._onNicosJumpVideo(id);

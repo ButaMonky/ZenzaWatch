@@ -117,6 +117,8 @@ const run = async touch => {
     if (await page.evaluate(() => document.querySelector('.zenzaManualBookmarkDock').hidden)) { await page.click('.playbackPointsSwitch'); }
     await press('[data-library-action=open]');
     await page.waitFor(() => /40 動画/.test(document.querySelector('[data-library-status]')?.textContent || ''), {label: '保存一覧'});
+    // いいねの記録から借りた分は、情報が届く前（hold の間）に出る。これで一覧が描き直されるので、編集はその後に始める
+    await page.waitFor(() => document.querySelectorAll('.zw-library-stats').length === 2, {label: '借りた2本'});
     // 編集の途中なら、入力を消さずに待つ
     await press('[data-library-video=sm100] summary');
     await page.evaluate(() => {

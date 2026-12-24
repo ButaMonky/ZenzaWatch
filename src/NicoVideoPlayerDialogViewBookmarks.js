@@ -91,6 +91,8 @@ const NicoVideoPlayerDialogViewBookmarks = {
                 setRecordingEnabled: (enabled) => this._playerConfig.setValue('resume.recordEnabled', enabled),
                 createScenePreview: (host, videoId, time) => this.videoControlBar?.storyboard?.createSavedPreview?.(host, videoId, time) || (() => { }),
                 loadLibrary: () => this._loadSavedPointLibrary(repository),
+                refreshLibrary: (rows, update) => this._refreshSavedPointLibrary(rows, update),
+                saveLibraryPreference: (key, value) => this._playerConfig.setValue('bookmark.' + key, value),
                 mountLibrarySend: (host, videos) => {
                     const menu = SendToPlaylistMenu.mount(host, { getVideos: () => ({ videos: videos() }),
                         send: (mode, list) => this._dialog._sendVideosToPlaylist(mode, list) });
@@ -104,9 +106,13 @@ const NicoVideoPlayerDialogViewBookmarks = {
                 libraryAppearance: () => ({
                     showVideoThumbnails: this._playerConfig.getValue('bookmark.showVideoThumbnails') !== false,
                     showScenePreviews: this._playerConfig.getValue('bookmark.showScenePreviews') !== false,
-                    thumbnailWidth: Number(this._playerConfig.getValue('bookmark.thumbnailWidth')) || 80,
-                    titleFontSize: Number(this._playerConfig.getValue('bookmark.titleFontSize')) || 13,
-                    titleLines: Number(this._playerConfig.getValue('bookmark.titleLines')) || 1
+                    thumbnailWidth: Number(this._playerConfig.getValue('bookmark.thumbnailWidth')) || 144,
+                    titleFontSize: Number(this._playerConfig.getValue('bookmark.titleFontSize')) || 15,
+                    titleLines: Number(this._playerConfig.getValue('bookmark.titleLines')) || 1,
+                    showStats: this._playerConfig.getValue('bookmark.showStats') !== false,
+                    layout: String(this._playerConfig.getValue('bookmark.layout') || 'side'),
+                    sort: String(this._playerConfig.getValue('bookmark.sort') || 'updated:desc'),
+                    panelWidth: Number(this._playerConfig.getValue('bookmark.panelWidth')) || 1100
                 }),
                 editLibraryBookmark: async (videoId, id, changes, duration) => {
                     await repository.update(videoId, id, changes, Date.now(), duration);
@@ -185,18 +191,11 @@ const NicoVideoPlayerDialogViewBookmarks = {
                 entry.updatedAt = Math.max(entry.updatedAt, point.updatedAt || 0);
             byId.set(row.videoId, entry);
         }
-        // しおりだけの動画は題名を持たない。いいね・視聴の記録で覚えていれば、写さずに借りて表示する。
-        const untitled = [...byId.values()].filter(row => row.title === row.videoId).map(row => row.videoId);
-        const records = untitled.length ? RecordsSync.shared() : null;
-        for (const video of records ? await records.repository.getVideos(untitled).catch(() => []) : []) {
-            if (!video.detailsKnown)
-                continue;
-            const row = byId.get(video.videoId);
-            row.title = video.title || row.title;
-            row.thumbnailUrl = row.thumbnailUrl || video.thumbnailUrl;
-            if (row.duration === Number.MAX_SAFE_INTEGER && video.duration)
-                row.duration = video.duration;
-        }
+        // しおりだけの動画は題名を持たない。再生数なども、いいね・視聴の記録で覚えていれば借りて表示する。
+        const records = byId.size ? RecordsSync.shared() : null;
+        const videos = records ? await records.repository.getVideos([...byId.keys()]).catch(() => []) : [];
+        for (const row of this._withVideoDetails([...byId.values()], videos))
+            byId.set(row.videoId, row);
         const current = this._state.videoInfo;
         const entry = byId.get(current?.watchId);
         if (entry) {
@@ -207,6 +206,50 @@ const NicoVideoPlayerDialogViewBookmarks = {
         }
         return [...byId.values()].filter(row => row.automaticTime !== null || row.bookmarks.length)
             .sort((a, b) => b.updatedAt - a.updatedAt);
+    },
+    /** 保存一覧の行に、動画の情報を重ねる。元の行は変えない。 */
+    _withVideoDetails(rows, videos, liked) {
+        const known = new Map(videos.map(video => [video.videoId, video]));
+        return rows.map(source => {
+            const row = { ...source }, video = known.get(row.videoId);
+            if (liked)
+                row.liked = liked.has(row.videoId);
+            if (!video)
+                return row;
+            for (const key of ['viewCount', 'commentCount', 'mylistCount', 'likeCount'])
+                if (video[key] !== undefined)
+                    row[key] = video[key];
+            if (video.registeredAt)
+                row.registeredAt = video.registeredAt;
+            if (video.ownerName)
+                row.ownerName = video.ownerName;
+            row.unavailable = video.status !== '' && video.status !== 'public';
+            if (!video.detailsKnown)
+                return row;
+            if (row.title === row.videoId)
+                row.title = video.title || row.title;
+            const thumbnailUrl = row.thumbnailUrl || video.thumbnailUrl;
+            if (thumbnailUrl)
+                row.thumbnailUrl = thumbnailUrl;
+            if (row.duration === Number.MAX_SAFE_INTEGER && video.duration)
+                row.duration = video.duration;
+            return row;
+        });
+    },
+    /** 再生数などと、いいね済みの印。取れなくても保存一覧は使える。 */
+    _refreshSavedPointLibrary(rows, update) {
+        const records = rows.length ? RecordsSync.shared() : null;
+        if (!records)
+            return;
+        let videos = [], liked;
+        const show = () => update(this._withVideoDetails(rows, videos, liked));
+        if (this._playerConfig.getValue('records.showLiked') !== false)
+            records.likedIds().then(ids => { if (rows.some(row => ids.has(row.videoId))) {
+                liked = ids;
+                show();
+            } }).catch(() => { });
+        if (this._playerConfig.getValue('bookmark.showStats') !== false)
+            records.refreshSaved(rows.map(row => row.videoId), found => { videos = found; show(); }).catch(() => { });
     },
     async _openSavedLibraryPosition(videoId, time, endTime) {
         if (!videoId || !Number.isFinite(time) || time < 0 ||

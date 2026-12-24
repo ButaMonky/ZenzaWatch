@@ -3,7 +3,7 @@
   "source": "tools/typescript-stage1/advanced-src/ModernAdvancedSettingsModel.ts",
   "emitted": "tools/typescript-stage1/.generated/advanced/ModernAdvancedSettingsModel.js",
   "runtime": "src/ModernAdvancedSettingsModel.js",
-  "sourceSha256": "3004bce04bbc66dbdd7481fc3ac1096b25ca1aaf2d05dff1f84bfcd4f9de77e4",
-  "runtimeSha256": "335d15a3955770402543a91da69a907b7a232407442e0af37db574b77d48a1f5",
-  "semanticSha256": "ff69444c616a255364e3c301197e9fe4081b79329482a4cd8f8fccb4b7a5c1d8"
+  "sourceSha256": "eb0c6c4d62ddb83c60b3e5fb641c30ebb0183c86026a92a857881364fcd02199",
+  "runtimeSha256": "e41dd0385e130855d9ba5bd65c9985d91564494824ff0afb8d64679d9ed101e8",
+  "semanticSha256": "4b076494bc4006d61d59e5398bdb69e5e9cc6d527fb234949e504ec49b03bd9d"
 }

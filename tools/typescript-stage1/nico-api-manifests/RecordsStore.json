@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/RecordsStore.ts",
   "runtime": "packages/zenza/src/records/RecordsStore.js",
-  "sourceSha256": "03e89dc698a12a3b04bf401e4739026c9352aa7e1a1137c915b227a171971a32",
-  "runtimeSha256": "74c9d376fea92cb086bdd06f283d0f6a1604c42d621f99d136cb0c06cd9b069d"
+  "sourceSha256": "51122bf8c203486885598f710e757d7db5e0f25180fa6154620f2731826900f2",
+  "runtimeSha256": "22b780040265c7231a4641155e95ef34b99e28727abc2aae2b367239baed14a1"
 }

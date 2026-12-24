@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/RecordsBackup.ts",
   "runtime": "packages/zenza/src/records/RecordsBackup.js",
-  "sourceSha256": "d5b9aee81088ac07fe5a7dd523c31792d4761fc6fa6e5d15334abaaa30b4f150",
-  "runtimeSha256": "5315169957eb8b8d66b34423f465d1dd87386ab0b460532659ad7506ab3085c9"
+  "sourceSha256": "14edfb404e704103ae32fbfa102933bb5209c0dc5d6c7c5398d0d1dfa6c2e443",
+  "runtimeSha256": "70c8de451e23550b2240e4ff1ae9e996b7fe88839ef1b5a1a4f559e6bf2751ef"
 }

@@ -157,7 +157,7 @@ const RecordsBackup = (() => {
   };
 
   const create = ({service, points, now = Date.now}: {
-    service: Pick<RecordsService, 'counts' | 'list' | 'importRows' | 'clear'>; points: BackupPoints; now?: () => number;
+    service: Pick<RecordsService, 'forgetSaved' | 'counts' | 'list' | 'importRows' | 'clear'>; points: BackupPoints; now?: () => number;
   }): RecordsBackupService => {
     const counts = async (): Promise<BackupCounts> => {
       // ログインしていない時など、片方が読めなくても残りは出す
@@ -202,8 +202,13 @@ const RecordsBackup = (() => {
       const rows = data.records[kind] || [];
       return rows.length ? service.importRows(kind, rows) : 0;
     });
-    const clear = (kinds: readonly BackupKind[], keepAway: boolean) => each(kinds, kind =>
-      kind === 'bookmark' ? points.clearBookmarks() : kind === 'resume' ? points.clearResume() : service.clear(kind, keepAway));
+    const clear = async (kinds: readonly BackupKind[], keepAway: boolean) => {
+      const result = await each(kinds, kind =>
+        kind === 'bookmark' ? points.clearBookmarks() : kind === 'resume' ? points.clearResume() : service.clear(kind, keepAway));
+      // どの動画を保存していたかが、再生数などの覚えに残らないようにする
+      if (kinds.includes('bookmark') || kinds.includes('resume')) { await service.forgetSaved().catch(() => {}); }
+      return result;
+    };
     return {counts, exportText, importData, clear};
   };
 

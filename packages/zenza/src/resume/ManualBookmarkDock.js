@@ -60,13 +60,21 @@ class ManualBookmarkDock {
         const targetBottom = viewportHeight - viewportBottom;
         const originLeft = host.left + (this.host.clientLeft - this.host.scrollLeft) * scaleX;
         const originBottom = host.top + (this.host.clientTop + height - this.host.scrollTop) * scaleY;
-        const panelWidth = this.node.offsetWidth || Math.min(this.node.classList.contains('zw-library-wide') ? 620 : 400, width - 24);
-        this.node.style.left = Math.max(12, Math.min(((trigger?.left ?? originLeft + 12 * scaleX) - originLeft) / scaleX, width - panelWidth - 12)) + 'px';
+        // 保存一覧は、プレイヤーの右の情報パネルに重ねてでも、画面に入る幅まで広げる
+        const wide = this.node.classList.contains('zw-library-wide');
+        const room = wide && win ? Math.max(width, (win.innerWidth - originLeft) / scaleX) : width;
+        this.node.style.setProperty('--zw-library-room', room - 24 + 'px');
+        const panelWidth = this.node.offsetWidth || Math.min(wide ? 1100 : 400, room - 24);
+        this.node.style.left = Math.max(12, Math.min(((trigger?.left ?? originLeft + 12 * scaleX) - originLeft) / scaleX, room - panelWidth - 12)) + 'px';
         this.node.style.right = 'auto';
         this.node.style.top = 'auto';
         this.node.style.bottom = (originBottom - targetBottom) / scaleY + 'px';
         // Keep natural panel size. Restrict only the space available above its bottom.
-        this.node.style.maxHeight = Math.max(1, Math.min(height - 24, (targetBottom - 16) / scaleY)) + 'px';
+        // 保存一覧は、通知履歴や「いいね・視聴の記録」と同じ高さにそろえる
+        this.node.style.maxHeight = Math.max(1, wide ? (targetBottom - Math.max(16, host.top + 16)) / scaleY : Math.min(height - 24, (targetBottom - 16) / scaleY)) + 'px';
+        // 一覧の本数で高さが変わると操作の場所が動くので、保存一覧だけは高さを決めておく
+        this.node.style.height = wide ? this.node.style.maxHeight : '';
+        this.node.style.setProperty('--zw-library-view', this.node.style.maxHeight);
         this.node.style.transformOrigin = 'left bottom';
     }
     trigger = null;
@@ -338,8 +346,6 @@ class ManualBookmarkDock {
     .zenzaManualBookmarkDock [data-point-section="repeat"]>[data-point-status]{margin:3px 0 8px}
     .zenzaManualBookmarkDock [data-point-section="repeat"]>button{width:calc((100% - 12px)/3);margin:6px 4px 3px 0;padding:5px 3px;font-size:12px;vertical-align:top}
     .zenzaManualBookmarkDock [data-point-section="repeat"]>.zw-point-range{margin:8px 0}
-    .zenzaManualBookmarkDock .zw-library-pagination{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
-    .zenzaManualBookmarkDock .zw-library-pagination>span{color:#aebbd1;font-size:12px}
     .zenzaManualBookmarkDock h3{font-size:13px;margin:12px 0 8px;color:#f4f7ff;letter-spacing:.02em}
     .zenzaManualBookmarkDock p{margin:5px 0 10px;color:#aebbd1;font-size:12px}
     .zenzaManualBookmarkDock button,.zenzaManualBookmarkDock input{box-sizing:border-box;font:inherit;line-height:1.4;border-radius:6px;min-height:32px;margin:3px 5px 3px 0}
@@ -368,7 +374,6 @@ class ManualBookmarkDock {
     .zenzaManualBookmarkDock .zw-bookmark-edit{flex:1 1 100%;border:0;background:transparent}
     .zenzaManualBookmarkDock .zw-bookmark-edit summary{font-size:11px;padding:2px 0;color:#aebbd1}
     .zenzaManualBookmarkDock small{display:block;color:#aebbd1;font-size:11px;line-height:1.6}
-    .zenzaManualBookmarkDock.zw-library-wide{width:620px}
     .zenzaManualBookmarkDock [hidden]{display:none!important}
     .zenzaManualBookmarkDock .zw-scene-preview{flex:none;width:80px;aspect-ratio:16/9;background:#253346;color:#b9c9d9;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px}
     .zenzaManualBookmarkDock .zw-scene-preview img,.zenzaManualBookmarkDock .zw-scene-preview canvas{width:100%;height:100%;object-fit:cover}
@@ -380,23 +385,112 @@ class ManualBookmarkDock {
     .zenzaManualBookmarkDock .zw-automatic-edit summary,.zenzaManualBookmarkDock .zw-bookmark-edit summary{cursor:pointer}
     .zenzaManualBookmarkDock .zw-bookmark-edit[open],.zenzaManualBookmarkDock .zw-automatic-edit[open]{animation:zw-bookmark-reveal .14s ease}
     .zenzaManualBookmarkDock .zw-library-nav{display:block;margin-left:auto}
-    .zenzaManualBookmarkDock .zw-library-search{display:flex;gap:8px;flex-wrap:wrap}
-    .zenzaManualBookmarkDock .zw-library-search input{flex:1;min-width:150px}
     .zenzaManualBookmarkDock select{background:#101722;color:#f4f7ff;border:1px solid #53627b;border-radius:5px;padding:6px;font:inherit}
-    .zenzaManualBookmarkDock .zw-library-sticky-header{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:3;background:#171e2a;padding:0 0 4px;margin-bottom:8px;border-bottom:1px solid #354056}
-    .zenzaManualBookmarkDock .zw-library-sticky-header>h3{margin:0}
+    .zenzaManualBookmarkDock.zw-library-wide.zw-points-floating{width:min(var(--zw-library-width,1100px),var(--zw-library-room,calc(100% - 24px)));max-width:none;box-sizing:border-box;transition:none}
+    .zenzaManualBookmarkDock.zw-library-wide:not([hidden]){overflow:hidden auto}
+    .zenzaManualBookmarkDock.zw-library-wide>.zw-points-heading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+    .zenzaManualBookmarkDock.zw-library-wide>.zenzaManualBookmarkDockContent{padding:0}
     .zenzaManualBookmarkDock .zw-library-virtual-item{display:flow-root}
-    .zenzaManualBookmarkDock .zw-library-thumbnail-host{flex:none;width:var(--zw-video-thumb-width,80px);aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#253346;color:#b9c9d9;font-size:12px;line-height:1.4}
-    .zenzaManualBookmarkDock .zw-library-thumbnail-host .zw-library-thumbnail-image{display:block;width:100%;height:100%;object-fit:cover}
-    .zenzaManualBookmarkDock .zw-library-group{margin-top:12px}
-    .zenzaManualBookmarkDock .zw-library-group>summary{font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0}
-    .zenzaManualBookmarkDock .zw-library-group>summary::before{content:'▸';flex:none;color:#aebbd1}
+    .zenzaManualBookmarkDock .zw-library-thumbnail-frame{position:relative;flex:none;width:calc(var(--zw-video-thumb-width,144px)*.78);aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#253346}
+    .zenzaManualBookmarkDock .zw-library-thumbnail-host{width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#b9c9d9;font-size:12px;line-height:1.4}
+    .zenzaManualBookmarkDock .zw-library-thumbnail-host :is(.zw-library-thumbnail-image,.zw-library-thumbnail){display:block;width:100%;height:100%;object-fit:cover}
+    .zenzaManualBookmarkDock .zw-library-thumbnail-frame>span{position:absolute;z-index:1;padding:0 4px;border-radius:3px;background:#000b;color:#fff;font-size:10px;font-weight:400;line-height:1.5}
+    .zenzaManualBookmarkDock .zw-library-length{right:3px;bottom:4px}
+    .zenzaManualBookmarkDock .zw-library-thumbnail-frame>.zw-library-liked{left:3px;top:3px;font-size:12px;line-height:1.35;color:#ff6b8f}
+    .zenzaManualBookmarkDock .zw-library-thumbnail-frame>.zw-library-progress{left:0;bottom:0;height:3px;padding:0;border-radius:0;background:#ff5470}
+    .zenzaManualBookmarkDock .zw-library-group{min-width:0;border-bottom:1px solid #283246}
+    .zenzaManualBookmarkDock .zw-library-group>summary{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:6px 10px;cursor:pointer;list-style:none}
+    .zenzaManualBookmarkDock .zw-library-group>summary:hover{background:#1e2736}
+    .zenzaManualBookmarkDock .zw-library-group>summary::before{content:'▸';flex:none;width:.8em;color:#aebbd1}
     .zenzaManualBookmarkDock .zw-library-group[open]>summary::before{content:'▾'}
     .zenzaManualBookmarkDock .zw-library-group>summary::-webkit-details-marker{display:none}
-    .zenzaManualBookmarkDock .zw-library-thumbnail{width:var(--zw-video-thumb-width,80px);aspect-ratio:16/9;object-fit:cover;border-radius:4px;flex:none;background:#253346}
-    .zenzaManualBookmarkDock .zw-library-header{min-width:0;flex:1}
-    .zenzaManualBookmarkDock .zw-library-title{font-size:var(--zw-library-title-size,13px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
+    .zenzaManualBookmarkDock .zw-library-group>div{padding:0 12px 8px}
+    .zenzaManualBookmarkDock .zw-library-header{display:block;min-width:0;flex:1 1 0}
+    .zenzaManualBookmarkDock .zw-library-title{font-size:var(--zw-library-title-size,15px);font-weight:700;line-height:1.4;color:#f3f6fc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
     .zenzaManualBookmarkDock .zw-library-group[open] .zw-library-title{display:block;-webkit-line-clamp:unset;overflow:visible}
+    .zenzaManualBookmarkDock .zw-library-header>small{font-size:12px;line-height:1.5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .zenzaManualBookmarkDock .zw-library-header time[data-viewed-at]{display:inline;font-size:inherit}
+    .zenzaManualBookmarkDock .zw-library-stats{display:flex;flex-wrap:wrap;gap:0 9px;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;color:#cdd7e8}
+    .zenzaManualBookmarkDock .zw-library-stats>span{white-space:nowrap}
+    .zenzaManualBookmarkDock .zw-library-group>summary>.zw-library-stats{display:grid;grid-template-columns:76px 72px;flex:none}
+    .zenzaManualBookmarkDock .zw-library-chips{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin-top:2px;font-size:12px;color:#aebbd1}
+    .zenzaManualBookmarkDock .zw-library-group[open] .zw-library-chips{display:none}
+    .zenzaManualBookmarkDock .zw-library-chips>button{flex:0 1 auto;min-width:0;max-width:100%;min-height:22px;margin:0;padding:0 7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:400;line-height:20px}
+    .zenzaManualBookmarkDock .zw-library-chips>span{flex:none}
+    .zenzaManualBookmarkDock .zw-library-empty{padding:24px 16px;text-align:center}
+    .zenzaManualBookmarkDock .zw-library-cell{box-sizing:border-box;flex:none;width:68px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+    .zenzaManualBookmarkDock .zw-library-cell[data-column=length]{width:56px}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-group>summary>.zw-library-cell{font-size:13px;color:#cdd7e8}
+    .zenzaManualBookmarkDock .zw-library .zw-library-sticky-header{position:sticky;top:0;z-index:3;background:#1b2331;border-bottom:1px solid #354056}
+    .zenzaManualBookmarkDock .zw-library .zw-library-sticky-header :is(button,input,select){margin:0;min-height:28px;padding:3px 9px;font-size:13px;border-radius:5px}
+    .zenzaManualBookmarkDock .zw-library .zw-library-bar{display:flex;align-items:center;gap:8px;padding:5px 10px 0}
+    .zenzaManualBookmarkDock .zw-library .zw-library-bar>h3{margin:0;white-space:nowrap}
+    .zenzaManualBookmarkDock .zw-library .zw-library-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+    .zenzaManualBookmarkDock .zw-library .zw-library-layouts{display:flex}
+    .zenzaManualBookmarkDock .zw-library .zw-library-layouts>button{display:grid;place-items:center;padding:4px 6px;border-radius:0;margin-left:-1px;color:#b7c2d6}
+    .zenzaManualBookmarkDock .zw-library .zw-library-layouts>button:first-child{border-radius:5px 0 0 5px;margin-left:0}
+    .zenzaManualBookmarkDock .zw-library .zw-library-layouts>button:last-child{border-radius:0 5px 5px 0}
+    .zenzaManualBookmarkDock .zw-library .zw-library-layouts>button[aria-pressed=true]{background:#2f6fae;border-color:#5a9bdc;color:#fff}
+    .zenzaManualBookmarkDock .zw-library .zw-library-layouts svg{display:block;width:15px;height:16px;fill:currentColor}
+    .zenzaManualBookmarkDock .zw-library .zw-library-search{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px}
+    .zenzaManualBookmarkDock .zw-library .zw-library-search>input{flex:1 1 140px;min-width:90px}
+    .zenzaManualBookmarkDock .zw-library .zw-library-search>p{flex:none;margin:0;font-size:11px}
+    .zenzaManualBookmarkDock .zw-library .zw-library-sort{display:flex;gap:4px}
+    .zenzaManualBookmarkDock .zw-library .zw-library-sort>button{white-space:nowrap}
+    .zenzaManualBookmarkDock .zw-library .zw-library-columns{display:none;gap:9px;padding:0 10px}
+    .zenzaManualBookmarkDock .zw-library .zw-library-columns>button{min-height:24px;padding:2px 0;border:0;border-radius:0;background:none;font-size:12px;white-space:nowrap;color:#b7c2d6}
+    .zenzaManualBookmarkDock .zw-library .zw-library-columns>button:hover{background:none;color:#fff}
+    .zenzaManualBookmarkDock .zw-library .zw-library-columns>button[aria-pressed=true]{background:none;color:#8ecbff}
+    .zenzaManualBookmarkDock .zw-library .zw-library-columns>[data-column=title]{flex:1 1 auto;text-align:left;padding-left:calc(.8em + 18px + var(--zw-video-thumb-width,144px)*.54)}
+    .zenzaManualBookmarkDock .zw-library[data-thumbnails=false] .zw-library-columns>[data-column=title]{padding-left:calc(.8em + 9px)}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table]:not([data-size=narrow]) .zw-library-columns{display:flex}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table]:not([data-size=narrow]) .zw-library-sort{display:none}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-group>summary{padding-block:3px}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-thumbnail-frame{width:calc(var(--zw-video-thumb-width,144px)*.54)}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-group:not([open]) .zw-library-title{-webkit-line-clamp:1;font-size:calc(var(--zw-library-title-size,15px) - 1px)}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-title{grid-column:1/-1}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-header>small{max-width:180px}
+    .zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-chips{flex-wrap:nowrap;overflow:hidden;margin:0}
+    .zenzaManualBookmarkDock .zw-library:is([data-layout=cards],[data-layout=side]) .zw-library-chips{flex-wrap:nowrap}
+    .zenzaManualBookmarkDock .zw-library:not([data-size=wide]) .zw-library-cell:is([data-column=mylist],[data-column=length],[data-column=points]){display:none}
+    .zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-cell:not([data-column=view]){display:none}
+    .zenzaManualBookmarkDock .zw-library[data-size=narrow][data-layout=list] .zw-library-group>summary{flex-wrap:wrap}
+    .zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-group>summary>.zw-library-stats{display:flex;flex:1 0 100%}
+    .zenzaManualBookmarkDock .zw-library li{padding:5px 0}
+    .zenzaManualBookmarkDock .zw-library li>button{min-height:28px;padding:3px 10px}
+    .zenzaManualBookmarkDock .zw-library .zw-bookmark-edit:not([open]){flex:none}
+    .zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-bar{flex-wrap:wrap;gap:5px}
+    .zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-bar>h3{display:none}
+    .zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-actions{gap:5px}
+    .zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-search>p{flex:1 0 100%;margin-top:-3px}
+    .zenzaManualBookmarkDock .zw-library .zw-library-line{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(var(--zw-library-columns,2),minmax(0,1fr))}
+    .zenzaManualBookmarkDock .zw-library .zw-library-line>[open]{grid-column:1/-1}
+    .zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-line>.zw-library-group{border-right:1px solid #283246}
+    .zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-group>summary{align-items:flex-start;gap:8px;padding:6px 8px}
+    .zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-line .zw-library-group>summary::before{display:none}
+    .zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-thumbnail-frame{width:calc(var(--zw-video-thumb-width,144px)*.89)}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-line{gap:4px;padding:4px}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group{border:0;border-radius:5px}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open])>summary{flex-direction:column;align-items:stretch;gap:3px;padding:4px;border-radius:5px}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group>summary::before{display:none}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open]) .zw-library-thumbnail-frame{width:100%}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open]) .zw-library-header{flex:none}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open]) .zw-library-title{-webkit-line-clamp:calc(var(--zw-library-title-lines,1) + 1);font-size:calc(var(--zw-library-title-size,15px) - 1px)}
+    .zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group[open]{background:#1e2736}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side]{display:grid;grid-template-columns:196px minmax(0,1fr);align-items:start}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-sticky-header{display:flex;flex-direction:column;gap:9px;min-height:calc(var(--zw-library-view,430px) - 2px);padding:8px;border:0;border-right:1px solid #354056}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-bar{display:contents}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-bar>button{order:0}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-bar>h3{order:1;font-size:14px}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-search{order:2;flex-flow:column nowrap;align-items:stretch;gap:9px;padding:0}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-search>input{flex:none;width:100%}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-sort>select{flex:1 1 0;min-width:0}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-actions{order:3;flex-direction:column;align-items:stretch;margin:auto 0 0}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-layouts>button{flex:1}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zwSendMenu{margin:0}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-send-open{width:100%}
+    .zenzaManualBookmarkDock .zw-library[data-arrange=side] .zwSendMenu .zw-send-popup{top:auto;bottom:calc(100% + 4px);right:auto;left:0}
     .zenzaManualBookmarkDock time[data-viewed-at]{display:block;font-size:11px;color:#aebbd1;font-weight:400}
     .zenzaManualBookmarkDock .zw-scene-loading{position:relative;font-size:0}
     .zenzaManualBookmarkDock .zw-scene-loading::after{content:'';position:absolute;left:calc(50% - 8px);top:calc(50% - 8px);z-index:1;width:12px;height:12px;border:2px solid #53627b;border-top-color:#8ecbff;border-radius:50%;animation:zw-scene-loading-spin .8s linear infinite}
@@ -410,7 +504,7 @@ class ManualBookmarkDock {
     .zenzaManualBookmarkDock .zw-point-range-inputs button{grid-column:1/-1;width:100%;margin:0;padding:5px 2px;font-size:12px}
     @keyframes zw-bookmark-reveal{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
     @media(prefers-reduced-motion:reduce){.zenzaManualBookmarkDock.zw-points-floating{transition:none}.zenzaManualBookmarkDock .zw-bookmark-edit[open],.zenzaManualBookmarkDock .zw-automatic-edit[open]{animation:none}}
-    @media(pointer:coarse){.zenzaManualBookmarkDock button{min-height:44px}.zenzaManualBookmarkDock:not(.zw-library-wide)>.zw-points-heading{box-sizing:border-box;min-height:54px}.zenzaManualBookmarkDock input:not([type=checkbox]),.zenzaManualBookmarkDock select{font-size:16px}}
+    @media(pointer:coarse){.zenzaManualBookmarkDock button{min-height:44px}.zenzaManualBookmarkDock .zw-library-chips>button{min-height:32px}.zenzaManualBookmarkDock .zw-library-sticky-header :is(button,input,select){min-height:36px}.zenzaManualBookmarkDock:not(.zw-library-wide)>.zw-points-heading{box-sizing:border-box;min-height:54px}.zenzaManualBookmarkDock input:not([type=checkbox]),.zenzaManualBookmarkDock select{font-size:16px}}
     `;
     dispose() {
         if (this.disposed)

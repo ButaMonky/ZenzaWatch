@@ -380,10 +380,11 @@ const RecordsSync = (() => {
      * 再生数などを、まだ取っていない・古い動画の分だけ、100本ずつまとめて取る。取れた分から保存して知らせる。
      * 元の索引が1日1回ほどの更新なので、STATS_TTL の間は聞き直さない。
      */
-    const refreshStats = async (kind: RecordKind, rows: readonly RecordRow[]): Promise<void> => {
+    const fetchStats = async (videos: ReadonlyArray<{videoId: string; statsAt?: number | undefined}>, saved: readonly string[] | undefined,
+      onSaved: () => unknown): Promise<void> => {
       if (!lookupStats) { return; }
       const limit = now() - STATS_TTL;
-      const ids = [...new Set(rows.map(row => row.video).filter(video => (video.statsAt || 0) < limit && !asking.has(video.videoId)).map(video => video.videoId))];
+      const ids = [...new Set(videos.filter(video => (video.statsAt || 0) < limit && !asking.has(video.videoId)).map(video => video.videoId))];
       for (const id of ids) { asking.add(id); }
       try {
         const left = [...ids];
@@ -391,7 +392,7 @@ const RecordsSync = (() => {
           while (left.length) {
             const chunk = left.splice(0, STATS_CHUNK);
             try {
-              if (await repository.saveStats(chunk, await lookupStats(chunk), now())) { changed(kind); }
+              if (await repository.saveStats(chunk, await lookupStats(chunk), now(), saved)) { await onSaved(); }
             } catch (error) {
               // 1つ失敗したら、残りは頼まない
               left.length = 0;
@@ -403,6 +404,15 @@ const RecordsSync = (() => {
       } finally {
         for (const id of ids) { asking.delete(id); }
       }
+    };
+    const refreshStats = (kind: RecordKind, rows: readonly RecordRow[]): Promise<void> =>
+      fetchStats(rows.map(row => row.video), undefined, () => changed(kind));
+    /** しおりの保存一覧にある動画の再生数など。videoIds は一覧の全部。届くたびに、覚えている情報の全部を渡す。 */
+    const refreshSaved = async (videoIds: readonly string[], onUpdate: (videos: RecordVideo[]) => void): Promise<void> => {
+      await repository.saveStats([], [], now(), videoIds);
+      const known = new Map((await repository.getVideos(videoIds)).map(video => [video.videoId, video.statsAt]));
+      await fetchStats(videoIds.map(videoId => ({videoId, statsAt: known.get(videoId)})), videoIds,
+        async () => onUpdate(await repository.getVideos(videoIds)));
     };
     const likedIds = async (): Promise<Set<string>> => repository.likedIds(await getReaderId());
     const counts = async () => repository.counts(await getReaderId(), KINDS);
@@ -471,7 +481,7 @@ const RecordsSync = (() => {
       changed('like');
       return added;
     };
-    return {subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, likedIds, like, unlike,
+    return {subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, refreshSaved, forgetSaved: () => repository.forgetSaved(), likedIds, like, unlike,
       addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, clear, importRows, getUserId, saveLikes,
       isSyncing: (kind: RecordKind) => running.has(kind),
       errorOf: (kind: RecordKind) => errors.get(kind) || '',

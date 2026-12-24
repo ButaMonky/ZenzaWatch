@@ -349,3 +349,20 @@ test('unavailable video library read failure can retry without a current playbac
  h.click('[data-library-action="retry"]');await step();assert(h.root.querySelector('[data-library-video="sm2"]'));
  h.click('[data-library-action="back"]');assert.equal(h.root.querySelector('[data-bookmark-action="add"]'),null);assert.equal(h.panel.setRepeatRange(10,20),false);assert.deepEqual(h.calls,[]);h.close();
 });
+
+test('library sorts by fetched numbers, keeps unknown values last and applies late details in place',async()=>{
+ const video=(videoId,patch)=>({videoId,title:videoId,duration:100,updatedAt:1,automaticTime:5,bookmarks:[],...patch});
+ const rows=[video('sm2',{viewCount:5,duration:Number.MAX_SAFE_INTEGER}),video('sm3',{}),video('sm4',{viewCount:90})];
+ const order=(key,asc)=>ManualBookmarkPanel.sortLibrary(rows,key,asc).map(row=>row.videoId);
+ assert.deepEqual(order('view',false),['sm4','sm2','sm3']);assert.deepEqual(order('view',true),['sm2','sm4','sm3']);
+ assert.deepEqual(order('length',false),['sm3','sm4','sm2'],'unknown length is last');assert.deepEqual(order('unknown',false),['sm2','sm3','sm4']);
+ let update;const saved=[],h=harness({loadLibrary:async()=>[video('sm3',{}),video('sm2',{})],refreshLibrary:(list,fn)=>{update=fn;},
+ saveLibraryPreference:(...args)=>saved.push(args)});
+ h.click('[data-library-action="open"]');await step();
+ const sort=h.root.querySelector('[data-library-sort]');sort.value='view';sort.dispatchEvent(new h.dom.window.Event('change',{bubbles:true}));
+ assert.deepEqual(saved,[['sort','view:desc']]);
+ const shown=()=>[...h.root.querySelectorAll('[data-library-video]')].map(node=>node.dataset.libraryVideo);
+ update([video('sm3',{viewCount:1}),video('sm2',{viewCount:20000})]);
+ assert.deepEqual(shown(),['sm2','sm3']);assert(h.root.querySelector('.zw-library-stats').textContent.includes('2万'));
+ h.click('[data-library-action="back"]');update([video('sm9',{})]);assert.deepEqual(shown(),[],'late details never reopen the list');h.close();
+});

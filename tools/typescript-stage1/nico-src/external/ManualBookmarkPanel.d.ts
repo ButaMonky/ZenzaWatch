@@ -15,7 +15,17 @@ export interface ManualBookmarkLibraryEntry {
     bookmarks: readonly ManualBookmark[];
     thumbnailUrl?: string;
     viewedAt?: number;
+    /** まとめて取った情報。取れていない項目は無い。 */
+    viewCount?: number;
+    commentCount?: number;
+    mylistCount?: number;
+    likeCount?: number;
+    registeredAt?: number;
+    ownerName?: string;
+    liked?: boolean;
+    unavailable?: boolean;
 }
+export type ManualBookmarkLibraryLayout = 'side' | 'list' | 'table' | 'cards';
 export interface ManualBookmarkPanelDependencies {
     libraryAppearance?: () => {
         showVideoThumbnails: boolean;
@@ -23,12 +33,20 @@ export interface ManualBookmarkPanelDependencies {
         thumbnailWidth: number;
         titleFontSize: number;
         titleLines: number;
+        showStats?: boolean;
+        layout?: string;
+        sort?: string;
+        panelWidth?: number;
     };
+    /** 一覧の配置（layout）と並べ替え（sort）を覚える。 */
+    saveLibraryPreference?: (key: 'layout' | 'sort', value: string) => void;
     automaticViewedAt?: () => number | null;
     setRecordingEnabled?: (enabled: boolean) => void;
     createVideoThumbnail?: (host: HTMLElement, video: ManualBookmarkLibraryEntry) => () => void;
     createScenePreview?: (host: HTMLElement, videoId: string, time: number) => () => void;
     loadLibrary?: () => Promise<readonly ManualBookmarkLibraryEntry[]>;
+    /** 再生数などをまとめて取り、届いた分を足した一覧を update へ渡す。 */
+    refreshLibrary?: (rows: readonly ManualBookmarkLibraryEntry[], update: (rows: readonly ManualBookmarkLibraryEntry[]) => void) => void;
     /** 保存一覧に出ている動画をまとめてプレイリストへ送るボタンを置く。戻り値で片付ける。 */
     mountLibrarySend?: (host: HTMLElement, videos: () => readonly ManualBookmarkLibraryEntry[]) => () => void;
     openLibraryPosition?: (videoId: string, time: number, endTime?: number) => void;
@@ -94,6 +112,28 @@ export declare class ManualBookmarkPanel {
     private librarySearch;
     private libraryFilter;
     private libraryVirtual;
+    /** 配置。side は操作を左に置き、一覧を2列にする。 */
+    private static readonly LAYOUTS;
+    private static readonly UNITS;
+    /** 並べ替えの項目。値が無い動画は、どちら向きでも最後に置く。 */
+    private static readonly SORTS;
+    private static readonly STATS;
+    private static readonly COLUMNS;
+    private libraryLayout;
+    private librarySort;
+    private librarySortAsc;
+    private libraryColumns;
+    /** 今の画面を作った時の設定。 */
+    private libraryDrawn;
+    /** 編集の途中に届いた情報を、編集が終わってから画面に出す。 */
+    private libraryStale;
+    private libraryResize;
+    /** 長さの分からない動画は、保存側がとても大きい値を入れている。 */
+    private static lengthOf;
+    private static formatCount;
+    private static formatDay;
+    /** 同じ値どうしは、元の並び（更新が新しい順）を保つ。 */
+    static sortLibrary(rows: readonly ManualBookmarkLibraryEntry[], key: string, asc: boolean): ManualBookmarkLibraryEntry[];
     private videoThumbnailLeases;
     private libraryShown;
     private disposeLibrarySend;
@@ -140,10 +180,32 @@ export declare class ManualBookmarkPanel {
     private captureLibraryDrafts;
     private libraryButton;
     private loadLibrary;
+    /** 届いた情報を画面に出す。編集・保存の途中なら、終わるまで待つ。 */
+    private showStaleLibrary;
+    private libraryLook;
+    private libraryScroller;
+    private libraryChoices;
+    private librarySortOf;
+    private saveLibraryPreference;
+    private chooseLibrarySort;
+    /** 配置・並べ替えの表示を、今の状態に合わせる。 */
+    private updateLibraryControls;
+    /** パネルの大きさに合わせて、操作の置き場所と列の数を決める。変わった時は true。 */
+    private measureLibrary;
+    private libraryNumber;
+    /** 並べ方が変わっても、見ていた動画の近くを出し続ける。 */
+    private arrangeLibrary;
+    /** 一覧の上に重なったまま残る操作の高さ。 */
+    private libraryInset;
     private renderLibrary;
     private renderLibraryGroups;
     private releaseVideoThumbnails;
     private renderLibraryGroup;
+    private libraryStats;
+    /** 表の数字の列。 */
+    private libraryCells;
+    /** 保存した位置へ、項目を開かずに飛べるボタン。 */
+    private libraryChips;
     private viewedDate;
     private libraryRow;
     private libraryBusyRequest;

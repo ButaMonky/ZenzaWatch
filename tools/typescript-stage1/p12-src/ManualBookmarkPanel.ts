@@ -11,14 +11,28 @@ export interface ManualBookmarkLibraryEntry {
   videoId:string;title:string;duration:number;updatedAt:number;
   automaticTime:number|null;bookmarks:readonly ManualBookmark[];
   thumbnailUrl?:string;viewedAt?:number;
+  /** まとめて取った情報。取れていない項目は無い。 */
+  viewCount?:number;commentCount?:number;mylistCount?:number;likeCount?:number;registeredAt?:number;ownerName?:string;
+  liked?:boolean;unavailable?:boolean;
 }
+export type ManualBookmarkLibraryLayout='side'|'list'|'table'|'cards';
+type LibraryItem={video:ManualBookmarkLibraryEntry;automatic:boolean;bookmarks:readonly ManualBookmark[]};
+/** 一覧の1段。2列やカードでは、横に並ぶ何本かをまとめる。 */
+type LibraryLine={key:string;items:readonly LibraryItem[]};
+type LibraryUnit='date'|'number'|'length'|'name';
+type LibrarySort={key:string;label:string;unit:LibraryUnit;value:(video:ManualBookmarkLibraryEntry)=>number|string|null|undefined};
 export interface ManualBookmarkPanelDependencies {
-  libraryAppearance?:()=>{showVideoThumbnails:boolean;showScenePreviews:boolean;thumbnailWidth:number;titleFontSize:number;titleLines:number};
+  libraryAppearance?:()=>{showVideoThumbnails:boolean;showScenePreviews:boolean;thumbnailWidth:number;titleFontSize:number;titleLines:number;
+    showStats?:boolean;layout?:string;sort?:string;panelWidth?:number};
+  /** 一覧の配置（layout）と並べ替え（sort）を覚える。 */
+  saveLibraryPreference?:(key:'layout'|'sort',value:string)=>void;
   automaticViewedAt?:()=>number|null;
   setRecordingEnabled?:(enabled:boolean)=>void;
   createVideoThumbnail?:(host:HTMLElement,video:ManualBookmarkLibraryEntry)=>()=>void;
   createScenePreview?:(host:HTMLElement,videoId:string,time:number)=>()=>void;
   loadLibrary?:()=>Promise<readonly ManualBookmarkLibraryEntry[]>;
+  /** 再生数などをまとめて取り、届いた分を足した一覧を update へ渡す。 */
+  refreshLibrary?:(rows:readonly ManualBookmarkLibraryEntry[],update:(rows:readonly ManualBookmarkLibraryEntry[])=>void)=>void;
   /** 保存一覧に出ている動画をまとめてプレイリストへ送るボタンを置く。戻り値で片付ける。 */
   mountLibrarySend?:(host:HTMLElement,videos:()=>readonly ManualBookmarkLibraryEntry[])=>()=>void;
   openLibraryPosition?:(videoId:string,time:number,endTime?:number)=>void;
@@ -83,7 +97,64 @@ export class ManualBookmarkPanel {
   private libraryStatus:'idle'|'loading'|'ready'|'error'='idle';
   private librarySearch='';
   private libraryFilter='all';
-  private libraryVirtual:ManualBookmarkVirtualList<{video:ManualBookmarkLibraryEntry;automatic:boolean;bookmarks:readonly ManualBookmark[]}>|null=null;
+  private libraryVirtual:ManualBookmarkVirtualList<LibraryLine>|null=null;
+  /** 配置。side は操作を左に置き、一覧を2列にする。 */
+  private static readonly LAYOUTS:ReadonlyArray<{id:ManualBookmarkLibraryLayout;label:string;icon:string}>=[
+    {id:'side',label:'操作を左に、一覧を2列',icon:'M1 2h3v12H1zM6 2h4v5H6zM11 2h4v5h-4zM6 9h4v5H6zM11 9h4v5h-4z'},
+    {id:'list',label:'1列のリスト',icon:'M1 2h4v3H1zM6 3h9v1H6zM1 6.5h4v3H1zM6 7.5h9v1H6zM1 11h4v3H1zM6 12h9v1H6z'},
+    {id:'table',label:'表',icon:'M1 2h14v2H1zM1 5h14v1H1zM1 8h14v1H1zM1 11h14v1H1zM1 14h14v1H1z'},
+    {id:'cards',label:'カード',icon:'M1 2h6v5H1zM9 2h6v5H9zM1 9h6v5H1zM9 9h6v5H9z'}
+  ];
+  private static readonly UNITS:Record<LibraryUnit,readonly [desc:string,asc:string]>={
+    date:['新しい順','古い順'],number:['多い順','少ない順'],length:['長い順','短い順'],name:['名前の逆順','名前順']};
+  /** 並べ替えの項目。値が無い動画は、どちら向きでも最後に置く。 */
+  private static readonly SORTS:readonly LibrarySort[]=[
+    {key:'updated',label:'更新',unit:'date',value:video=>video.updatedAt||null},
+    {key:'viewed',label:'視聴',unit:'date',value:video=>video.viewedAt||null},
+    {key:'points',label:'保存の数',unit:'number',value:video=>video.bookmarks.length+Number(video.automaticTime!==null)},
+    {key:'progress',label:'見た割合',unit:'number',value:video=>{
+      const length=ManualBookmarkPanel.lengthOf(video);return length&&video.automaticTime!==null?video.automaticTime/length:null;}},
+    {key:'view',label:'再生',unit:'number',value:video=>video.viewCount},
+    {key:'comment',label:'コメント',unit:'number',value:video=>video.commentCount},
+    {key:'mylist',label:'マイリスト',unit:'number',value:video=>video.mylistCount},
+    {key:'like',label:'いいね数',unit:'number',value:video=>video.likeCount},
+    {key:'posted',label:'投稿日',unit:'date',value:video=>video.registeredAt},
+    {key:'length',label:'長さ',unit:'length',value:video=>ManualBookmarkPanel.lengthOf(video)},
+    {key:'title',label:'題名',unit:'name',value:video=>video.title}
+  ];
+  private static readonly STATS:readonly string[]=['view','comment','mylist','like'];
+  private static readonly COLUMNS:readonly string[]=['title','length','view','comment','mylist','like','posted','points','updated'];
+  private libraryLayout:ManualBookmarkLibraryLayout='side';
+  private librarySort='updated';
+  private librarySortAsc=false;
+  private libraryColumns=1;
+  /** 今の画面を作った時の設定。 */
+  private libraryDrawn='';
+  /** 編集の途中に届いた情報を、編集が終わってから画面に出す。 */
+  private libraryStale=false;
+  private libraryResize:ResizeObserver|null=null;
+  /** 長さの分からない動画は、保存側がとても大きい値を入れている。 */
+  private static lengthOf(video:ManualBookmarkLibraryEntry):number|null {
+    return video.duration>0&&video.duration<1e9?video.duration:null;
+  }
+  private static formatCount(value:number):string {
+    const short=(n:number)=>n<100?String(Math.floor(n*10)/10):String(Math.floor(n));
+    return value<10000?value.toLocaleString('ja-JP'):value<1e8?short(value/1e4)+'万':short(value/1e8)+'億';
+  }
+  private static formatDay(value:number):string {
+    const date=new Date(value),pad=(n:number)=>String(n).padStart(2,'0');
+    return pad(date.getFullYear()%100)+'/'+pad(date.getMonth()+1)+'/'+pad(date.getDate());
+  }
+  /** 同じ値どうしは、元の並び（更新が新しい順）を保つ。 */
+  static sortLibrary(rows:readonly ManualBookmarkLibraryEntry[],key:string,asc:boolean):ManualBookmarkLibraryEntry[] {
+    const item=this.SORTS.find(sort=>sort.key===key)||this.SORTS[0]!,direction=asc?1:-1;
+    const collator=new Intl.Collator('ja',{numeric:true});
+    return rows.map(video=>({video,value:item.value(video)??null})).sort((a,b)=>{
+      if(a.value===null||b.value===null)return a.value===b.value?0:a.value===null?1:-1;
+      return direction*(typeof a.value==='number'&&typeof b.value==='number'?a.value-b.value:
+        collator.compare(String(a.value),String(b.value)));
+    }).map(({video})=>video);
+  }
   private videoThumbnailLeases=new Map<HTMLElement,()=>void>();
   private libraryShown:readonly ManualBookmarkLibraryEntry[]=[];
   private disposeLibrarySend:(()=>void)|null=null;
@@ -184,6 +255,7 @@ export class ManualBookmarkPanel {
   get isRepeating():boolean{return this.loop!==null;}
   refreshPreferences():void {
     if(this.deps.repeatEnabled?.()===false){this.loop=null;this.loopFailureNotice=null;this.resetLoopSeek();}
+    if(this.library&&this.root.querySelector('.zw-library')&&this.libraryDrawn===this.libraryLook())return;
     this.render(this.last);
   }
   private static formatTime(time:number):string {
@@ -471,6 +543,7 @@ export class ManualBookmarkPanel {
         this.deps.setRecordingEnabled?.(target.checked);this.pointMessage('automatic',target.checked?'自動記録をONにしました。':'自動記録をOFFにしました。保存済みの位置は残ります。');
       }
       if(target?.matches('[data-library-filter]')){this.libraryFilter=target.value;this.libraryResetScroll=true;this.renderLibraryGroups();}
+      if(target?.matches('[data-library-sort]'))this.chooseLibrarySort(target.value,target.value==='title');
     };
     this.inputHandler=event=>{
       const target=event.target as Element|null;
@@ -504,7 +577,8 @@ export class ManualBookmarkPanel {
     root.addEventListener('input',this.inputHandler);
     root.addEventListener('change',this.changeHandler);
     this.unsubscribe=session.subscribe(snapshot=>{
-      this.render(snapshot);
+      // 保存一覧は自分で読み直すので、同じ動画の知らせでは作り直さない（入力や見ている場所を保つ）
+      if(!this.library||snapshot.videoId!==this.last.videoId)this.render(snapshot);
       this.last=snapshot;
       deps.onBookmarksChange?.(snapshot);
     });
@@ -523,6 +597,7 @@ export class ManualBookmarkPanel {
     if(this.disposed)return;
     if(this.library)this.captureLibraryDrafts();
     this.disposeLibrarySend?.();this.disposeLibrarySend=null;this.libraryShown=[];
+    this.libraryResize?.disconnect();this.libraryResize=null;this.libraryStale=false;
     this.libraryVirtual?.dispose();this.libraryVirtual=null;this.releaseVideoThumbnails();
     // A refresh of the same video must not silently discard an unsaved rename.
     // A changed canonical label (including our own completed rename) wins.
@@ -774,78 +849,227 @@ export class ManualBookmarkPanel {
   }
   private async loadLibrary():Promise<void> {
     const generation=++this.libraryGeneration,videoId=this.last.videoId;
-    this.libraryStatus='loading';this.render(this.last);
+    // 覚えている一覧があれば出したまま読み直し、届いたらその場で入れ替える
+    if(this.libraryStatus!=='ready'){this.libraryStatus='loading';this.render(this.last);}
+    else if(!this.root.querySelector('[data-library-groups]'))this.render(this.last);
+    const current=()=>!this.disposed&&generation===this.libraryGeneration&&videoId===this.last.videoId&&this.library;
     try{
       const rows=await this.deps.loadLibrary?.()||[];
-      if(this.disposed||generation!==this.libraryGeneration||videoId!==this.last.videoId||!this.library)return;
+      if(!current())return;
+      const shown=this.libraryStatus==='ready';
       this.libraryRows=[...rows].sort((a,b)=>b.updatedAt-a.updatedAt);this.libraryStatus='ready';
+      if(shown)this.renderLibraryGroups();else this.render(this.last);
     }catch{
-      if(this.disposed||generation!==this.libraryGeneration||videoId!==this.last.videoId||!this.library)return;
-      this.libraryStatus='error';
+      if(!current())return;
+      this.libraryStatus='error';this.render(this.last);return;
     }
-    this.render(this.last);
+    this.deps.refreshLibrary?.(this.libraryRows,rows=>{
+      if(!current())return;
+      this.libraryRows=rows;this.libraryStale=true;this.showStaleLibrary();
+    });
+  }
+  /** 届いた情報を画面に出す。編集・保存の途中なら、終わるまで待つ。 */
+  private showStaleLibrary():void {
+    const groups=this.root.querySelector<HTMLElement>('[data-library-groups]');
+    if(!this.libraryStale||!groups||this.libraryBusyRequest||groups.querySelector('.zw-bookmark-edit[open]'))return;
+    const active=this.root.ownerDocument.activeElement as HTMLElement|null;
+    const inside=active&&groups.contains(active)?active:null;
+    const video=inside?.closest<HTMLElement>('[data-library-video]')?.dataset.libraryVideo;
+    this.renderLibraryGroups();
+    if(!inside||video===undefined)return;
+    const group=Array.from(groups.querySelectorAll<HTMLElement>('[data-library-video]')).find(node=>node.dataset.libraryVideo===video);
+    const same=Array.from(group?.querySelectorAll<HTMLElement>('button')||[]).find(node=>
+      node.dataset.libraryAction===inside.dataset.libraryAction&&node.dataset.bookmarkId===inside.dataset.bookmarkId);
+    (same||group?.querySelector<HTMLElement>('summary'))?.focus({preventScroll:true});
+  }
+  private libraryLook():string {return JSON.stringify([this.deps.libraryAppearance?.(),this.deps.repeatEnabled?.()]);}
+  private libraryScroller():HTMLElement {return this.root.closest<HTMLElement>('.zenzaManualBookmarkDock')||this.root;}
+  private libraryChoices():readonly LibrarySort[] {
+    return this.deps.libraryAppearance?.().showStats===false?
+      ManualBookmarkPanel.SORTS.filter(item=>!ManualBookmarkPanel.STATS.includes(item.key)):ManualBookmarkPanel.SORTS;
+  }
+  private librarySortOf():LibrarySort {return this.libraryChoices().find(item=>item.key===this.librarySort)||ManualBookmarkPanel.SORTS[0]!;}
+  private saveLibraryPreference(key:'layout'|'sort',value:string):void {
+    this.deps.saveLibraryPreference?.(key,value);
+    // 押した側で画面を直すので、設定が変わった知らせでは作り直さない
+    this.libraryDrawn=this.libraryLook();
+  }
+  private chooseLibrarySort(key:string,asc:boolean):void {
+    this.librarySort=key;this.librarySortAsc=asc;
+    this.saveLibraryPreference('sort',key+(asc?':asc':':desc'));
+    this.updateLibraryControls();this.libraryResetScroll=true;this.renderLibraryGroups();
+  }
+  /** 配置・並べ替えの表示を、今の状態に合わせる。 */
+  private updateLibraryControls():void {
+    const region=this.root.querySelector<HTMLElement>('.zw-library');if(!region)return;
+    const sort=this.librarySortOf(),unit=ManualBookmarkPanel.UNITS[sort.unit][this.librarySortAsc?1:0];
+    region.dataset.layout=this.libraryLayout;
+    for(const node of region.querySelectorAll<HTMLElement>('[data-library-action="layout"]'))
+      node.setAttribute('aria-pressed',String(node.dataset.layout===this.libraryLayout));
+    region.querySelector<HTMLSelectElement>('[data-library-sort]')!.value=sort.key;
+    region.querySelector('[data-library-action="sort-direction"]')!.textContent=(this.librarySortAsc?'↑ ':'↓ ')+unit;
+    for(const node of region.querySelectorAll<HTMLElement>('[data-library-action="sort"]')){
+      const item=ManualBookmarkPanel.SORTS.find(choice=>choice.key===node.dataset.column)!,active=item.key===sort.key;
+      node.textContent=item.label+(active?(this.librarySortAsc?' ▲':' ▼'):'');
+      node.title=active?unit+'（押すと逆順）':item.label+'で並べ替え';
+      node.setAttribute('aria-pressed',String(active));
+    }
+  }
+  /** パネルの大きさに合わせて、操作の置き場所と列の数を決める。変わった時は true。 */
+  private measureLibrary():boolean {
+    const region=this.root.querySelector<HTMLElement>('.zw-library');if(!region)return false;
+    const scroller=this.libraryScroller(),width=scroller.clientWidth,height=scroller.clientHeight;
+    if(!width)return false;
+    const layout=this.libraryLayout,arrange=layout==='side'&&width>=760&&height>=430?'side':'bar';
+    const size=width>=940?'wide':width>=660?'mid':'narrow',list=width-(arrange==='side'?196:0)-16;
+    const thumb=this.libraryNumber(this.deps.libraryAppearance?.().thumbnailWidth,144,64,240);
+    const columns=layout==='side'?(list>=620?2:1):layout==='cards'?Math.max(2,Math.floor(list/Math.max(150,thumb*1.4))):1;
+    const same=region.dataset.arrange===arrange&&region.dataset.size===size&&this.libraryColumns===columns;
+    region.dataset.arrange=arrange;region.dataset.size=size;this.libraryColumns=columns;
+    region.style.setProperty('--zw-library-columns',String(columns));
+    return !same;
+  }
+  private libraryNumber(value:number|undefined,fallback:number,min:number,max:number):number {
+    return Number.isFinite(value)?Math.min(max,Math.max(min,value!)):fallback;
+  }
+  /** 並べ方が変わっても、見ていた動画の近くを出し続ける。 */
+  private arrangeLibrary(change:()=>void=()=>{}):void {
+    const groups=this.root.querySelector<HTMLElement>('[data-library-groups]');if(!groups)return;
+    const scroller=this.libraryScroller(),top=scroller.getBoundingClientRect().top+this.libraryInset();
+    const first=scroller.scrollTop>0?Array.from(groups.querySelectorAll<HTMLElement>('[data-library-video]'))
+      .find(node=>node.getBoundingClientRect().bottom>top)?.dataset.libraryVideo:undefined;
+    change();this.measureLibrary();
+    this.libraryResetScroll=true;this.renderLibraryGroups();
+    const index=first===undefined?-1:this.libraryShown.findIndex(video=>video.videoId===first);
+    if(index<=0)return;
+    const scale=scroller.offsetHeight?scroller.getBoundingClientRect().height/scroller.offsetHeight:1;
+    const start=(groups.getBoundingClientRect().top-scroller.getBoundingClientRect().top)/(scale||1)+scroller.scrollTop-this.libraryInset();
+    const line=groups.offsetHeight/Math.max(1,Math.ceil(this.libraryShown.length/this.libraryColumns));
+    scroller.scrollTop=start+Math.floor(index/this.libraryColumns)*line;
+    // 高さは見込みなので、行の高さを測り終えて動かなくなるまで、実際の位置に合わせ直す
+    for(let i=0,still=0;i<8&&still<2;i++){
+      this.libraryVirtual?.refresh();
+      const node=Array.from(groups.querySelectorAll<HTMLElement>('[data-library-video]')).find(row=>row.dataset.libraryVideo===first);
+      const gap=node?(node.getBoundingClientRect().top-scroller.getBoundingClientRect().top)/(scale||1)-this.libraryInset():0;
+      if(Math.abs(gap)<2)still++;else{still=0;scroller.scrollTop+=gap;}
+    }
+  }
+  /** 一覧の上に重なったまま残る操作の高さ。 */
+  private libraryInset():number {
+    const region=this.root.querySelector<HTMLElement>('.zw-library');
+    return region?.dataset.arrange==='side'?0:region?.querySelector<HTMLElement>('.zw-library-sticky-header')?.offsetHeight||0;
   }
   private renderLibrary():void {
-    const doc=this.root.ownerDocument,region=doc.createElement('section');
+    const doc=this.root.ownerDocument,region=doc.createElement('section'),scroller=this.libraryScroller();
+    const appearance=this.deps.libraryAppearance?.();this.libraryDrawn=this.libraryLook();
     this.root.closest('.zenzaManualBookmarkDock')?.classList.add('zw-library-wide');
+    scroller.style.setProperty('--zw-library-width',this.libraryNumber(appearance?.panelWidth,1100,320,1800)+'px');
+    if(appearance?.layout)this.libraryLayout=ManualBookmarkPanel.LAYOUTS.find(item=>item.id===appearance.layout)?.id||'side';
+    if(appearance?.sort){const [key,direction]=appearance.sort.split(':');this.librarySort=key!;this.librarySortAsc=direction==='asc';}
+    region.className='zw-library';
     const sticky=doc.createElement('div');sticky.className='zw-library-sticky-header';region.append(sticky);
-    // 一覧を広くするため、見出しと操作を1行にまとめる
+    // 一覧を広くするため、見出しと操作をまとめる。side では、これがそのまま左の列になる
+    const bar=doc.createElement('div');bar.className='zw-library-bar';sticky.append(bar);
     const title=doc.createElement('h3');title.textContent='保存一覧';
-    sticky.append(this.libraryButton('back','← 今の動画へ'),title);
-    this.disposeLibrarySend=this.deps.mountLibrarySend?.(sticky,()=>this.libraryShown)??null;
+    bar.append(this.libraryButton('back','← 今の動画へ'),title);
+    const layouts=doc.createElement('div');layouts.className='zw-library-layouts';
+    layouts.setAttribute('role','group');layouts.setAttribute('aria-label','一覧の配置');
+    for(const item of ManualBookmarkPanel.LAYOUTS){
+      const button=this.libraryButton('layout','');button.dataset.layout=item.id;
+      button.title='配置: '+item.label;button.setAttribute('aria-label',button.title);
+      const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg'),icon=doc.createElementNS('http://www.w3.org/2000/svg','path');
+      svg.setAttribute('viewBox','0 0 16 16');svg.setAttribute('aria-hidden','true');icon.setAttribute('d',item.icon);
+      svg.append(icon);button.append(svg);layouts.append(button);
+    }
     const search=doc.createElement('input');search.type='search';search.dataset.librarySearch='1';
     search.placeholder='動画名・しおり名で検索';search.setAttribute('aria-label',search.placeholder);search.value=this.librarySearch;
-    const filter=doc.createElement('select');filter.dataset.libraryFilter='1';filter.setAttribute('aria-label','保存情報の種類');
-    for(const [value,label] of [['all','すべて'],['resume','ここまで見た'],['point','しおり'],['range','区間']]){
-      const option=doc.createElement('option');option.value=value!;option.textContent=label!;filter.append(option);
+    const select=(label:string,choices:ReadonlyArray<readonly [string,string]>)=>{
+      const node=doc.createElement('select');node.setAttribute('aria-label',label);
+      for(const [value,text] of choices){const option=doc.createElement('option');option.value=value;option.textContent=text;node.append(option);}
+      return node;
+    };
+    const filter=select('保存情報の種類',[['all','すべて'],['resume','ここまで見た'],['point','しおり'],['range','区間']]);
+    filter.dataset.libraryFilter='1';filter.value=this.libraryFilter;
+    const sort=select('並べ替え',this.libraryChoices().map(item=>[item.key,item.label] as const));sort.dataset.librarySort='1';
+    const direction=this.libraryButton('sort-direction','');direction.title='向きを逆にする';
+    const sorting=doc.createElement('div');sorting.className='zw-library-sort';sorting.append(sort,direction);
+    const status=doc.createElement('p');status.dataset.libraryStatus='1';status.setAttribute('role','status');
+    const toolbar=doc.createElement('div');toolbar.className='zw-library-search';toolbar.append(search,filter,sorting,status);sticky.append(toolbar);
+    const actions=doc.createElement('div');actions.className='zw-library-actions';actions.append(layouts);bar.append(actions);
+    this.disposeLibrarySend=this.deps.mountLibrarySend?.(actions,()=>this.libraryShown)??null;
+    const columns=doc.createElement('div');columns.className='zw-library-columns';
+    for(const key of ManualBookmarkPanel.COLUMNS){
+      if(appearance?.showStats===false&&ManualBookmarkPanel.STATS.includes(key))continue;
+      const button=this.libraryButton('sort','');button.className='zw-library-cell';button.dataset.column=key;columns.append(button);
     }
-    filter.value=this.libraryFilter;const toolbar=doc.createElement('div');toolbar.className='zw-library-search';toolbar.append(search,filter);region.append(toolbar);
-    const status=doc.createElement('p');status.dataset.libraryStatus='1';status.setAttribute('role','status');region.append(status);
+    sticky.append(columns);
+    const list=doc.createElement('div');list.className='zw-library-list';region.append(list);
     if(this.libraryStatus==='loading')status.textContent='保存一覧を読み込んでいます…';
-    if(this.libraryStatus==='error'){status.textContent='保存一覧を読み込めませんでした。';region.append(this.libraryButton('retry','再試行'));}
-    const groups=doc.createElement('div');groups.dataset.libraryGroups='1';region.append(groups);
+    if(this.libraryStatus==='error'){status.textContent='保存一覧を読み込めませんでした。';list.append(this.libraryButton('retry','再試行'));}
+    const groups=doc.createElement('div');groups.dataset.libraryGroups='1';list.append(groups);
+    // 編集を終えた時に、待たせていた情報を出す
+    groups.addEventListener('focusout',()=>{setTimeout(()=>this.showStaleLibrary(),0);});
     this.root.replaceChildren(region);
+    this.updateLibraryControls();this.measureLibrary();
+    const Observer=doc.defaultView?.ResizeObserver;
+    if(Observer){
+      this.libraryResize=new Observer(()=>{if(this.visible&&this.measureLibrary())this.arrangeLibrary();});
+      this.libraryResize.observe(scroller);
+    }
     if(this.libraryStatus==='ready')this.renderLibraryGroups();
   }
   private renderLibraryGroups():void {
-    const groups=this.root.querySelector<HTMLElement>('[data-library-groups]');if(!groups||this.disposed)return;
+    const groups=this.root.querySelector<HTMLElement>('[data-library-groups]');if(!groups||this.disposed||this.libraryStatus!=='ready')return;
+    this.libraryStale=false;
     this.captureLibraryDrafts();this.clearPreviews();const doc=this.root.ownerDocument;
     const appearance=this.deps.libraryAppearance?.();
-    const bounded=(value:number|undefined,fallback:number,min:number,max:number)=>Number.isFinite(value)?Math.min(max,Math.max(min,value!)):fallback;
-    groups.style.setProperty('--zw-video-thumb-width',bounded(appearance?.thumbnailWidth,80,64,160)+'px');
-    groups.style.setProperty('--zw-library-title-size',bounded(appearance?.titleFontSize,13,11,18)+'px');
-    groups.style.setProperty('--zw-library-title-lines',String(Math.round(bounded(appearance?.titleLines,1,1,3))));
-    const query=this.librarySearch.trim().toLocaleLowerCase(),filter=this.libraryFilter;
-    const matching=this.libraryRows.map(video=>{
-      const matches=video.title.toLocaleLowerCase().includes(query);
+    const thumbnail=this.libraryNumber(appearance?.thumbnailWidth,144,64,240),font=this.libraryNumber(appearance?.titleFontSize,15,11,20);
+    const lines=Math.round(this.libraryNumber(appearance?.titleLines,1,1,3)),region=groups.closest<HTMLElement>('.zw-library')!;
+    region.style.setProperty('--zw-video-thumb-width',thumbnail+'px');
+    region.style.setProperty('--zw-library-title-size',font+'px');
+    region.style.setProperty('--zw-library-title-lines',String(lines));
+    region.dataset.thumbnails=String(appearance?.showVideoThumbnails!==false);
+    const query=this.librarySearch.trim().toLocaleLowerCase(),filter=this.libraryFilter,sort=this.librarySortOf();
+    const matching=ManualBookmarkPanel.sortLibrary(this.libraryRows,sort.key,this.librarySortAsc).map(video=>{
+      const matches=[video.title,video.ownerName||'',video.videoId].some(text=>text.toLocaleLowerCase().includes(query));
       const automatic=video.automaticTime!==null&&(filter==='all'||filter==='resume')&&(matches||'ここまで見た'.includes(query));
       const bookmarks=video.bookmarks.filter(item=>(filter==='all'||filter===(item.endTime===undefined?'point':'range'))&&
-        (matches||item.label.toLocaleLowerCase().includes(query)));
+        (matches||item.label.toLocaleLowerCase().includes(query))).sort((a,b)=>a.time-b.time);
       return {video,automatic,bookmarks};
     }).filter(item=>item.automatic||item.bookmarks.length);
     this.libraryShown=matching.map(item=>item.video);
     const videoCount=matching.length,count=matching.reduce((sum,item)=>sum+item.bookmarks.length+Number(item.automatic),0);
     if(!this.libraryVirtual){
-      const scroller=this.root.closest<HTMLElement>('.zenzaManualBookmarkDock')||this.root;
-      this.libraryVirtual=new ManualBookmarkVirtualList(groups,scroller,{
-        key:entry=>entry.video.videoId,
-        estimate:entry=>{
-          const thumb=appearance?.showVideoThumbnails===false?0:bounded(appearance?.thumbnailWidth,80,64,160)*9/16;
-          const text=bounded(appearance?.titleFontSize,13,11,18)*1.6*bounded(appearance?.titleLines,1,1,3)+18+(entry.video.viewedAt?18:0);
-          return Math.max(thumb,text)+12+(this.expandedVideos.has(entry.video.videoId)?(entry.bookmarks.length+Number(entry.automatic))*90:0);
+      this.libraryVirtual=new ManualBookmarkVirtualList(groups,this.libraryScroller(),{
+        key:line=>line.key,
+        estimate:line=>{
+          const layout=this.libraryLayout,scale=this.deps.libraryAppearance?.().showVideoThumbnails===false?0:9/16;
+          const closed=layout==='cards'?230:layout==='table'?51:layout==='side'?94:Math.max(thumbnail*.78*scale,font*1.4*lines+42)+12;
+          return line.items.reduce((sum,item)=>sum+(this.expandedVideos.has(item.video.videoId)?
+            (item.bookmarks.length+Number(item.automatic))*90:0),closed);
         },
-        render:entry=>this.renderLibraryGroup(entry.video,entry.automatic,entry.bookmarks),
+        render:line=>{
+          const nodes=line.items.map(item=>this.renderLibraryGroup(item.video,item.automatic,item.bookmarks));
+          if(this.libraryColumns===1)return nodes[0]!;
+          const node=doc.createElement('div');node.className='zw-library-line';node.append(...nodes);return node;
+        },
         release:node=>{if(this.library)this.captureLibraryDrafts(node);this.releaseVideoThumbnails(node);},
         pinned:node=>!!node.querySelector('[data-library-saving="true"]'),
         changed:()=>this.refreshPreviews(),
-        inset:()=>this.root.querySelector<HTMLElement>('.zw-library-sticky-header')?.offsetHeight||0
+        inset:()=>this.libraryInset()
       });
     }
+    const items:LibraryLine[]=[];
+    for(let i=0;i<matching.length;i+=this.libraryColumns){
+      // 高さは配置と列の数で変わるので、覚えた高さを使い回さない
+      items.push({key:[this.libraryLayout,this.libraryColumns,matching[i]!.video.videoId].join('|'),items:matching.slice(i,i+this.libraryColumns)});
+    }
     this.libraryVirtual.setActive(this.visible);
-    this.libraryVirtual.setItems(matching,this.libraryResetScroll);this.libraryResetScroll=false;
+    this.libraryVirtual.setItems(items,this.libraryResetScroll);this.libraryResetScroll=false;
     const status=this.root.querySelector<HTMLElement>('[data-library-status]');
-    if(status)status.textContent=videoCount+' 動画 · '+count+' 件 · 更新が新しい順';
-    if(!count){const empty=doc.createElement('p');empty.textContent='該当する保存情報はありません';groups.append(empty);}
+    if(status)status.textContent=videoCount+' 動画 · '+count+' 件 · '+sort.label+(sort.unit==='name'?'の':'が')+
+      ManualBookmarkPanel.UNITS[sort.unit][this.librarySortAsc?1:0];
+    if(!count){const empty=doc.createElement('p');empty.className='zw-library-empty';empty.textContent='該当する保存情報はありません';groups.append(empty);}
   }
   private releaseVideoThumbnails(container?:HTMLElement):void {
     for(const [host,release] of this.videoThumbnailLeases)if(!container||container.contains(host)){
@@ -858,7 +1082,14 @@ export class ManualBookmarkPanel {
       group.open=this.expandedVideos.has(video.videoId);
       const summary=doc.createElement('summary');
       if(appearance?.showVideoThumbnails!==false){
-        const host=doc.createElement('div');host.className='zw-library-thumbnail-host';summary.append(host);
+        const frame=doc.createElement('div'),host=doc.createElement('div');frame.className='zw-library-thumbnail-frame';
+        host.className='zw-library-thumbnail-host';frame.append(host);summary.append(frame);
+        const length=ManualBookmarkPanel.lengthOf(video);
+        const mark=(className:string,text:string,label='')=>{
+          const node=doc.createElement('span');node.className=className;node.textContent=text;if(label)node.title=label;frame.append(node);return node;};
+        if(video.liked)mark('zw-library-liked','♥','いいね済み');
+        if(length)mark('zw-library-length',displayTime(length));
+        if(length&&video.automaticTime!==null)mark('zw-library-progress','').style.width=Math.min(100,video.automaticTime/length*100)+'%';
         if(this.deps.createVideoThumbnail){try{this.videoThumbnailLeases.set(host,this.deps.createVideoThumbnail(host,video));}catch{host.textContent='画像なし';}}
         else if(video.thumbnailUrl){try{
           const url=new URL(video.thumbnailUrl);
@@ -870,10 +1101,20 @@ export class ManualBookmarkPanel {
         }catch{/* invalid old URL */}}
       }
       const header=doc.createElement('span');header.className='zw-library-header';
-      const title=doc.createElement('span');title.className='zw-library-title';title.textContent=video.title;header.append(title);
-      const meta=doc.createElement('small');meta.textContent=(video.videoId===this.last.videoId?'再生中 · ':'')+(bookmarks.length+Number(automatic))+'件';header.append(meta);
-      const viewed=this.viewedDate(video.viewedAt);if(viewed)header.append(viewed);
+      const title=doc.createElement('span');title.className='zw-library-title';title.textContent=video.title;title.title=video.title;header.append(title);
+      const total=bookmarks.length+Number(automatic),stats=appearance?.showStats===false?null:this.libraryStats(video);
+      const meta=doc.createElement('small');meta.textContent=[video.videoId===this.last.videoId?'再生中':'',this.libraryLayout==='table'?'':total+'件',
+        video.unavailable?'見られない動画':'',video.ownerName||'',
+        video.registeredAt&&this.libraryLayout!=='table'?'投稿 '+ManualBookmarkPanel.formatDay(video.registeredAt):''].filter(Boolean).join(' · ');
+      if(meta.textContent)header.append(meta);
+      const viewed=this.libraryLayout==='table'?null:this.viewedDate(video.viewedAt);
+      if(viewed){viewed.title=viewed.textContent!;viewed.textContent=viewed.title.replace(/:\d\d$/,'');meta.append(' · ',viewed);}
+      if(stats&&this.libraryLayout!=='list'&&this.libraryLayout!=='table')header.append(stats);
+      header.append(this.libraryChips(video,automatic,bookmarks));
+      summary.title='押すと、保存した位置をすべて出して編集できます';
       summary.append(header);
+      if(stats&&this.libraryLayout==='list')summary.append(stats);
+      if(this.libraryLayout==='table')summary.append(...this.libraryCells(video,total));
       group.append(summary);
       // A video's stored manual points are bounded to 100 by ManualBookmarkPolicy.
       // Keep one native details group and one outer scrollbar, without row pages.
@@ -881,7 +1122,7 @@ export class ManualBookmarkPanel {
       const renderBody=()=>{
         const list=doc.createElement('ul');body.append(list);
         if(automatic)list.append(this.libraryRow(video,null));
-        for(const item of bookmarks.slice().sort((a,b)=>a.time-b.time))list.append(this.libraryRow(video,item));
+        for(const item of bookmarks)list.append(this.libraryRow(video,item));
         materialized=true;
       };
       if(group.open){renderBody();group.append(body);}
@@ -889,9 +1130,46 @@ export class ManualBookmarkPanel {
         if(this.disposed||!group.isConnected)return;
         if(group.open){this.expandedVideos.add(video.videoId);if(!materialized)renderBody();group.append(body);}
         else{this.expandedVideos.delete(video.videoId);this.captureLibraryDrafts(body);body.remove();}
-        this.libraryVirtual?.refresh();this.refreshPreviews();
+        this.libraryVirtual?.refresh();this.refreshPreviews();this.showStaleLibrary();
       });
       return group;
+  }
+  private libraryStats(video:ManualBookmarkLibraryEntry):HTMLElement|null {
+    const node=this.root.ownerDocument.createElement('span');node.className='zw-library-stats';
+    for(const [icon,label,value] of [['▶','再生',video.viewCount],['💬','コメント',video.commentCount],
+      ['★','マイリスト',video.mylistCount],['♥','いいね',video.likeCount]] as const){
+      if(value===undefined)continue;
+      const item=this.root.ownerDocument.createElement('span');item.textContent=icon+' '+ManualBookmarkPanel.formatCount(value);
+      item.title=label+' '+value.toLocaleString('ja-JP');node.append(item);
+    }
+    return node.childElementCount?node:null;
+  }
+  /** 表の数字の列。 */
+  private libraryCells(video:ManualBookmarkLibraryEntry,total:number):HTMLElement[] {
+    return ManualBookmarkPanel.COLUMNS.filter(key=>key!=='title'&&this.libraryChoices().some(item=>item.key===key)).map(key=>{
+      const node=this.root.ownerDocument.createElement('span'),item=ManualBookmarkPanel.SORTS.find(sort=>sort.key===key)!;
+      const value=key==='points'?total:item.value(video);
+      node.className='zw-library-cell';node.dataset.column=key;
+      if(typeof value==='number'){
+        node.textContent=item.unit==='date'?ManualBookmarkPanel.formatDay(value):item.unit==='length'?displayTime(value):ManualBookmarkPanel.formatCount(value);
+        node.title=item.label+' '+(item.unit==='date'?new Date(value).toLocaleString('ja-JP'):item.unit==='length'?node.textContent:value.toLocaleString('ja-JP'));
+      }
+      return node;
+    });
+  }
+  /** 保存した位置へ、項目を開かずに飛べるボタン。 */
+  private libraryChips(video:ManualBookmarkLibraryEntry,automatic:boolean,bookmarks:readonly ManualBookmark[]):HTMLElement {
+    const doc=this.root.ownerDocument,node=doc.createElement('span');node.className='zw-library-chips';
+    const points:Array<ManualBookmark|null>=[...(automatic?[null]:[]),...bookmarks],limit=this.libraryColumns>1||points.length>3?2:3;
+    for(const item of points.slice(0,limit)){
+      const time=item?.time??video.automaticTime!,label=item?.label||'ここまで見た';
+      const button=this.libraryButton(item?'seek':'seek-auto','▶ '+displayTime(time)+' '+(item?label:'続き'),video.videoId,item?.id);
+      button.title=label+'（'+displayTime(time)+(item?.endTime===undefined?'':' – '+displayTime(item.endTime))+'）から再生';
+      button.disabled=time<0||!this.deps.openLibraryPosition;
+      node.append(button);
+    }
+    if(points.length>limit){const rest=doc.createElement('span');rest.textContent='ほか '+(points.length-limit)+'件';node.append(rest);}
+    return node;
   }
   private viewedDate(value:number|null|undefined):HTMLTimeElement|null {
     if(typeof value!=='number'||!Number.isFinite(value)||value<=0)return null;
@@ -937,6 +1215,15 @@ export class ManualBookmarkPanel {
     if(action==='back'){this.libraryDrafts.clear();this.library=false;this.libraryGeneration++;this.libraryBusyRequest=null;this.render(this.last);return;}
     if(action==='open'){this.libraryBusyRequest=null;this.library=true;this.libraryResetScroll=true;this.expandedVideos.add(this.last.videoId||'');await this.loadLibrary();return;}
     if(action==='retry'){await this.loadLibrary();return;}
+    if(action==='layout'){
+      const layout=ManualBookmarkPanel.LAYOUTS.find(item=>item.id===button.dataset.layout)!.id;
+      if(layout===this.libraryLayout)return;
+      this.arrangeLibrary(()=>{this.libraryLayout=layout;this.updateLibraryControls();});
+      this.saveLibraryPreference('layout',layout);return;
+    }
+    // 同じ項目をもう一度押すと、向きを逆にする。題名だけは「あ」から始める
+    if(action==='sort'){const key=button.dataset.column!;this.chooseLibrarySort(key,this.librarySortOf().key===key?!this.librarySortAsc:key==='title');return;}
+    if(action==='sort-direction'){this.chooseLibrarySort(this.librarySortOf().key,!this.librarySortAsc);return;}
     // Saved rows carry their own video identity; browsing them requires no playable current video.
     if(!this.library)return;
     const video=this.libraryRows.find(v=>v.videoId===button.dataset.videoId);
@@ -980,6 +1267,7 @@ export class ManualBookmarkPanel {
       if(this.libraryBusyRequest===request)this.libraryBusyRequest=null;
       this.libraryVirtual?.refresh();
       if(row.isConnected)controls.forEach(control=>control.disabled=false);
+      this.showStaleLibrary();
     }
   }
 
@@ -987,6 +1275,7 @@ export class ManualBookmarkPanel {
     if(this.disposed)return;
     this.loop=null;this.deps.repeatState?.(false);this.deps.onRepeatRangeChange?.(null);this.clearPreviews();this.libraryDrafts.clear();this.libraryGeneration++;
     this.disposeLibrarySend?.();this.disposeLibrarySend=null;
+    this.libraryResize?.disconnect();this.libraryResize=null;
     this.libraryVirtual?.dispose();this.libraryVirtual=null;this.releaseVideoThumbnails();this.libraryDrafts.clear();
     this.disposed=true;this.pointGeneration++;this.pointBusyRequest=null;this.unsubscribe();
     this.root.removeEventListener('keydown',this.keyHandler);

@@ -43,8 +43,12 @@ const Config = (() => {
         'bookmark.showToolbarButton': true,
         'bookmark.showVideoThumbnails': true,
         'bookmark.showScenePreviews': true,
-        'bookmark.thumbnailWidth': 80,
-        'bookmark.titleFontSize': 13,
+        'bookmark.showStats': true,
+        'bookmark.layout': 'side', // 保存一覧の配置（list / table / cards / side）
+        'bookmark.sort': 'updated:desc', // 並べ替え（項目:向き）
+        'bookmark.panelWidth': 1100,
+        'bookmark.thumbnailWidth': 144,
+        'bookmark.titleFontSize': 15,
         'bookmark.titleLines': 1,
         'abRepeat.enabled': true,
         // Task1187: いいね・ニコられた・あとで見る・視聴履歴の記録（nico-src/RecordsSync.ts・RecordsPanel.ts）

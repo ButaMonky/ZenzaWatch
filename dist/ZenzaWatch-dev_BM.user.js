@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.554-task1198
+// @version        2.7.555-task1199
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 14:43Z d6d0f7e
+// build: 2026-12-24 18:44Z 49772f02
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -2152,7 +2152,7 @@ function createDisplaySettings(w, gm, registered=[]) {
     storageTiming:()=>({saveCount:storageTiming.saveCount,totalSaveMs:Math.round(storageTiming.totalSaveMs),maxSaveMs:Math.round(storageTiming.maxSaveMs)})};
 }
 
- const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","records.like.enabled","records.nicoru.enabled","records.watchLater.enabled","records.history.enabled","records.like.interval","records.watchLater.interval","records.history.interval","records.startDelay","records.visibleOnly","records.refreshOnOpen","records.likesOlder.showButton","records.likesOlder.autoRestore","records.likesOlder.max","records.likesOlder.interval","records.nicoru.pages","records.history.recordLocal","records.history.limit","records.like.showTab","records.nicoru.showTab","records.watchLater.showTab","records.history.showTab","records.defaultTab","records.lastTab","records.layout","records.like.sort","records.nicoru.sort","records.watchLater.sort","records.history.sort","records.openMode","records.closeOnOpen","records.confirmRemove","records.showGone","records.showNumber","records.messageMode","records.showResume","records.showThumbnail","records.showStats","records.showLiked","records.showOwner","records.dateFormat","records.panelWidth","records.thumbnailWidth","records.titleFontSize","records.titleLines","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.tagEdit","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","sharedVideoNg.enabled","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.useGpu","screenFilter.vibrance","screenFilter.shadows","screenFilter.highlights","screenFilter.cas","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
+ const displaySettings=createDisplaySettings(window,gm,["externalLinks.enabled","externalLinks.siteMode","externalLinks.sites","externalLinks.excludedSites","externalLinks.displayMode","externalLinks.size","externalLinks.redirects","externalLinks.textIds","externalLinks.prefixes","externalLinks.preflight","externalLinks.consoleLog","volume","showComment","autoPlay","autoPlay:ginza","autoPlay:others","enableResume","resume.recordEnabled","resume.clearOnComplete","bookmark.showToolbarButton","bookmark.showVideoThumbnails","bookmark.showScenePreviews","bookmark.showStats","bookmark.layout","bookmark.sort","bookmark.panelWidth","bookmark.thumbnailWidth","bookmark.titleFontSize","bookmark.titleLines","abRepeat.enabled","records.like.enabled","records.nicoru.enabled","records.watchLater.enabled","records.history.enabled","records.like.interval","records.watchLater.interval","records.history.interval","records.startDelay","records.visibleOnly","records.refreshOnOpen","records.likesOlder.showButton","records.likesOlder.autoRestore","records.likesOlder.max","records.likesOlder.interval","records.nicoru.pages","records.history.recordLocal","records.history.limit","records.like.showTab","records.nicoru.showTab","records.watchLater.showTab","records.history.showTab","records.defaultTab","records.lastTab","records.layout","records.like.sort","records.nicoru.sort","records.watchLater.sort","records.history.sort","records.openMode","records.closeOnOpen","records.confirmRemove","records.showGone","records.showNumber","records.messageMode","records.showResume","records.showThumbnail","records.showStats","records.showLiked","records.showOwner","records.dateFormat","records.panelWidth","records.thumbnailWidth","records.titleFontSize","records.titleLines","loop","mute","screenMode","screenMode:ginza","screenMode:others","autoFullScreen","autoCloseFullScreen","continueNextPage","backComment","autoPauseCommentInput","sharedNgLevel","enablePushState","historyExtension.enable","extensionIntegration.enable","extensionIntegration.nicotubeSaver","enableHeatMap","pipPageThumbnail","pipPageThumbnailSource","enableCommentPreview","enableAutoMylistComment","menuScale","enableTogglePlayOnClick","enableDblclickClose","smallModeOffsetX","smallModeOffsetY","smallModeWidth","smallModeHeight","smallModeAspectLock","enableFullScreenOnDoubleClick","storyboardCacheMaxMB","storyboardCacheDays","savedSceneFetch","enableStoryboard","enableStoryboardBar","popup.notifyColor","popup.alertColor","popup.warningColor","diagnostics.console.enabled","diagnostics.console.errors","diagnostics.console.startup","diagnostics.console.player","diagnostics.console.network","diagnostics.console.notifications","diagnostics.console.settings","diagnostics.console.events","diagnostics.console.performance","diagnostics.console.intervalSec","notificationHistory.enabled","notificationHistory.commentText","notificationHistory.level.info","notificationHistory.level.success","notificationHistory.level.warning","notificationHistory.level.error","notificationHistory.record.general","notificationHistory.record.player","notificationHistory.record.comment","notificationHistory.record.like","notificationHistory.record.mylist","notificationHistory.record.playlist","notificationHistory.record.search","notificationHistory.record.storyboard","notificationHistory.record.tags","notificationHistory.record.tagEdit","notificationHistory.record.advertising","notificationHistory.record.nicoadEnd","notificationHistory.record.related","notificationHistory.record.network","notificationHistory.record.system","notificationHistory.record.specChange","notificationHistory.record.scriptError","notificationHistory.record.commentAction","notificationHistory.maxRecords","notificationHistory.maxAgeDays","popup.backgroundTransparency","videoInfoPanelTab","fullscreenControlBarMode","controlBar.showOnPause.small","controlBar.showOnPause.fullscreen","controlBar.hideAfterSeconds.small","controlBar.hideAfterSeconds.fullscreen","relatedMenu.customLinks","relatedMenu.order","relatedMenu.hiddenItems","relatedMenu.builtinOptions","forceEconomy","enableFilter","wordFilter","wordRegFilter","wordRegFilterFlags","userIdFilter","userIdWhitelist","commandFilter","removeNgMatchedUser","ngComposite.rules","ngComposite.engineV2","ngComposite.store","ngComposite.history","ngComposite.presetTags","filter.fork0","filter.fork1","filter.fork2","filter.fork3","filter.defaultThread","filter.ownerThread","filter.communityThread","filter.nicosThread","filter.easyThread","filter.aiThread","filter.extraDefaultThread","filter.extraOwnerThread","filter.extraCommunityThread","filter.extraNicosThread","filter.extraEasyThread","videoTagFilter","videoOwnerFilter","sharedVideoNg.enabled","enableCommentPanel","enableCommentPanelAutoScroll","videoInfo.ownerVideoKindsStyle","commentPanel.nicoruStyle","commentSpeedRate","autoCommentSpeedRate","playlistLoop","playlist.maxItems","playlist.addWatchedVideo","playlist.replaceOnLoad","playlist.prevNextOnlyWhilePlaylist","playlist.nextNotice.seconds","playlist.shareAcrossTabs","playlist.prefetchAhead.enabled","playlist.prefetchAhead.sourcePlaylist","playlist.prefetchAhead.sourceRelated","playlist.prefetchAhead.sourceDescription","playlist.prefetchAhead.order","playlist.prefetchAhead.window","playlist.prefetchAhead.cacheMB","playlist.prefetchAhead.pacingMs","playlist.prefetchAhead.companions","playlist.prefetchAhead.showMark","playlist.prefetchAhead.notifyReady","playlist.prefetchAhead.notifyHit","playlist.prefetchAhead.notifyMiss","playlist.prefetchAhead.notify","playlist.prefetchAhead.consoleLog","playlist.prefetchAhead.skipWhenLoop","playlist.prefetchAhead.skipWhenPaused","playlist.prefetchAhead.skipWhenDataSaver","enableAdDecoration","debugCheckAdDecoration","commentLanguage","baseFontFamily","baseChatScale","baseFontBolder","cssFontWeight","allowOtherDomain","overrideWatchLink","overrideWatchLink:allowPropagation","overrideWatchLink:others","speakLark","speakLarkVolume","enableSingleton","loadLinkedChannelVideo","commentLayerOpacity","commentLayer.textShadowType","commentLayer.enableSlotLayoutEmulation","commentLayer.maxDisplayComment","commentLayer.protectCA","commentLayer.mineBorder","commentLayer.nicoruBorder","commentLayer.motionFrameRate","commentLayer.denseFrameRate","commentLayer.ownerCommentShadowColor","commentLayer.easyCommentOpacity","commentLayer.aiCommentOpacity","officialLaunch.button","officialLaunch.side","officialLaunch.continueTime","officialLaunch.restoreOnFailure","overrideGinza","overrideGinza.officialPlayer","overrideGinza.followNavigation","overrideGinza.openOnNavigation","overrideGinza.shorts","overrideGinza.resumeOnClose","enableGinzaSlayer","playbackRate","playbackRate.respectExternal","enableVideoSession","videoServerType","autoDisableNew","dmcVideoQuality","domandVideoQuality","video.hls.enableOnlyRequired","enableNicosJumpVideo","enableNicosJumpSeek","videoSearch.ownerOnly","videoSearch.mode","videoSearch.order","videoSearch.sort","videoSearch.f_range","videoSearch.l_range","videoSearch.genre","videoSearch.selectContentType","videoSearch.videoIdSuggestMode","videoSearch.wordCountMode","videoHeader.position","uaa.enable","audio.autoAdjust","audio.autoAdjustMode","audio.targetLoudness","audio.manualBoost","supporterCredit.enable","nicoadEnd.enable","supporterCredit.voice","supporterCredit.gift","supporterCredit.skipInPlaylist","screenFilter.enable","screenFilter.saved","screenFilter.bloom","screenFilter.bloomThreshold","screenFilter.bloomRadius","screenFilter.posterize","screenFilter.edge","screenFilter.edgeStyle","screenFilter.rgbShift","screenFilter.grain","screenFilter.grainSize","screenFilter.scanlines","screenFilter.scanlineSpacing","screenFilter.userPresets","screenFilter.showDescriptions","screenFilter.showAdjustments","screenFilter.renderQuality","screenFilter.useGpu","screenFilter.vibrance","screenFilter.shadows","screenFilter.highlights","screenFilter.cas","screenFilter.changedOnly","screenFilter.splitPosition","screenFilter.presetOrder","screenFilter.brightness","screenFilter.contrast","screenFilter.saturate","screenFilter.sepia","screenFilter.hue","screenFilter.blur","screenFilter.invert","screenFilter.gamma","screenFilter.blackLevel","screenFilter.whiteLevel","screenFilter.sharpen","screenFilter.temperature","screenFilter.tint","screenFilter.autoLevels","screenFilter.vignette","screenFilter.colorize","screenFilter.flipH","screenFilter.flipV","screenFilter.applyToScreenshot","screenFilter.applyToCommentPip","screenshot.prefix","screenshot.filenameTemplate","search.limit","videoSearch.maxVideoIdCards","videoSearch.history.enable","videoSearch.history.max","videoSearch.history.skipVideoId","touch.enable","touch.tap2command","touch.tap3command","touch.tap4command","touch.tap5command","autoZenTube","bestZenTube","KEY_CLOSE","KEY_RE_OPEN","KEY_HOME","KEY_SEEK_LEFT","KEY_SEEK_RIGHT","KEY_SEEK_PREV_FRAME","KEY_SEEK_NEXT_FRAME","KEY_VOL_UP","KEY_VOL_DOWN","KEY_INPUT_COMMENT","KEY_FULLSCREEN","KEY_MUTE","KEY_TOGGLE_COMMENT","KEY_TOGGLE_LOOP","KEY_DEFLIST_ADD","KEY_DEFLIST_REMOVE","KEY_TOGGLE_PLAY","KEY_TOGGLE_PLAYLIST","KEY_SCREEN_MODE_1","KEY_SCREEN_MODE_2","KEY_SCREEN_MODE_3","KEY_SCREEN_MODE_4","KEY_SCREEN_MODE_5","KEY_SCREEN_MODE_6","KEY_SHIFT_RESET","KEY_SHIFT_DOWN","KEY_SHIFT_UP","KEY_NEXT_VIDEO","KEY_PREV_VIDEO","KEY_SCREEN_SHOT","KEY_SCREEN_SHOT_WITH_COMMENT","sceneSearch.presentation.normal","sceneSearch.presentation.fullscreen","sceneSearch.presentation.migrationAcknowledged","sceneSearch.layout.normal","sceneSearch.layout.fullscreen","sceneSearch.layout.linkFullscreen","sceneSearch.seekStepSeconds","sceneSearch.idleHideSeconds","sceneSearch.controlsReveal","sceneSearch.animation","sceneSearch.enabled","sceneSearch.commentListScale","sceneSearch.commentPreviewVisible","sceneSearch.miniCommentVisible","sceneSearch.commentListVisible","sceneSearch.commentListBackgroundOpacity","sceneSearch.thumbnailScale","sceneSearch.miniCommentMode","value"]);
 
  if(typeof GM_openInTab==='function' && official && location.protocol==='https:' && (window===window.top || playerFrame)) {
    (function mountXDraftSender(getTransfer, storagePrefix) {
@@ -3578,8 +3578,13 @@ class ModernAdvancedSettingsModel {
 								['bookmark.showScenePreviews', 'シーンプレビューを表示', {
 												description: '既定ON。保存位置や区間の場面画像を表示します。OFFではこのパネルからの場面画像の読み込みを止めます。シーンサーチには影響しません。'
 										}],
-								['bookmark.thumbnailWidth', '保存一覧の動画サムネイルの幅', { description: '「ここまで見た」「しおり」の保存一覧に出る、動画のサムネイル画像の横幅（ピクセル）です。', ...slider(64, 160, 8), unit: 'px' }],
-								['bookmark.titleFontSize', '保存一覧の動画タイトルの文字サイズ', { description: '「ここまで見た」「しおり」の保存一覧に出る、動画タイトルの文字の大きさ（ピクセル）です。', ...slider(11, 18, 1), unit: 'px' }],
+								['bookmark.layout', '保存一覧の配置', { ...select([['side', '操作を左に、一覧を2列（初期値）'], ['list', '1列のリスト'], ['table', '表'], ['cards', 'カード']]),
+												description: '保存一覧の中のボタンでも切り替えられます。画面が狭い時は、入る形に自動で変わります。' }],
+								['bookmark.showStats', '保存一覧に再生数などを表示', { type: 'boolean',
+												description: '初期値ON。再生・コメント・マイリスト・いいねの数です。1日1回ほど、保存一覧を開いた時にまとめて取得します。OFFにすると表示も取得もしません。' }],
+								['bookmark.panelWidth', '保存一覧の幅', { ...slider(320, 1800, 20), unit: 'px', description: '初期値1100px。画面が狭い時は、入る幅まで自動で縮みます。' }],
+								['bookmark.thumbnailWidth', '保存一覧の動画サムネイルの幅', { description: '初期値144px。大きさの目安です。実際の幅は配置ごとに変わり、表では小さく、カードでは大きくなります。', ...slider(64, 240, 8), unit: 'px' }],
+								['bookmark.titleFontSize', '保存一覧の動画タイトルの文字サイズ', { description: '初期値15px。「ここまで見た」「しおり」の保存一覧に出る、動画タイトルの文字の大きさです。', ...slider(11, 20, 1), unit: 'px' }],
 								['bookmark.titleLines', '保存一覧を閉じているときのタイトル行数', {
 												...select([[1, '1行'], [2, '2行'], [3, '3行']]),
 												description: '長いタイトルは省略します。動画の項目を開くと全タイトルを表示します。'
@@ -15621,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.554-task1198';
+    var VER = '2.7.555-task1199';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 14:43Z d6d0f7e';
+    var BUILD = '2026-12-24 18:44Z 49772f02';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -20529,8 +20534,12 @@ const Config = (() => {
 				'bookmark.showToolbarButton': true,
 				'bookmark.showVideoThumbnails': true,
 				'bookmark.showScenePreviews': true,
-				'bookmark.thumbnailWidth': 80,
-				'bookmark.titleFontSize': 13,
+				'bookmark.showStats': true,
+				'bookmark.layout': 'side', // 保存一覧の配置（list / table / cards / side）
+				'bookmark.sort': 'updated:desc', // 並べ替え（項目:向き）
+				'bookmark.panelWidth': 1100,
+				'bookmark.thumbnailWidth': 144,
+				'bookmark.titleFontSize': 15,
 				'bookmark.titleLines': 1,
 				'abRepeat.enabled': true,
 				'records.like.enabled': true,
@@ -32525,6 +32534,61 @@ class ManualBookmarkPanel {
 		librarySearch = '';
 		libraryFilter = 'all';
 		libraryVirtual = null;
+		static LAYOUTS = [
+				{ id: 'side', label: '操作を左に、一覧を2列', icon: 'M1 2h3v12H1zM6 2h4v5H6zM11 2h4v5h-4zM6 9h4v5H6zM11 9h4v5h-4z' },
+				{ id: 'list', label: '1列のリスト', icon: 'M1 2h4v3H1zM6 3h9v1H6zM1 6.5h4v3H1zM6 7.5h9v1H6zM1 11h4v3H1zM6 12h9v1H6z' },
+				{ id: 'table', label: '表', icon: 'M1 2h14v2H1zM1 5h14v1H1zM1 8h14v1H1zM1 11h14v1H1zM1 14h14v1H1z' },
+				{ id: 'cards', label: 'カード', icon: 'M1 2h6v5H1zM9 2h6v5H9zM1 9h6v5H1zM9 9h6v5H9z' }
+		];
+		static UNITS = {
+				date: ['新しい順', '古い順'], number: ['多い順', '少ない順'], length: ['長い順', '短い順'], name: ['名前の逆順', '名前順']
+		};
+		static SORTS = [
+				{ key: 'updated', label: '更新', unit: 'date', value: video => video.updatedAt || null },
+				{ key: 'viewed', label: '視聴', unit: 'date', value: video => video.viewedAt || null },
+				{ key: 'points', label: '保存の数', unit: 'number', value: video => video.bookmarks.length + Number(video.automaticTime !== null) },
+				{ key: 'progress', label: '見た割合', unit: 'number', value: video => {
+								const length = ManualBookmarkPanel.lengthOf(video);
+								return length && video.automaticTime !== null ? video.automaticTime / length : null;
+						} },
+				{ key: 'view', label: '再生', unit: 'number', value: video => video.viewCount },
+				{ key: 'comment', label: 'コメント', unit: 'number', value: video => video.commentCount },
+				{ key: 'mylist', label: 'マイリスト', unit: 'number', value: video => video.mylistCount },
+				{ key: 'like', label: 'いいね数', unit: 'number', value: video => video.likeCount },
+				{ key: 'posted', label: '投稿日', unit: 'date', value: video => video.registeredAt },
+				{ key: 'length', label: '長さ', unit: 'length', value: video => ManualBookmarkPanel.lengthOf(video) },
+				{ key: 'title', label: '題名', unit: 'name', value: video => video.title }
+		];
+		static STATS = ['view', 'comment', 'mylist', 'like'];
+		static COLUMNS = ['title', 'length', 'view', 'comment', 'mylist', 'like', 'posted', 'points', 'updated'];
+		libraryLayout = 'side';
+		librarySort = 'updated';
+		librarySortAsc = false;
+		libraryColumns = 1;
+		libraryDrawn = '';
+		libraryStale = false;
+		libraryResize = null;
+		static lengthOf(video) {
+				return video.duration > 0 && video.duration < 1e9 ? video.duration : null;
+		}
+		static formatCount(value) {
+				const short = (n) => n < 100 ? String(Math.floor(n * 10) / 10) : String(Math.floor(n));
+				return value < 10000 ? value.toLocaleString('ja-JP') : value < 1e8 ? short(value / 1e4) + '万' : short(value / 1e8) + '億';
+		}
+		static formatDay(value) {
+				const date = new Date(value), pad = (n) => String(n).padStart(2, '0');
+				return pad(date.getFullYear() % 100) + '/' + pad(date.getMonth() + 1) + '/' + pad(date.getDate());
+		}
+		static sortLibrary(rows, key, asc) {
+				const item = this.SORTS.find(sort => sort.key === key) || this.SORTS[0], direction = asc ? 1 : -1;
+				const collator = new Intl.Collator('ja', { numeric: true });
+				return rows.map(video => ({ video, value: item.value(video) ?? null })).sort((a, b) => {
+						if (a.value === null || b.value === null)
+								return a.value === b.value ? 0 : a.value === null ? 1 : -1;
+						return direction * (typeof a.value === 'number' && typeof b.value === 'number' ? a.value - b.value :
+								collator.compare(String(a.value), String(b.value)));
+				}).map(({ video }) => video);
+		}
 		videoThumbnailLeases = new Map();
 		libraryShown = [];
 		disposeLibrarySend = null;
@@ -32689,6 +32753,8 @@ class ManualBookmarkPanel {
 						this.loopFailureNotice = null;
 						this.resetLoopSeek();
 				}
+				if (this.library && this.root.querySelector('.zw-library') && this.libraryDrawn === this.libraryLook())
+						return;
 				this.render(this.last);
 		}
 		static formatTime(time) {
@@ -33122,6 +33188,8 @@ class ManualBookmarkPanel {
 								this.libraryResetScroll = true;
 								this.renderLibraryGroups();
 						}
+						if (target?.matches('[data-library-sort]'))
+								this.chooseLibrarySort(target.value, target.value === 'title');
 				};
 				this.inputHandler = event => {
 						const target = event.target;
@@ -33177,7 +33245,8 @@ class ManualBookmarkPanel {
 				root.addEventListener('input', this.inputHandler);
 				root.addEventListener('change', this.changeHandler);
 				this.unsubscribe = session.subscribe(snapshot => {
-						this.render(snapshot);
+						if (!this.library || snapshot.videoId !== this.last.videoId)
+								this.render(snapshot);
 						this.last = snapshot;
 						deps.onBookmarksChange?.(snapshot);
 				});
@@ -33203,6 +33272,9 @@ class ManualBookmarkPanel {
 				this.disposeLibrarySend?.();
 				this.disposeLibrarySend = null;
 				this.libraryShown = [];
+				this.libraryResize?.disconnect();
+				this.libraryResize = null;
+				this.libraryStale = false;
 				this.libraryVirtual?.dispose();
 				this.libraryVirtual = null;
 				this.releaseVideoThumbnails();
@@ -33535,116 +33607,324 @@ class ManualBookmarkPanel {
 		}
 		async loadLibrary() {
 				const generation = ++this.libraryGeneration, videoId = this.last.videoId;
-				this.libraryStatus = 'loading';
-				this.render(this.last);
+				if (this.libraryStatus !== 'ready') {
+						this.libraryStatus = 'loading';
+						this.render(this.last);
+				}
+				else if (!this.root.querySelector('[data-library-groups]'))
+						this.render(this.last);
+				const current = () => !this.disposed && generation === this.libraryGeneration && videoId === this.last.videoId && this.library;
 				try {
 						const rows = await this.deps.loadLibrary?.() || [];
-						if (this.disposed || generation !== this.libraryGeneration || videoId !== this.last.videoId || !this.library)
+						if (!current())
 								return;
+						const shown = this.libraryStatus === 'ready';
 						this.libraryRows = [...rows].sort((a, b) => b.updatedAt - a.updatedAt);
 						this.libraryStatus = 'ready';
+						if (shown)
+								this.renderLibraryGroups();
+						else
+								this.render(this.last);
 				}
 				catch {
-						if (this.disposed || generation !== this.libraryGeneration || videoId !== this.last.videoId || !this.library)
+						if (!current())
 								return;
 						this.libraryStatus = 'error';
+						this.render(this.last);
+						return;
 				}
-				this.render(this.last);
+				this.deps.refreshLibrary?.(this.libraryRows, rows => {
+						if (!current())
+								return;
+						this.libraryRows = rows;
+						this.libraryStale = true;
+						this.showStaleLibrary();
+				});
+		}
+		showStaleLibrary() {
+				const groups = this.root.querySelector('[data-library-groups]');
+				if (!this.libraryStale || !groups || this.libraryBusyRequest || groups.querySelector('.zw-bookmark-edit[open]'))
+						return;
+				const active = this.root.ownerDocument.activeElement;
+				const inside = active && groups.contains(active) ? active : null;
+				const video = inside?.closest('[data-library-video]')?.dataset.libraryVideo;
+				this.renderLibraryGroups();
+				if (!inside || video === undefined)
+						return;
+				const group = Array.from(groups.querySelectorAll('[data-library-video]')).find(node => node.dataset.libraryVideo === video);
+				const same = Array.from(group?.querySelectorAll('button') || []).find(node => node.dataset.libraryAction === inside.dataset.libraryAction && node.dataset.bookmarkId === inside.dataset.bookmarkId);
+				(same || group?.querySelector('summary'))?.focus({ preventScroll: true });
+		}
+		libraryLook() { return JSON.stringify([this.deps.libraryAppearance?.(), this.deps.repeatEnabled?.()]); }
+		libraryScroller() { return this.root.closest('.zenzaManualBookmarkDock') || this.root; }
+		libraryChoices() {
+				return this.deps.libraryAppearance?.().showStats === false ?
+						ManualBookmarkPanel.SORTS.filter(item => !ManualBookmarkPanel.STATS.includes(item.key)) : ManualBookmarkPanel.SORTS;
+		}
+		librarySortOf() { return this.libraryChoices().find(item => item.key === this.librarySort) || ManualBookmarkPanel.SORTS[0]; }
+		saveLibraryPreference(key, value) {
+				this.deps.saveLibraryPreference?.(key, value);
+				this.libraryDrawn = this.libraryLook();
+		}
+		chooseLibrarySort(key, asc) {
+				this.librarySort = key;
+				this.librarySortAsc = asc;
+				this.saveLibraryPreference('sort', key + (asc ? ':asc' : ':desc'));
+				this.updateLibraryControls();
+				this.libraryResetScroll = true;
+				this.renderLibraryGroups();
+		}
+		updateLibraryControls() {
+				const region = this.root.querySelector('.zw-library');
+				if (!region)
+						return;
+				const sort = this.librarySortOf(), unit = ManualBookmarkPanel.UNITS[sort.unit][this.librarySortAsc ? 1 : 0];
+				region.dataset.layout = this.libraryLayout;
+				for (const node of region.querySelectorAll('[data-library-action="layout"]'))
+						node.setAttribute('aria-pressed', String(node.dataset.layout === this.libraryLayout));
+				region.querySelector('[data-library-sort]').value = sort.key;
+				region.querySelector('[data-library-action="sort-direction"]').textContent = (this.librarySortAsc ? '↑ ' : '↓ ') + unit;
+				for (const node of region.querySelectorAll('[data-library-action="sort"]')) {
+						const item = ManualBookmarkPanel.SORTS.find(choice => choice.key === node.dataset.column), active = item.key === sort.key;
+						node.textContent = item.label + (active ? (this.librarySortAsc ? ' ▲' : ' ▼') : '');
+						node.title = active ? unit + '（押すと逆順）' : item.label + 'で並べ替え';
+						node.setAttribute('aria-pressed', String(active));
+				}
+		}
+		measureLibrary() {
+				const region = this.root.querySelector('.zw-library');
+				if (!region)
+						return false;
+				const scroller = this.libraryScroller(), width = scroller.clientWidth, height = scroller.clientHeight;
+				if (!width)
+						return false;
+				const layout = this.libraryLayout, arrange = layout === 'side' && width >= 760 && height >= 430 ? 'side' : 'bar';
+				const size = width >= 940 ? 'wide' : width >= 660 ? 'mid' : 'narrow', list = width - (arrange === 'side' ? 196 : 0) - 16;
+				const thumb = this.libraryNumber(this.deps.libraryAppearance?.().thumbnailWidth, 144, 64, 240);
+				const columns = layout === 'side' ? (list >= 620 ? 2 : 1) : layout === 'cards' ? Math.max(2, Math.floor(list / Math.max(150, thumb * 1.4))) : 1;
+				const same = region.dataset.arrange === arrange && region.dataset.size === size && this.libraryColumns === columns;
+				region.dataset.arrange = arrange;
+				region.dataset.size = size;
+				this.libraryColumns = columns;
+				region.style.setProperty('--zw-library-columns', String(columns));
+				return !same;
+		}
+		libraryNumber(value, fallback, min, max) {
+				return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+		}
+		arrangeLibrary(change = () => { }) {
+				const groups = this.root.querySelector('[data-library-groups]');
+				if (!groups)
+						return;
+				const scroller = this.libraryScroller(), top = scroller.getBoundingClientRect().top + this.libraryInset();
+				const first = scroller.scrollTop > 0 ? Array.from(groups.querySelectorAll('[data-library-video]'))
+						.find(node => node.getBoundingClientRect().bottom > top)?.dataset.libraryVideo : undefined;
+				change();
+				this.measureLibrary();
+				this.libraryResetScroll = true;
+				this.renderLibraryGroups();
+				const index = first === undefined ? -1 : this.libraryShown.findIndex(video => video.videoId === first);
+				if (index <= 0)
+						return;
+				const scale = scroller.offsetHeight ? scroller.getBoundingClientRect().height / scroller.offsetHeight : 1;
+				const start = (groups.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / (scale || 1) + scroller.scrollTop - this.libraryInset();
+				const line = groups.offsetHeight / Math.max(1, Math.ceil(this.libraryShown.length / this.libraryColumns));
+				scroller.scrollTop = start + Math.floor(index / this.libraryColumns) * line;
+				for (let i = 0, still = 0; i < 8 && still < 2; i++) {
+						this.libraryVirtual?.refresh();
+						const node = Array.from(groups.querySelectorAll('[data-library-video]')).find(row => row.dataset.libraryVideo === first);
+						const gap = node ? (node.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / (scale || 1) - this.libraryInset() : 0;
+						if (Math.abs(gap) < 2)
+								still++;
+						else {
+								still = 0;
+								scroller.scrollTop += gap;
+						}
+				}
+		}
+		libraryInset() {
+				const region = this.root.querySelector('.zw-library');
+				return region?.dataset.arrange === 'side' ? 0 : region?.querySelector('.zw-library-sticky-header')?.offsetHeight || 0;
 		}
 		renderLibrary() {
-				const doc = this.root.ownerDocument, region = doc.createElement('section');
+				const doc = this.root.ownerDocument, region = doc.createElement('section'), scroller = this.libraryScroller();
+				const appearance = this.deps.libraryAppearance?.();
+				this.libraryDrawn = this.libraryLook();
 				this.root.closest('.zenzaManualBookmarkDock')?.classList.add('zw-library-wide');
+				scroller.style.setProperty('--zw-library-width', this.libraryNumber(appearance?.panelWidth, 1100, 320, 1800) + 'px');
+				if (appearance?.layout)
+						this.libraryLayout = ManualBookmarkPanel.LAYOUTS.find(item => item.id === appearance.layout)?.id || 'side';
+				if (appearance?.sort) {
+						const [key, direction] = appearance.sort.split(':');
+						this.librarySort = key;
+						this.librarySortAsc = direction === 'asc';
+				}
+				region.className = 'zw-library';
 				const sticky = doc.createElement('div');
 				sticky.className = 'zw-library-sticky-header';
 				region.append(sticky);
+				const bar = doc.createElement('div');
+				bar.className = 'zw-library-bar';
+				sticky.append(bar);
 				const title = doc.createElement('h3');
 				title.textContent = '保存一覧';
-				sticky.append(this.libraryButton('back', '← 今の動画へ'), title);
-				this.disposeLibrarySend = this.deps.mountLibrarySend?.(sticky, () => this.libraryShown) ?? null;
+				bar.append(this.libraryButton('back', '← 今の動画へ'), title);
+				const layouts = doc.createElement('div');
+				layouts.className = 'zw-library-layouts';
+				layouts.setAttribute('role', 'group');
+				layouts.setAttribute('aria-label', '一覧の配置');
+				for (const item of ManualBookmarkPanel.LAYOUTS) {
+						const button = this.libraryButton('layout', '');
+						button.dataset.layout = item.id;
+						button.title = '配置: ' + item.label;
+						button.setAttribute('aria-label', button.title);
+						const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'), icon = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+						svg.setAttribute('viewBox', '0 0 16 16');
+						svg.setAttribute('aria-hidden', 'true');
+						icon.setAttribute('d', item.icon);
+						svg.append(icon);
+						button.append(svg);
+						layouts.append(button);
+				}
 				const search = doc.createElement('input');
 				search.type = 'search';
 				search.dataset.librarySearch = '1';
 				search.placeholder = '動画名・しおり名で検索';
 				search.setAttribute('aria-label', search.placeholder);
 				search.value = this.librarySearch;
-				const filter = doc.createElement('select');
+				const select = (label, choices) => {
+						const node = doc.createElement('select');
+						node.setAttribute('aria-label', label);
+						for (const [value, text] of choices) {
+								const option = doc.createElement('option');
+								option.value = value;
+								option.textContent = text;
+								node.append(option);
+						}
+						return node;
+				};
+				const filter = select('保存情報の種類', [['all', 'すべて'], ['resume', 'ここまで見た'], ['point', 'しおり'], ['range', '区間']]);
 				filter.dataset.libraryFilter = '1';
-				filter.setAttribute('aria-label', '保存情報の種類');
-				for (const [value, label] of [['all', 'すべて'], ['resume', 'ここまで見た'], ['point', 'しおり'], ['range', '区間']]) {
-						const option = doc.createElement('option');
-						option.value = value;
-						option.textContent = label;
-						filter.append(option);
-				}
 				filter.value = this.libraryFilter;
-				const toolbar = doc.createElement('div');
-				toolbar.className = 'zw-library-search';
-				toolbar.append(search, filter);
-				region.append(toolbar);
+				const sort = select('並べ替え', this.libraryChoices().map(item => [item.key, item.label]));
+				sort.dataset.librarySort = '1';
+				const direction = this.libraryButton('sort-direction', '');
+				direction.title = '向きを逆にする';
+				const sorting = doc.createElement('div');
+				sorting.className = 'zw-library-sort';
+				sorting.append(sort, direction);
 				const status = doc.createElement('p');
 				status.dataset.libraryStatus = '1';
 				status.setAttribute('role', 'status');
-				region.append(status);
+				const toolbar = doc.createElement('div');
+				toolbar.className = 'zw-library-search';
+				toolbar.append(search, filter, sorting, status);
+				sticky.append(toolbar);
+				const actions = doc.createElement('div');
+				actions.className = 'zw-library-actions';
+				actions.append(layouts);
+				bar.append(actions);
+				this.disposeLibrarySend = this.deps.mountLibrarySend?.(actions, () => this.libraryShown) ?? null;
+				const columns = doc.createElement('div');
+				columns.className = 'zw-library-columns';
+				for (const key of ManualBookmarkPanel.COLUMNS) {
+						if (appearance?.showStats === false && ManualBookmarkPanel.STATS.includes(key))
+								continue;
+						const button = this.libraryButton('sort', '');
+						button.className = 'zw-library-cell';
+						button.dataset.column = key;
+						columns.append(button);
+				}
+				sticky.append(columns);
+				const list = doc.createElement('div');
+				list.className = 'zw-library-list';
+				region.append(list);
 				if (this.libraryStatus === 'loading')
 						status.textContent = '保存一覧を読み込んでいます…';
 				if (this.libraryStatus === 'error') {
 						status.textContent = '保存一覧を読み込めませんでした。';
-						region.append(this.libraryButton('retry', '再試行'));
+						list.append(this.libraryButton('retry', '再試行'));
 				}
 				const groups = doc.createElement('div');
 				groups.dataset.libraryGroups = '1';
-				region.append(groups);
+				list.append(groups);
+				groups.addEventListener('focusout', () => { setTimeout(() => this.showStaleLibrary(), 0); });
 				this.root.replaceChildren(region);
+				this.updateLibraryControls();
+				this.measureLibrary();
+				const Observer = doc.defaultView?.ResizeObserver;
+				if (Observer) {
+						this.libraryResize = new Observer(() => { if (this.visible && this.measureLibrary())
+								this.arrangeLibrary(); });
+						this.libraryResize.observe(scroller);
+				}
 				if (this.libraryStatus === 'ready')
 						this.renderLibraryGroups();
 		}
 		renderLibraryGroups() {
 				const groups = this.root.querySelector('[data-library-groups]');
-				if (!groups || this.disposed)
+				if (!groups || this.disposed || this.libraryStatus !== 'ready')
 						return;
+				this.libraryStale = false;
 				this.captureLibraryDrafts();
 				this.clearPreviews();
 				const doc = this.root.ownerDocument;
 				const appearance = this.deps.libraryAppearance?.();
-				const bounded = (value, fallback, min, max) => Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-				groups.style.setProperty('--zw-video-thumb-width', bounded(appearance?.thumbnailWidth, 80, 64, 160) + 'px');
-				groups.style.setProperty('--zw-library-title-size', bounded(appearance?.titleFontSize, 13, 11, 18) + 'px');
-				groups.style.setProperty('--zw-library-title-lines', String(Math.round(bounded(appearance?.titleLines, 1, 1, 3))));
-				const query = this.librarySearch.trim().toLocaleLowerCase(), filter = this.libraryFilter;
-				const matching = this.libraryRows.map(video => {
-						const matches = video.title.toLocaleLowerCase().includes(query);
+				const thumbnail = this.libraryNumber(appearance?.thumbnailWidth, 144, 64, 240), font = this.libraryNumber(appearance?.titleFontSize, 15, 11, 20);
+				const lines = Math.round(this.libraryNumber(appearance?.titleLines, 1, 1, 3)), region = groups.closest('.zw-library');
+				region.style.setProperty('--zw-video-thumb-width', thumbnail + 'px');
+				region.style.setProperty('--zw-library-title-size', font + 'px');
+				region.style.setProperty('--zw-library-title-lines', String(lines));
+				region.dataset.thumbnails = String(appearance?.showVideoThumbnails !== false);
+				const query = this.librarySearch.trim().toLocaleLowerCase(), filter = this.libraryFilter, sort = this.librarySortOf();
+				const matching = ManualBookmarkPanel.sortLibrary(this.libraryRows, sort.key, this.librarySortAsc).map(video => {
+						const matches = [video.title, video.ownerName || '', video.videoId].some(text => text.toLocaleLowerCase().includes(query));
 						const automatic = video.automaticTime !== null && (filter === 'all' || filter === 'resume') && (matches || 'ここまで見た'.includes(query));
 						const bookmarks = video.bookmarks.filter(item => (filter === 'all' || filter === (item.endTime === undefined ? 'point' : 'range')) &&
-								(matches || item.label.toLocaleLowerCase().includes(query)));
+								(matches || item.label.toLocaleLowerCase().includes(query))).sort((a, b) => a.time - b.time);
 						return { video, automatic, bookmarks };
 				}).filter(item => item.automatic || item.bookmarks.length);
 				this.libraryShown = matching.map(item => item.video);
 				const videoCount = matching.length, count = matching.reduce((sum, item) => sum + item.bookmarks.length + Number(item.automatic), 0);
 				if (!this.libraryVirtual) {
-						const scroller = this.root.closest('.zenzaManualBookmarkDock') || this.root;
-						this.libraryVirtual = new ManualBookmarkVirtualList(groups, scroller, {
-								key: entry => entry.video.videoId,
-								estimate: entry => {
-										const thumb = appearance?.showVideoThumbnails === false ? 0 : bounded(appearance?.thumbnailWidth, 80, 64, 160) * 9 / 16;
-										const text = bounded(appearance?.titleFontSize, 13, 11, 18) * 1.6 * bounded(appearance?.titleLines, 1, 1, 3) + 18 + (entry.video.viewedAt ? 18 : 0);
-										return Math.max(thumb, text) + 12 + (this.expandedVideos.has(entry.video.videoId) ? (entry.bookmarks.length + Number(entry.automatic)) * 90 : 0);
+						this.libraryVirtual = new ManualBookmarkVirtualList(groups, this.libraryScroller(), {
+								key: line => line.key,
+								estimate: line => {
+										const layout = this.libraryLayout, scale = this.deps.libraryAppearance?.().showVideoThumbnails === false ? 0 : 9 / 16;
+										const closed = layout === 'cards' ? 230 : layout === 'table' ? 51 : layout === 'side' ? 94 : Math.max(thumbnail * .78 * scale, font * 1.4 * lines + 42) + 12;
+										return line.items.reduce((sum, item) => sum + (this.expandedVideos.has(item.video.videoId) ?
+												(item.bookmarks.length + Number(item.automatic)) * 90 : 0), closed);
 								},
-								render: entry => this.renderLibraryGroup(entry.video, entry.automatic, entry.bookmarks),
+								render: line => {
+										const nodes = line.items.map(item => this.renderLibraryGroup(item.video, item.automatic, item.bookmarks));
+										if (this.libraryColumns === 1)
+												return nodes[0];
+										const node = doc.createElement('div');
+										node.className = 'zw-library-line';
+										node.append(...nodes);
+										return node;
+								},
 								release: node => { if (this.library)
 										this.captureLibraryDrafts(node); this.releaseVideoThumbnails(node); },
 								pinned: node => !!node.querySelector('[data-library-saving="true"]'),
 								changed: () => this.refreshPreviews(),
-								inset: () => this.root.querySelector('.zw-library-sticky-header')?.offsetHeight || 0
+								inset: () => this.libraryInset()
 						});
 				}
+				const items = [];
+				for (let i = 0; i < matching.length; i += this.libraryColumns) {
+						items.push({ key: [this.libraryLayout, this.libraryColumns, matching[i].video.videoId].join('|'), items: matching.slice(i, i + this.libraryColumns) });
+				}
 				this.libraryVirtual.setActive(this.visible);
-				this.libraryVirtual.setItems(matching, this.libraryResetScroll);
+				this.libraryVirtual.setItems(items, this.libraryResetScroll);
 				this.libraryResetScroll = false;
 				const status = this.root.querySelector('[data-library-status]');
 				if (status)
-						status.textContent = videoCount + ' 動画 · ' + count + ' 件 · 更新が新しい順';
+						status.textContent = videoCount + ' 動画 · ' + count + ' 件 · ' + sort.label + (sort.unit === 'name' ? 'の' : 'が') +
+								ManualBookmarkPanel.UNITS[sort.unit][this.librarySortAsc ? 1 : 0];
 				if (!count) {
 						const empty = doc.createElement('p');
+						empty.className = 'zw-library-empty';
 						empty.textContent = '該当する保存情報はありません';
 						groups.append(empty);
 				}
@@ -33667,9 +33947,27 @@ class ManualBookmarkPanel {
 				group.open = this.expandedVideos.has(video.videoId);
 				const summary = doc.createElement('summary');
 				if (appearance?.showVideoThumbnails !== false) {
-						const host = doc.createElement('div');
+						const frame = doc.createElement('div'), host = doc.createElement('div');
+						frame.className = 'zw-library-thumbnail-frame';
 						host.className = 'zw-library-thumbnail-host';
-						summary.append(host);
+						frame.append(host);
+						summary.append(frame);
+						const length = ManualBookmarkPanel.lengthOf(video);
+						const mark = (className, text, label = '') => {
+								const node = doc.createElement('span');
+								node.className = className;
+								node.textContent = text;
+								if (label)
+										node.title = label;
+								frame.append(node);
+								return node;
+						};
+						if (video.liked)
+								mark('zw-library-liked', '♥', 'いいね済み');
+						if (length)
+								mark('zw-library-length', displayTime(length));
+						if (length && video.automaticTime !== null)
+								mark('zw-library-progress', '').style.width = Math.min(100, video.automaticTime / length * 100) + '%';
 						if (this.deps.createVideoThumbnail) {
 								try {
 										this.videoThumbnailLeases.set(host, this.deps.createVideoThumbnail(host, video));
@@ -33701,14 +33999,30 @@ class ManualBookmarkPanel {
 				const title = doc.createElement('span');
 				title.className = 'zw-library-title';
 				title.textContent = video.title;
+				title.title = video.title;
 				header.append(title);
+				const total = bookmarks.length + Number(automatic), stats = appearance?.showStats === false ? null : this.libraryStats(video);
 				const meta = doc.createElement('small');
-				meta.textContent = (video.videoId === this.last.videoId ? '再生中 · ' : '') + (bookmarks.length + Number(automatic)) + '件';
-				header.append(meta);
-				const viewed = this.viewedDate(video.viewedAt);
-				if (viewed)
-						header.append(viewed);
+				meta.textContent = [video.videoId === this.last.videoId ? '再生中' : '', this.libraryLayout === 'table' ? '' : total + '件',
+						video.unavailable ? '見られない動画' : '', video.ownerName || '',
+						video.registeredAt && this.libraryLayout !== 'table' ? '投稿 ' + ManualBookmarkPanel.formatDay(video.registeredAt) : ''].filter(Boolean).join(' · ');
+				if (meta.textContent)
+						header.append(meta);
+				const viewed = this.libraryLayout === 'table' ? null : this.viewedDate(video.viewedAt);
+				if (viewed) {
+						viewed.title = viewed.textContent;
+						viewed.textContent = viewed.title.replace(/:\d\d$/, '');
+						meta.append(' · ', viewed);
+				}
+				if (stats && this.libraryLayout !== 'list' && this.libraryLayout !== 'table')
+						header.append(stats);
+				header.append(this.libraryChips(video, automatic, bookmarks));
+				summary.title = '押すと、保存した位置をすべて出して編集できます';
 				summary.append(header);
+				if (stats && this.libraryLayout === 'list')
+						summary.append(stats);
+				if (this.libraryLayout === 'table')
+						summary.append(...this.libraryCells(video, total));
 				group.append(summary);
 				const body = doc.createElement('div');
 				let materialized = false;
@@ -33717,7 +34031,7 @@ class ManualBookmarkPanel {
 						body.append(list);
 						if (automatic)
 								list.append(this.libraryRow(video, null));
-						for (const item of bookmarks.slice().sort((a, b) => a.time - b.time))
+						for (const item of bookmarks)
 								list.append(this.libraryRow(video, item));
 						materialized = true;
 				};
@@ -33741,8 +34055,54 @@ class ManualBookmarkPanel {
 						}
 						this.libraryVirtual?.refresh();
 						this.refreshPreviews();
+						this.showStaleLibrary();
 				});
 				return group;
+		}
+		libraryStats(video) {
+				const node = this.root.ownerDocument.createElement('span');
+				node.className = 'zw-library-stats';
+				for (const [icon, label, value] of [['▶', '再生', video.viewCount], ['💬', 'コメント', video.commentCount],
+						['★', 'マイリスト', video.mylistCount], ['♥', 'いいね', video.likeCount]]) {
+						if (value === undefined)
+								continue;
+						const item = this.root.ownerDocument.createElement('span');
+						item.textContent = icon + ' ' + ManualBookmarkPanel.formatCount(value);
+						item.title = label + ' ' + value.toLocaleString('ja-JP');
+						node.append(item);
+				}
+				return node.childElementCount ? node : null;
+		}
+		libraryCells(video, total) {
+				return ManualBookmarkPanel.COLUMNS.filter(key => key !== 'title' && this.libraryChoices().some(item => item.key === key)).map(key => {
+						const node = this.root.ownerDocument.createElement('span'), item = ManualBookmarkPanel.SORTS.find(sort => sort.key === key);
+						const value = key === 'points' ? total : item.value(video);
+						node.className = 'zw-library-cell';
+						node.dataset.column = key;
+						if (typeof value === 'number') {
+								node.textContent = item.unit === 'date' ? ManualBookmarkPanel.formatDay(value) : item.unit === 'length' ? displayTime(value) : ManualBookmarkPanel.formatCount(value);
+								node.title = item.label + ' ' + (item.unit === 'date' ? new Date(value).toLocaleString('ja-JP') : item.unit === 'length' ? node.textContent : value.toLocaleString('ja-JP'));
+						}
+						return node;
+				});
+		}
+		libraryChips(video, automatic, bookmarks) {
+				const doc = this.root.ownerDocument, node = doc.createElement('span');
+				node.className = 'zw-library-chips';
+				const points = [...(automatic ? [null] : []), ...bookmarks], limit = this.libraryColumns > 1 || points.length > 3 ? 2 : 3;
+				for (const item of points.slice(0, limit)) {
+						const time = item?.time ?? video.automaticTime, label = item?.label || 'ここまで見た';
+						const button = this.libraryButton(item ? 'seek' : 'seek-auto', '▶ ' + displayTime(time) + ' ' + (item ? label : '続き'), video.videoId, item?.id);
+						button.title = label + '（' + displayTime(time) + (item?.endTime === undefined ? '' : ' – ' + displayTime(item.endTime)) + '）から再生';
+						button.disabled = time < 0 || !this.deps.openLibraryPosition;
+						node.append(button);
+				}
+				if (points.length > limit) {
+						const rest = doc.createElement('span');
+						rest.textContent = 'ほか ' + (points.length - limit) + '件';
+						node.append(rest);
+				}
+				return node;
 		}
 		viewedDate(value) {
 				if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0)
@@ -33835,6 +34195,23 @@ class ManualBookmarkPanel {
 						await this.loadLibrary();
 						return;
 				}
+				if (action === 'layout') {
+						const layout = ManualBookmarkPanel.LAYOUTS.find(item => item.id === button.dataset.layout).id;
+						if (layout === this.libraryLayout)
+								return;
+						this.arrangeLibrary(() => { this.libraryLayout = layout; this.updateLibraryControls(); });
+						this.saveLibraryPreference('layout', layout);
+						return;
+				}
+				if (action === 'sort') {
+						const key = button.dataset.column;
+						this.chooseLibrarySort(key, this.librarySortOf().key === key ? !this.librarySortAsc : key === 'title');
+						return;
+				}
+				if (action === 'sort-direction') {
+						this.chooseLibrarySort(this.librarySortOf().key, !this.librarySortAsc);
+						return;
+				}
 				if (!this.library)
 						return;
 				const video = this.libraryRows.find(v => v.videoId === button.dataset.videoId);
@@ -33904,6 +34281,7 @@ class ManualBookmarkPanel {
 						this.libraryVirtual?.refresh();
 						if (row.isConnected)
 								controls.forEach(control => control.disabled = false);
+						this.showStaleLibrary();
 				}
 		}
 		dispose() {
@@ -33917,6 +34295,8 @@ class ManualBookmarkPanel {
 				this.libraryGeneration++;
 				this.disposeLibrarySend?.();
 				this.disposeLibrarySend = null;
+				this.libraryResize?.disconnect();
+				this.libraryResize = null;
 				this.libraryVirtual?.dispose();
 				this.libraryVirtual = null;
 				this.releaseVideoThumbnails();
@@ -33985,12 +34365,17 @@ class ManualBookmarkDock {
 				const targetBottom = viewportHeight - viewportBottom;
 				const originLeft = host.left + (this.host.clientLeft - this.host.scrollLeft) * scaleX;
 				const originBottom = host.top + (this.host.clientTop + height - this.host.scrollTop) * scaleY;
-				const panelWidth = this.node.offsetWidth || Math.min(this.node.classList.contains('zw-library-wide') ? 620 : 400, width - 24);
-				this.node.style.left = Math.max(12, Math.min(((trigger?.left ?? originLeft + 12 * scaleX) - originLeft) / scaleX, width - panelWidth - 12)) + 'px';
+				const wide = this.node.classList.contains('zw-library-wide');
+				const room = wide && win ? Math.max(width, (win.innerWidth - originLeft) / scaleX) : width;
+				this.node.style.setProperty('--zw-library-room', room - 24 + 'px');
+				const panelWidth = this.node.offsetWidth || Math.min(wide ? 1100 : 400, room - 24);
+				this.node.style.left = Math.max(12, Math.min(((trigger?.left ?? originLeft + 12 * scaleX) - originLeft) / scaleX, room - panelWidth - 12)) + 'px';
 				this.node.style.right = 'auto';
 				this.node.style.top = 'auto';
 				this.node.style.bottom = (originBottom - targetBottom) / scaleY + 'px';
-				this.node.style.maxHeight = Math.max(1, Math.min(height - 24, (targetBottom - 16) / scaleY)) + 'px';
+				this.node.style.maxHeight = Math.max(1, wide ? (targetBottom - Math.max(16, host.top + 16)) / scaleY : Math.min(height - 24, (targetBottom - 16) / scaleY)) + 'px';
+				this.node.style.height = wide ? this.node.style.maxHeight : '';
+				this.node.style.setProperty('--zw-library-view', this.node.style.maxHeight);
 				this.node.style.transformOrigin = 'left bottom';
 		}
 		trigger = null;
@@ -34253,8 +34638,6 @@ class ManualBookmarkDock {
 		.zenzaManualBookmarkDock [data-point-section="repeat"]>[data-point-status]{margin:3px 0 8px}
 		.zenzaManualBookmarkDock [data-point-section="repeat"]>button{width:calc((100% - 12px)/3);margin:6px 4px 3px 0;padding:5px 3px;font-size:12px;vertical-align:top}
 		.zenzaManualBookmarkDock [data-point-section="repeat"]>.zw-point-range{margin:8px 0}
-		.zenzaManualBookmarkDock .zw-library-pagination{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
-		.zenzaManualBookmarkDock .zw-library-pagination>span{color:#aebbd1;font-size:12px}
 		.zenzaManualBookmarkDock h3{font-size:13px;margin:12px 0 8px;color:#f4f7ff;letter-spacing:.02em}
 		.zenzaManualBookmarkDock p{margin:5px 0 10px;color:#aebbd1;font-size:12px}
 		.zenzaManualBookmarkDock button,.zenzaManualBookmarkDock input{box-sizing:border-box;font:inherit;line-height:1.4;border-radius:6px;min-height:32px;margin:3px 5px 3px 0}
@@ -34283,7 +34666,6 @@ class ManualBookmarkDock {
 		.zenzaManualBookmarkDock .zw-bookmark-edit{flex:1 1 100%;border:0;background:transparent}
 		.zenzaManualBookmarkDock .zw-bookmark-edit summary{font-size:11px;padding:2px 0;color:#aebbd1}
 		.zenzaManualBookmarkDock small{display:block;color:#aebbd1;font-size:11px;line-height:1.6}
-		.zenzaManualBookmarkDock.zw-library-wide{width:620px}
 		.zenzaManualBookmarkDock [hidden]{display:none!important}
 		.zenzaManualBookmarkDock .zw-scene-preview{flex:none;width:80px;aspect-ratio:16/9;background:#253346;color:#b9c9d9;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px}
 		.zenzaManualBookmarkDock .zw-scene-preview img,.zenzaManualBookmarkDock .zw-scene-preview canvas{width:100%;height:100%;object-fit:cover}
@@ -34295,23 +34677,112 @@ class ManualBookmarkDock {
 		.zenzaManualBookmarkDock .zw-automatic-edit summary,.zenzaManualBookmarkDock .zw-bookmark-edit summary{cursor:pointer}
 		.zenzaManualBookmarkDock .zw-bookmark-edit[open],.zenzaManualBookmarkDock .zw-automatic-edit[open]{animation:zw-bookmark-reveal .14s ease}
 		.zenzaManualBookmarkDock .zw-library-nav{display:block;margin-left:auto}
-		.zenzaManualBookmarkDock .zw-library-search{display:flex;gap:8px;flex-wrap:wrap}
-		.zenzaManualBookmarkDock .zw-library-search input{flex:1;min-width:150px}
 		.zenzaManualBookmarkDock select{background:#101722;color:#f4f7ff;border:1px solid #53627b;border-radius:5px;padding:6px;font:inherit}
-		.zenzaManualBookmarkDock .zw-library-sticky-header{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:3;background:#171e2a;padding:0 0 4px;margin-bottom:8px;border-bottom:1px solid #354056}
-		.zenzaManualBookmarkDock .zw-library-sticky-header>h3{margin:0}
+		.zenzaManualBookmarkDock.zw-library-wide.zw-points-floating{width:min(var(--zw-library-width,1100px),var(--zw-library-room,calc(100% - 24px)));max-width:none;box-sizing:border-box;transition:none}
+		.zenzaManualBookmarkDock.zw-library-wide:not([hidden]){overflow:hidden auto}
+		.zenzaManualBookmarkDock.zw-library-wide>.zw-points-heading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+		.zenzaManualBookmarkDock.zw-library-wide>.zenzaManualBookmarkDockContent{padding:0}
 		.zenzaManualBookmarkDock .zw-library-virtual-item{display:flow-root}
-		.zenzaManualBookmarkDock .zw-library-thumbnail-host{flex:none;width:var(--zw-video-thumb-width,80px);aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#253346;color:#b9c9d9;font-size:12px;line-height:1.4}
-		.zenzaManualBookmarkDock .zw-library-thumbnail-host .zw-library-thumbnail-image{display:block;width:100%;height:100%;object-fit:cover}
-		.zenzaManualBookmarkDock .zw-library-group{margin-top:12px}
-		.zenzaManualBookmarkDock .zw-library-group>summary{font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0}
-		.zenzaManualBookmarkDock .zw-library-group>summary::before{content:'▸';flex:none;color:#aebbd1}
+		.zenzaManualBookmarkDock .zw-library-thumbnail-frame{position:relative;flex:none;width:calc(var(--zw-video-thumb-width,144px)*.78);aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#253346}
+		.zenzaManualBookmarkDock .zw-library-thumbnail-host{width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#b9c9d9;font-size:12px;line-height:1.4}
+		.zenzaManualBookmarkDock .zw-library-thumbnail-host :is(.zw-library-thumbnail-image,.zw-library-thumbnail){display:block;width:100%;height:100%;object-fit:cover}
+		.zenzaManualBookmarkDock .zw-library-thumbnail-frame>span{position:absolute;z-index:1;padding:0 4px;border-radius:3px;background:#000b;color:#fff;font-size:10px;font-weight:400;line-height:1.5}
+		.zenzaManualBookmarkDock .zw-library-length{right:3px;bottom:4px}
+		.zenzaManualBookmarkDock .zw-library-thumbnail-frame>.zw-library-liked{left:3px;top:3px;font-size:12px;line-height:1.35;color:#ff6b8f}
+		.zenzaManualBookmarkDock .zw-library-thumbnail-frame>.zw-library-progress{left:0;bottom:0;height:3px;padding:0;border-radius:0;background:#ff5470}
+		.zenzaManualBookmarkDock .zw-library-group{min-width:0;border-bottom:1px solid #283246}
+		.zenzaManualBookmarkDock .zw-library-group>summary{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:6px 10px;cursor:pointer;list-style:none}
+		.zenzaManualBookmarkDock .zw-library-group>summary:hover{background:#1e2736}
+		.zenzaManualBookmarkDock .zw-library-group>summary::before{content:'▸';flex:none;width:.8em;color:#aebbd1}
 		.zenzaManualBookmarkDock .zw-library-group[open]>summary::before{content:'▾'}
 		.zenzaManualBookmarkDock .zw-library-group>summary::-webkit-details-marker{display:none}
-		.zenzaManualBookmarkDock .zw-library-thumbnail{width:var(--zw-video-thumb-width,80px);aspect-ratio:16/9;object-fit:cover;border-radius:4px;flex:none;background:#253346}
-		.zenzaManualBookmarkDock .zw-library-header{min-width:0;flex:1}
-		.zenzaManualBookmarkDock .zw-library-title{font-size:var(--zw-library-title-size,13px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
+		.zenzaManualBookmarkDock .zw-library-group>div{padding:0 12px 8px}
+		.zenzaManualBookmarkDock .zw-library-header{display:block;min-width:0;flex:1 1 0}
+		.zenzaManualBookmarkDock .zw-library-title{font-size:var(--zw-library-title-size,15px);font-weight:700;line-height:1.4;color:#f3f6fc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
 		.zenzaManualBookmarkDock .zw-library-group[open] .zw-library-title{display:block;-webkit-line-clamp:unset;overflow:visible}
+		.zenzaManualBookmarkDock .zw-library-header>small{font-size:12px;line-height:1.5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+		.zenzaManualBookmarkDock .zw-library-header time[data-viewed-at]{display:inline;font-size:inherit}
+		.zenzaManualBookmarkDock .zw-library-stats{display:flex;flex-wrap:wrap;gap:0 9px;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;color:#cdd7e8}
+		.zenzaManualBookmarkDock .zw-library-stats>span{white-space:nowrap}
+		.zenzaManualBookmarkDock .zw-library-group>summary>.zw-library-stats{display:grid;grid-template-columns:76px 72px;flex:none}
+		.zenzaManualBookmarkDock .zw-library-chips{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin-top:2px;font-size:12px;color:#aebbd1}
+		.zenzaManualBookmarkDock .zw-library-group[open] .zw-library-chips{display:none}
+		.zenzaManualBookmarkDock .zw-library-chips>button{flex:0 1 auto;min-width:0;max-width:100%;min-height:22px;margin:0;padding:0 7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:400;line-height:20px}
+		.zenzaManualBookmarkDock .zw-library-chips>span{flex:none}
+		.zenzaManualBookmarkDock .zw-library-empty{padding:24px 16px;text-align:center}
+		.zenzaManualBookmarkDock .zw-library-cell{box-sizing:border-box;flex:none;width:68px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+		.zenzaManualBookmarkDock .zw-library-cell[data-column=length]{width:56px}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-group>summary>.zw-library-cell{font-size:13px;color:#cdd7e8}
+		.zenzaManualBookmarkDock .zw-library .zw-library-sticky-header{position:sticky;top:0;z-index:3;background:#1b2331;border-bottom:1px solid #354056}
+		.zenzaManualBookmarkDock .zw-library .zw-library-sticky-header :is(button,input,select){margin:0;min-height:28px;padding:3px 9px;font-size:13px;border-radius:5px}
+		.zenzaManualBookmarkDock .zw-library .zw-library-bar{display:flex;align-items:center;gap:8px;padding:5px 10px 0}
+		.zenzaManualBookmarkDock .zw-library .zw-library-bar>h3{margin:0;white-space:nowrap}
+		.zenzaManualBookmarkDock .zw-library .zw-library-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+		.zenzaManualBookmarkDock .zw-library .zw-library-layouts{display:flex}
+		.zenzaManualBookmarkDock .zw-library .zw-library-layouts>button{display:grid;place-items:center;padding:4px 6px;border-radius:0;margin-left:-1px;color:#b7c2d6}
+		.zenzaManualBookmarkDock .zw-library .zw-library-layouts>button:first-child{border-radius:5px 0 0 5px;margin-left:0}
+		.zenzaManualBookmarkDock .zw-library .zw-library-layouts>button:last-child{border-radius:0 5px 5px 0}
+		.zenzaManualBookmarkDock .zw-library .zw-library-layouts>button[aria-pressed=true]{background:#2f6fae;border-color:#5a9bdc;color:#fff}
+		.zenzaManualBookmarkDock .zw-library .zw-library-layouts svg{display:block;width:15px;height:16px;fill:currentColor}
+		.zenzaManualBookmarkDock .zw-library .zw-library-search{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px}
+		.zenzaManualBookmarkDock .zw-library .zw-library-search>input{flex:1 1 140px;min-width:90px}
+		.zenzaManualBookmarkDock .zw-library .zw-library-search>p{flex:none;margin:0;font-size:11px}
+		.zenzaManualBookmarkDock .zw-library .zw-library-sort{display:flex;gap:4px}
+		.zenzaManualBookmarkDock .zw-library .zw-library-sort>button{white-space:nowrap}
+		.zenzaManualBookmarkDock .zw-library .zw-library-columns{display:none;gap:9px;padding:0 10px}
+		.zenzaManualBookmarkDock .zw-library .zw-library-columns>button{min-height:24px;padding:2px 0;border:0;border-radius:0;background:none;font-size:12px;white-space:nowrap;color:#b7c2d6}
+		.zenzaManualBookmarkDock .zw-library .zw-library-columns>button:hover{background:none;color:#fff}
+		.zenzaManualBookmarkDock .zw-library .zw-library-columns>button[aria-pressed=true]{background:none;color:#8ecbff}
+		.zenzaManualBookmarkDock .zw-library .zw-library-columns>[data-column=title]{flex:1 1 auto;text-align:left;padding-left:calc(.8em + 18px + var(--zw-video-thumb-width,144px)*.54)}
+		.zenzaManualBookmarkDock .zw-library[data-thumbnails=false] .zw-library-columns>[data-column=title]{padding-left:calc(.8em + 9px)}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table]:not([data-size=narrow]) .zw-library-columns{display:flex}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table]:not([data-size=narrow]) .zw-library-sort{display:none}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-group>summary{padding-block:3px}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-thumbnail-frame{width:calc(var(--zw-video-thumb-width,144px)*.54)}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-group:not([open]) .zw-library-title{-webkit-line-clamp:1;font-size:calc(var(--zw-library-title-size,15px) - 1px)}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-title{grid-column:1/-1}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-header>small{max-width:180px}
+		.zenzaManualBookmarkDock .zw-library[data-layout=table] .zw-library-chips{flex-wrap:nowrap;overflow:hidden;margin:0}
+		.zenzaManualBookmarkDock .zw-library:is([data-layout=cards],[data-layout=side]) .zw-library-chips{flex-wrap:nowrap}
+		.zenzaManualBookmarkDock .zw-library:not([data-size=wide]) .zw-library-cell:is([data-column=mylist],[data-column=length],[data-column=points]){display:none}
+		.zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-cell:not([data-column=view]){display:none}
+		.zenzaManualBookmarkDock .zw-library[data-size=narrow][data-layout=list] .zw-library-group>summary{flex-wrap:wrap}
+		.zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-group>summary>.zw-library-stats{display:flex;flex:1 0 100%}
+		.zenzaManualBookmarkDock .zw-library li{padding:5px 0}
+		.zenzaManualBookmarkDock .zw-library li>button{min-height:28px;padding:3px 10px}
+		.zenzaManualBookmarkDock .zw-library .zw-bookmark-edit:not([open]){flex:none}
+		.zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-bar{flex-wrap:wrap;gap:5px}
+		.zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-bar>h3{display:none}
+		.zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-actions{gap:5px}
+		.zenzaManualBookmarkDock .zw-library[data-size=narrow] .zw-library-search>p{flex:1 0 100%;margin-top:-3px}
+		.zenzaManualBookmarkDock .zw-library .zw-library-line{display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(var(--zw-library-columns,2),minmax(0,1fr))}
+		.zenzaManualBookmarkDock .zw-library .zw-library-line>[open]{grid-column:1/-1}
+		.zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-line>.zw-library-group{border-right:1px solid #283246}
+		.zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-group>summary{align-items:flex-start;gap:8px;padding:6px 8px}
+		.zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-line .zw-library-group>summary::before{display:none}
+		.zenzaManualBookmarkDock .zw-library[data-layout=side] .zw-library-thumbnail-frame{width:calc(var(--zw-video-thumb-width,144px)*.89)}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-line{gap:4px;padding:4px}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group{border:0;border-radius:5px}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open])>summary{flex-direction:column;align-items:stretch;gap:3px;padding:4px;border-radius:5px}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group>summary::before{display:none}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open]) .zw-library-thumbnail-frame{width:100%}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open]) .zw-library-header{flex:none}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group:not([open]) .zw-library-title{-webkit-line-clamp:calc(var(--zw-library-title-lines,1) + 1);font-size:calc(var(--zw-library-title-size,15px) - 1px)}
+		.zenzaManualBookmarkDock .zw-library[data-layout=cards] .zw-library-group[open]{background:#1e2736}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side]{display:grid;grid-template-columns:196px minmax(0,1fr);align-items:start}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-sticky-header{display:flex;flex-direction:column;gap:9px;min-height:calc(var(--zw-library-view,430px) - 2px);padding:8px;border:0;border-right:1px solid #354056}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-bar{display:contents}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-bar>button{order:0}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-bar>h3{order:1;font-size:14px}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-search{order:2;flex-flow:column nowrap;align-items:stretch;gap:9px;padding:0}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-search>input{flex:none;width:100%}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-sort>select{flex:1 1 0;min-width:0}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-actions{order:3;flex-direction:column;align-items:stretch;margin:auto 0 0}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-library-layouts>button{flex:1}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zwSendMenu{margin:0}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zw-send-open{width:100%}
+		.zenzaManualBookmarkDock .zw-library[data-arrange=side] .zwSendMenu .zw-send-popup{top:auto;bottom:calc(100% + 4px);right:auto;left:0}
 		.zenzaManualBookmarkDock time[data-viewed-at]{display:block;font-size:11px;color:#aebbd1;font-weight:400}
 		.zenzaManualBookmarkDock .zw-scene-loading{position:relative;font-size:0}
 		.zenzaManualBookmarkDock .zw-scene-loading::after{content:'';position:absolute;left:calc(50% - 8px);top:calc(50% - 8px);z-index:1;width:12px;height:12px;border:2px solid #53627b;border-top-color:#8ecbff;border-radius:50%;animation:zw-scene-loading-spin .8s linear infinite}
@@ -34325,7 +34796,7 @@ class ManualBookmarkDock {
 		.zenzaManualBookmarkDock .zw-point-range-inputs button{grid-column:1/-1;width:100%;margin:0;padding:5px 2px;font-size:12px}
 		@keyframes zw-bookmark-reveal{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 		@media(prefers-reduced-motion:reduce){.zenzaManualBookmarkDock.zw-points-floating{transition:none}.zenzaManualBookmarkDock .zw-bookmark-edit[open],.zenzaManualBookmarkDock .zw-automatic-edit[open]{animation:none}}
-		@media(pointer:coarse){.zenzaManualBookmarkDock button{min-height:44px}.zenzaManualBookmarkDock:not(.zw-library-wide)>.zw-points-heading{box-sizing:border-box;min-height:54px}.zenzaManualBookmarkDock input:not([type=checkbox]),.zenzaManualBookmarkDock select{font-size:16px}}
+		@media(pointer:coarse){.zenzaManualBookmarkDock button{min-height:44px}.zenzaManualBookmarkDock .zw-library-chips>button{min-height:32px}.zenzaManualBookmarkDock .zw-library-sticky-header :is(button,input,select){min-height:36px}.zenzaManualBookmarkDock:not(.zw-library-wide)>.zw-points-heading{box-sizing:border-box;min-height:54px}.zenzaManualBookmarkDock input:not([type=checkbox]),.zenzaManualBookmarkDock select{font-size:16px}}
 		`;
 		dispose() {
 				if (this.disposed)
@@ -72957,6 +73428,7 @@ const RecordsStore = (() => {
 		const VIDEOS = 'videos';
 		const ENTRIES = 'entries';
 		const META = 'meta';
+		const SAVED = 'saved';
 		const SETTLE = 60 * 1000;
 		const scheduleKey = (kind) => 'schedule:' + kind;
 		const syncKey = (userId, kind) => 'sync:' + userId + ':' + kind;
@@ -73135,14 +73607,21 @@ const RecordsStore = (() => {
 						}
 						done(result);
 				});
-				const getVideos = (videoIds) => run('readonly', ({ videos }, done) => {
-						const found = [];
-						for (const id of new Set(videoIds)) {
-								const request = videos.get(id);
-								request.onsuccess = () => { if (request.result) {
-										found.push(request.result);
-								} };
-						}
+				const getVideos = (videoIds) => run('readonly', ({ videos, meta }, done) => {
+						const found = [], ids = new Set(videoIds);
+						const saved = meta.get(SAVED);
+						saved.onsuccess = () => {
+								const extra = new Map((saved.result?.videos || []).map(video => [video.videoId, video]));
+								for (const id of ids) {
+										const request = videos.get(id);
+										request.onsuccess = () => {
+												const video = request.result || extra.get(id);
+												if (video) {
+														found.push(video);
+												}
+										};
+								}
+						};
 						done(found);
 				});
 				const fillVideo = (video) => run('readwrite', ({ videos }, done) => {
@@ -73155,40 +73634,70 @@ const RecordsStore = (() => {
 								done(undefined);
 						};
 				});
-				const saveStats = (asked, found, now) => run('readwrite', ({ videos }, done) => {
-						const results = new Map(found.map(row => [row.videoId, row]));
-						let changed = false;
-						for (const id of new Set(asked)) {
-								const request = videos.get(id);
-								request.onsuccess = () => {
-										const old = request.result;
-										if (!old) {
-												return;
-										}
-										const row = results.get(id);
-										if (!row) {
-												videos.put({ ...old, statsAt: now });
-												return;
-										}
-										const { viewCount, commentCount, mylistCount, likeCount } = row;
-										const next = { ...old, statsAt: now,
-												...(viewCount === undefined ? {} : { viewCount }), ...(commentCount === undefined ? {} : { commentCount }),
-												...(mylistCount === undefined ? {} : { mylistCount }), ...(likeCount === undefined ? {} : { likeCount }),
-												duration: old.duration || row.duration || 0, registeredAt: old.registeredAt ?? row.registeredAt ?? null };
-										if (!old.detailsKnown && row.title) {
-												next.title = row.title;
-												next.thumbnailUrl = row.thumbnailUrl || old.thumbnailUrl;
-												next.detailsKnown = true;
-										}
-										if (!same({ ...old, statsAt: now }, next)) {
-												changed = true;
-												done(true);
-										}
-										videos.put(next);
-								};
+				const withStats = (old, row, now) => {
+						if (!row) {
+								return { ...old, statsAt: now };
 						}
-						done(changed);
+						const { viewCount, commentCount, mylistCount, likeCount } = row;
+						const next = { ...old, statsAt: now,
+								...(viewCount === undefined ? {} : { viewCount }), ...(commentCount === undefined ? {} : { commentCount }),
+								...(mylistCount === undefined ? {} : { mylistCount }), ...(likeCount === undefined ? {} : { likeCount }),
+								duration: old.duration || row.duration || 0, registeredAt: old.registeredAt ?? row.registeredAt ?? null };
+						if (!old.detailsKnown && row.title) {
+								next.title = row.title;
+								next.thumbnailUrl = row.thumbnailUrl || old.thumbnailUrl;
+								next.detailsKnown = true;
+						}
+						return next;
+				};
+				const saveStats = (asked, found, now, saved) => run('readwrite', ({ videos, meta }, done) => {
+						const results = new Map(found.map(row => [row.videoId, row]));
+						const ids = new Set(asked);
+						let changed = false, left = ids.size;
+						const write = (extra, before = 0) => {
+								const finish = () => {
+										if (extra && (ids.size || extra.size !== before)) {
+												meta.put({ key: SAVED, videos: [...extra.values()] });
+										}
+										done(changed);
+								};
+								if (!left) {
+										finish();
+								}
+								for (const id of ids) {
+										const request = videos.get(id);
+										request.onsuccess = () => {
+												const known = request.result, old = known || extra && (extra.get(id) || unknownVideo(id));
+												if (old) {
+														const next = withStats(old, results.get(id), now);
+														if (!same({ ...old, statsAt: now }, next)) {
+																changed = true;
+														}
+														if (known) {
+																videos.put(next);
+																extra?.delete(id);
+														}
+														else {
+																extra.set(id, next);
+														}
+												}
+												if (--left === 0) {
+														finish();
+												}
+										};
+								}
+						};
+						if (!saved) {
+								write(null);
+								return;
+						}
+						const request = meta.get(SAVED), keep = new Set(saved);
+						request.onsuccess = () => {
+								const all = request.result?.videos || [];
+								write(new Map(all.filter(video => keep.has(video.videoId)).map(video => [video.videoId, video])), all.length);
+						};
 				});
+				const forgetSaved = () => run('readwrite', ({ meta }, done) => { meta.delete(SAVED); done(undefined); });
 				const likedIds = (userId) => run('readonly', ({ entries }, done) => {
 						const request = entries.getAll(kindRange(userId, 'like'));
 						request.onsuccess = () => done(new Set(request.result
@@ -73368,7 +73877,7 @@ const RecordsStore = (() => {
 						opening = null;
 						void current?.then(db => db.close(), () => { });
 				};
-				return { list, counts, getVideos, fillVideo, saveStats, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+				return { list, counts, getVideos, fillVideo, saveStats, forgetSaved, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
 						forget, trim, clear, importRows, close };
 		};
 		return { create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME };
@@ -74675,12 +75184,12 @@ const RecordsSync = (() => {
 								repository.getMeta(RecordsStore.syncKey(userId, kind))]);
 						return { rows, meta };
 				};
-				const refreshStats = async (kind, rows) => {
+				const fetchStats = async (videos, saved, onSaved) => {
 						if (!lookupStats) {
 								return;
 						}
 						const limit = now() - STATS_TTL;
-						const ids = [...new Set(rows.map(row => row.video).filter(video => (video.statsAt || 0) < limit && !asking.has(video.videoId)).map(video => video.videoId))];
+						const ids = [...new Set(videos.filter(video => (video.statsAt || 0) < limit && !asking.has(video.videoId)).map(video => video.videoId))];
 						for (const id of ids) {
 								asking.add(id);
 						}
@@ -74690,8 +75199,8 @@ const RecordsSync = (() => {
 										while (left.length) {
 												const chunk = left.splice(0, STATS_CHUNK);
 												try {
-														if (await repository.saveStats(chunk, await lookupStats(chunk), now())) {
-																changed(kind);
+														if (await repository.saveStats(chunk, await lookupStats(chunk), now(), saved)) {
+																await onSaved();
 														}
 												}
 												catch (error) {
@@ -74707,6 +75216,12 @@ const RecordsSync = (() => {
 										asking.delete(id);
 								}
 						}
+				};
+				const refreshStats = (kind, rows) => fetchStats(rows.map(row => row.video), undefined, () => changed(kind));
+				const refreshSaved = async (videoIds, onUpdate) => {
+						await repository.saveStats([], [], now(), videoIds);
+						const known = new Map((await repository.getVideos(videoIds)).map(video => [video.videoId, video.statsAt]));
+						await fetchStats(videoIds.map(videoId => ({ videoId, statsAt: known.get(videoId) })), videoIds, async () => onUpdate(await repository.getVideos(videoIds)));
 				};
 				const likedIds = async () => repository.likedIds(await getReaderId());
 				const counts = async () => repository.counts(await getReaderId(), KINDS);
@@ -74773,7 +75288,7 @@ const RecordsSync = (() => {
 						changed('like');
 						return added;
 				};
-				return { subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, likedIds, like, unlike,
+				return { subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, refreshSaved, forgetSaved: () => repository.forgetSaved(), likedIds, like, unlike,
 						addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, clear, importRows, getUserId, saveLikes,
 						isSyncing: (kind) => running.has(kind),
 						errorOf: (kind) => errors.get(kind) || '',
@@ -75025,7 +75540,13 @@ const RecordsBackup = (() => {
 						const rows = data.records[kind] || [];
 						return rows.length ? service.importRows(kind, rows) : 0;
 				});
-				const clear = (kinds, keepAway) => each(kinds, kind => kind === 'bookmark' ? points.clearBookmarks() : kind === 'resume' ? points.clearResume() : service.clear(kind, keepAway));
+				const clear = async (kinds, keepAway) => {
+						const result = await each(kinds, kind => kind === 'bookmark' ? points.clearBookmarks() : kind === 'resume' ? points.clearResume() : service.clear(kind, keepAway));
+						if (kinds.includes('bookmark') || kinds.includes('resume')) {
+								await service.forgetSaved().catch(() => { });
+						}
+						return result;
+				};
 				return { counts, exportText, importData, clear };
 		};
 		const createPoints = (onResumeCleared) => {
@@ -77882,6 +78403,8 @@ const NicoVideoPlayerDialogViewBookmarks = {
 								setRecordingEnabled: (enabled) => this._playerConfig.setValue('resume.recordEnabled', enabled),
 								createScenePreview: (host, videoId, time) => this.videoControlBar?.storyboard?.createSavedPreview?.(host, videoId, time) || (() => { }),
 								loadLibrary: () => this._loadSavedPointLibrary(repository),
+								refreshLibrary: (rows, update) => this._refreshSavedPointLibrary(rows, update),
+								saveLibraryPreference: (key, value) => this._playerConfig.setValue('bookmark.' + key, value),
 								mountLibrarySend: (host, videos) => {
 										const menu = SendToPlaylistMenu.mount(host, { getVideos: () => ({ videos: videos() }),
 												send: (mode, list) => this._dialog._sendVideosToPlaylist(mode, list) });
@@ -77895,9 +78418,13 @@ const NicoVideoPlayerDialogViewBookmarks = {
 								libraryAppearance: () => ({
 										showVideoThumbnails: this._playerConfig.getValue('bookmark.showVideoThumbnails') !== false,
 										showScenePreviews: this._playerConfig.getValue('bookmark.showScenePreviews') !== false,
-										thumbnailWidth: Number(this._playerConfig.getValue('bookmark.thumbnailWidth')) || 80,
-										titleFontSize: Number(this._playerConfig.getValue('bookmark.titleFontSize')) || 13,
-										titleLines: Number(this._playerConfig.getValue('bookmark.titleLines')) || 1
+										thumbnailWidth: Number(this._playerConfig.getValue('bookmark.thumbnailWidth')) || 144,
+										titleFontSize: Number(this._playerConfig.getValue('bookmark.titleFontSize')) || 15,
+										titleLines: Number(this._playerConfig.getValue('bookmark.titleLines')) || 1,
+										showStats: this._playerConfig.getValue('bookmark.showStats') !== false,
+										layout: String(this._playerConfig.getValue('bookmark.layout') || 'side'),
+										sort: String(this._playerConfig.getValue('bookmark.sort') || 'updated:desc'),
+										panelWidth: Number(this._playerConfig.getValue('bookmark.panelWidth')) || 1100
 								}),
 								editLibraryBookmark: async (videoId, id, changes, duration) => {
 										await repository.update(videoId, id, changes, Date.now(), duration);
@@ -77975,17 +78502,10 @@ const NicoVideoPlayerDialogViewBookmarks = {
 								entry.updatedAt = Math.max(entry.updatedAt, point.updatedAt || 0);
 						byId.set(row.videoId, entry);
 				}
-				const untitled = [...byId.values()].filter(row => row.title === row.videoId).map(row => row.videoId);
-				const records = untitled.length ? RecordsSync.shared() : null;
-				for (const video of records ? await records.repository.getVideos(untitled).catch(() => []) : []) {
-						if (!video.detailsKnown)
-								continue;
-						const row = byId.get(video.videoId);
-						row.title = video.title || row.title;
-						row.thumbnailUrl = row.thumbnailUrl || video.thumbnailUrl;
-						if (row.duration === Number.MAX_SAFE_INTEGER && video.duration)
-								row.duration = video.duration;
-				}
+				const records = byId.size ? RecordsSync.shared() : null;
+				const videos = records ? await records.repository.getVideos([...byId.keys()]).catch(() => []) : [];
+				for (const row of this._withVideoDetails([...byId.values()], videos))
+						byId.set(row.videoId, row);
 				const current = this._state.videoInfo;
 				const entry = byId.get(current?.watchId);
 				if (entry) {
@@ -77996,6 +78516,48 @@ const NicoVideoPlayerDialogViewBookmarks = {
 				}
 				return [...byId.values()].filter(row => row.automaticTime !== null || row.bookmarks.length)
 						.sort((a, b) => b.updatedAt - a.updatedAt);
+		},
+		_withVideoDetails(rows, videos, liked) {
+				const known = new Map(videos.map(video => [video.videoId, video]));
+				return rows.map(source => {
+						const row = { ...source }, video = known.get(row.videoId);
+						if (liked)
+								row.liked = liked.has(row.videoId);
+						if (!video)
+								return row;
+						for (const key of ['viewCount', 'commentCount', 'mylistCount', 'likeCount'])
+								if (video[key] !== undefined)
+										row[key] = video[key];
+						if (video.registeredAt)
+								row.registeredAt = video.registeredAt;
+						if (video.ownerName)
+								row.ownerName = video.ownerName;
+						row.unavailable = video.status !== '' && video.status !== 'public';
+						if (!video.detailsKnown)
+								return row;
+						if (row.title === row.videoId)
+								row.title = video.title || row.title;
+						const thumbnailUrl = row.thumbnailUrl || video.thumbnailUrl;
+						if (thumbnailUrl)
+								row.thumbnailUrl = thumbnailUrl;
+						if (row.duration === Number.MAX_SAFE_INTEGER && video.duration)
+								row.duration = video.duration;
+						return row;
+				});
+		},
+		_refreshSavedPointLibrary(rows, update) {
+				const records = rows.length ? RecordsSync.shared() : null;
+				if (!records)
+						return;
+				let videos = [], liked;
+				const show = () => update(this._withVideoDetails(rows, videos, liked));
+				if (this._playerConfig.getValue('records.showLiked') !== false)
+						records.likedIds().then(ids => { if (rows.some(row => ids.has(row.videoId))) {
+								liked = ids;
+								show();
+						} }).catch(() => { });
+				if (this._playerConfig.getValue('bookmark.showStats') !== false)
+						records.refreshSaved(rows.map(row => row.videoId), found => { videos = found; show(); }).catch(() => { });
 		},
 		async _openSavedLibraryPosition(videoId, time, endTime) {
 				if (!videoId || !Number.isFinite(time) || time < 0 ||
@@ -108929,7 +109491,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.554-task1198",hls:typeof Hls!=='undefined',
+   version:"2.7.555-task1199",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

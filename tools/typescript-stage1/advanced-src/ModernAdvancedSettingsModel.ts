@@ -465,8 +465,13 @@ class ModernAdvancedSettingsModel {
           description:'既定ON。動画を識別する小さな画像を表示します。OFFでは画像の場所も詰め、動画サムネイルを読み込みません。'}],
         ['bookmark.showScenePreviews','シーンプレビューを表示',{
           description:'既定ON。保存位置や区間の場面画像を表示します。OFFではこのパネルからの場面画像の読み込みを止めます。シーンサーチには影響しません。'}],
-        ['bookmark.thumbnailWidth','保存一覧の動画サムネイルの幅',{description:'「ここまで見た」「しおり」の保存一覧に出る、動画のサムネイル画像の横幅（ピクセル）です。',...slider(64,160,8),unit:'px'}],
-        ['bookmark.titleFontSize','保存一覧の動画タイトルの文字サイズ',{description:'「ここまで見た」「しおり」の保存一覧に出る、動画タイトルの文字の大きさ（ピクセル）です。',...slider(11,18,1),unit:'px'}],
+        ['bookmark.layout','保存一覧の配置',{...select([['side','操作を左に、一覧を2列（初期値）'],['list','1列のリスト'],['table','表'],['cards','カード']]),
+          description:'保存一覧の中のボタンでも切り替えられます。画面が狭い時は、入る形に自動で変わります。'}],
+        ['bookmark.showStats','保存一覧に再生数などを表示',{type:'boolean',
+          description:'初期値ON。再生・コメント・マイリスト・いいねの数です。1日1回ほど、保存一覧を開いた時にまとめて取得します。OFFにすると表示も取得もしません。'}],
+        ['bookmark.panelWidth','保存一覧の幅',{...slider(320,1800,20),unit:'px',description:'初期値1100px。画面が狭い時は、入る幅まで自動で縮みます。'}],
+        ['bookmark.thumbnailWidth','保存一覧の動画サムネイルの幅',{description:'初期値144px。大きさの目安です。実際の幅は配置ごとに変わり、表では小さく、カードでは大きくなります。',...slider(64,240,8),unit:'px'}],
+        ['bookmark.titleFontSize','保存一覧の動画タイトルの文字サイズ',{description:'初期値15px。「ここまで見た」「しおり」の保存一覧に出る、動画タイトルの文字の大きさです。',...slider(11,20,1),unit:'px'}],
         ['bookmark.titleLines','保存一覧を閉じているときのタイトル行数',{
           ...select([[1,'1行'],[2,'2行'],[3,'3行']]),
           description:'長いタイトルは省略します。動画の項目を開くと全タイトルを表示します。'}],

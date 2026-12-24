@@ -57,7 +57,7 @@ describe('Task1193 書き出しと削除の組み立て', () => {
   const row = {entry: {userId: '77777', kind: 'watchLater', id: 'sm9', videoId: 'sm9', at: 5, firstAt: 5, removedAt: null, missingSince: null,
     localAt: 9, itemId: '123', memo: 'めも'}, video: {videoId: 'sm9', title: '題名'}};
   const make = (patch = {}) => backup.create({now: () => 1000,
-    service: {counts: async () => ({like: 1}), list: async () => ({rows: [row]}), importRows: async (kind, rows) => rows.length, clear: async () => 1},
+    service: {counts: async () => ({like: 1}), list: async () => ({rows: [row]}), importRows: async (kind, rows) => rows.length, clear: async () => 1, forgetSaved: async () => {}},
     points: {listBookmarks: async () => [], importBookmarks: async () => 0, clearBookmarks: async () => 2,
       listResume: async () => [{watchId: 'sm9', time: 5, title: 't', thumbnailUrl: '', duration: 9}], importResume: async () => 0, clearResume: async () => 3}, ...patch});
   it('選んだ種類だけを書き出し、アカウントの番号を入れない。書き出したものはそのまま読める', async () => {
@@ -75,9 +75,19 @@ describe('Task1193 書き出しと削除の組み立て', () => {
     await assert.rejects(make({service}).exportText(['like', 'resume']));
   });
   it('1種類の削除に失敗しても残りは続け、失敗した種類を返す', async () => {
-    const service = {clear: async kind => { if (kind === 'like') { throw Object.assign(new Error('戻し終えていない'), {kind: 'API'}); } return 4; }};
+    const service = {clear: async kind => { if (kind === 'like') { throw Object.assign(new Error('戻し終えていない'), {kind: 'API'}); } return 4; },
+      forgetSaved: async () => {}};
     const result = plain(await make({service}).clear(['like', 'history', 'bookmark'], true));
     assert.deepStrictEqual(result, {counts: {history: 4, bookmark: 2}, failed: [{kind: 'like', message: '戻し終えていない'}]});
+  });
+  it('保存一覧のために覚えた動画の情報は、しおりかここまで見たを消した時だけ消す', async () => {
+    let forgot = 0;
+    const service = {clear: async () => 1, forgetSaved: async () => { forgot++; }};
+    await make({service}).clear(['like', 'history'], true);
+    assert.strictEqual(forgot, 0);
+    await make({service}).clear(['bookmark'], true);
+    await make({service}).clear(['resume'], true);
+    assert.strictEqual(forgot, 2);
   });
 });
 

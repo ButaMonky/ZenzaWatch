@@ -7,7 +7,8 @@ const Model=vm.runInNewContext(stripTypeScriptTypes(body)+'\nModernAdvancedSetti
 describe('Task998 saved library settings',()=>{
  it('provides independent thumbnail switches and bounded appearance controls',()=>{
   const defaults={'bookmark.showVideoThumbnails':true,'bookmark.showScenePreviews':true,
-   'bookmark.thumbnailWidth':80,'bookmark.titleFontSize':13,'bookmark.titleLines':1};
+   'bookmark.showStats':true,'bookmark.layout':'side','bookmark.panelWidth':1100,
+   'bookmark.thumbnailWidth':144,'bookmark.titleFontSize':15,'bookmark.titleLines':1};
   const model=new Model({config:{default:defaults,getValue:k=>defaults[k]}});
   for(const key of Object.keys(defaults)){
    assert.equal(model.descriptor(key).subcategory,'ここまで見た・しおり・ABリピート');
@@ -15,7 +16,7 @@ describe('Task998 saved library settings',()=>{
   }
   model.set('bookmark.showVideoThumbnails',false);
   assert.equal(model.get('bookmark.showScenePreviews'),true);
-  for(const [key,value] of [['bookmark.thumbnailWidth',161],['bookmark.titleFontSize',10],['bookmark.titleLines',4]]){
+  for(const [key,value] of [['bookmark.thumbnailWidth',241],['bookmark.titleFontSize',10],['bookmark.titleLines',4]]){
    model.set(key,value);assert(model.validate().some(e=>e.id===key));model.set(key,defaults[key]);
   }
  });

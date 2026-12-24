@@ -205,7 +205,14 @@ const RecordsBackup = (() => {
             const rows = data.records[kind] || [];
             return rows.length ? service.importRows(kind, rows) : 0;
         });
-        const clear = (kinds, keepAway) => each(kinds, kind => kind === 'bookmark' ? points.clearBookmarks() : kind === 'resume' ? points.clearResume() : service.clear(kind, keepAway));
+        const clear = async (kinds, keepAway) => {
+            const result = await each(kinds, kind => kind === 'bookmark' ? points.clearBookmarks() : kind === 'resume' ? points.clearResume() : service.clear(kind, keepAway));
+            // どの動画を保存していたかが、再生数などの覚えに残らないようにする
+            if (kinds.includes('bookmark') || kinds.includes('resume')) {
+                await service.forgetSaved().catch(() => { });
+            }
+            return result;
+        };
         return { counts, exportText, importData, clear };
     };
     /** 本物の保存先。onResumeCleared は、再生中の動画の表示を合わせるため。 */

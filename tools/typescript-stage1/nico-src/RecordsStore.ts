@@ -89,6 +89,8 @@ export interface RecordMeta {
   clearedAt?: number;
   /** account: 通信できない時に、最後に確かめた本人の記録を見せるため。 */
   userId?: string;
+  /** saved: しおり・ここまで見ただけの動画の情報。どの記録にも無い動画を videos に入れると、片付ける時が分からなくなる。 */
+  videos?: RecordVideo[];
 }
 export interface RecordMergeOptions {
   startedAt: number;
@@ -104,6 +106,7 @@ const RecordsStore = (() => {
   const VIDEOS = 'videos';
   const ENTRIES = 'entries';
   const META = 'meta';
+  const SAVED = 'saved';
   /** 操作してから公式の一覧に出るまで約10秒かかる（2026-12-22 実測）。余裕を見て、この間の一覧では状態を変えない。 */
   const SETTLE = 60 * 1000;
   const scheduleKey = (kind: RecordKind) => 'schedule:' + kind;
@@ -266,13 +269,20 @@ const RecordsStore = (() => {
         }
         done(result);
       });
-    /** 題名だけが要る、ほかの画面（しおりの保存一覧）向け。 */
-    const getVideos = (videoIds: readonly string[]): Promise<RecordVideo[]> => run('readonly', ({videos}, done) => {
-      const found: RecordVideo[] = [];
-      for (const id of new Set(videoIds)) {
-        const request = videos.get(id);
-        request.onsuccess = () => { if (request.result) { found.push(request.result as RecordVideo); } };
-      }
+    /** 題名や再生数だけが要る、ほかの画面（しおりの保存一覧）向け。 */
+    const getVideos = (videoIds: readonly string[]): Promise<RecordVideo[]> => run('readonly', ({videos, meta}, done) => {
+      const found: RecordVideo[] = [], ids = new Set(videoIds);
+      const saved = meta.get(SAVED);
+      saved.onsuccess = () => {
+        const extra = new Map(((saved.result as RecordMeta | undefined)?.videos || []).map(video => [video.videoId, video]));
+        for (const id of ids) {
+          const request = videos.get(id);
+          request.onsuccess = () => {
+            const video = request.result as RecordVideo | undefined || extra.get(id);
+            if (video) { found.push(video); }
+          };
+        }
+      };
       done(found);
     });
 
@@ -288,35 +298,58 @@ const RecordsStore = (() => {
       };
     });
 
-    /** 数を書き込む。asked は調べた動画の全部で、結果に無い動画は日時だけ進める。変わった行があれば true。 */
-    const saveStats = (asked: readonly string[], found: readonly RecordVideoStats[], now: number): Promise<boolean> =>
-      run('readwrite', ({videos}, done) => {
+    const withStats = (old: RecordVideo, row: RecordVideoStats | undefined, now: number): RecordVideo => {
+      if (!row) { return {...old, statsAt: now}; }
+      const {viewCount, commentCount, mylistCount, likeCount} = row;
+      const next: RecordVideo = {...old, statsAt: now,
+        ...(viewCount === undefined ? {} : {viewCount}), ...(commentCount === undefined ? {} : {commentCount}),
+        ...(mylistCount === undefined ? {} : {mylistCount}), ...(likeCount === undefined ? {} : {likeCount}),
+        duration: old.duration || row.duration || 0, registeredAt: old.registeredAt ?? row.registeredAt ?? null};
+      // 題名をまだ知らない動画と、削除されて差し替わった題名だけを埋める。状態は変えない
+      if (!old.detailsKnown && row.title) {
+        next.title = row.title;
+        next.thumbnailUrl = row.thumbnailUrl || old.thumbnailUrl;
+        next.detailsKnown = true;
+      }
+      return next;
+    };
+    /**
+     * 数を書き込む。asked は調べた動画の全部で、結果に無い動画は日時だけ進める。変わった行があれば true。
+     * saved は、しおりの保存一覧にある動画の全部。記録に無い動画の情報は別に覚え、保存一覧から消えた分を片付ける。
+     */
+    const saveStats = (asked: readonly string[], found: readonly RecordVideoStats[], now: number, saved?: readonly string[]): Promise<boolean> =>
+      run('readwrite', ({videos, meta}, done) => {
         const results = new Map(found.map(row => [row.videoId, row]));
-        let changed = false;
-        for (const id of new Set(asked)) {
-          const request = videos.get(id);
-          request.onsuccess = () => {
-            const old = request.result as RecordVideo | undefined;
-            if (!old) { return; }
-            const row = results.get(id);
-            if (!row) { videos.put({...old, statsAt: now}); return; }
-            const {viewCount, commentCount, mylistCount, likeCount} = row;
-            const next: RecordVideo = {...old, statsAt: now,
-              ...(viewCount === undefined ? {} : {viewCount}), ...(commentCount === undefined ? {} : {commentCount}),
-              ...(mylistCount === undefined ? {} : {mylistCount}), ...(likeCount === undefined ? {} : {likeCount}),
-              duration: old.duration || row.duration || 0, registeredAt: old.registeredAt ?? row.registeredAt ?? null};
-            // 題名をまだ知らない動画と、削除されて差し替わった題名だけを埋める。状態は変えない
-            if (!old.detailsKnown && row.title) {
-              next.title = row.title;
-              next.thumbnailUrl = row.thumbnailUrl || old.thumbnailUrl;
-              next.detailsKnown = true;
-            }
-            if (!same({...old, statsAt: now}, next)) { changed = true; done(true); }
-            videos.put(next);
+        const ids = new Set(asked);
+        let changed = false, left = ids.size;
+        const write = (extra: Map<string, RecordVideo> | null, before = 0) => {
+          const finish = () => {
+            if (extra && (ids.size || extra.size !== before)) { meta.put({key: SAVED, videos: [...extra.values()]}); }
+            done(changed);
           };
-        }
-        done(changed);
+          if (!left) { finish(); }
+          for (const id of ids) {
+            const request = videos.get(id);
+            request.onsuccess = () => {
+              const known = request.result as RecordVideo | undefined, old = known || extra && (extra.get(id) || unknownVideo(id));
+              if (old) {
+                const next = withStats(old, results.get(id), now);
+                if (!same({...old, statsAt: now}, next)) { changed = true; }
+                if (known) { videos.put(next); extra?.delete(id); } else { extra!.set(id, next); }
+              }
+              if (--left === 0) { finish(); }
+            };
+          }
+        };
+        if (!saved) { write(null); return; }
+        const request = meta.get(SAVED), keep = new Set(saved);
+        request.onsuccess = () => {
+          const all = (request.result as RecordMeta | undefined)?.videos || [];
+          write(new Map(all.filter(video => keep.has(video.videoId)).map(video => [video.videoId, video])), all.length);
+        };
       });
+    /** 保存一覧だけの動画の情報を忘れる。 */
+    const forgetSaved = (): Promise<void> => run('readwrite', ({meta}, done) => { meta.delete(SAVED); done(undefined); });
     /** 今いいねしている動画のID。解除した・公式の一覧から消えたものは入れない。 */
     const likedIds = (userId: string): Promise<Set<string>> => run('readonly', ({entries}, done) => {
       const request = entries.getAll(kindRange(userId, 'like'));
@@ -492,7 +525,7 @@ const RecordsStore = (() => {
       opening = null;
       void current?.then(db => db.close(), () => {});
     };
-    return {list, counts, getVideos, fillVideo, saveStats, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+    return {list, counts, getVideos, fillVideo, saveStats, forgetSaved, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
       forget, trim, clear, importRows, close};
   };
   return {create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME};

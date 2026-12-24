@@ -108,6 +108,6 @@ describe('Task1187 検索と絞り込み', () => {
   it('途中まで見た動画・2回以上・回数順', () => {
     assert.deepStrictEqual(ids('', 'resume', new Map([['sm1', 30]]), {showGone: true}), ['sm1']);
     assert.deepStrictEqual(ids('', 'repeat', none, {showGone: true}), ['sm4']);
-    assert.strictEqual(ids('', 'count', none, {showGone: true})[0], 'sm4');
+    assert.strictEqual(ids('', '', none, {showGone: true, sort: {key: 'count', asc: false}})[0], 'sm4');
   });
 });

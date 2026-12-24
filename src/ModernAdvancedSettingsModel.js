@@ -332,10 +332,16 @@ class ModernAdvancedSettingsModel {
                 ['records.closeOnOpen', '動画を開いたらパネルを閉じる', { type: 'boolean', description: '初期値OFF。続けて別の動画を選べるように、開いたままにします。' }],
                 ['records.confirmRemove', 'いいね解除などの前に確認する', { type: 'boolean',
                         description: '初期値ON。OFFにすると、いいね解除と「外す」を1回押すだけで行います。見られなくなった動画は元に戻せないおそれがあるため、OFFでも必ず確認します。' }],
-                ['records.panelWidth', 'パネルの幅', { ...slider(320, 1200, 20), unit: 'px', description: '初期値720px。画面が狭い時は、入る幅まで自動で縮みます。高さはほかのパネルとそろえています。' }]
+                ['records.panelWidth', 'パネルの幅', { ...slider(320, 1800, 20), unit: 'px', description: '初期値1100px。画面が狭い時は、入る幅まで自動で縮みます。高さはほかのパネルとそろえています。' }]
             ]),
             ...group('いいね・視聴の記録', '一覧の表示', [
-                ['records.messageMode', 'いいねメッセージ', { ...select([['show', 'いつも表示（初期値）'], ['fold', '折りたたむ'], ['hide', '表示しない']]),
+                ['records.layout', '一覧の配置', { ...select([['side', '操作を左に、一覧を2列（初期値）'], ['list', '1列のリスト'], ['table', '表'], ['cards', 'カード']]),
+                        description: 'パネルの中のボタンでも切り替えられます。画面が狭い時は、入る形に自動で変わります。' }],
+                ['records.showStats', '再生数などを表示', { type: 'boolean',
+                        description: '初期値ON。再生・コメント・マイリスト・いいねの数です。1日1回ほど、パネルを開いた時にまとめて取得します。OFFにすると表示も取得もしません。' }],
+                ['records.showLiked', 'いいねした動画に♥を付ける', { type: 'boolean',
+                        description: '初期値ON。「いいね」以外のタブで、記録にあるいいねと照らし合わせて付けます。' }],
+                ['records.messageMode', 'いいねメッセージ', { ...select([['show', '1行で表示し、押すと全部（初期値）'], ['fold', '折りたたむ'], ['hide', '表示しない']]),
                         description: '投稿者からのいいねメッセージの出し方です。表示しない場合も記録は残り、検索でも見つかります。' }],
                 ['records.showGone', '解除・削除した動画も一覧に出す', { type: 'boolean',
                         description: '初期値ON。いいねを解除した、あとで見るから外した、公式の一覧から消えた動画も、印を付けて表示します。OFFでも、絞り込みの「解除・一覧に無い」「外した・一覧に無い」で見られます。' }],
@@ -343,12 +349,12 @@ class ModernAdvancedSettingsModel {
                         description: '初期値ON。「ここまで見た」の位置が残っている動画に、続きから見るボタンを出します。' }],
                 ['records.dateFormat', '日時の表し方', { ...select([['absolute', '2026/12/22 17:30（初期値）'], ['relative', '3日前']]),
                         description: '「3日前」の形にした時も、日時の所にマウスを置くと正確な日時が出ます。' }],
-                ['records.showNumber', '何番目の動画かを表示', { type: 'boolean', description: '初期値ON。プレイリストと同じように、行の左に番号を付けます。1番が一番新しい動画です。検索や絞り込みをしても番号は変わりません。' }],
+                ['records.showNumber', '何番目の動画かを表示', { type: 'boolean', description: '初期値ON。プレイリストと同じように、番号を付けます。今の並べ替えでの順番で、検索や絞り込みをしても変わりません。' }],
                 ['records.showOwner', '投稿者名を表示', { type: 'boolean', description: '初期値ON。OFFにすると、日時だけを表示します。' }],
                 ['records.showThumbnail', 'サムネイルを表示', { type: 'boolean', description: '初期値ON。見えている行の画像だけを読み込みます。OFFにすると画像を読み込まず、文字を広く使います。' }],
-                ['records.thumbnailWidth', 'サムネイルの幅', { ...slider(64, 240, 8), unit: 'px', dependsOn: 'records.showThumbnail', description: '初期値144px。一覧のサムネイル画像の横幅です。' }],
+                ['records.thumbnailWidth', 'サムネイルの幅', { ...slider(64, 240, 8), unit: 'px', dependsOn: 'records.showThumbnail', description: '初期値144px。大きさの目安です。実際の幅は配置ごとに変わり、表では小さく、カードでは大きくなります。' }],
                 ['records.titleFontSize', '題名の文字サイズ', { ...slider(11, 20, 1), unit: 'px', description: '初期値15px。一覧の動画の題名の大きさです。' }],
-                ['records.titleLines', '題名の行数', { ...slider(1, 4, 1), unit: '行', description: '初期値2行。長い題名は、この行数で省略します。題名にマウスを置くと全部出ます。' }]
+                ['records.titleLines', '題名の行数', { ...slider(1, 4, 1), unit: '行', description: '初期値1行。長い題名は、この行数で省略します。カードでは1行多く、表ではいつも1行です。題名にマウスを置くと全部出ます。' }]
             ]),
             ...group('再生・音声', '再生動作', [
                 ['autoPlay', '動画を自動再生', { description: '動画を開いた時に、自動で再生を始めます。オフにすると、開いた後に再生ボタンを押すまで止まったままです。下の「公式の動画ページで」「外部サイトで」は、場所ごとに分けて決めたい時に使います。' }],

@@ -78,9 +78,15 @@ const RecordsBackup = (() => {
   };
   const readVideo = (raw: unknown): RecordVideo | null => {
     const video = bag(raw), videoId = videoIdOf(video.videoId);
+    // 見られなくなった動画の数は取り直せないので、ファイルの分も残す
+    const counts: Partial<RecordVideo> = {};
+    for (const key of ['viewCount', 'commentCount', 'mylistCount', 'likeCount', 'statsAt'] as const) {
+      const value = num(video[key]);
+      if (value !== undefined) { counts[key] = value; }
+    }
     return videoId ? {videoId, title: text(video.title), thumbnailUrl: thumbnailOf(video.thumbnailUrl), duration: num(video.duration) || 0,
       ownerId: text(video.ownerId, 64), ownerName: text(video.ownerName), registeredAt: time(video.registeredAt) ?? null,
-      status: text(video.status, 32), detailsKnown: video.detailsKnown === true} : null;
+      status: text(video.status, 32), detailsKnown: video.detailsKnown === true, ...counts} : null;
   };
   const readEntry = (kind: RecordKind, raw: unknown): RecordEntry | null => {
     const row = bag(raw), videoId = videoIdOf(row.videoId), at = time(row.at);

@@ -4,6 +4,7 @@ import {NVApi} from '../../../lib/src/nico/NVApi';
 import {LikeApi} from '../../../lib/src/nico/LikeApi.js';
 import {MylistApiLoader} from '../../../lib/src/nico/MylistApiLoader';
 import {WatchInfoCacheDb} from '../../../lib/src/nico/WatchInfoCacheDb';
+import {NicoSearchApiV2Loader} from '../../../lib/src/nico/VideoSearch';
 // GENERATED FROM tools/typescript-stage1/nico-src/RecordsSync.ts (Task1187). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
 //@require RecordsStore
@@ -18,6 +19,8 @@ const RecordsSync = (() => {
     const TICK = 5 * MINUTE;
     const RETRY = 10 * MINUTE;
     const USER_TTL = MINUTE;
+    const STATS_TTL = 24 * 60 * MINUTE;
+    const STATS_CHUNK = 100;
     const KINDS = ['like', 'nicoru', 'watchLater', 'history'];
     /** ニコられたは件数が多く、増えるのを待つ理由も無いので、画面を開いた時だけ取得する。 */
     const PERIODIC = ['like', 'watchLater', 'history'];
@@ -38,11 +41,15 @@ const RecordsSync = (() => {
             return null;
         }
         // 状態が無い一覧では、長さが 0 に差し替えられたものを見られない動画とみなす
-        const state = text(status) || (duration > 0 ? 'public' : 'unavailable');
+        const state = text(status) || (duration > 0 ? 'public' : 'unavailable'), known = state === 'public';
+        // 一覧に数が付いていれば、別に取りに行かなくて済む
+        const count = bag(video.count), hasCount = known && typeof count.view === 'number';
         return { videoId, title: text(video.title),
             thumbnailUrl: text(thumbnail.listingUrl) || text(thumbnail.url), duration,
             ownerId: text(owner.id), ownerName: text(owner.name), registeredAt: time(video.registeredAt),
-            status: state, detailsKnown: state === 'public' };
+            status: state, detailsKnown: known,
+            ...(hasCount ? { viewCount: num(count.view), commentCount: num(count.comment), mylistCount: num(count.mylist),
+                likeCount: num(count.like), statsAt: Date.now() } : {}) };
     };
     /** 形の合わない1件は null（一覧全体は止めない）。 */
     const readItem = (kind, raw) => {
@@ -70,17 +77,19 @@ const RecordsSync = (() => {
         return { id: id + '|' + commentedAt + '|' + vpos, at, video, body: text(item.commentBody), vpos, commentedAt,
             count: num(item.totalCount) || num(item.count) || 1 };
     };
-    const create = ({ repository, call, likeApi, mylistApi, getValue, lookupVideo, likesInFlux = async () => false, now = Date.now, wait = ms => new Promise(resolve => { setTimeout(resolve, ms); }) }) => {
+    const create = ({ repository, call, likeApi, mylistApi, getValue, lookupVideo, lookupStats, likesInFlux = async () => false, now = Date.now, wait = ms => new Promise(resolve => { setTimeout(resolve, ms); }) }) => {
         const listeners = new Set();
         const running = new Map();
         const errors = new Map();
         let queue = Promise.resolve();
         let user = null;
         let userRequest = null;
-        const changed = (kind) => {
+        /** 今、数を調べている動画。 */
+        const asking = new Set();
+        const changed = (kind, updated = true) => {
             for (const listener of [...listeners]) {
                 try {
-                    listener(kind);
+                    listener(kind, updated);
                 }
                 catch { /* 表示の失敗で記録を止めない */ }
             }
@@ -129,6 +138,7 @@ const RecordsSync = (() => {
                         await repository.patchMeta('account', { userId: id });
                     }
                     user = { id, at: now() };
+                    loggedOut = false;
                     return id;
                 }
                 finally {
@@ -137,8 +147,8 @@ const RecordsSync = (() => {
             })();
             return userRequest = request;
         };
-        /** 見るだけの時は、通信できなくても最後に確かめた本人の記録を出す。 */
-        const getReaderId = async () => {
+        /** 記録を消す・足す時。必ず本人を確かめ、通信できない時だけ、最後に確かめた本人とみなす。 */
+        const getOwnerId = async () => {
             try {
                 return await getUserId();
             }
@@ -149,6 +159,31 @@ const RecordsSync = (() => {
                 }
                 return known;
             }
+        };
+        /** 見るだけの時は、最後に確かめた本人の記録をすぐ出す。本人の確認は裏で行い、違っていたら知らせて読み直させる。 */
+        let loggedOut = false;
+        const getReaderId = async () => {
+            if (loggedOut) {
+                return getUserId();
+            }
+            const known = user?.id || (await repository.getMeta('account')).userId;
+            if (!known) {
+                return getUserId();
+            }
+            getUserId().then(id => { if (id !== known) {
+                for (const kind of KINDS) {
+                    changed(kind);
+                }
+            } }, error => {
+                if (kindOf(error) !== 'LOGIN' || loggedOut) {
+                    return;
+                }
+                loggedOut = true;
+                for (const kind of KINDS) {
+                    changed(kind);
+                }
+            });
+            return known;
         };
         const readItems = (kind, raw) => {
             const items = Array.isArray(raw) ? raw.map(value => readItem(kind, value)).filter((x) => !!x) : [];
@@ -165,6 +200,10 @@ const RecordsSync = (() => {
         };
         const save = async (userId, kind, items, startedAt, missing, includeCleared = false) => {
             const added = await repository.merge(userId, kind, items, { startedAt, now: now(), missing, includeCleared });
+            // 取得の途中でも、増えた分はすぐ画面に出す
+            if (added) {
+                changed(kind);
+            }
             if (lookupVideo) {
                 const ids = items.filter(item => !item.video.detailsKnown).map(item => item.video.videoId);
                 for (const video of ids.length ? await repository.getVideos(ids) : []) {
@@ -327,7 +366,7 @@ const RecordsSync = (() => {
             // 種類をまたいで1つずつ取得し、同時に何本も通信しない
             queue = attempt.catch(() => { });
             running.set(kind, attempt);
-            changed(kind);
+            changed(kind, false);
             return attempt;
         };
         /** 今すぐ取得する。新しく覚えた件数を返す。同じ種類の重なった呼び出しは1回にまとめる。 */
@@ -386,6 +425,45 @@ const RecordsSync = (() => {
                 repository.getMeta(RecordsStore.syncKey(userId, kind))]);
             return { rows, meta };
         };
+        /**
+         * 再生数などを、まだ取っていない・古い動画の分だけ、100本ずつまとめて取る。取れた分から保存して知らせる。
+         * 元の索引が1日1回ほどの更新なので、STATS_TTL の間は聞き直さない。
+         */
+        const refreshStats = async (kind, rows) => {
+            if (!lookupStats) {
+                return;
+            }
+            const limit = now() - STATS_TTL;
+            const ids = [...new Set(rows.map(row => row.video).filter(video => (video.statsAt || 0) < limit && !asking.has(video.videoId)).map(video => video.videoId))];
+            for (const id of ids) {
+                asking.add(id);
+            }
+            try {
+                const left = [...ids];
+                const work = async () => {
+                    while (left.length) {
+                        const chunk = left.splice(0, STATS_CHUNK);
+                        try {
+                            if (await repository.saveStats(chunk, await lookupStats(chunk), now())) {
+                                changed(kind);
+                            }
+                        }
+                        catch (error) {
+                            // 1つ失敗したら、残りは頼まない
+                            left.length = 0;
+                            throw error;
+                        }
+                    }
+                };
+                await Promise.all([work(), work(), work()]);
+            }
+            finally {
+                for (const id of ids) {
+                    asking.delete(id);
+                }
+            }
+        };
+        const likedIds = async () => repository.likedIds(await getReaderId());
         const counts = async () => repository.counts(await getReaderId(), KINDS);
         const localVideo = (video) => ({
             title: '', thumbnailUrl: '', duration: 0, ownerId: '', ownerName: '', registeredAt: null,
@@ -423,12 +501,12 @@ const RecordsSync = (() => {
             await recordRemoved('watchLater', videoId);
         };
         const forget = async (kind, id) => {
-            await repository.forget(await getReaderId(), kind, id);
+            await repository.forget(await getOwnerId(), kind, id);
             changed(kind);
         };
         /** この端末の記録を種類ごと消す。ニコニコのいいね・あとで見る・視聴履歴は変えない。 */
         const clear = async (kind, keepAway) => {
-            const userId = await getReaderId();
+            const userId = await getOwnerId();
             if (kind === 'like' && await likesInFlux(userId)) {
                 throw fail('API', '一時的に解除したいいねを戻し終えていないため、いいねの記録は消せません。先に「元に戻す」を終わらせてください。');
             }
@@ -438,7 +516,7 @@ const RecordsSync = (() => {
         };
         /** ファイルの記録を、今のアカウントの記録に足す。 */
         const importRows = async (kind, rows) => {
-            const added = await repository.importRows(await getReaderId(), kind, rows);
+            const added = await repository.importRows(await getOwnerId(), kind, rows);
             changed(kind);
             return added;
         };
@@ -455,7 +533,7 @@ const RecordsSync = (() => {
             changed('like');
             return added;
         };
-        return { subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, like, unlike,
+        return { subscribe, enabled, sync, syncIfDue, syncOlderNicoru, start, list, counts, refreshStats, likedIds, like, unlike,
             addWatchLater, removeWatchLater, recordAdded, recordRemoved, forget, clear, importRows, getUserId, saveLikes,
             isSyncing: (kind) => running.has(kind),
             errorOf: (kind) => errors.get(kind) || '',
@@ -468,6 +546,27 @@ const RecordsSync = (() => {
         return info.title ? { title: text(info.title), thumbnailUrl: text(info.thumbnail), duration: num(info.duration),
             ownerId: text(owner.id), ownerName: text(owner.name) } : null;
     };
+    /** 通信用の窓が動かない環境（一部の Firefox など）では返事が来ないので、待ち切ったら失敗にする。 */
+    const lookupSnapshot = async (videoIds) => {
+        const found = [];
+        let timer;
+        try {
+            await Promise.race([
+                NicoSearchApiV2Loader.lookupVideoInfo([...videoIds], rows => {
+                    for (const row of rows) {
+                        found.push({ videoId: row.id, title: row.title, thumbnailUrl: row.thumbnail, duration: row.duration,
+                            registeredAt: time(row.postedAt), viewCount: row.viewCount, commentCount: row.commentCount,
+                            mylistCount: row.mylistCount, ...(row.like === undefined ? {} : { likeCount: row.like }) });
+                    }
+                }),
+                new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('snapshot timeout')), 30000); })
+            ]);
+        }
+        finally {
+            clearTimeout(timer);
+        }
+        return found;
+    };
     /**
      * 起動時に1回だけ呼ぶ。記録はニコニコ動画のページの保存領域に置くので、ほかのサイトでは使わない（null）。
      */
@@ -476,7 +575,7 @@ const RecordsSync = (() => {
             return instance;
         }
         const service = instance = create({ repository: RecordsStore.create(window.indexedDB), call: NVApi.call,
-            likeApi: LikeApi, mylistApi: MylistApiLoader, getValue, lookupVideo: lookupWatchInfo,
+            likeApi: LikeApi, mylistApi: MylistApiLoader, getValue, lookupVideo: lookupWatchInfo, lookupStats: lookupSnapshot,
             likesInFlux: LikesOlderPanel.inFlux });
         const quiet = () => { console.warn('Records update failed'); };
         let timer;

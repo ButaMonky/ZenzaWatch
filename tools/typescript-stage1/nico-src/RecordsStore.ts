@@ -21,7 +21,17 @@ export interface RecordVideo {
   status: string;
   /** 公開中に取れた題名か。false なら「削除された動画」などの文字か、まだ分からない。 */
   detailsKnown: boolean;
+  /** 再生・コメント・マイリスト・いいねの数。取れたことが無ければ項目ごと無い。 */
+  viewCount?: number;
+  commentCount?: number;
+  mylistCount?: number;
+  likeCount?: number;
+  /** 数を最後に調べた日時。調べても載っていなかった時も進め、開くたびに聞き直さない。 */
+  statsAt?: number;
 }
+/** まとめて取った動画の情報（スナップショット検索 API）。 */
+export type RecordVideoStats = Pick<RecordVideo, 'videoId'> & Partial<Pick<RecordVideo,
+  'title' | 'thumbnailUrl' | 'duration' | 'registeredAt' | 'viewCount' | 'commentCount' | 'mylistCount' | 'likeCount'>>;
 /** 種類ごとにしか無い項目。 */
 export interface RecordExtra {
   /** like: いいねメッセージ */
@@ -108,7 +118,7 @@ const RecordsStore = (() => {
   const mergeVideo = (old: RecordVideo | undefined, item: RecordVideo): RecordVideo => {
     if (!old) { return item; }
     if (item.detailsKnown) {
-      return {...item, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
+      return {...old, ...item, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
         duration: item.duration || old.duration, registeredAt: item.registeredAt ?? old.registeredAt,
         // 公開中の動画でも投稿者は隠れることがある。分かっている名前を空にしない。
         ownerId: item.ownerId || old.ownerId,
@@ -228,6 +238,15 @@ const RecordsStore = (() => {
         const finish = () => done(rows.map(entry => ({entry, video: known.get(entry.videoId) || unknownVideo(entry.videoId)})));
         const ids = [...new Set(rows.map(entry => entry.videoId))];
         if (!ids.length) { finish(); return; }
+        if (ids.length > 200) {
+          // 本数が多い時は、1本ずつ頼むより全部を一度に読む方が速い
+          const all = videos.getAll();
+          all.onsuccess = () => {
+            for (const video of all.result as RecordVideo[]) { known.set(video.videoId, video); }
+            finish();
+          };
+          return;
+        }
         let left = ids.length;
         for (const id of ids) {
           const get = videos.get(id);
@@ -267,6 +286,42 @@ const RecordsStore = (() => {
         }
         done(undefined);
       };
+    });
+
+    /** 数を書き込む。asked は調べた動画の全部で、結果に無い動画は日時だけ進める。変わった行があれば true。 */
+    const saveStats = (asked: readonly string[], found: readonly RecordVideoStats[], now: number): Promise<boolean> =>
+      run('readwrite', ({videos}, done) => {
+        const results = new Map(found.map(row => [row.videoId, row]));
+        let changed = false;
+        for (const id of new Set(asked)) {
+          const request = videos.get(id);
+          request.onsuccess = () => {
+            const old = request.result as RecordVideo | undefined;
+            if (!old) { return; }
+            const row = results.get(id);
+            if (!row) { videos.put({...old, statsAt: now}); return; }
+            const {viewCount, commentCount, mylistCount, likeCount} = row;
+            const next: RecordVideo = {...old, statsAt: now,
+              ...(viewCount === undefined ? {} : {viewCount}), ...(commentCount === undefined ? {} : {commentCount}),
+              ...(mylistCount === undefined ? {} : {mylistCount}), ...(likeCount === undefined ? {} : {likeCount}),
+              duration: old.duration || row.duration || 0, registeredAt: old.registeredAt ?? row.registeredAt ?? null};
+            // 題名をまだ知らない動画と、削除されて差し替わった題名だけを埋める。状態は変えない
+            if (!old.detailsKnown && row.title) {
+              next.title = row.title;
+              next.thumbnailUrl = row.thumbnailUrl || old.thumbnailUrl;
+              next.detailsKnown = true;
+            }
+            if (!same({...old, statsAt: now}, next)) { changed = true; done(true); }
+            videos.put(next);
+          };
+        }
+        done(changed);
+      });
+    /** 今いいねしている動画のID。解除した・公式の一覧から消えたものは入れない。 */
+    const likedIds = (userId: string): Promise<Set<string>> => run('readonly', ({entries}, done) => {
+      const request = entries.getAll(kindRange(userId, 'like'));
+      request.onsuccess = () => done(new Set((request.result as RecordEntry[])
+        .filter(entry => entry.removedAt === null && entry.missingSince === null).map(entry => entry.videoId)));
     });
 
     const getMeta = (key: string): Promise<RecordMeta> => run('readonly', ({meta}, done) => {
@@ -437,7 +492,7 @@ const RecordsStore = (() => {
       opening = null;
       void current?.then(db => db.close(), () => {});
     };
-    return {list, counts, getVideos, fillVideo, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+    return {list, counts, getVideos, fillVideo, saveStats, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
       forget, trim, clear, importRows, close};
   };
   return {create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME};

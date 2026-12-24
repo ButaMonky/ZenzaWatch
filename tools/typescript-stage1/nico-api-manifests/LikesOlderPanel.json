@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/LikesOlderPanel.ts",
   "runtime": "packages/zenza/src/records/LikesOlderPanel.js",
-  "sourceSha256": "7329f498cd6e3074cee6d2f68b2d882db1c4a8ce1f98109e08b3e894283fd2f5",
-  "runtimeSha256": "c2436dba56cf82fe27bfc4b8f0885d8ecaf5dfa059144f7b8820e6715c10a594"
+  "sourceSha256": "9acbeabbec770251ec02bb80c7b4c66e640a47331fbf96edbd98de15fe51fc36",
+  "runtimeSha256": "68fb21c0b440233b2d8111a292402ddc0ba17443f960c0a3653d4a6428b0fa49"
 }

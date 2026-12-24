@@ -21,7 +21,7 @@ const RecordsStore = (() => {
             return item;
         }
         if (item.detailsKnown) {
-            return { ...item, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
+            return { ...old, ...item, title: item.title || old.title, thumbnailUrl: item.thumbnailUrl || old.thumbnailUrl,
                 duration: item.duration || old.duration, registeredAt: item.registeredAt ?? old.registeredAt,
                 // 公開中の動画でも投稿者は隠れることがある。分かっている名前を空にしない。
                 ownerId: item.ownerId || old.ownerId,
@@ -159,6 +159,17 @@ const RecordsStore = (() => {
                     finish();
                     return;
                 }
+                if (ids.length > 200) {
+                    // 本数が多い時は、1本ずつ頼むより全部を一度に読む方が速い
+                    const all = videos.getAll();
+                    all.onsuccess = () => {
+                        for (const video of all.result) {
+                            known.set(video.videoId, video);
+                        }
+                        finish();
+                    };
+                    return;
+                }
                 let left = ids.length;
                 for (const id of ids) {
                     const get = videos.get(id);
@@ -202,6 +213,48 @@ const RecordsStore = (() => {
                 }
                 done(undefined);
             };
+        });
+        /** 数を書き込む。asked は調べた動画の全部で、結果に無い動画は日時だけ進める。変わった行があれば true。 */
+        const saveStats = (asked, found, now) => run('readwrite', ({ videos }, done) => {
+            const results = new Map(found.map(row => [row.videoId, row]));
+            let changed = false;
+            for (const id of new Set(asked)) {
+                const request = videos.get(id);
+                request.onsuccess = () => {
+                    const old = request.result;
+                    if (!old) {
+                        return;
+                    }
+                    const row = results.get(id);
+                    if (!row) {
+                        videos.put({ ...old, statsAt: now });
+                        return;
+                    }
+                    const { viewCount, commentCount, mylistCount, likeCount } = row;
+                    const next = { ...old, statsAt: now,
+                        ...(viewCount === undefined ? {} : { viewCount }), ...(commentCount === undefined ? {} : { commentCount }),
+                        ...(mylistCount === undefined ? {} : { mylistCount }), ...(likeCount === undefined ? {} : { likeCount }),
+                        duration: old.duration || row.duration || 0, registeredAt: old.registeredAt ?? row.registeredAt ?? null };
+                    // 題名をまだ知らない動画と、削除されて差し替わった題名だけを埋める。状態は変えない
+                    if (!old.detailsKnown && row.title) {
+                        next.title = row.title;
+                        next.thumbnailUrl = row.thumbnailUrl || old.thumbnailUrl;
+                        next.detailsKnown = true;
+                    }
+                    if (!same({ ...old, statsAt: now }, next)) {
+                        changed = true;
+                        done(true);
+                    }
+                    videos.put(next);
+                };
+            }
+            done(changed);
+        });
+        /** 今いいねしている動画のID。解除した・公式の一覧から消えたものは入れない。 */
+        const likedIds = (userId) => run('readonly', ({ entries }, done) => {
+            const request = entries.getAll(kindRange(userId, 'like'));
+            request.onsuccess = () => done(new Set(request.result
+                .filter(entry => entry.removedAt === null && entry.missingSince === null).map(entry => entry.videoId)));
         });
         const getMeta = (key) => run('readonly', ({ meta }, done) => {
             const request = meta.get(key);
@@ -389,7 +442,7 @@ const RecordsStore = (() => {
             opening = null;
             void current?.then(db => db.close(), () => { });
         };
-        return { list, counts, getVideos, fillVideo, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
+        return { list, counts, getVideos, fillVideo, saveStats, likedIds, getMeta, patchMeta, claim, merge, recordLocal, recordRemoved,
             forget, trim, clear, importRows, close };
     };
     return { create, mergeEntry, mergeVideo, mergeImported, scheduleKey, syncKey, DB_NAME };

@@ -56,19 +56,15 @@ const handleRequest = (req, res) => {
     await page.openPlayer('sm9');
     await page.click('.recordsSwitch');
     await page.waitFor(() => document.querySelectorAll('.zenzaRecordsDock .zwr-row').length === 5 &&
-      !!document.querySelector('.znh-dock-header .zlo-idle button'), {label: 'いいねの一覧'});
+      !!document.querySelector('.zenzaRecordsDock .zlo-idle button'), {label: 'いいねの一覧'});
 
-    // 題名の行に、取得の状態・50件より前・プレイリストへ、が1行で収まる。一覧の上に余分な行が無い
-    await page.waitFor(() => /最後に取得/.test(document.querySelector('.znh-dock-header .zwr-status')?.textContent || ''), {label: '状態'});
+    await page.waitFor(() => /最後に取得/.test(document.querySelector('.zenzaRecordsDock .zwr-status')?.textContent || ''), {label: '状態'});
+    // 操作は左か上にまとまり、一覧の上に余分な行が無い（配置ごとの確認は task1198）
     const layout = await page.evaluate(() => {
       const rect = s => document.querySelector('.zenzaRecordsDock ' + s).getBoundingClientRect();
-      const header = rect('.znh-dock-header'), dock = document.querySelector('.zenzaRecordsDock').getBoundingClientRect();
-      const inside = ['.znh-dock-header strong', '.zlo-idle button', '.zw-send-open'].map(rect);
-      return {height: header.height, oneRow: inside.every(r => r.top >= header.top && r.bottom <= header.bottom && r.right <= dock.right),
-        gap: rect('.zwr-scroll').top - rect('.zwr-tools').bottom, extra: document.querySelector('.zwr-extra').childNodes.length};
+      return {gap: rect('.zwr-scroll').top - rect('.zwr-content').top, extra: document.querySelector('.zwr-extra').childNodes.length};
     });
-    assert.ok(layout.oneRow && layout.height < 48, '題名の行: ' + JSON.stringify(layout));
-    assert.ok(layout.gap < 8 && layout.extra === 0, '一覧の上を空けない: ' + JSON.stringify(layout));
+    assert.ok(layout.gap < 2 && layout.extra === 0, '一覧の上を空けない: ' + JSON.stringify(layout));
 
     // 見られない動画は送らない。Esc はメニューだけを閉じる
     await press('.zw-send-open');
@@ -89,7 +85,7 @@ const handleRequest = (req, res) => {
     // ニコられた: 5件のコメントを、動画3本にまとめる
     await press('.zwr-tabs [data-kind=nicoru]');
     await page.waitFor(() => document.querySelectorAll('.zwr-row').length >= 3 && /コメント/.test(document.querySelector('.zwr-body')?.textContent || ''), {label: 'ニコられた'});
-    assert.equal(await page.evaluate(() => !!document.querySelector('.znh-dock-header .zlo-idle')), false, 'いいね以外では出さない');
+    assert.equal(await page.evaluate(() => !!document.querySelector('.zenzaRecordsDock .zlo-idle')), false, 'いいね以外では出さない');
     await press('.zw-send-open');
     assert.match(await text('.zw-send-head'), /動画 3本/);
     await shot('nicoru');
@@ -98,7 +94,7 @@ const handleRequest = (req, res) => {
 
     // 書き出しの画面では出さない
     await press('.zwr-manage');
-    assert.equal(await page.evaluate(() => document.querySelector('.zwr-head-actions').hidden), true);
+    assert.equal(await page.evaluate(() => document.querySelector('.zwr-actions-bar').hidden), true);
     await page.waitFor(() => /件/.test(document.querySelector('.zwr-backup [data-kind=bookmark]')?.parentElement.textContent || ''), {label: '件数'});
     await page.evaluate(({base}) => new Promise((resolve, reject) => {
       const open = indexedDB.open('zenzawatch-manual-bookmarks');

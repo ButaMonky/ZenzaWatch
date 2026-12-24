@@ -155,7 +155,12 @@ const testStore = async page => {
     clock += 3600000; response = false;
     out.offline = (await make().list('like')).rows.length > 50;
     response = true; status = 401;
-    out.logout = await make().list('like').then(() => '', e => e.kind);
+    // 覚えている記録をすぐ出し、裏で確かめてログアウトしていたら知らせる。その後は出さない（Task1198）
+    const guest = make(), told = new Promise(resolve => { guest.subscribe(resolve); });
+    out.instant = (await guest.list('like')).rows.length > 50;
+    await told;
+    out.logout = await guest.list('like').then(() => '', e => e.kind);
+    guest.repository.close();
     status = 200;
     // 読めない行があれば、解除の前の保存を失敗にする
     out.unreadable = await s.saveLikes([{}]).then(() => '', e => e.kind);
@@ -190,6 +195,7 @@ const testStore = async page => {
     assert.deepEqual([out.nicoru, out.older, out.olderDone, out.nicoruCalls], [50, true, true, 1]);
     assert.deepEqual(out.nicoruTop, ['コメント7', 6]);
     assert.deepEqual([out.claims, out.failed, out.tooSoon, out.retried], [1, 'API', false, true]);
+    assert.ok(out.instant, '通信を待たずに、覚えている記録を出す');
     assert.deepEqual([out.offline, out.logout, out.unreadable, out.disabled], [true, 'LOGIN', 'SCHEMA', false]);
   } finally { await lib.close(); }
 
@@ -299,7 +305,7 @@ const testStore = async page => {
     await press('.zwr-tabs [data-kind=history]');
 
     // 外を押すと閉じる。閉じたら行を手放す
-    await page.clickAt(1100, 200);
+    await page.clickAt(60, 120);
     await page.waitFor(() => document.querySelector('.zenzaRecordsDock').hidden, {label: '外を押して閉じる'});
     assert.equal(await page.evaluate(() => document.querySelectorAll('.zwr-row').length), 0);
     // 通知履歴と同じ高さ。別のパネルを開いたら重ねない

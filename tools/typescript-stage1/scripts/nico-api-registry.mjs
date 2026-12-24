@@ -1067,7 +1067,7 @@ export const NICO_API_MODULES=Object.freeze([
     name:"RecordsSync",
     runtime:"packages/zenza/src/records/RecordsSync.js",
     originalSha256:"5ed940d93d5026b4607610ae83b7be4c3e40fe7b2b61754feb5759accd32fa37",
-    preamble:["import {RecordsStore} from './RecordsStore';","import {LikesOlderPanel} from './LikesOlderPanel';","import {NVApi} from '../../../lib/src/nico/NVApi';","import {LikeApi} from '../../../lib/src/nico/LikeApi.js';","import {MylistApiLoader} from '../../../lib/src/nico/MylistApiLoader';","import {WatchInfoCacheDb} from '../../../lib/src/nico/WatchInfoCacheDb';"],
+    preamble:["import {RecordsStore} from './RecordsStore';","import {LikesOlderPanel} from './LikesOlderPanel';","import {NVApi} from '../../../lib/src/nico/NVApi';","import {LikeApi} from '../../../lib/src/nico/LikeApi.js';","import {MylistApiLoader} from '../../../lib/src/nico/MylistApiLoader';","import {WatchInfoCacheDb} from '../../../lib/src/nico/WatchInfoCacheDb';","import {NicoSearchApiV2Loader} from '../../../lib/src/nico/VideoSearch';"],
     beginLines:['//@require RecordsStore','//@require LikesOlderPanel','//@require NVApi','//@require LikeApi'],
     shape:'iife',
     task:'task1187'
@@ -2102,6 +2102,9 @@ export const ESM_ADDED_IMPORTS=Object.freeze({
  "initializer": [
   "import {Emitter} from '../packages/lib/src/Emitter';",
   "import {dimport} from '../packages/lib/src/infra/dimport';"
+ ],
+ "RecordsSync": [
+  "import {NicoSearchApiV2Loader} from '../../../lib/src/nico/VideoSearch';"
  ],
  "VideoInfoLoader": [
   "import {NicoSearchApiV2Loader} from './VideoSearch';"

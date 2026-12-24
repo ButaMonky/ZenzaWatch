@@ -21,7 +21,8 @@ const LikesOlderPanel = (() => {
     .znh-dock-header .zenzaLikesOlder button{padding:2px 9px;border:1px solid #455066;border-radius:5px;background:#303c51;color:#e8eefb;font:13px/1.5 sans-serif;cursor:pointer}
     .znh-dock-header .zenzaLikesOlder button:hover{background:#3d4c66}
     .znh-dock-header .zenzaLikesOlder button:focus-visible{outline:2px solid #8ecbff;outline-offset:1px}
-    .znh-dock-header .zenzaLikesOlder .zlo-tip{left:auto;right:0;width:min(440px,60vw)}
+    .zwr-more .zenzaLikesOlder .zlo-tip{left:auto;right:0;width:min(440px,60vw)}
+    .zenzaRecords[data-arrange=side] .zwr-more .zenzaLikesOlder .zlo-tip{top:auto;bottom:calc(100% + 6px);left:0;right:auto}
     .zenzaLikesOlder .zlo-tip strong{color:#ffb4a8}
     .zenzaLikesOlder .zlo-tip>*{margin:0 0 4px}
     .zenzaRecords .zwr-extra:has(.zlo-idle){overflow:visible}

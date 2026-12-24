@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.550-task1194
+// @version        2.7.551-task1195
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-24 01:31Z f950c686
+// build: 2026-12-24 11:45Z bef75c6d
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15615,10 +15615,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.550-task1194';
+    var VER = '2.7.551-task1195';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-24 01:31Z f950c686';
+    var BUILD = '2026-12-24 11:45Z bef75c6d';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -61422,6 +61422,7 @@ class VideoListItemView {
 				const { classMap } = dll.directives;
 				const fullCount = (m) => Number.isFinite(m) ? m.toLocaleString() : '不明';
 				const countField = (key, label, value) => html `<span class="count" title=${`${label}: ${fullCount(value)}`}>${label}: <span class=${`value ${key}Count`}>${this.compactCount(value)}</span></span>`;
+				index = item.isLazy ? -1 : index;
 				const { cache, timestamp, index: _index, isLazy } = this.map.get(item) || {};
 				if (cache && timestamp === item.timestamp && index === _index && isLazy === item.isLazy) {
 						return cache;
@@ -61451,7 +61452,7 @@ class VideoListItemView {
 						/^https?:\/\/[^\s"'();\\<>]+$/i.test(item.thumbnail) ? item.thumbnail : '';
 				const thumbnailStyle = thumbnailUrl ? `background-image: url("${thumbnailUrl}")` : '';
 				const result = html `
-			<div class=${classMap(cmap)} data-index=${index + 1} data-item-id=${itemId} data-watch-id=${watchId}>
+			<div class=${classMap(cmap)} data-index=${index < 0 ? '' : index + 1} data-item-id=${itemId} data-watch-id=${watchId}>
 				${item.isLazy ? '' : html `
 					<span class="command playlistRemove" data-command="playlistRemove" data-param=${watchId} title="プレイリストから削除">×</span>
 					<div class="thumbnailContainer" style=${thumbnailStyle} data-watch-id=${watchId} data-src=${thumbnailUrl}>
@@ -62267,7 +62268,7 @@ class VideoListView extends Emitter {
 				const lit = dll.lit || await global.emitter.promise('lit-html');
 				const { html } = lit;
 				const mapper = (item, index) => VideoListItemView.build(item, index);
-				const result = html `${items.map(mapper)}`;
+				const result = html `${dll.directives.repeat(items, (item) => item.itemId, mapper)}`;
 				this.lastBuild = { result, time: performance.now() };
 				return result;
 		}
@@ -62844,6 +62845,10 @@ PlayListView.__tpl__ = (`
 		</div>
 	`).trim();
 class PlayList extends VideoList {
+		static JUDGE_CHUNK = 100;
+		static JUDGE_START_DELAY = 300;
+		static JUDGE_INTERVAL = 50;
+		static JUDGE_REMOVE_DELAY = 1500;
 		initialize(params) {
 				this._thumbInfoLoader = params.loader || global.api.ThumbInfoLoader;
 				this._container = params.container;
@@ -63371,7 +63376,7 @@ class PlayList extends VideoList {
 		_invalidateAdditiveLoads() {
 				this._additiveListGeneration = (this._additiveListGeneration || 0) + 1;
 				this._additiveLoadTail = null;
-				global.sharedVideoNg?.cancelJudge(this);
+				this._stopJudging();
 		}
 		_beginAdditiveLoad(options) {
 				if (!options.insert && !options.append) {
@@ -63455,36 +63460,102 @@ class PlayList extends VideoList {
 				return result;
 		}
 		_judgeSearchItems(items, word, options) {
-				const judge = global.sharedVideoNg;
-				if (!judge) {
+				if (!global.sharedVideoNg) {
 						return;
 				}
 				const inList = new Set(this.model.items);
-				const sent = new Map(items
-						.filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item))
-						.map(item => [String(item.watchId), item]));
-				if (!sent.size) {
+				const waiting = new Set(items.filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item)));
+				if (!waiting.size) {
 						return;
 				}
-				const kind = options.searchType === 'tag' ? 'tag' : 'search';
-				let removed = 0;
-				judge.judge(this, () => ({ kind, query: String(word ?? ''), items: [...sent.values()].map(PlayList._toJudgeItem) }), (ngIds, isDone) => {
-						const ngItems = new Set();
+				const search = { kind: options.searchType === 'tag' ? 'tag' : 'search', query: String(word ?? ''), waiting };
+				if (this._judging) {
+						this._judging.searches.push(search);
+						return;
+				}
+				this._judging = { searches: [search], ngItems: new Set(), removed: 0, removeTimer: null,
+						nextTimer: setTimeout(() => this._judgeNext(), PlayList.JUDGE_START_DELAY) };
+		}
+		_takeJudgeItems(waiting) {
+				const items = this.model.items, visible = items.findIndex(item => !item.isLazy);
+				const start = Math.max(0, visible >= 0 ? visible : this.model.indexOf(this._activeItem));
+				const result = [];
+				for (let i = 0; i < items.length && result.length < PlayList.JUDGE_CHUNK; i++) {
+						const item = items[(start + i) % items.length];
+						if (waiting.delete(item)) {
+								result.push(item);
+						}
+				}
+				return result;
+		}
+		_judgeNext() {
+				const judging = this._judging;
+				if (!judging) {
+						return;
+				}
+				let items = [];
+				while (judging.searches[0] && !(items = this._takeJudgeItems(judging.searches[0].waiting)).length) {
+						judging.searches.shift();
+				}
+				const search = judging.searches[0];
+				if (!search || !global.sharedVideoNg) {
+						this._finishJudging();
+						return;
+				}
+				const sent = new Map(items.map(item => [String(item.watchId), item]));
+				global.sharedVideoNg.judge(this, () => ({ kind: search.kind, query: search.query, items: items.map(PlayList._toJudgeItem) }), (ngIds, state) => {
 						for (const id of ngIds) {
-								const item = sent.get(id);
-								if (item && !item.isActive && item !== this._activeItem) {
-										ngItems.add(item);
+								if (sent.has(id)) {
+										judging.ngItems.add(sent.get(id));
 								}
 						}
-						const before = this.model.length;
-						if (ngItems.size && this.model.removeByFilter((item) => !ngItems.has(item))) {
-								removed += before - this.model.length;
-								this._refreshIndex(false);
+						if (state === 'stopped') {
+								this._finishJudging();
+								return;
 						}
-						if (isDone && removed) {
-								this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`);
+						if ([...judging.ngItems].some(item => !item.isLazy)) {
+								this._removeJudgedItems();
+						}
+						else if (judging.ngItems.size) {
+								judging.removeTimer ??= setTimeout(() => this._removeJudgedItems(), PlayList.JUDGE_REMOVE_DELAY);
+						}
+						if (state === 'done') {
+								judging.nextTimer = setTimeout(() => this._judgeNext(), PlayList.JUDGE_INTERVAL);
 						}
 				});
+		}
+		_removeJudgedItems() {
+				const judging = this._judging;
+				if (!judging) {
+						return;
+				}
+				clearTimeout(judging.removeTimer ?? undefined);
+				judging.removeTimer = null;
+				const ngItems = judging.ngItems, before = this.model.length;
+				judging.ngItems = new Set();
+				const isKept = (item) => !ngItems.has(item) || item.isActive || item === this._activeItem;
+				if (ngItems.size && this.model.removeByFilter(isKept)) {
+						judging.removed += before - this.model.length;
+						this._refreshIndex(false);
+				}
+		}
+		_finishJudging() {
+				this._removeJudgedItems();
+				const removed = this._judging?.removed;
+				this._stopJudging();
+				if (removed) {
+						this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`);
+				}
+		}
+		_stopJudging() {
+				const judging = this._judging;
+				if (!judging) {
+						return;
+				}
+				this._judging = null;
+				clearTimeout(judging.nextTimer);
+				clearTimeout(judging.removeTimer ?? undefined);
+				global.sharedVideoNg?.cancelJudge(this);
 		}
 		load(playlist, options, msgInfo, isCurrent) {
 				this._initializeView();
@@ -100499,7 +100570,7 @@ const SharedNgList = (() => {
 								return;
 						}
 						const requestId = `zenza-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-						const timer = setTimeout(() => this._cancelJob(requestId), JUDGE_TIMEOUT);
+						const timer = setTimeout(() => this._stopJob(requestId), JUDGE_TIMEOUT);
 						this._jobs.set(requestId, { owner, build, onResult, isSent: false, timer });
 						this._send(JUDGE_PING, { v: 1 });
 				}
@@ -100526,6 +100597,11 @@ const SharedNgList = (() => {
 								this._send(JUDGE_CANCEL, { v: 1, requestId });
 						}
 				}
+				_stopJob(requestId) {
+						const job = this._jobs.get(requestId);
+						this._cancelJob(requestId);
+						job?.onResult(new Set(), 'stopped');
+				}
 				_onJudgeReady(data) {
 						if (data?.enabled !== true) {
 								return;
@@ -100546,7 +100622,7 @@ const SharedNgList = (() => {
 						}
 						clearTimeout(job.timer);
 						if (!this._options.isEnabled()) {
-								this._cancelJob(requestId);
+								this._stopJob(requestId);
 								return;
 						}
 						const isDone = data.done === true;
@@ -100554,7 +100630,7 @@ const SharedNgList = (() => {
 								this._finishJob(requestId);
 						}
 						const ng = Array.isArray(data.ng) ? data.ng.filter((id) => typeof id === 'string') : [];
-						job.onResult(new Set(ng), isDone);
+						job.onResult(new Set(ng), !isDone ? 'more' : data.error ? 'stopped' : 'done');
 				}
 		}
 		return { KEY, EVENT, MAX_AGE, parse, create: (options) => new Reader(options) };
@@ -107837,7 +107913,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.550-task1194",hls:typeof Hls!=='undefined',
+   version:"2.7.551-task1195",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

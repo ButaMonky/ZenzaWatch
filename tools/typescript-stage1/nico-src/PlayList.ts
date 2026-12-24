@@ -93,6 +93,19 @@ class PlayList extends VideoList {
   declare _shareTabId: string;
   declare _shareLastJson: string;
   declare _applyingShared: boolean;
+  /** Task1195: 「ニコニコランキングNG fix」に判定してもらっている途中の状態。 */
+  declare _judging?: {
+    searches: {kind: 'tag' | 'search'; query: string; waiting: Set<Loose>}[];
+    ngItems: Set<Loose>;
+    removed: number;
+    nextTimer: ReturnType<typeof setTimeout>;
+    removeTimer: ReturnType<typeof setTimeout> | null;
+  } | null;
+  /** 1回に判定してもらう件数。相手がタグをまとめて調べる件数に合わせる。 */
+  static readonly JUDGE_CHUNK = 100;
+  static readonly JUDGE_START_DELAY = 300;
+  static readonly JUDGE_INTERVAL = 50;
+  static readonly JUDGE_REMOVE_DELAY = 1500;
   declare _onShareStorage: ((e: StorageEvent) => void) | null;
   declare _thumbInfoLoader: {load(watchId: string): Promise<Loose>};
   declare model: PlaylistModelLike;
@@ -643,7 +656,7 @@ class PlayList extends VideoList {
     this._additiveListGeneration = (this._additiveListGeneration || 0) + 1;
     this._additiveLoadTail = null;
     // Task1194: 前の一覧の判定は要らなくなる
-    global.sharedVideoNg?.cancelJudge(this);
+    this._stopJudging();
   }
   _beginAdditiveLoad(options: Loose): AdditiveOwner | null {
     if (!options.insert && !options.append) { return null; }
@@ -724,32 +737,79 @@ class PlayList extends VideoList {
   /**
    * Task1194: 検索で入れた動画を「ニコニコランキングNG fix」に判定してもらい、NGと分かったものを後から外す。
    * 対象はこの検索で入れた動画だけ。前から一覧にあった動画、再生中の動画は外さない。
+   * Task1195: 一度に全部を頼むと、相手の判定が終わるまで画面が固まる。見えている動画から少しずつ頼む。
    */
   _judgeSearchItems(items: Loose[], word: Loose, options: Loose): void {
-    const judge = global.sharedVideoNg;
-    if (!judge) { return; }
+    if (!global.sharedVideoNg) { return; }
     const inList = new Set(this.model.items);
-    const sent = new Map<string, Loose>(items
-      .filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item))
-      .map(item => [String(item.watchId), item]));
-    if (!sent.size) { return; }
-    const kind = options.searchType === 'tag' ? 'tag' as const : 'search' as const;
-    let removed = 0;
-    judge.judge(this, () => ({kind, query: String(word ?? ''), items: [...sent.values()].map(PlayList._toJudgeItem)}), (ngIds, isDone) => {
-      const ngItems = new Set<Loose>();
+    const waiting = new Set<Loose>(items.filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item)));
+    if (!waiting.size) { return; }
+    const search = {kind: options.searchType === 'tag' ? 'tag' as const : 'search' as const, query: String(word ?? ''), waiting};
+    if (this._judging) { this._judging.searches.push(search); return; }
+    this._judging = {searches: [search], ngItems: new Set(), removed: 0, removeTimer: null,
+      // 一覧が描かれて、どの動画が見えているか分かるまで待つ
+      nextTimer: setTimeout(() => this._judgeNext(), PlayList.JUDGE_START_DELAY)};
+  }
+  /** 次に判定してもらう動画。見えている動画（無ければ再生中の動画）から下へ、最後まで行ったら先頭から。 */
+  _takeJudgeItems(waiting: Set<Loose>): Loose[] {
+    const items = this.model.items, visible = items.findIndex(item => !item.isLazy);
+    const start = Math.max(0, visible >= 0 ? visible : this.model.indexOf(this._activeItem));
+    const result: Loose[] = [];
+    for (let i = 0; i < items.length && result.length < PlayList.JUDGE_CHUNK; i++) {
+      const item = items[(start + i) % items.length];
+      if (waiting.delete(item)) { result.push(item); }
+    }
+    return result;
+  }
+  _judgeNext(): void {
+    const judging = this._judging;
+    if (!judging) { return; }
+    let items: Loose[] = [];
+    while (judging.searches[0] && !(items = this._takeJudgeItems(judging.searches[0].waiting)).length) { judging.searches.shift(); }
+    const search = judging.searches[0];
+    if (!search || !global.sharedVideoNg) { this._finishJudging(); return; }
+    const sent = new Map<string, Loose>(items.map(item => [String(item.watchId), item]));
+    global.sharedVideoNg.judge(this, () => ({kind: search.kind, query: search.query, items: items.map(PlayList._toJudgeItem)}), (ngIds, state) => {
       for (const id of ngIds) {
-        const item = sent.get(id);
-        if (item && !item.isActive && item !== this._activeItem) { ngItems.add(item); }
+        if (sent.has(id)) { judging.ngItems.add(sent.get(id)); }
       }
-      const before = this.model.length;
-      if (ngItems.size && this.model.removeByFilter((item: Loose) => !ngItems.has(item))) {
-        removed += before - this.model.length;
-        this._refreshIndex(false);
+      if (state === 'stopped') { this._finishJudging(); return; }
+      // 見えている動画はすぐに外す。見えていない動画は、描き直しが続かないようにまとめる
+      if ([...judging.ngItems].some(item => !item.isLazy)) {
+        this._removeJudgedItems();
+      } else if (judging.ngItems.size) {
+        judging.removeTimer ??= setTimeout(() => this._removeJudgedItems(), PlayList.JUDGE_REMOVE_DELAY);
       }
-      if (isDone && removed) {
-        this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`);
-      }
+      if (state === 'done') { judging.nextTimer = setTimeout(() => this._judgeNext(), PlayList.JUDGE_INTERVAL); }
     });
+  }
+  _removeJudgedItems(): void {
+    const judging = this._judging;
+    if (!judging) { return; }
+    clearTimeout(judging.removeTimer ?? undefined);
+    judging.removeTimer = null;
+    const ngItems = judging.ngItems, before = this.model.length;
+    judging.ngItems = new Set();
+    const isKept = (item: Loose) => !ngItems.has(item) || item.isActive || item === this._activeItem;
+    if (ngItems.size && this.model.removeByFilter(isKept)) {
+      judging.removed += before - this.model.length;
+      this._refreshIndex(false);
+    }
+  }
+  _finishJudging(): void {
+    this._removeJudgedItems();
+    const removed = this._judging?.removed;
+    this._stopJudging();
+    if (removed) { this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`); }
+  }
+  /** 一覧が入れ替わる時など、残りの判定をやめる。 */
+  _stopJudging(): void {
+    const judging = this._judging;
+    if (!judging) { return; }
+    this._judging = null;
+    clearTimeout(judging.nextTimer);
+    clearTimeout(judging.removeTimer ?? undefined);
+    global.sharedVideoNg?.cancelJudge(this);
   }
   load(playlist?: Loose, options?: Loose, msgInfo?: Loose, isCurrent?: () => boolean): Promise<ZenzaPlaylistLoadResult> {
     this._initializeView();

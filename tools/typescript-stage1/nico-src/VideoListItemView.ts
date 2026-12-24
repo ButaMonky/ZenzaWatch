@@ -375,6 +375,8 @@ class VideoListItemView  {
 
     const fullCount = (m: number) => Number.isFinite(m) ? m.toLocaleString() : '不明';
     const countField = (key: string, label: string, value: number) => html`<span class="count" title=${`${label}: ${fullCount(value)}`}>${label}: <span class=${`value ${key}Count`}>${this.compactCount(value)}</span></span>`;
+    // Task1195: 番号は見えている時だけ表示する。見えていない動画は、番号がずれても作り直さない
+    index = item.isLazy ? -1 : index;
     const {cache, timestamp, index: _index, isLazy} = this.map.get(item) || {};
     if (cache && timestamp === item.timestamp && index === _index && isLazy === item.isLazy) {
       return cache;
@@ -407,7 +409,7 @@ class VideoListItemView  {
     const thumbnailStyle = thumbnailUrl ? `background-image: url("${thumbnailUrl}")` : '';
 
     const result = html`
-      <div class=${classMap(cmap)} data-index=${index + 1} data-item-id=${itemId} data-watch-id=${watchId}>
+      <div class=${classMap(cmap)} data-index=${index < 0 ? '' : index + 1} data-item-id=${itemId} data-watch-id=${watchId}>
         ${item.isLazy ? '' : html`
           <span class="command playlistRemove" data-command="playlistRemove" data-param=${watchId} title="プレイリストから削除">×</span>
           <div class="thumbnailContainer" style=${thumbnailStyle} data-watch-id=${watchId} data-src=${thumbnailUrl}>

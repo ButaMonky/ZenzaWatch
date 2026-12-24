@@ -403,7 +403,8 @@ class VideoListView extends Emitter {
     const lit = dll.lit || await global.emitter.promise('lit-html');
     const {html} = lit;
     const mapper = (item: Loose, index: number) => VideoListItemView.build(item, index);
-    const result = html`${items.map(mapper)}`;
+    // Task1195: 動画ごとにカードを対応させ、途中の動画を消しても残りのカードを書き換えない
+    const result = html`${dll.directives.repeat(items, (item: Loose) => item.itemId, mapper)}`;
     this.lastBuild = {result, time: performance.now()};
     return result;
   }

@@ -109,14 +109,14 @@ const SharedNgList = (() => {
         }
         /**
          * 動画を相手に判定してもらう。相手がいなければ何も起きない。
-         * onResult は、NGの動画IDが分かるたびに呼ばれる（isDone が true なら最後）。owner は cancelJudge で使う。
+         * onResult は、返答のたびに呼ばれる（more 以外なら最後）。owner は cancelJudge で使い、やめた時は onResult を呼ばない。
          */
         judge(owner, build, onResult) {
             if (!this._options.isEnabled()) {
                 return;
             }
             const requestId = `zenza-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-            const timer = setTimeout(() => this._cancelJob(requestId), JUDGE_TIMEOUT);
+            const timer = setTimeout(() => this._stopJob(requestId), JUDGE_TIMEOUT);
             this._jobs.set(requestId, { owner, build, onResult, isSent: false, timer });
             this._send(JUDGE_PING, { v: 1 });
         }
@@ -144,6 +144,11 @@ const SharedNgList = (() => {
                 this._send(JUDGE_CANCEL, { v: 1, requestId });
             }
         }
+        _stopJob(requestId) {
+            const job = this._jobs.get(requestId);
+            this._cancelJob(requestId);
+            job?.onResult(new Set(), 'stopped');
+        }
         _onJudgeReady(data) {
             if (data?.enabled !== true) {
                 return;
@@ -165,7 +170,7 @@ const SharedNgList = (() => {
             clearTimeout(job.timer);
             // 判定の途中で設定がオフになった
             if (!this._options.isEnabled()) {
-                this._cancelJob(requestId);
+                this._stopJob(requestId);
                 return;
             }
             const isDone = data.done === true;
@@ -173,7 +178,7 @@ const SharedNgList = (() => {
                 this._finishJob(requestId);
             }
             const ng = Array.isArray(data.ng) ? data.ng.filter((id) => typeof id === 'string') : [];
-            job.onResult(new Set(ng), isDone);
+            job.onResult(new Set(ng), !isDone ? 'more' : data.error ? 'stopped' : 'done');
         }
     }
     return { KEY, EVENT, MAX_AGE, parse, create: (options) => new Reader(options) };

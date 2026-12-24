@@ -25,6 +25,11 @@ import {MylistApiLoader} from '../../../lib/src/nico/MylistApiLoader';
 //@require VideoListView
 //@require PlayListView
 class PlayList extends VideoList {
+    /** 1回に判定してもらう件数。相手がタグをまとめて調べる件数に合わせる。 */
+    static JUDGE_CHUNK = 100;
+    static JUDGE_START_DELAY = 300;
+    static JUDGE_INTERVAL = 50;
+    static JUDGE_REMOVE_DELAY = 1500;
     initialize(params) {
         this._thumbInfoLoader = params.loader || global.api.ThumbInfoLoader;
         this._container = params.container;
@@ -613,7 +618,7 @@ class PlayList extends VideoList {
         this._additiveListGeneration = (this._additiveListGeneration || 0) + 1;
         this._additiveLoadTail = null;
         // Task1194: 前の一覧の判定は要らなくなる
-        global.sharedVideoNg?.cancelJudge(this);
+        this._stopJudging();
     }
     _beginAdditiveLoad(options) {
         if (!options.insert && !options.append) {
@@ -707,38 +712,109 @@ class PlayList extends VideoList {
     /**
      * Task1194: 検索で入れた動画を「ニコニコランキングNG fix」に判定してもらい、NGと分かったものを後から外す。
      * 対象はこの検索で入れた動画だけ。前から一覧にあった動画、再生中の動画は外さない。
+     * Task1195: 一度に全部を頼むと、相手の判定が終わるまで画面が固まる。見えている動画から少しずつ頼む。
      */
     _judgeSearchItems(items, word, options) {
-        const judge = global.sharedVideoNg;
-        if (!judge) {
+        if (!global.sharedVideoNg) {
             return;
         }
         const inList = new Set(this.model.items);
-        const sent = new Map(items
-            .filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item))
-            .map(item => [String(item.watchId), item]));
-        if (!sent.size) {
+        const waiting = new Set(items.filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item)));
+        if (!waiting.size) {
             return;
         }
-        const kind = options.searchType === 'tag' ? 'tag' : 'search';
-        let removed = 0;
-        judge.judge(this, () => ({ kind, query: String(word ?? ''), items: [...sent.values()].map(PlayList._toJudgeItem) }), (ngIds, isDone) => {
-            const ngItems = new Set();
+        const search = { kind: options.searchType === 'tag' ? 'tag' : 'search', query: String(word ?? ''), waiting };
+        if (this._judging) {
+            this._judging.searches.push(search);
+            return;
+        }
+        this._judging = { searches: [search], ngItems: new Set(), removed: 0, removeTimer: null,
+            // 一覧が描かれて、どの動画が見えているか分かるまで待つ
+            nextTimer: setTimeout(() => this._judgeNext(), PlayList.JUDGE_START_DELAY) };
+    }
+    /** 次に判定してもらう動画。見えている動画（無ければ再生中の動画）から下へ、最後まで行ったら先頭から。 */
+    _takeJudgeItems(waiting) {
+        const items = this.model.items, visible = items.findIndex(item => !item.isLazy);
+        const start = Math.max(0, visible >= 0 ? visible : this.model.indexOf(this._activeItem));
+        const result = [];
+        for (let i = 0; i < items.length && result.length < PlayList.JUDGE_CHUNK; i++) {
+            const item = items[(start + i) % items.length];
+            if (waiting.delete(item)) {
+                result.push(item);
+            }
+        }
+        return result;
+    }
+    _judgeNext() {
+        const judging = this._judging;
+        if (!judging) {
+            return;
+        }
+        let items = [];
+        while (judging.searches[0] && !(items = this._takeJudgeItems(judging.searches[0].waiting)).length) {
+            judging.searches.shift();
+        }
+        const search = judging.searches[0];
+        if (!search || !global.sharedVideoNg) {
+            this._finishJudging();
+            return;
+        }
+        const sent = new Map(items.map(item => [String(item.watchId), item]));
+        global.sharedVideoNg.judge(this, () => ({ kind: search.kind, query: search.query, items: items.map(PlayList._toJudgeItem) }), (ngIds, state) => {
             for (const id of ngIds) {
-                const item = sent.get(id);
-                if (item && !item.isActive && item !== this._activeItem) {
-                    ngItems.add(item);
+                if (sent.has(id)) {
+                    judging.ngItems.add(sent.get(id));
                 }
             }
-            const before = this.model.length;
-            if (ngItems.size && this.model.removeByFilter((item) => !ngItems.has(item))) {
-                removed += before - this.model.length;
-                this._refreshIndex(false);
+            if (state === 'stopped') {
+                this._finishJudging();
+                return;
             }
-            if (isDone && removed) {
-                this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`);
+            // 見えている動画はすぐに外す。見えていない動画は、描き直しが続かないようにまとめる
+            if ([...judging.ngItems].some(item => !item.isLazy)) {
+                this._removeJudgedItems();
+            }
+            else if (judging.ngItems.size) {
+                judging.removeTimer ??= setTimeout(() => this._removeJudgedItems(), PlayList.JUDGE_REMOVE_DELAY);
+            }
+            if (state === 'done') {
+                judging.nextTimer = setTimeout(() => this._judgeNext(), PlayList.JUDGE_INTERVAL);
             }
         });
+    }
+    _removeJudgedItems() {
+        const judging = this._judging;
+        if (!judging) {
+            return;
+        }
+        clearTimeout(judging.removeTimer ?? undefined);
+        judging.removeTimer = null;
+        const ngItems = judging.ngItems, before = this.model.length;
+        judging.ngItems = new Set();
+        const isKept = (item) => !ngItems.has(item) || item.isActive || item === this._activeItem;
+        if (ngItems.size && this.model.removeByFilter(isKept)) {
+            judging.removed += before - this.model.length;
+            this._refreshIndex(false);
+        }
+    }
+    _finishJudging() {
+        this._removeJudgedItems();
+        const removed = this._judging?.removed;
+        this._stopJudging();
+        if (removed) {
+            this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`);
+        }
+    }
+    /** 一覧が入れ替わる時など、残りの判定をやめる。 */
+    _stopJudging() {
+        const judging = this._judging;
+        if (!judging) {
+            return;
+        }
+        this._judging = null;
+        clearTimeout(judging.nextTimer);
+        clearTimeout(judging.removeTimer ?? undefined);
+        global.sharedVideoNg?.cancelJudge(this);
     }
     load(playlist, options, msgInfo, isCurrent) {
         this._initializeView();

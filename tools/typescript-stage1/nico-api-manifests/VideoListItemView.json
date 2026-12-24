@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/VideoListItemView.ts",
   "runtime": "packages/zenza/src/Playlist/VideoListItemView.js",
-  "sourceSha256": "2d7aff8cdecb5f27bcee0ea6ef194fea1708b9cd450c5280bf062549f1664dd0",
-  "runtimeSha256": "bf5a7951859d6eef120d29009e87f9db3f70fb1a05be42df6aabfb339e8d11ab"
+  "sourceSha256": "47ee2742b4b8cc0b227b315106fa851bb03cd9c0dc62e8535dd92b114c0551d5",
+  "runtimeSha256": "166a81b114f090555f5d939f7c170ce6b0818aaddfb5506c697d9c7e79b04a75"
 }

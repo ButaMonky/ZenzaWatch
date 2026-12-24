@@ -2,6 +2,6 @@
   "schemaVersion": 1,
   "source": "tools/typescript-stage1/nico-src/SharedNgList.ts",
   "runtime": "packages/zenza/src/sharedNg/SharedNgList.js",
-  "sourceSha256": "849be24b45dd547af8ad1efacaee5a0c378e390fc9694189618298b115534d6f",
-  "runtimeSha256": "5dbe25e92b72d82fda5b99a172fbe3748262d372565d354486753de9c1052468"
+  "sourceSha256": "7714d531e9b204bd4424772e2195473532edca4b73b5a83832548ee2bf063129",
+  "runtimeSha256": "472fdba4626c33e26789d6600c28239b6773e18dea49cdb7b93318aabb10d411"
 }

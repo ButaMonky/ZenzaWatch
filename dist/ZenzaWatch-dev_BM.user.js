@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.549-task1193
+// @version        2.7.550-task1194
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-23 08:31Z d4160d2
+// build: 2026-12-24 01:31Z f950c686
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -4140,8 +4140,8 @@ class ModernAdvancedSettingsModel {
 						...group('外部連携', 'ニコニコランキングNG fix', [
 								['sharedVideoNg.enabled', '「ニコニコランキングNG fix」のNG動画を隠す', {
 												links: [{ label: 'ニコニコランキングNG fix（GitHub）', url: 'https://github.com/ButaMonky/nico-nico-ranking-ng-fix' }],
-												description: '初期状態はONです。ユーザースクリプト「ニコニコランキングNG fix」でNGになった動画を、ZenzaWatch でも使います。関連動画と、動画の最後に出るニコニ広告の一覧では隠します。プレイリストには入れません（投稿者の動画一覧から入れる時だけは除きません）。向こうのスクリプト（161.22 以降）の設定「NGリストをZenzaWatchへ渡す」もONの時に働きます（向こうの初期値もON）。入れていない場合は何も起きません。',
-												descriptionDetails: '自分で選んで開いた動画は止めません。すでにプレイリストに入っている動画もそのままです。向こうで「必ず表示」にした動画は隠しません。\n判定に使うのは動画IDだけです。投稿者・タイトル・タグなどでNGになる動画は、向こうのスクリプトが一度ランキングや検索で見つけて記憶した後に効きます（向こうの設定「NGになった動画を記憶する」がONの時）。\nZenzaWatch は一覧を読むだけで、保存も書き換えもしません。向こうで30日以上更新されていない一覧は使いません。'
+												description: '初期状態はONです。ユーザースクリプト「ニコニコランキングNG fix」でNGになった動画を、ZenzaWatch でも使います。関連動画と、動画の最後に出るニコニ広告の一覧では隠します。プレイリストには入れません（投稿者の動画一覧から入れる時だけは除きません）。検索した時は、まだNGか分からない動画も向こうで調べ、NGと分かったものをプレイリストから後で除きます。向こうのスクリプト（161.22 以降）の設定「NGリストをZenzaWatchへ渡す」もONの時に働きます（向こうの初期値もON）。入れていない場合は何も起きません。',
+												descriptionDetails: '自分で選んで開いた動画は止めません。再生中の動画と、前からプレイリストに入っている動画もそのままです。向こうで「必ず表示」にした動画は隠しません。\n判定に使うのは動画IDだけです。投稿者・タイトル・タグなどでNGになる動画は、向こうのスクリプトが一度見つけて記憶した後に効きます（向こうの設定「NGになった動画を記憶する」がONの時）。\nZenzaWatch の検索結果は、同じページの中で向こうのスクリプトへ渡し、タイトル・投稿者・タグなどの条件で調べてもらいます。先に全部を表示し、NGと分かったものから消えるので、一瞬見えることがあります。向こうが対応した版でない時は、記憶済みの一覧だけを使います。\nZenzaWatch はNGの一覧を読むだけで、保存も書き換えもしません。向こうで30日以上更新されていない一覧は使いません。'
 										}]
 						]),
 						...group('マウス・タッチ', 'マウス', [
@@ -15615,10 +15615,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.549-task1193';
+    var VER = '2.7.550-task1194';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-23 08:31Z d4160d2';
+    var BUILD = '2026-12-24 01:31Z f950c686';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -63371,6 +63371,7 @@ class PlayList extends VideoList {
 		_invalidateAdditiveLoads() {
 				this._additiveListGeneration = (this._additiveListGeneration || 0) + 1;
 				this._additiveLoadTail = null;
+				global.sharedVideoNg?.cancelJudge(this);
 		}
 		_beginAdditiveLoad(options) {
 				if (!options.insert && !options.append) {
@@ -63434,6 +63435,56 @@ class PlayList extends VideoList {
 				this._allowSharedNg(isUploader ? items : items.filter(item => playing.includes(String(item.watchId))));
 				const count = items.filter(item => !this._acceptsItem(item)).length;
 				return count ? `（共有NGの動画${count}件は除きました）` : '';
+		}
+		static _toJudgeItem(item) {
+				const { count, owner, postedAt } = item, ownerId = String(owner?.id ?? '').replace(/^ch/, '');
+				const result = { id: String(item.watchId), title: item.title };
+				if (/^\d+$/.test(ownerId)) {
+						result[owner.type === 'channel' ? 'channelId' : 'userId'] = ownerId;
+				}
+				for (const [key, value] of Object.entries({ viewCount: count.view, commentCount: count.comment,
+						mylistCount: count.mylist, likeCount: count.like, duration: item.duration })) {
+						if (Number.isFinite(value)) {
+								result[key] = value;
+						}
+				}
+				const time = Date.parse(postedAt);
+				if (time > 0) {
+						result.registeredAt = new Date(time).toISOString();
+				}
+				return result;
+		}
+		_judgeSearchItems(items, word, options) {
+				const judge = global.sharedVideoNg;
+				if (!judge) {
+						return;
+				}
+				const inList = new Set(this.model.items);
+				const sent = new Map(items
+						.filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item))
+						.map(item => [String(item.watchId), item]));
+				if (!sent.size) {
+						return;
+				}
+				const kind = options.searchType === 'tag' ? 'tag' : 'search';
+				let removed = 0;
+				judge.judge(this, () => ({ kind, query: String(word ?? ''), items: [...sent.values()].map(PlayList._toJudgeItem) }), (ngIds, isDone) => {
+						const ngItems = new Set();
+						for (const id of ngIds) {
+								const item = sent.get(id);
+								if (item && !item.isActive && item !== this._activeItem) {
+										ngItems.add(item);
+								}
+						}
+						const before = this.model.length;
+						if (ngItems.size && this.model.removeByFilter((item) => !ngItems.has(item))) {
+								removed += before - this.model.length;
+								this._refreshIndex(false);
+						}
+						if (isDone && removed) {
+								this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`);
+						}
+				});
 		}
 		load(playlist, options, msgInfo, isCurrent) {
 				this._initializeView();
@@ -63695,6 +63746,7 @@ class PlayList extends VideoList {
 								this._replaceAll(videoListItems, options);
 						}
 						this.emit('update');
+						this._judgeSearchItems(videoListItems, word, options);
 						if (added === 0) {
 								return Promise.resolve({
 										status: 'ok',
@@ -100346,6 +100398,26 @@ const SharedNgList = (() => {
 		const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 		const MAX_IDS = 50000;
 		const MAX_CHARS = 4000000;
+		const JUDGE_PING = 'nrn-judge-ping';
+		const JUDGE_READY = 'nrn-judge-ready';
+		const JUDGE_REQUEST = 'nrn-judge-request';
+		const JUDGE_RESULT = 'nrn-judge-result';
+		const JUDGE_CANCEL = 'nrn-judge-cancel';
+		const JUDGE_TIMEOUT = 3000;
+		const JUDGE_MAX_ITEMS = 5000;
+		const parseJudgeDetail = (e) => {
+				const detail = e.detail;
+				if (typeof detail !== 'string') {
+						return null;
+				}
+				try {
+						const data = JSON.parse(detail);
+						return data && typeof data === 'object' && data.v === 1 ? data : null;
+				}
+				catch (_) {
+						return null;
+				}
+		};
 		const parse = (raw) => {
 				if (typeof raw !== 'string' || !raw || raw.length > MAX_CHARS) {
 						return null;
@@ -100372,7 +100444,8 @@ const SharedNgList = (() => {
 						this._raw = null;
 						this._data = null;
 						this._listeners = new Set();
-						const target = options.target || window;
+						this._jobs = new Map();
+						const target = this._target = options.target || window;
 						target.addEventListener(EVENT, () => this.reload());
 						target.addEventListener('storage', (e) => {
 								const key = e.key;
@@ -100380,6 +100453,8 @@ const SharedNgList = (() => {
 										this.reload();
 								}
 						});
+						target.addEventListener(JUDGE_READY, (e) => this._onJudgeReady(parseJudgeDetail(e)));
+						target.addEventListener(JUDGE_RESULT, (e) => this._onJudgeResult(parseJudgeDetail(e)));
 						this.reload();
 				}
 				reload() {
@@ -100418,6 +100493,68 @@ const SharedNgList = (() => {
 				}
 				isNg(...videoIds) {
 						return this.isActive && videoIds.some(id => !!id && this._data.videos.has(String(id)));
+				}
+				judge(owner, build, onResult) {
+						if (!this._options.isEnabled()) {
+								return;
+						}
+						const requestId = `zenza-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+						const timer = setTimeout(() => this._cancelJob(requestId), JUDGE_TIMEOUT);
+						this._jobs.set(requestId, { owner, build, onResult, isSent: false, timer });
+						this._send(JUDGE_PING, { v: 1 });
+				}
+				cancelJudge(owner) {
+						for (const [requestId, job] of [...this._jobs]) {
+								if (job.owner === owner) {
+										this._cancelJob(requestId);
+								}
+						}
+				}
+				_send(type, data) {
+						this._target.dispatchEvent(new CustomEvent(type, { detail: JSON.stringify(data) }));
+				}
+				_finishJob(requestId) {
+						const job = this._jobs.get(requestId);
+						if (job) {
+								clearTimeout(job.timer);
+						}
+						this._jobs.delete(requestId);
+						return job;
+				}
+				_cancelJob(requestId) {
+						if (this._finishJob(requestId)?.isSent) {
+								this._send(JUDGE_CANCEL, { v: 1, requestId });
+						}
+				}
+				_onJudgeReady(data) {
+						if (data?.enabled !== true) {
+								return;
+						}
+						for (const [requestId, job] of [...this._jobs]) {
+								if (job.isSent) {
+										continue;
+								}
+								job.isSent = true;
+								const request = job.build();
+								this._send(JUDGE_REQUEST, { v: 1, requestId, ...request, items: request.items.slice(0, JUDGE_MAX_ITEMS) });
+						}
+				}
+				_onJudgeResult(data) {
+						const requestId = String(data?.requestId), job = this._jobs.get(requestId);
+						if (!data || !job) {
+								return;
+						}
+						clearTimeout(job.timer);
+						if (!this._options.isEnabled()) {
+								this._cancelJob(requestId);
+								return;
+						}
+						const isDone = data.done === true;
+						if (isDone) {
+								this._finishJob(requestId);
+						}
+						const ng = Array.isArray(data.ng) ? data.ng.filter((id) => typeof id === 'string') : [];
+						job.onResult(new Set(ng), isDone);
 				}
 		}
 		return { KEY, EVENT, MAX_AGE, parse, create: (options) => new Reader(options) };
@@ -107700,7 +107837,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.549-task1193",hls:typeof Hls!=='undefined',
+   version:"2.7.550-task1194",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

@@ -88,7 +88,7 @@ describe('#245 stale search page scheduling',()=>{
 for(const file of ['packages/zenza/src/Playlist/PlayList.js','dist/ZenzaWatch-dev_BM.user.js']){
   describe('#245 PlayList owner bridge '+file,()=>{
     it('forwards owner callback and absorbs stale rejection',async()=>{
-      const ctx=createContext({VideoList:class{},window:{console:{time(){},timeEnd(){}}}});
+      const ctx=createContext({VideoList:class{},global:{},window:{console:{time(){},timeEnd(){}}}});
       const C=loadClass(file,'PlayList',ctx),o=Object.create(C.prototype);
       C.SEARCH_LIMIT_MIN=1;C.SEARCH_LIMIT_MAX=10000;C.SEARCH_LIMIT_DEFAULT=300;
       let complete,reject,owner;let current=true;

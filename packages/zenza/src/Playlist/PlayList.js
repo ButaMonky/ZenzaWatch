@@ -612,6 +612,8 @@ class PlayList extends VideoList {
         // A new list owner invalidates prior append/insert completions.
         this._additiveListGeneration = (this._additiveListGeneration || 0) + 1;
         this._additiveLoadTail = null;
+        // Task1194: 前の一覧の判定は要らなくなる
+        global.sharedVideoNg?.cancelJudge(this);
     }
     _beginAdditiveLoad(options) {
         if (!options.insert && !options.append) {
@@ -683,6 +685,60 @@ class PlayList extends VideoList {
         this._allowSharedNg(isUploader ? items : items.filter(item => playing.includes(String(item.watchId))));
         const count = items.filter(item => !this._acceptsItem(item)).length;
         return count ? `（共有NGの動画${count}件は除きました）` : '';
+    }
+    static _toJudgeItem(item) {
+        const { count, owner, postedAt } = item, ownerId = String(owner?.id ?? '').replace(/^ch/, '');
+        const result = { id: String(item.watchId), title: item.title };
+        if (/^\d+$/.test(ownerId)) {
+            result[owner.type === 'channel' ? 'channelId' : 'userId'] = ownerId;
+        }
+        for (const [key, value] of Object.entries({ viewCount: count.view, commentCount: count.comment,
+            mylistCount: count.mylist, likeCount: count.like, duration: item.duration })) {
+            if (Number.isFinite(value)) {
+                result[key] = value;
+            }
+        }
+        const time = Date.parse(postedAt);
+        if (time > 0) {
+            result.registeredAt = new Date(time).toISOString();
+        }
+        return result;
+    }
+    /**
+     * Task1194: 検索で入れた動画を「ニコニコランキングNG fix」に判定してもらい、NGと分かったものを後から外す。
+     * 対象はこの検索で入れた動画だけ。前から一覧にあった動画、再生中の動画は外さない。
+     */
+    _judgeSearchItems(items, word, options) {
+        const judge = global.sharedVideoNg;
+        if (!judge) {
+            return;
+        }
+        const inList = new Set(this.model.items);
+        const sent = new Map(items
+            .filter(item => inList.has(item) && !this._sharedNgAllowed?.has(item))
+            .map(item => [String(item.watchId), item]));
+        if (!sent.size) {
+            return;
+        }
+        const kind = options.searchType === 'tag' ? 'tag' : 'search';
+        let removed = 0;
+        judge.judge(this, () => ({ kind, query: String(word ?? ''), items: [...sent.values()].map(PlayList._toJudgeItem) }), (ngIds, isDone) => {
+            const ngItems = new Set();
+            for (const id of ngIds) {
+                const item = sent.get(id);
+                if (item && !item.isActive && item !== this._activeItem) {
+                    ngItems.add(item);
+                }
+            }
+            const before = this.model.length;
+            if (ngItems.size && this.model.removeByFilter((item) => !ngItems.has(item))) {
+                removed += before - this.model.length;
+                this._refreshIndex(false);
+            }
+            if (isDone && removed) {
+                this.emit('command', 'notify', `共有NGの動画${removed}件をプレイリストから除きました`);
+            }
+        });
     }
     load(playlist, options, msgInfo, isCurrent) {
         this._initializeView();
@@ -972,6 +1028,7 @@ class PlayList extends VideoList {
                 this._replaceAll(videoListItems, options);
             }
             this.emit('update');
+            this._judgeSearchItems(videoListItems, word, options);
             if (added === 0) {
                 return Promise.resolve({
                     status: 'ok',

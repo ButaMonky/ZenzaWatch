@@ -13,7 +13,7 @@ const NOW = 1797960000000;
 
 function shared(initial) {
   const {window} = new JSDOM('', {url: 'https://www.nicovideo.jp/'});
-  const c = createContext({window, console: {warn() {}}});
+  const c = createContext({window, CustomEvent: window.CustomEvent, console: {warn() {}}});
   run(`${beginSection('packages/zenza/src/sharedNg/SharedNgList.js')}; globalThis.SharedNgList = SharedNgList;`, c);
   const h = {window, enabled: true, now: NOW, changes: 0, writes: 0};
   h.put = (data) => {

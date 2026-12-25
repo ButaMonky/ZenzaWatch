@@ -113,7 +113,7 @@ class CommentListModel extends Emitter {
         if (!func) {
             return;
         }
-        this._items = _.sortBy(this._items, (item) => item[func]);
+        this._items = key === 'text' ? this._sortedByText() : _.sortBy(this._items, (item) => item[func]);
         if (isDesc) {
             this._items.reverse();
         }
@@ -121,6 +121,14 @@ class CommentListModel extends Emitter {
         this._isDesc = !!isDesc;
         this._currentIndex = -1;
         this.onUpdate(true);
+    }
+    /** 記号・数字・英字・かな・漢字の順。数字は大きさで比べ、同じ文字のコメントは動画の位置順に並べる。 */
+    _sortedByText() {
+        const { compare } = new Intl.Collator('ja', { numeric: true });
+        return this._items
+            .map((item) => ({ item, text: String(item.text ?? '').trim() }))
+            .sort((a, b) => compare(a.text, b.text) || a.item.vpos - b.item.vpos)
+            .map((entry) => entry.item);
     }
     sort() {
         this.sortBy(this._currentSortKey, this._isDesc);
@@ -1872,7 +1880,8 @@ CommentPanelView.__tpl__ = (`
             <ul>
               <li class="commentPanel-command" data-icon="clock" data-command="sortBy" data-param="vpos">コメント位置順</li>
               <li class="commentPanel-command" data-icon="date" data-command="sortBy" data-param="date:desc">新しい順</li>
-              <li class="commentPanel-command is-wide" data-icon="nicoru" data-command="sortBy" data-param="nicoru:desc">ニコる数が多い順</li>
+              <li class="commentPanel-command" data-icon="title" data-command="sortBy" data-param="text">文字順</li>
+              <li class="commentPanel-command" data-icon="nicoru" data-command="sortBy" data-param="nicoru:desc">ニコる数が多い順</li>
             </ul>
             <p class="menuHead">まとめて</p>
             <ul>

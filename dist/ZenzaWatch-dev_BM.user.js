@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.562-task1205
+// @version        2.7.563-task1206
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-25 18:36Z 529bcda
+// build: 2026-12-25 18:46Z 73ea28c
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15626,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.562-task1205';
+    var VER = '2.7.563-task1206';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-25 18:36Z 529bcda';
+    var BUILD = '2026-12-25 18:46Z 73ea28c';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -59032,7 +59032,7 @@ class CommentListModel extends Emitter {
 				if (!func) {
 						return;
 				}
-				this._items = _.sortBy(this._items, (item) => item[func]);
+				this._items = key === 'text' ? this._sortedByText() : _.sortBy(this._items, (item) => item[func]);
 				if (isDesc) {
 						this._items.reverse();
 				}
@@ -59040,6 +59040,13 @@ class CommentListModel extends Emitter {
 				this._isDesc = !!isDesc;
 				this._currentIndex = -1;
 				this.onUpdate(true);
+		}
+		_sortedByText() {
+				const { compare } = new Intl.Collator('ja', { numeric: true });
+				return this._items
+						.map((item) => ({ item, text: String(item.text ?? '').trim() }))
+						.sort((a, b) => compare(a.text, b.text) || a.item.vpos - b.item.vpos)
+						.map((entry) => entry.item);
 		}
 		sort() {
 				this.sortBy(this._currentSortKey, this._isDesc);
@@ -60686,7 +60693,8 @@ CommentPanelView.__tpl__ = (`
 						<ul>
 							<li class="commentPanel-command" data-icon="clock" data-command="sortBy" data-param="vpos">コメント位置順</li>
 							<li class="commentPanel-command" data-icon="date" data-command="sortBy" data-param="date:desc">新しい順</li>
-							<li class="commentPanel-command is-wide" data-icon="nicoru" data-command="sortBy" data-param="nicoru:desc">ニコる数が多い順</li>
+							<li class="commentPanel-command" data-icon="title" data-command="sortBy" data-param="text">文字順</li>
+							<li class="commentPanel-command" data-icon="nicoru" data-command="sortBy" data-param="nicoru:desc">ニコる数が多い順</li>
 						</ul>
 						<p class="menuHead">まとめて</p>
 						<ul>
@@ -110309,7 +110317,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.562-task1205",hls:typeof Hls!=='undefined',
+   version:"2.7.563-task1206",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

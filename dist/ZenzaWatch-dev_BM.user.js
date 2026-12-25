@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.563-task1206
+// @version        2.7.564-task1207
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-25 18:46Z 73ea28c
+// build: 2026-12-25 19:19Z 594313e9
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15626,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.563-task1206';
+    var VER = '2.7.564-task1207';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-25 18:46Z 73ea28c';
+    var BUILD = '2026-12-25 19:19Z 594313e9';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -34495,6 +34495,19 @@ class ManualBookmarkDock {
 								this.layoutObserver?.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
 						}
 		}
+		static playerSpan(host) {
+				const doc = host.ownerDocument, win = doc.defaultView, box = host.getBoundingClientRect();
+				const scale = box.width && host.offsetWidth ? box.width / host.offsetWidth : 1;
+				const origin = box.left + (host.clientLeft - host.scrollLeft) * scale;
+				let left = origin + 8, right = Math.max((win?.innerWidth || 0) - 8, origin + 280);
+				const floating = ['zenzaScreenMode_normal', 'zenzaScreenMode_big'].some(name => doc.body.classList.contains(name));
+				const player = floating && !doc.fullscreenElement ? host.closest('.zenzaVideoPlayerDialogInner')?.getBoundingClientRect() : undefined;
+				if (player?.width) {
+						left = Math.max(8, player.left);
+						right = Math.min(right, player.right);
+				}
+				return { left: (left - origin) / scale, right: (right - origin) / scale };
+		}
 		position() {
 				if (!this.floating || !this.host)
 						return;
@@ -34523,10 +34536,10 @@ class ManualBookmarkDock {
 				const originLeft = host.left + (this.host.clientLeft - this.host.scrollLeft) * scaleX;
 				const originBottom = host.top + (this.host.clientTop + height - this.host.scrollTop) * scaleY;
 				const wide = this.node.classList.contains('zw-library-wide');
-				const room = wide && win ? Math.max(width, (win.innerWidth - originLeft) / scaleX) : width;
-				this.node.style.setProperty('--zw-library-room', room - 24 + 'px');
-				const panelWidth = this.node.offsetWidth || Math.min(wide ? 1100 : 400, room - 24);
-				this.node.style.left = Math.max(12, Math.min(((trigger?.left ?? originLeft + 12 * scaleX) - originLeft) / scaleX, room - panelWidth - 12)) + 'px';
+				const span = wide ? ManualBookmarkDock.playerSpan(this.host) : { left: 12, right: width - 12 };
+				this.node.style.setProperty('--zw-library-room', span.right - span.left + 'px');
+				const panelWidth = this.node.offsetWidth || Math.min(wide ? 1100 : 400, span.right - span.left);
+				this.node.style.left = Math.max(span.left, Math.min(((trigger?.left ?? originLeft + 12 * scaleX) - originLeft) / scaleX, span.right - panelWidth)) + 'px';
 				this.node.style.right = 'auto';
 				this.node.style.top = 'auto';
 				this.node.style.bottom = (originBottom - targetBottom) / scaleY + 'px';
@@ -76103,6 +76116,7 @@ const RecordsSync = (() => {
 // already required
 // already required
 // already required
+// already required
 const RecordsBackup = (() => {
 		const FORMAT = 'zenzawatch-memory';
 		const VERSION = 1;
@@ -77503,8 +77517,9 @@ const RecordsPanel = (() => {
 						};
 						const measure = () => {
 								const rect = dock.getBoundingClientRect(), scale = dock.offsetWidth ? rect.width / dock.offsetWidth : 0;
-								const left = dock.offsetParent ? dock.offsetParent.getBoundingClientRect().left + dock.offsetLeft : rect.left;
-								dock.style.setProperty('--zw-records-room', Math.max(280, window.innerWidth - left - 8) + 'px');
+								const span = ManualBookmarkDock.playerSpan(dock.parentElement);
+								dock.style.left = span.left + 'px';
+								dock.style.setProperty('--zw-records-room', span.right - span.left + 'px');
 								const width = dock.clientWidth, height = dock.clientHeight;
 								if (!width || !scale && !dock.offsetWidth) {
 										return false;
@@ -77555,6 +77570,7 @@ const RecordsPanel = (() => {
 						};
 						const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
 						resizeObserver?.observe(dock);
+						resizeObserver?.observe(dock.parentElement);
 						window.addEventListener('resize', onResize);
 						let disposeBackup = () => { };
 						const showBackup = (show) => {
@@ -94197,6 +94213,11 @@ startup.add('VideoInfoPanel:style-1', () => {
 	.zenzaWatchVideoInfoPanel .tabs.relatedVideoTab.activeTab {
 		overflow: hidden;
 	}
+	/* 一覧は中で独自にスクロールする。閉じているメニューの高さで、外側にもう1本スクロールバーが出ないようにする */
+	.zenzaWatchVideoInfoPanel .tabs.playlist.activeTab {
+		overflow: hidden;
+		overflow: clip;
+	}
 	.zenzaWatchVideoInfoPanel .tabs:not(.activeTab) {
 		display: none !important;
 		pointer-events: none;
@@ -110317,7 +110338,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.563-task1206",hls:typeof Hls!=='undefined',
+   version:"2.7.564-task1207",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

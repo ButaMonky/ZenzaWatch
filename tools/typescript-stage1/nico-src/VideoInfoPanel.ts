@@ -963,6 +963,11 @@ css.addStyle(`
   .zenzaWatchVideoInfoPanel .tabs.relatedVideoTab.activeTab {
     overflow: hidden;
   }
+  /* 一覧は中で独自にスクロールする。閉じているメニューの高さで、外側にもう1本スクロールバーが出ないようにする */
+  .zenzaWatchVideoInfoPanel .tabs.playlist.activeTab {
+    overflow: hidden;
+    overflow: clip;
+  }
 
   .zenzaWatchVideoInfoPanel .tabs:not(.activeTab) {
     display: none !important;

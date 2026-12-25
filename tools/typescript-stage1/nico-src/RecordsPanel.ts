@@ -12,6 +12,7 @@ import type {SendToPlaylist} from './SendToPlaylistMenu';
 
 declare const RecordsBackup: typeof import('./RecordsBackup').RecordsBackup;
 declare const SendToPlaylistMenu: typeof import('./SendToPlaylistMenu').SendToPlaylistMenu;
+declare const ManualBookmarkDock: typeof import('./external/ManualBookmarkDock').ManualBookmarkDock;
 declare const ManualBookmarkVirtualList: typeof import('./external/ManualBookmarkVirtualList').ManualBookmarkVirtualList;
 
 export interface RecordsPanelOptions {
@@ -786,9 +787,10 @@ const RecordsPanel = (() => {
       /** パネルの大きさに合わせて、操作の置き場所と列の数を決める。変わった時は true。 */
       const measure = (): boolean => {
         const rect = dock.getBoundingClientRect(), scale = dock.offsetWidth ? rect.width / dock.offsetWidth : 0;
-        const left = dock.offsetParent ? dock.offsetParent.getBoundingClientRect().left + dock.offsetLeft : rect.left;
-        // プレイヤーの右の情報パネルに重ねてでも、画面に入る幅まで広げる
-        dock.style.setProperty('--zw-records-room', Math.max(280, window.innerWidth - left - 8) + 'px');
+        // プレイヤーの右の情報パネルに重ねてでも広げる。「中」「大」ではプレイヤーの左右の端にそろえる
+        const span = ManualBookmarkDock.playerSpan(dock.parentElement!);
+        dock.style.left = span.left + 'px';
+        dock.style.setProperty('--zw-records-room', span.right - span.left + 'px');
         const width = dock.clientWidth, height = dock.clientHeight;
         if (!width || !scale && !dock.offsetWidth) { return false; }
         const arrange = layout === 'side' && width >= 760 && height >= 470 ? 'side' : 'bar';
@@ -834,6 +836,7 @@ const RecordsPanel = (() => {
       };
       const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
       resizeObserver?.observe(dock);
+      resizeObserver?.observe(dock.parentElement!);
       window.addEventListener('resize', onResize);
 
       let disposeBackup = () => {};

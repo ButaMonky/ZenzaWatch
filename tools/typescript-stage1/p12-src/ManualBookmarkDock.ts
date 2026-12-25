@@ -30,6 +30,20 @@ export class ManualBookmarkDock {
       this.observedLayout.add(node);this.layoutObserver?.observe(node,{attributes:true,attributeFilter:['class','style','hidden']});
     }
   }
+  /**
+   * 幅の広いパネルを置ける左右の範囲（host の中での位置）。
+   * 「中」「大」ではプレイヤーと情報パネルを合わせた幅にそろえ、ほかの画面モードでは画面の端まで使う。
+   */
+  static playerSpan(host:HTMLElement):{left:number;right:number} {
+    const doc=host.ownerDocument,win=doc.defaultView,box=host.getBoundingClientRect();
+    const scale=box.width&&host.offsetWidth?box.width/host.offsetWidth:1;
+    const origin=box.left+(host.clientLeft-host.scrollLeft)*scale;
+    let left=origin+8,right=Math.max((win?.innerWidth||0)-8,origin+280);
+    const floating=['zenzaScreenMode_normal','zenzaScreenMode_big'].some(name=>doc.body.classList.contains(name));
+    const player=floating&&!doc.fullscreenElement?host.closest('.zenzaVideoPlayerDialogInner')?.getBoundingClientRect():undefined;
+    if(player?.width){left=Math.max(8,player.left);right=Math.min(right,player.right);}
+    return {left:(left-origin)/scale,right:(right-origin)/scale};
+  }
   private position():void {
     if(!this.floating||!this.host)return;
     const host=this.host.getBoundingClientRect(),trigger=this.trigger?.getBoundingClientRect();
@@ -52,12 +66,12 @@ export class ManualBookmarkDock {
     const targetBottom=viewportHeight-viewportBottom;
     const originLeft=host.left+(this.host.clientLeft-this.host.scrollLeft)*scaleX;
     const originBottom=host.top+(this.host.clientTop+height-this.host.scrollTop)*scaleY;
-    // 保存一覧は、プレイヤーの右の情報パネルに重ねてでも、画面に入る幅まで広げる
+    // 保存一覧は、プレイヤーの右の情報パネルに重ねてでも広げる
     const wide=this.node.classList.contains('zw-library-wide');
-    const room=wide&&win?Math.max(width,(win.innerWidth-originLeft)/scaleX):width;
-    this.node.style.setProperty('--zw-library-room',room-24+'px');
-    const panelWidth=this.node.offsetWidth||Math.min(wide?1100:400,room-24);
-    this.node.style.left=Math.max(12,Math.min(((trigger?.left??originLeft+12*scaleX)-originLeft)/scaleX,room-panelWidth-12))+'px';
+    const span=wide?ManualBookmarkDock.playerSpan(this.host):{left:12,right:width-12};
+    this.node.style.setProperty('--zw-library-room',span.right-span.left+'px');
+    const panelWidth=this.node.offsetWidth||Math.min(wide?1100:400,span.right-span.left);
+    this.node.style.left=Math.max(span.left,Math.min(((trigger?.left??originLeft+12*scaleX)-originLeft)/scaleX,span.right-panelWidth))+'px';
     this.node.style.right='auto';this.node.style.top='auto';
     this.node.style.bottom=(originBottom-targetBottom)/scaleY+'px';
     // Keep natural panel size. Restrict only the space available above its bottom.

@@ -45,9 +45,9 @@
       "name": "ManualBookmarkDock",
       "source": "tools/typescript-stage1/p12-src/ManualBookmarkDock.ts",
       "runtime": "packages/zenza/src/resume/ManualBookmarkDock.js",
-      "sourceSha256": "4ce538652ee0b56ccb8ee3df490fb4fed5a4fa91285f13d73b9fc660dca7a903",
-      "emittedSha256": "c50af68860f2dd51650d68875a73917f83bc6674f0872b0b77ca0f3969ac0b57",
-      "runtimeSha256": "3fd327ce02dd7ada0a1d2e9c5b2420ab381a8872bc6cef4b12f4f1270f17a7ac"
+      "sourceSha256": "2d0563f214d16cb678247bc4654928b3b8152732f8660a2b333f3de07d804428",
+      "emittedSha256": "73ec1102ba7ed69ff1b2d7c50bd686a040cd2635aecb2b02b9a539437faa22f3",
+      "runtimeSha256": "150a8f74277e85a49234d8cec17bf2f6b90eff3edd7b2a36ae95f45dcb288b79"
     }
   ]
 }

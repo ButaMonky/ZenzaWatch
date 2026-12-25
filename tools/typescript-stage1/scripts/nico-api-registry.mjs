@@ -1094,8 +1094,8 @@ export const NICO_API_MODULES=Object.freeze([
     name:"RecordsPanel",
     runtime:"packages/zenza/src/records/RecordsPanel.js",
     originalSha256:"0447bd977d921c050c2ad370904b6c813bc66123c2cfbfd4882c5b2ddba63887",
-    preamble:["import {ManualBookmarkVirtualList} from '../resume/ManualBookmarkVirtualList';","import {RecordsBackup} from './RecordsBackup';","import {SendToPlaylistMenu} from './SendToPlaylistMenu';"],
-    beginLines:['//@require ManualBookmarkVirtualList','//@require RecordsBackup','//@require SendToPlaylistMenu'],
+    preamble:["import {ManualBookmarkDock} from '../resume/ManualBookmarkDock';","import {ManualBookmarkVirtualList} from '../resume/ManualBookmarkVirtualList';","import {RecordsBackup} from './RecordsBackup';","import {SendToPlaylistMenu} from './SendToPlaylistMenu';"],
+    beginLines:['//@require ManualBookmarkDock','//@require ManualBookmarkVirtualList','//@require RecordsBackup','//@require SendToPlaylistMenu'],
     shape:'iife',
     task:'task1187'
   }),

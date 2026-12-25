@@ -142,6 +142,13 @@ const run = async touch => {
     // 40本のうち、いいねの記録で今日調べた2本は聞かない
     assert.equal(asked.length, 38);
 
+    // 「中」ではプレイヤーの幅（992px）までになる（Task1207）。初期の幅 1100px が入る「大」で、見える本数を確かめる
+    const resize = async (mode, height) => {
+      await page.setViewport(1500, height);
+      await page.evaluate(m => window.ZenzaWatch.config.setValue('screenMode', m), mode);
+      await pause(500);
+    };
+    await resize('big', 700);
     // 4つの配置。横にはみ出さず、行どうしが重ならない
     for (const [id, atLeast] of [['list', 6], ['table', 8], ['cards', 8], ['side', 10]]) {
       await layout(id);
@@ -171,6 +178,7 @@ const run = async touch => {
       await shot(id + '-open');
       await press('[data-library-video=sm103] summary');
     }
+    await resize('normal', 820);
 
     // 並べ替え。数の無い動画は、どちら向きでも最後。題名を知らなかった動画には索引の題名が入る
     const byViews = saved.map(x => x.n).filter(n => n !== MISSING).sort((a, b) => views(b) - views(a));

@@ -300,6 +300,11 @@ test('legacy build directives are preserved in each runtime',()=>{
       expected.splice(expected.indexOf('//===BEGIN==='), 0, "import {SendToPlaylistMenu} from './SendToPlaylistMenu';");
       expected.splice(expected.indexOf('//@require RecordsBackup') + 1, 0, '//@require SendToPlaylistMenu');
     }
+    // Task1207: 記録のパネルは、置ける左右の範囲をしおりのパネルと同じ計算で決める。
+    if (spec.name === 'RecordsPanel') {
+      expected.unshift("import {ManualBookmarkDock} from '../resume/ManualBookmarkDock';");
+      expected.splice(expected.indexOf('//===BEGIN===') + 1, 0, '//@require ManualBookmarkDock');
+    }
     // Task1191: 共有NGの一覧は、起動の処理だけが読み込む。
     if (spec.name === 'initializer') {
       expected.unshift("import {SharedNgList} from '../packages/zenza/src/sharedNg/SharedNgList';");

@@ -81,6 +81,13 @@ const run = async mouse => {
     await page.waitFor(() => document.querySelectorAll('.zenzaRecordsDock .zwr-stats').length > 8, {label: '再生数が届いて画面に出る'});
     assert.deepEqual([...new Set(asked)].length, asked.length, '同じ動画を2回聞かない');
 
+    // 「中」ではプレイヤーの幅（992px）までになる（Task1207）。初期の幅 1100px が入る「大」で、見える本数を確かめる
+    const resize = async (mode, height) => {
+      await page.setViewport(1500, height);
+      await page.evaluate(m => window.ZenzaWatch.config.setValue('screenMode', m), mode);
+      await pause(500);
+    };
+    await resize('big', 700);
     // 4つの配置。どれも横にはみ出さず、行どうしが重ならない
     for (const [id, atLeast] of [['list', 6], ['table', 9], ['cards', 8], ['side', 10]]) {
       await layout(id);
@@ -101,6 +108,7 @@ const run = async mouse => {
       assert.ok(!state.overlap && !state.wide && !state.nav, id + ' がはみ出す・重なる: ' + JSON.stringify(state));
       assert.ok(state.inside >= (mouse ? atLeast : 4), id + ' で見える本数: ' + JSON.stringify(state));
     }
+    await resize('normal', 820);
 
     // 並べ替え。数の無い動画は、どちら向きでも最後
     const order = (a, b) => views(b) - views(a), all = likes.map((_, i) => 100 + i);

@@ -92,11 +92,15 @@ const handleRequest = (req, res) => {
     assert.deepEqual(await page.evaluate(() => window.ZenzaWatch.debug.playlist.model.items.map(i => i.watchId)), ['sm31', 'sm33']);
 
     // Zenza側の設定（初期値はオン）
-    const toggle = value => page.evaluate(v => { window.ZenzaWatch.config.props['sharedVideoNg.enabled'] = v; }, value);
-    await toggle(false);
+    // 設定の変更は少し遅れて画面へ届く（onkey は非同期）ので、関連動画の本数が変わるまで待つ
+    const toggle = async (value, count) => {
+      await page.evaluate(v => { window.ZenzaWatch.config.props['sharedVideoNg.enabled'] = v; }, value);
+      await page.waitFor(n => window.ZenzaWatch.debug.dialog._view.videoInfoPanel._relatedVideoList.model.length === n, {label: '関連動画が' + count + '本'}, count);
+    };
+    await toggle(false, 5);
     assert.equal((await related()).length, 5);
     assert.deepEqual((await search())[0], ['sm31', 'sm32', 'sm33']);
-    await toggle(true);
+    await toggle(true, 4);
     assert.deepEqual(await related(), ['sm9', 'sm22', 'sm23', 'sm24']);
     assert.deepEqual((await search())[0], ['sm31', 'sm32']);
 

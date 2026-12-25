@@ -1,8 +1,10 @@
+import {ManualBookmarkDock} from '../resume/ManualBookmarkDock';
 import {ManualBookmarkVirtualList} from '../resume/ManualBookmarkVirtualList';
 import {RecordsBackup} from './RecordsBackup';
 import {SendToPlaylistMenu} from './SendToPlaylistMenu';
 // GENERATED FROM tools/typescript-stage1/nico-src/RecordsPanel.ts (Task1187). Edit the .ts and run npm run nico:sync.
 //===BEGIN===
+//@require ManualBookmarkDock
 //@require ManualBookmarkVirtualList
 //@require RecordsBackup
 //@require SendToPlaylistMenu
@@ -833,9 +835,10 @@ const RecordsPanel = (() => {
             /** パネルの大きさに合わせて、操作の置き場所と列の数を決める。変わった時は true。 */
             const measure = () => {
                 const rect = dock.getBoundingClientRect(), scale = dock.offsetWidth ? rect.width / dock.offsetWidth : 0;
-                const left = dock.offsetParent ? dock.offsetParent.getBoundingClientRect().left + dock.offsetLeft : rect.left;
-                // プレイヤーの右の情報パネルに重ねてでも、画面に入る幅まで広げる
-                dock.style.setProperty('--zw-records-room', Math.max(280, window.innerWidth - left - 8) + 'px');
+                // プレイヤーの右の情報パネルに重ねてでも広げる。「中」「大」ではプレイヤーの左右の端にそろえる
+                const span = ManualBookmarkDock.playerSpan(dock.parentElement);
+                dock.style.left = span.left + 'px';
+                dock.style.setProperty('--zw-records-room', span.right - span.left + 'px');
                 const width = dock.clientWidth, height = dock.clientHeight;
                 if (!width || !scale && !dock.offsetWidth) {
                     return false;
@@ -887,6 +890,7 @@ const RecordsPanel = (() => {
             };
             const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
             resizeObserver?.observe(dock);
+            resizeObserver?.observe(dock.parentElement);
             window.addEventListener('resize', onResize);
             let disposeBackup = () => { };
             /** 一覧の代わりに、書き出し・読み込み・一括削除の画面を出す。 */

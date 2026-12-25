@@ -18,6 +18,14 @@ export declare class ManualBookmarkDock {
     private bottomReference;
     private observedLayout;
     private observeLayoutChain;
+    /**
+     * 幅の広いパネルを置ける左右の範囲（host の中での位置）。
+     * 「中」「大」ではプレイヤーと情報パネルを合わせた幅にそろえ、ほかの画面モードでは画面の端まで使う。
+     */
+    static playerSpan(host: HTMLElement): {
+        left: number;
+        right: number;
+    };
     private position;
     private trigger;
     private floating;

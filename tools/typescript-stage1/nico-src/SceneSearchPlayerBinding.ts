@@ -217,7 +217,7 @@ export class SceneSearchPlayerBinding {
     // mutation, content-box resize, or changed inline style. Observe only
     // entry/exit boundaries, never continuous mousemove or costly polling.
     const pseudoTargets='.commentInputPanel,.commandDrawer,.commandPopover,'+
-      '.commandMenu,.commandList,.zenzaPopupMenu,.playbackRateMenu,'+
+      '.commandMenu,.commandList,.zenzaPopupMenu,.zenzaGrowMenu,.playbackRateMenu,'+
       '.controlItemContainer,.scalingUI,.controlButton,.closeButton,'+
       '.zenzaSmallModeResizeHandle,.zenzaSmallModeResetButton,'+
       '.zenzaSmallModeAspectLockButton,.zenzaSmallModeCloseButton';
@@ -255,7 +255,7 @@ export class SceneSearchPlayerBinding {
       if((event.target as Element|null)?.matches?.(
         '.controlItemContainer,.scalingUI,.controlButton,.commentInputPanel,'+
         '.commandDrawer,.commandPopover,.commandMenu,.commandList,'+
-        '.zenzaPopupMenu,.playbackRateMenu')){
+        '.zenzaPopupMenu,.zenzaGrowMenu,.playbackRateMenu')){
         if(!(event as TransitionEvent).propertyName||['opacity','visibility','transform','clip-path'].includes(
           (event as TransitionEvent).propertyName))this._scheduleGeometry();
       }

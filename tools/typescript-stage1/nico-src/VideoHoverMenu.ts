@@ -66,6 +66,22 @@ class VideoHoverMenu {
         this._config?.onkey?.(key, update);
         update();
         const reopen = () => { delete quick.dataset.dismissed; };
+        // Task1204: ボタンから斜めに動かすと、メニューに届く前に外れる。少しの間は開いたままにする
+        let lingerTimer = 0;
+        const stay = () => { window.clearTimeout(lingerTimer); delete quick.dataset.lingering; };
+        const linger = () => {
+          stay();
+          quick.dataset.lingering = 'true';
+          lingerTimer = window.setTimeout(stay, 400);
+        };
+        for (const el of [share, quick]) {
+          el.addEventListener('pointerenter', stay);
+          el.addEventListener('pointerleave', linger);
+        }
+        // ほかのボタンを押したら、待たずに閉じる（マイリスト登録のメニューに重ならないように）
+        container.addEventListener('pointerdown', (event: PointerEvent) => {
+          if (!quick.contains(event.target as Node)) { stay(); }
+        }, true);
         share.addEventListener('pointerenter',reopen);
         share.addEventListener('focus',reopen);
         const dismiss = (event: KeyboardEvent) => {
@@ -111,15 +127,6 @@ class VideoHoverMenu {
         if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
       });
       myTrigger.addEventListener('focus', () => { delete myButton.dataset.dismissed; });
-      // Task1203: 開いている時にもう一度ボタンを押したら閉じる
-      let wasOpen = false;
-      myTrigger.addEventListener('pointerdown', () => {
-        wasOpen = myButton.contains(document.activeElement) && !('dismissed' in myButton.dataset);
-      });
-      myTrigger.addEventListener('click', () => {
-        if (wasOpen) { (document.activeElement as HTMLElement | null)?.blur?.(); }
-        wasOpen = false;
-      });
       myButton.addEventListener('pointerdown', () => { delete myButton.dataset.dismissed; });
     }
     const $mc = util.$(container.querySelectorAll('.menuItemContainer'));
@@ -170,6 +177,9 @@ class VideoHoverMenu {
       open.className = 'mylistOpen command';
       open.dataset.command = 'mylistOpen';
       open.href = `https://www.nicovideo.jp/my/mylist/#/${mylist.id}`;
+      // 再生中のページを離れないように、新しいタブで開く
+      open.target = '_blank';
+      open.rel = 'noopener';
       open.textContent = '開く ↗';
       open.setAttribute('aria-label', mylist.name + 'を開く');
       li.append(add, open);
@@ -339,8 +349,6 @@ startup.add('VideoHoverMenu:style', () => {
         perspective: 150px;
         perspective-origin: center;
       }
-      /* 開いたメニューを、読み込み失敗時のボタン（同じ重なり順で後ろに書いてある）より手前に出す */
-      .menuItemContainer.rightTop:is(:hover, :focus-within) { z-index: 40001; }
 
       .menuItemContainer.rightTop .scalingUI {
         transform-origin: right top;
@@ -512,8 +520,20 @@ startup.add('VideoHoverMenu:style', () => {
         will-change: opacity;
       }
 
+      .menuButton:active .zenzaPopupMenu {
+        transform: translate(0, -2px);
+        transition: none;
+      }
       .hoverMenuContainer .menuButton:focus-within {
         pointer-events: none;
+      }
+      .hoverMenuContainer .menuButton:focus-within .zenzaPopupMenu,
+      .hoverMenuContainer .menuButton              .zenzaPopupMenu:hover {
+        pointer-events: auto;
+        visibility: visible;
+        opacity: 0.99;
+        pointer-events: auto;
+        transition: opacity 0.3s;
       }
 
 
@@ -656,49 +676,74 @@ startup.add('VideoHoverMenu:style', () => {
       --share-anchor: 56px; /* center of the 32px share button at left:40px */
       left: 0;
       top: 36px;
-      width: min(236px, 100%);
+      width: min(228px, 100%);
       display: none;
-      --menu-from: inset(0 calc(100% - var(--share-anchor) - 16px) 100% calc(var(--share-anchor) - 16px) round 6px);
     }
     .zenzaScreenMode_small .shareQuickActions.zenzaPopupMenu {
       left: auto;
       right: 0;
       --share-anchor: calc(100% - 112px);
     }
-    /* ボタンとの間をマウスが通る時に閉じないようにする。広がる形（clip-path）に切られないよう、ボタンの側へ付ける */
-    .zenzaTweetButton:hover:has(+ .shareQuickActions:not([hidden],[data-dismissed]))::after {
+    .shareQuickActions::before {
       content: '';
       position: absolute;
-      left: 0;
-      top: 100%;
-      width: 100%;
+      left: calc(var(--share-anchor) - 16px);
+      top: -6px;
+      width: 32px;
       height: 6px;
     }
+    .shareQuickActions.zenzaPopupMenu .triangle {
+      left: calc(var(--share-anchor) - 6px);
+      top: -6px;
+      width: 10px;
+      height: 10px;
+      transform: rotate(135deg);
+      background: inherit;
+      border-color: inherit;
+      pointer-events: none;
+    }
     .zenzaTweetButton:not([hidden]):is(:hover,:focus-visible) + .shareQuickActions:not([hidden],[data-dismissed]),
-    .zenzaTweetButton:not([hidden]) + .shareQuickActions:not([hidden],[data-dismissed]):is(:hover,:focus-within) {
+    .zenzaTweetButton:not([hidden]) + .shareQuickActions:not([hidden],[data-dismissed]):is(:hover,:focus-within,[data-lingering]) {
       display: block;
-      animation: playerMenuOpen 0.24s cubic-bezier(.2,.8,.2,1);
+      visibility: visible;
+      opacity: 0.99;
+      pointer-events: auto;
+      animation: playerMenuOpen 160ms ease-out;
     }
     .zenzaTweetButton:has(+ .shareQuickActions:not([hidden])) .tooltip {display:none;}
     @keyframes playerMenuOpen {
-      from { clip-path: var(--menu-from); }
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 0.99; transform: translateY(0); }
     }
-    .playerActionMenu.zenzaPopupMenu {line-height:1.45; white-space:normal;}
-    .playerActionMenu.zenzaPopupMenu ul > li {gap:0; padding:0; align-items:stretch; line-height:1.45; overflow:hidden;}
-    .playerActionMenu.zenzaPopupMenu ul > li:is(:hover,:active) {background:var(--zt-surface-1, #2a2f39); transform:none;}
+    .playerActionMenu.zenzaPopupMenu {
+      box-sizing: border-box;
+      background: #272d30;
+      color: #fff;
+      border: 1px solid #738087;
+      border-radius: 4px;
+      padding: 4px;
+      font: 13px/1.45 system-ui, sans-serif;
+      text-align: left;
+      text-shadow: none;
+      box-shadow: 0 2px 4px #0008;
+    }
+    .playerActionMenu ul {margin:0; padding:0;}
+    .playerActionMenu.zenzaPopupMenu ul > li {margin:0; padding:0; display:flex; align-items:stretch;}
+    .playerActionMenu.zenzaPopupMenu ul > li:hover {background:transparent;}
+    .playerActionMenu.zenzaPopupMenu ul > li + li {border-top:1px solid #475053;}
     .playerActionMenu .playerMenuAction, .playerActionMenu .mylistOpen {
       box-sizing:border-box; color:inherit; font:inherit; background:transparent;
-      border:0; padding:5px 9px; text-align:left; cursor:pointer; transition:background-color 0.09s;
+      border:0; padding:5px 8px; text-align:left; cursor:pointer;
     }
     .playerMenuAction {flex:1; min-width:0; white-space:normal; overflow-wrap:anywhere;}
     .playerMenuAction strong {display:block; font-weight:600;}
-    .playerMenuAction small {display:block; font-size:11px; color:var(--zt-text-1, #c9d0dd);}
+    .playerMenuAction small {display:block; font-size:11px; color:#c9d0d2;}
     .playerActionMenu .mylistOpen {
-      display:flex; align-items:center; flex:none; border-left:2px solid var(--zt-surface-3, #3b414d);
-      font-size:12px; white-space:nowrap; text-decoration:none; color:var(--zt-text-1, #c9d0dd);
+      align-self:center; flex:none; margin:3px 0; border-left:1px solid #535e64;
+      font-size:12px; white-space:nowrap; text-decoration:none; color:#d0d6d7;
     }
-    .playerActionMenu :is(.playerMenuAction,.mylistOpen):is(:hover,:focus-visible) {background:var(--zt-surface-mid, #566074);}
-    .playerActionMenu :is(.playerMenuAction,.mylistOpen):focus-visible {outline:2px solid var(--zt-info-soft, #9ed4f4); outline-offset:-2px;}
+    .playerActionMenu :is(.playerMenuAction,.mylistOpen):is(:hover,:focus-visible) {background:#344c58;}
+    .playerActionMenu :is(.playerMenuAction,.mylistOpen):focus-visible {outline:2px solid #9ed4f4; outline-offset:-2px;}
     .playerMenuAction:active {transform:translateY(1px);}
     @media (prefers-reduced-motion: reduce) {
       .playerActionMenu.zenzaPopupMenu {animation:none !important; transition:none !important;}
@@ -752,23 +797,23 @@ startup.add('VideoHoverMenu:style', () => {
       animation-timing-function: linear;
     }
 
-    .mylistSelectMenu.zenzaPopupMenu {
-      --menu-w: 236px;
-      --menu-tw: 34px;
-      top: -2px;
-      right: -2px;
+    .mylistSelectMenu {
+      top:35px; left:-81px; width:228px;
+      backface-visibility:hidden;
     }
     .mylistAddMenu .menuButtonInner {pointer-events:auto;}
-    .mylistAddMenu > .menuButtonInner {position:relative; z-index:50001;}
-    .mylistAddMenu:focus-within {z-index:10;}
+    .mylistAddMenu:focus-within .mylistSelectMenu {animation:playerMenuOpen 160ms ease-out;}
     .mylistAddMenu[data-dismissed] .mylistSelectMenu, .is-updatingMylist .mylistSelectMenu {display:none;}
     .mylistSelectMenuInner {overflow:auto; max-height:50vh; overscroll-behavior:contain;}
-    /* 小さい画面では左が足りないので、ボタンの右側へも広げる */
-    .zenzaScreenMode_small .mylistSelectMenu.zenzaPopupMenu {
-      --menu-tr: 65px;
-      right: -67px;
-      width: min(236px, var(--zenzaSmallWidth, 236px));
+    .mylistSelectMenu.zenzaPopupMenu .triangle {
+      width:10px; height:10px; top:-6px; left:90px;
+      transform:rotate(135deg); background:inherit; border-color:inherit; pointer-events:none;
     }
+    .zenzaScreenMode_small .mylistSelectMenu {
+      left:auto; right:-65px;
+      width:min(228px, var(--zenzaSmallWidth, 228px));
+    }
+    .zenzaScreenMode_small .mylistSelectMenu .triangle {left:auto; right:74px;}
     .zenzaScreenMode_small .mylistSelectMenuInner {
       max-height:min(50vh, max(52px, calc(var(--zenzaSmallHeight, 224px) - 52px)));
     }
@@ -956,7 +1001,7 @@ VideoHoverMenu.__tpl__ = (`
             <div class="menuButtonInner">t</div>
           </div>
           <div class="shareQuickActions playerActionMenu zenzaPopupMenu" role="group" aria-label="クリップの投稿" hidden>
-            <p class="caption">クリップの投稿</p>
+            <div class="triangle" aria-hidden="true"></div>
             <ul>
               <li><button type="button" class="shareQuickAction playerMenuAction" data-command="shareNicoNext30"><strong>今から30秒を自動投稿</strong><small>ニコニコ連携 · そのままXに投稿</small></button></li>
               <li><button type="button" class="shareQuickAction playerMenuAction" data-command="shareZenzaFull"><strong>全範囲を下書きに添付</strong><small>ZenzaでMP4を作成 · Xで確認して投稿</small></button></li>
@@ -967,7 +1012,7 @@ VideoHoverMenu.__tpl__ = (`
             <div class="tooltip">マイリスト登録</div>
             <div class="menuButtonInner" role="button" tabindex="0" aria-label="マイリスト登録">My</div>
             <div class="mylistSelectMenu playerActionMenu selectMenu zenzaPopupMenu forMember">
-              <p class="caption">マイリスト登録</p>
+              <div class="triangle"></div>
               <div class="mylistSelectMenuInner">
               </div>
             </div>

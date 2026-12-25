@@ -1603,6 +1603,16 @@ class CommentPanelView extends Emitter {
             }
             this._markSort();
         });
+        // 開いている時にもう一度ボタンを押したら閉じる
+        const trigger = $menu[0].parentElement.querySelector('.menuTrigger');
+        let wasOpen = false;
+        trigger.addEventListener('pointerdown', () => { wasOpen = $menu[0].parentElement.contains(document.activeElement); });
+        trigger.addEventListener('click', () => {
+            if (wasOpen) {
+                document.activeElement?.blur?.();
+            }
+            wasOpen = false;
+        });
         global.emitter.on('hideHover', () => $menu.removeClass('show'));
     }
     toggleClass(className, v) {
@@ -1774,6 +1784,7 @@ CommentPanelView.__css__ = `
       pointer-events: none;
     }
     .commentPanel-menu-toggle .menuTrigger {
+      pointer-events: auto;
       position: relative;
       z-index: 50001;
       display: inline-block;
@@ -1855,7 +1866,7 @@ CommentPanelView.__tpl__ = (`
 
         <div class="commentPanel-command commentPanel-menu-toggle" tabindex="-1">
           <span class="menuTrigger">▼ メニュー</span>
-          <div class="zenzaPopupMenu commentPanel-menu">
+          <div class="zenzaGrowMenu commentPanel-menu">
             <p class="caption">並べ替え</p>
             <div class="listInner">
             <ul>

@@ -1,5 +1,5 @@
 'use strict';
-// Task1203: ボタンから開くメニューは、押したボタンの大きさからその場で広がる。
+// Task1203: プレイリスト・コメントのメニューは、押したボタンの大きさからその場で広がる。
 // 実際のマウスで、開く・もう一度押すと閉じる・項目が押せる・プレイヤーからはみ出さない・見出しがボタンと重ならないことを確かめる。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,12 +7,7 @@ const {openZenzaPage} = require('./lib/zenza-live-page.cjs');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function check(screenMode, menus) {
-  const page = await openZenzaPage({width: 1280, height: 800, beforeScript: ({evaluate}) => evaluate(() => {
-    const original = window.fetch.bind(window);
-    window.fetch = (url, options) => new URL(url, location.href).pathname === '/v1/users/me/mylists' ?
-      Promise.resolve(Response.json({meta: {status: 200}, data: {mylists: [
-        {id: 40, name: '作業用BGM', isPublic: true}, {id: 41, name: 'あとで見返す', isPublic: false}]}})) : original(url, options);
-  })});
+  const page = await openZenzaPage({width: 1280, height: 800});
   try {
     await page.openPlayer('sm9');
     await page.evaluate(m => ZenzaWatch.config.setValue('screenMode', m), screenMode);
@@ -23,8 +18,7 @@ async function check(screenMode, menus) {
       await dialog._initializePlaylist();
       dialog._playlist._initializeView();
     });
-    await page.waitFor(() => !!document.querySelector('.playlist-count .menuTrigger') &&
-      document.querySelectorAll('.mylistSelectMenu .mylistLink').length === 2, {label: 'menus'});
+    await page.waitFor(() => !!document.querySelector('.playlist-count .menuTrigger'), {label: 'menus'});
     await page.evaluate(() => {
       document.querySelectorAll('.is-loadFailed').forEach(x => x.classList.remove('is-loadFailed'));
       window.menuCommands = [];
@@ -70,6 +64,23 @@ async function check(screenMode, menus) {
       assert.ok(open.m.left >= 0 && open.m.right <= open.vw && open.m.top >= -3 && open.m.bottom <= open.vh + 3, '画面に収まる ' + text);
       assert.ok(button.x > open.m.left && button.x < open.m.right && button.y > open.m.top && button.y < open.m.bottom, 'ボタンを含む大きさに広がる ' + text);
       assert.ok(open.c.right <= open.t.left + 1 || open.c.left >= open.t.right - 1, '見出しがボタンと重ならない ' + text);
+      // Task1204: 見出し・余白・すき間を含めて、メニューのどこを押しても裏のボタンへ通らない
+      const through = await page.evaluate((menu, trigger) => {
+        const el = document.querySelector(menu), r = el.getBoundingClientRect(), found = [];
+        for (let x = r.left + 3; x < r.right - 2; x += 4) {
+          for (let y = Math.max(0, r.top) + 3; y < r.bottom - 2; y += 4) {
+            if (Math.min(x - r.left, r.right - x) < 10 && Math.min(y - r.top, r.bottom - y) < 10) { continue; } // 丸い角の外
+            const hit = document.elementFromPoint(x, y);
+            if (!hit || el.contains(hit) || hit.closest(trigger)) { continue; }
+            found.push(`${Math.round(x - r.left)},${Math.round(y - r.top)} ${hit.className}`);
+          }
+        }
+        return found;
+      }, menu, trigger);
+      assert.deepEqual(through, [], `${label} の裏が押せる`);
+      await press({x: open.c.left + 4, y: (open.c.top + open.c.bottom) / 2});
+      await sleep(350);
+      assert.equal((await state(menu, trigger)).visibility, 'visible', `${label} は見出しを押しても閉じない`);
       assert.ok(open.hit, '項目の上に何も被らない ' + text);
       assert.deepEqual(open.overflow, [], '項目の文字が切れない ' + text);
       if (process.env.ZENZA_SHOT) {
@@ -91,10 +102,6 @@ async function check(screenMode, menus) {
       await sleep(400);
       assert.deepEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('.playlist-menu')).visibility,
         document.querySelector('.playlist-menu [data-param="view:desc"]').classList.contains('selected')]), ['hidden', true]);
-      await press(await at('.playbackRateMenu'));
-      await sleep(400);
-      await press(await at('.playbackRateSelectMenu [data-param="1.5"]'));
-      await page.waitFor(() => document.querySelector('.playbackRateSelectMenu [data-param="1.5"]').classList.contains('selected'), {label: '1.5倍'});
       // 動きを減らす設定では、すぐ開く
       await page.send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
       assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.playlist-menu')).transitionProperty), 'none');
@@ -105,13 +112,7 @@ async function check(screenMode, menus) {
   }
 }
 
-const speed = {name: 'speed', trigger: '.playbackRateMenu > .controlButtonInner', menu: '.playbackRateSelectMenu'};
-const screen = {name: 'screen', trigger: '.screenModeMenu > .controlButtonInner', menu: '.screenModeSelectMenu'};
-const my = {name: 'mylist', trigger: '.mylistAddMenu > .menuButtonInner', menu: '.mylistSelectMenu'};
-Promise.all([
-  check('normal', [speed, screen, my,
-    {name: 'playlist', tab: '.tabSelect.playlist', trigger: '.playlist-count .menuTrigger', menu: '.playlist-menu'},
-    {name: 'comment', tab: '.tabSelect.comment', trigger: '.commentPanel-menu-toggle .menuTrigger', menu: '.commentPanel-menu'}]),
-  check('wide', [speed, screen, my, {name: 'toolbar', trigger: '.fullscreenControlBarModeMenu > .controlButtonInner', menu: '.fullscreenControlBarModeSelectMenu'}]),
-  check('small', [speed, screen, my])
+check('normal', [
+  {name: 'playlist', tab: '.tabSelect.playlist', trigger: '.playlist-count .menuTrigger', menu: '.playlist-menu'},
+  {name: 'comment', tab: '.tabSelect.comment', trigger: '.commentPanel-menu-toggle .menuTrigger', menu: '.commentPanel-menu'}
 ]).catch(e => { console.error(e); process.exit(1); });

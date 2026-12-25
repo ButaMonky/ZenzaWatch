@@ -2,11 +2,8 @@
 //===BEGIN===
 // legacy-to-ts: names provided by other bundled modules
 const CONSTANT = {
-    // ボタンから開くメニュー（.zenzaPopupMenu）が開いている条件。constant.ts の共通の CSS だけが使う
-    MENU_OPEN: '.show, :is(.controlButton, .menuButton, .commentPanel-menu-toggle):focus-within > .zenzaPopupMenu, ' +
-        ':is(.controlButton, .menuButton) > .zenzaPopupMenu:hover, ' +
-        // 共有ボタンのメニューだけは、マウスを乗せると開く（ボタンの隣の要素）
-        '.zenzaTweetButton:is(:hover, :focus-visible) + .shareQuickActions, .shareQuickActions:is(:hover, :focus-within)',
+    // ボタンから広がるメニュー（.zenzaGrowMenu）が開いている条件。constant.ts の CSS だけが使う
+    MENU_OPEN: '.show, .commentPanel-menu-toggle:focus-within > .zenzaGrowMenu',
     BASE_Z_INDEX: 6000002,
     CONTROL_BAR_HEIGHT: 40,
     SIDE_PLAYER_WIDTH: 400,
@@ -96,14 +93,97 @@ CONSTANT.COMMON_CSS = `
     display: inline-block;
   }
 
-  /* Task1203: ボタンから開くメニューの共通の見た目と動き。押したボタンの大きさから、そのまま広がって開く。
-     --menu-w: メニューの幅、--menu-tw / --menu-th: ボタンの幅と高さ、--menu-shift: 端からはみ出さないための横のずれ、--menu-tr: ボタンの右側にはみ出す幅。
-     縦に置く基準はボタンの上端（.is-up は下端）。帯の部分は押しても下へ通すので、ボタンの上を押すと閉じる。 */
   .zenzaPopupMenu {
+    display: block;
+    position: absolute;
+    background: var(--base-bg-color);
+    color: #fff;
+    overflow: visible;
+    border: 1px solid var(--base-fore-color);
+    padding: 0;
+    opacity: 0.99;
+    box-sizing: border-box;
+    transition: opacity 0.3s ease;
+    z-index: 50000;
+    user-select: none;
+  }
+
+  .zenzaPopupMenu:not(.show) {
+    transition: none;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .zenzaPopupMenu ul {
+    padding: 0;
+  }
+
+  .zenzaPopupMenu ul > li {
+    position: relative;
+    margin: 2px 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 2px 8px;
+    list-style-type: none;
+    float: inherit;
+  }
+  .zenzaPopupMenu ul > li + li {
+    border-top: 1px dotted var(--item-border-color);
+  }
+
+  .zenzaPopupMenu ul > li.selected {
+    font-weight: bolder;
+  }
+
+  .zenzaPopupMenu ul > li:hover {
+    background: #663;
+  }
+  .zenzaPopupMenu ul > li.separator {
+    border: 1px outset;
+    height: 2px;
+    width: 90%;
+  }
+  .zenzaPopupMenu li > span {
+    box-sizing: border-box;
+    margin-left: 8px;
+    display: inline-block;
+    cursor: pointer;
+  }
+  .zenzaPopupMenu ul > li.selected > span:before {
+    content: '✔';
+    left: 0;
+    position: absolute;
+  }
+  .zenzaPopupMenu.show {
+    opacity: 0.8;
+  }
+  .zenzaPopupMenu .caption {
+    padding: 2px 4px;
+    text-align: center;
+    margin: 0;
+    font-weight: bolder;
+    background: #666;
+    color: #fff;
+  }
+  .zenzaPopupMenu .triangle {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #ccc;
+    border-width: 0 0 1px 1px;
+    background: #333;
+    box-sizing: border-box;
+  }
+
+  /* Task1203: ボタンから開くメニューの見た目と動き（プレイリスト・コメント）。押したボタンの大きさから、そのまま広がって開く。
+     --menu-w: メニューの幅、--menu-tw / --menu-th: ボタンの幅と高さ。
+     縦に置く基準はボタンの上端。開いている間は、すき間や見出しを押しても裏のボタンへ通さない（Task1204）。
+     ボタン自身はメニューより手前（z-index: 50001）に出し、もう一度押して閉じられるようにする。 */
+  .zenzaGrowMenu {
     --menu-tw: 36px;
     --menu-th: 32px;
-    --menu-shift: 0px;
-    --menu-from: inset(0 var(--menu-tr, 0px) calc(100% - var(--menu-th)) calc(100% - var(--menu-tw) - var(--menu-tr, 0px)) round 6px);
+    --menu-from: inset(0 0 calc(100% - var(--menu-th)) calc(100% - var(--menu-tw)) round 6px);
     display: block;
     position: absolute;
     box-sizing: border-box;
@@ -123,40 +203,33 @@ CONSTANT.COMMON_CSS = `
     cursor: default;
     visibility: visible;
     opacity: 1;
-    pointer-events: none;
+    pointer-events: auto;
     clip-path: inset(0 0 0 0 round 10px);
     transition: clip-path 0.24s cubic-bezier(.2,.8,.2,1), opacity 0.04s linear, visibility 0s;
   }
-  .zenzaPopupMenu.is-up {
-    --menu-from: inset(calc(100% - var(--menu-th)) calc(100% - var(--menu-tw) + var(--menu-shift)) 0 calc(0px - var(--menu-shift)) round 6px);
-    padding: 8px 8px 38px;
-  }
-  .zenzaPopupMenu > :not(.caption) {
-    pointer-events: auto;
+  .zenzaGrowMenu > :not(.caption) {
     transition: opacity 0.15s linear 0.07s, transform 0.22s cubic-bezier(.2,.8,.2,1) 0.04s;
   }
 
   /* 閉じている時。開いた印（.show、または開く条件ごとの :not）が無い間はボタンの大きさまで縮む */
-  .zenzaPopupMenu:not(${CONSTANT.MENU_OPEN}) {
+  .zenzaGrowMenu:not(${CONSTANT.MENU_OPEN}) {
     visibility: hidden;
+    pointer-events: none;
     opacity: 0;
     clip-path: var(--menu-from);
     transition: clip-path 0.15s cubic-bezier(.4,0,.7,.4), opacity 0.05s linear 0.12s, visibility 0s linear 0.17s;
   }
-  .zenzaPopupMenu:not(${CONSTANT.MENU_OPEN}) > * {
+  .zenzaGrowMenu:not(${CONSTANT.MENU_OPEN}) > * {
     pointer-events: none;
     opacity: 0;
     transform: translateY(-10px);
     transition: opacity 0.07s linear, transform 0s linear 0.17s;
   }
-  .zenzaPopupMenu.is-up:not(${CONSTANT.MENU_OPEN}) > :not(.caption) {
-    transform: translateY(10px);
-  }
   @media (prefers-reduced-motion: reduce) {
-    .zenzaPopupMenu, .zenzaPopupMenu > *, .zenzaPopupMenu li { transition: none !important; }
+    .zenzaGrowMenu, .zenzaGrowMenu > *, .zenzaGrowMenu li { transition: none !important; }
   }
 
-  .zenzaPopupMenu .caption {
+  .zenzaGrowMenu .caption {
     position: absolute;
     top: 0;
     left: 12px;
@@ -166,28 +239,20 @@ CONSTANT.COMMON_CSS = `
     font-weight: bold;
     pointer-events: none;
   }
-  .zenzaPopupMenu.is-up .caption {
-    top: auto;
-    bottom: 0;
-    left: calc(var(--menu-tw) + 10px - var(--menu-shift));
-  }
-  .zenzaPopupMenu.is-up.is-captionLeft .caption {
-    left: 12px;
-  }
-  .zenzaPopupMenu .menuHead {
+  .zenzaGrowMenu .menuHead {
     margin: 8px 4px 3px;
     font-size: 12px;
     line-height: 18px;
     color: var(--zt-text-1, #c9d0dd);
   }
-  .zenzaPopupMenu ul {
+  .zenzaGrowMenu ul {
     display: grid;
     grid-template-columns: repeat(var(--menu-cols, 1), minmax(0, 1fr));
     gap: 4px;
     margin: 0;
     padding: 0;
   }
-  .zenzaPopupMenu ul > li {
+  .zenzaGrowMenu ul > li {
     position: relative;
     display: flex;
     align-items: center;
@@ -204,28 +269,28 @@ CONSTANT.COMMON_CSS = `
     cursor: pointer;
     transition: background-color 0.09s, transform 0.09s;
   }
-  .zenzaPopupMenu ul > li:hover {
+  .zenzaGrowMenu ul > li:hover {
     background: var(--zt-surface-mid, #566074);
   }
-  .zenzaPopupMenu ul > li:active {
+  .zenzaGrowMenu ul > li:active {
     transform: translateY(1px);
   }
-  .zenzaPopupMenu ul > li.selected {
+  .zenzaGrowMenu ul > li.selected {
     background: var(--zt-surface-light, #fff);
     color: var(--zt-text-inverse, #14171d);
     font-weight: bold;
   }
-  .zenzaPopupMenu ul > li.is-wide {
+  .zenzaGrowMenu ul > li.is-wide {
     grid-column: 1 / -1;
   }
-  .zenzaPopupMenu ul > li.is-danger {
+  .zenzaGrowMenu ul > li.is-danger {
     color: var(--zt-danger-soft, #ffb0bb);
   }
-  .zenzaPopupMenu ul.is-center > li {
+  .zenzaGrowMenu ul.is-center > li {
     justify-content: center;
     padding: 0 2px;
   }
-  .zenzaPopupMenu li[data-icon]::before {
+  .zenzaGrowMenu li[data-icon]::before {
     content: '';
     flex: none;
     width: 16px;
@@ -235,22 +300,22 @@ CONSTANT.COMMON_CSS = `
     -webkit-mask: var(--menu-icon) center / contain no-repeat;
     mask: var(--menu-icon) center / contain no-repeat;
   }
-  .zenzaPopupMenu li[data-icon="shuffle"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3l8 9h3M3 15h3l2-2.4M12 8.3l2-2.3h3M15 3.5L17.5 6 15 8.5M15 12.5l2.5 2.5-2.5 2.5"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="reverse"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v12M3 13l3 3 3-3M14 16V4M11 7l3-3 3 3"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="date"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h13v11.5h-13zM3.5 8.5h13M7 3v3M13 3v3"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="play"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l10 6-10 6z"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="heart"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16.5S3 12.5 3 7.8A3.7 3.7 0 0 1 10 6a3.7 3.7 0 0 1 7 1.8c0 4.7-7 8.7-7 8.7z"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="comment"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14v9.5H9L5.5 16.5v-3H3z"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="title"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12M10 5v11"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="long"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="short"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M3 10h9M3 14h5"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="save"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M3.5 13v3.5h13V13"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="load"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M3.5 13v3.5h13V13"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="unseen"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10S5.5 5 10 5s7.5 5 7.5 5-3 5-7.5 5-7.5-5-7.5-5zM10 8.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM4 16.5L16 3.5"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="check"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l4 4L17 5"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="trash"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V3.5h4V6M5.5 6l.8 10.5h7.4L14.5 6"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="clock"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM10 6v4.3l3 1.7"/></svg>'); }
-  .zenzaPopupMenu li[data-icon="nicoru"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7 8v.5M13 8v.5M6.8 11.5c1.5 2.3 4.9 2.3 6.4 0"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="shuffle"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3l8 9h3M3 15h3l2-2.4M12 8.3l2-2.3h3M15 3.5L17.5 6 15 8.5M15 12.5l2.5 2.5-2.5 2.5"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="reverse"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v12M3 13l3 3 3-3M14 16V4M11 7l3-3 3 3"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="date"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h13v11.5h-13zM3.5 8.5h13M7 3v3M13 3v3"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="play"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l10 6-10 6z"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="heart"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16.5S3 12.5 3 7.8A3.7 3.7 0 0 1 10 6a3.7 3.7 0 0 1 7 1.8c0 4.7-7 8.7-7 8.7z"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="comment"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14v9.5H9L5.5 16.5v-3H3z"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="title"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12M10 5v11"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="long"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="short"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M3 10h9M3 14h5"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="save"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M3.5 13v3.5h13V13"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="load"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M3.5 13v3.5h13V13"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="unseen"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10S5.5 5 10 5s7.5 5 7.5 5-3 5-7.5 5-7.5-5-7.5-5zM10 8.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM4 16.5L16 3.5"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="check"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l4 4L17 5"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="trash"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V3.5h4V6M5.5 6l.8 10.5h7.4L14.5 6"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="clock"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM10 6v4.3l3 1.7"/></svg>'); }
+  .zenzaGrowMenu li[data-icon="nicoru"] { --menu-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7 8v.5M13 8v.5M6.8 11.5c1.5 2.3 4.9 2.3 6.4 0"/></svg>'); }
 
   body.showNicoVideoPlayerDialog #external_nicoplayer {
     transform: translate(-9999px, 0);

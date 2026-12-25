@@ -11,7 +11,7 @@ function extract(startMark,endMark){
  return source.slice(start,end);
 }
 const css=extract('  .controlButton {','  .settingPanelSwitch {')+
-  extract('  .playbackRateMenu {','  .videoControlBar .playbackRateSelectMenu {');
+  extract('  .playbackRateMenu {','  .playbackRateSelectMenu {');
 const label='再生速度（上げる: Shift + . / 下げる: Shift + ,）';
 const html='<!doctype html><html><head><meta charset="utf-8"><style>'+
  'html,body{margin:0;height:100%;overflow:hidden;}' +

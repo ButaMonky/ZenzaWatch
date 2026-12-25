@@ -399,7 +399,7 @@ PlayListView.__tpl__ = (`
 
         <div class="playlist-count playlist-command" data-command="toggleMenu">
           <span class="menuTrigger"><span class="playlist-index">---</span> / <span class="playlist-length">---</span></span>
-          <div class="zenzaPopupMenu playlist-menu">
+          <div class="zenzaGrowMenu playlist-menu">
             <p class="caption">並べ替え</p>
             <div class="listInner">
             <ul>

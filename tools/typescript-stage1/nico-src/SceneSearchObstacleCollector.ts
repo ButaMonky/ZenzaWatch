@@ -19,7 +19,7 @@ export type SceneObstacleResult={
 export class SceneSearchObstacleCollector {
   static get SELECTORS() {
     return '.commentInputPanel,.commandDrawer,.commandPopover,.commandMenu,.commandList,'+
-      '.zenzaPopupMenu,'+
+      '.zenzaPopupMenu,.zenzaGrowMenu,'+
       '.zenzaSmallModeResizeHandle,.zenzaSmallModeResetButton,'+
       '.zenzaSmallModeAspectLockButton,.closeButton,.zenzaSmallModeCloseButton';
   }

@@ -52,14 +52,14 @@
 // @match          https://ext.nicovideo.jp/api/getthumbinfo/*
 // @require        https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js
 // @author         segabito
-// @version        2.7.561-task1204
+// @version        2.7.562-task1205
 // @run-at         document-body
 // @homepageURL    https://github.com/ButaMonky/ZenzaWatch
 // @supportURL     https://github.com/ButaMonky/ZenzaWatch/issues
 // @downloadURL    https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // @updateURL      https://github.com/ButaMonky/ZenzaWatch/raw/develop/dist/ZenzaWatch-dev_BM.user.js
 // ==/UserScript==
-// build: 2026-12-25 18:11Z 7ce23dd7
+// build: 2026-12-25 18:36Z 529bcda
 (() => {
  let draftTransfer;
  function getDraftTransfer() {
@@ -15626,10 +15626,10 @@ const startup = (() => {
     let {dimport, workerUtil, IndexedDbStorage, Handler, PromiseHandler, Emitter, parseThumbInfo, WatchInfoCacheDb, StoryboardCacheDb, VideoSessionWorker, RequestDiagnostics} = window.ZenzaLib;
     START_PAGE_QUERY = decodeURIComponent(START_PAGE_QUERY);
 
-    var VER = '2.7.561-task1204';
+    var VER = '2.7.562-task1205';
     const ENV = 'DEV';
 
-    var BUILD = '2026-12-25 18:11Z 7ce23dd7';
+    var BUILD = '2026-12-25 18:36Z 529bcda';
     const DISTRIBUTION = 'BM';
 
     console.log(
@@ -33629,6 +33629,16 @@ class ManualBookmarkPanel {
 						void this.libraryAction(library);
 						return;
 				}
+				const link = target?.closest?.('a[data-library-link]');
+				if (link && this.root.contains(link)) {
+						if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+								return;
+						event.preventDefault();
+						const group = link.closest('details.zw-library-group');
+						group.open = !group.open;
+						group.querySelector('summary').focus({ preventScroll: true });
+						return;
+				}
 				const tab = target?.closest?.('button[data-point-tab]');
 				if (tab && this.root.contains(tab)) {
 						event.preventDefault();
@@ -34086,8 +34096,8 @@ class ManualBookmarkPanel {
 				group.open = this.expandedVideos.has(video.videoId);
 				const summary = doc.createElement('summary');
 				if (appearance?.showVideoThumbnails !== false) {
-						const frame = doc.createElement('div'), host = doc.createElement('div');
-						frame.className = 'zw-library-thumbnail-frame';
+						const frame = this.libraryLink(video.videoId, 'zw-library-thumbnail-frame'), host = doc.createElement('div');
+						frame.setAttribute('aria-hidden', 'true');
 						host.className = 'zw-library-thumbnail-host';
 						frame.append(host);
 						summary.append(frame);
@@ -34135,8 +34145,7 @@ class ManualBookmarkPanel {
 				}
 				const header = doc.createElement('span');
 				header.className = 'zw-library-header';
-				const title = doc.createElement('span');
-				title.className = 'zw-library-title';
+				const title = this.libraryLink(video.videoId, 'zw-library-title');
 				title.textContent = video.title;
 				title.title = video.title;
 				header.append(title);
@@ -34197,6 +34206,15 @@ class ManualBookmarkPanel {
 						this.showStaleLibrary();
 				});
 				return group;
+		}
+		libraryLink(videoId, className) {
+				const node = this.root.ownerDocument.createElement('a');
+				node.className = className + ' noHoverMenu';
+				node.dataset.libraryLink = '1';
+				node.href = 'https://www.nicovideo.jp/watch/' + encodeURIComponent(videoId);
+				node.rel = 'noopener';
+				node.tabIndex = -1;
+				return node;
 		}
 		libraryStats(video) {
 				const node = this.root.ownerDocument.createElement('span');
@@ -34822,7 +34840,7 @@ class ManualBookmarkDock {
 		.zenzaManualBookmarkDock.zw-library-wide>.zw-points-heading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 		.zenzaManualBookmarkDock.zw-library-wide>.zenzaManualBookmarkDockContent{padding:0}
 		.zenzaManualBookmarkDock .zw-library-virtual-item{display:flow-root}
-		.zenzaManualBookmarkDock .zw-library-thumbnail-frame{position:relative;flex:none;width:calc(var(--zw-video-thumb-width,144px)*.78);aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#253346}
+		.zenzaManualBookmarkDock .zw-library-thumbnail-frame{position:relative;display:block;text-decoration:none;flex:none;width:calc(var(--zw-video-thumb-width,144px)*.78);aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#253346}
 		.zenzaManualBookmarkDock .zw-library-thumbnail-host{width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#b9c9d9;font-size:12px;line-height:1.4}
 		.zenzaManualBookmarkDock .zw-library-thumbnail-host :is(.zw-library-thumbnail-image,.zw-library-thumbnail){display:block;width:100%;height:100%;object-fit:cover}
 		.zenzaManualBookmarkDock .zw-library-thumbnail-frame>span{position:absolute;z-index:1;padding:0 4px;border-radius:3px;background:#000b;color:#fff;font-size:10px;font-weight:400;line-height:1.5}
@@ -34837,7 +34855,7 @@ class ManualBookmarkDock {
 		.zenzaManualBookmarkDock .zw-library-group>summary::-webkit-details-marker{display:none}
 		.zenzaManualBookmarkDock .zw-library-group>div{padding:0 12px 8px}
 		.zenzaManualBookmarkDock .zw-library-header{display:block;min-width:0;flex:1 1 0}
-		.zenzaManualBookmarkDock .zw-library-title{font-size:var(--zw-library-title-size,15px);font-weight:700;line-height:1.4;color:#f3f6fc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
+		.zenzaManualBookmarkDock .zw-library-title{text-decoration:none;font-size:var(--zw-library-title-size,15px);font-weight:700;line-height:1.4;color:#f3f6fc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
 		.zenzaManualBookmarkDock .zw-library-group[open] .zw-library-title{display:block;-webkit-line-clamp:unset;overflow:visible}
 		.zenzaManualBookmarkDock .zw-library-header>small{font-size:12px;line-height:1.5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 		.zenzaManualBookmarkDock .zw-library-header time[data-viewed-at]{display:inline;font-size:inherit}
@@ -76797,7 +76815,7 @@ const RecordsPanel = (() => {
 		.zenzaRecords .zwr-row{position:relative;display:flex;gap:9px;min-width:0;padding:5px 10px;border-bottom:1px solid #283246}
 		.zenzaRecords .zwr-row:hover{background:#1e2736}
 		.zenzaRecords .zwr-number{flex:0 0 auto;min-width:2.2em;align-self:center;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#a9b5ca}
-		.zenzaRecords .zwr-thumb{position:relative;flex:0 0 auto;width:calc(var(--zw-records-thumb,144px)*.78);aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0c1119;align-self:flex-start}
+		.zenzaRecords .zwr-thumb{position:relative;display:block;text-decoration:none;flex:0 0 auto;width:calc(var(--zw-records-thumb,144px)*.78);aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0c1119;align-self:flex-start}
 		.zenzaRecords .zwr-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 		.zenzaRecords .zwr-thumb>span{position:absolute;padding:0 4px;font-size:10px;line-height:1.5;border-radius:3px;background:#000b;color:#fff}
 		.zenzaRecords .zwr-thumb>.zwr-time{right:3px;bottom:3px}
@@ -76805,8 +76823,8 @@ const RecordsPanel = (() => {
 		.zenzaRecords .zwr-thumb>.zwr-liked{left:3px;top:3px;font-size:12px;line-height:1.35;color:#ff6b8f}
 		.zenzaRecords .zwr-thumb>.zwr-progress{left:0;bottom:0;height:3px;padding:0;border-radius:0;background:#ff5470}
 		.zenzaRecords .zwr-main{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
-		.zenzaRecords .zwr-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-records-lines,1);overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-size:var(--zw-records-font,15px);font-weight:bold;line-height:1.4;color:#f3f6fc}
-		.zenzaRecords button.zwr-title:hover:not(:disabled){background:none;color:#8ecbff;text-decoration:underline}
+		.zenzaRecords .zwr-title{display:-webkit-box;text-decoration:none;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-records-lines,1);overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-size:var(--zw-records-font,15px);font-weight:bold;line-height:1.4;color:#f3f6fc}
+		.zenzaRecords .zwr-title:hover{color:#8ecbff;text-decoration:underline}
 		.zenzaRecords .zwr-meta{font-size:12px;color:#a9b5ca}
 		.zenzaRecords .zwr-stats{display:flex;flex-wrap:wrap;gap:0 9px;font-size:12px;font-variant-numeric:tabular-nums;color:#cdd7e8}
 		.zenzaRecords .zwr-stats span{white-space:nowrap}
@@ -76900,6 +76918,7 @@ const RecordsPanel = (() => {
 				}
 				return node;
 		};
+		const watchUrl = (videoId) => 'https://www.nicovideo.jp/watch/' + encodeURIComponent(videoId);
 		const pad = (value) => String(value).padStart(2, '0');
 		const formatDate = (value) => {
 				const d = new Date(value);
@@ -77122,14 +77141,26 @@ const RecordsPanel = (() => {
 						};
 						const open = (row, time) => {
 								if (getValue('records.openMode') === 'newTab') {
-										window.open('https://www.nicovideo.jp/watch/' + encodeURIComponent(row.entry.videoId) +
-												(time ? '?from=' + Math.floor(time) : ''), '_blank', 'noopener');
+										window.open(watchUrl(row.entry.videoId) + (time ? '?from=' + Math.floor(time) : ''), '_blank', 'noopener');
 										return;
 								}
 								openVideo(row.entry.videoId, time);
 								if (flag('closeOnOpen')) {
 										options.close();
 								}
+						};
+						const videoLink = (row, className, text = '') => {
+								const node = el('a', className + ' noHoverMenu', text);
+								node.href = watchUrl(row.entry.videoId);
+								node.rel = 'noopener';
+								node.addEventListener('click', event => {
+										if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+												return;
+										}
+										event.preventDefault();
+										open(row);
+								});
+								return node;
 						};
 						const renderActions = (row, host) => {
 								const { entry, video } = row;
@@ -77257,7 +77288,7 @@ const RecordsPanel = (() => {
 								}
 								const isLiked = kind !== 'like' && flag('showLiked') && liked.has(entry.videoId);
 								if (showThumb) {
-										const thumb = button('', () => open(row), 'zwr-thumb');
+										const thumb = videoLink(row, 'zwr-thumb');
 										thumb.tabIndex = -1;
 										thumb.setAttribute('aria-hidden', 'true');
 										if (/^https:\/\//.test(video.thumbnailUrl)) {
@@ -77299,7 +77330,7 @@ const RecordsPanel = (() => {
 										body.title = entry.body || '';
 										main.append(body);
 								}
-								const title = button(video.title || entry.videoId, () => open(row), 'zwr-title');
+								const title = videoLink(row, 'zwr-title', video.title || entry.videoId);
 								title.title = video.title || entry.videoId;
 								if (isLiked) {
 										title.setAttribute('aria-label', title.title + '（いいね済み）');
@@ -110278,7 +110309,7 @@ const boot = async (monkey, PRODUCT, START_PAGE_QUERY, pageRealm = false) => {
    window.addEventListener('unhandledrejection',e=>frameDiag('frame-rejection',{message:String(e.reason?.message||e.reason||'').slice(0,200)}));
  }
  if(playerFrame||loader)frameDiag('boot',{playerFrame,loader,referrerHost:externalSettingsHost,
-   version:"2.7.561-task1204",hls:typeof Hls!=='undefined',
+   version:"2.7.562-task1205",hls:typeof Hls!=='undefined',
    gmXhr:typeof GM_xmlhttpRequest==='function',readyState:document.readyState});
  if(!playerFrame&&!loader){
    if(official){displaySettings.publish();window.addEventListener('pagehide',()=>displaySettings.publish(),{once:true});}

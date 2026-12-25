@@ -1023,6 +1023,17 @@ class ManualBookmarkPanel {
             void this.libraryAction(library);
             return;
         }
+        const link = target?.closest?.('a[data-library-link]');
+        if (link && this.root.contains(link)) {
+            // Ctrl・Shift などを押しながらの時は、ブラウザに任せる
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+                return;
+            event.preventDefault();
+            const group = link.closest('details.zw-library-group');
+            group.open = !group.open;
+            group.querySelector('summary').focus({ preventScroll: true });
+            return;
+        }
         const tab = target?.closest?.('button[data-point-tab]');
         if (tab && this.root.contains(tab)) {
             event.preventDefault();
@@ -1493,8 +1504,8 @@ class ManualBookmarkPanel {
         group.open = this.expandedVideos.has(video.videoId);
         const summary = doc.createElement('summary');
         if (appearance?.showVideoThumbnails !== false) {
-            const frame = doc.createElement('div'), host = doc.createElement('div');
-            frame.className = 'zw-library-thumbnail-frame';
+            const frame = this.libraryLink(video.videoId, 'zw-library-thumbnail-frame'), host = doc.createElement('div');
+            frame.setAttribute('aria-hidden', 'true');
             host.className = 'zw-library-thumbnail-host';
             frame.append(host);
             summary.append(frame);
@@ -1542,8 +1553,7 @@ class ManualBookmarkPanel {
         }
         const header = doc.createElement('span');
         header.className = 'zw-library-header';
-        const title = doc.createElement('span');
-        title.className = 'zw-library-title';
+        const title = this.libraryLink(video.videoId, 'zw-library-title');
         title.textContent = video.title;
         title.title = video.title;
         header.append(title);
@@ -1606,6 +1616,17 @@ class ManualBookmarkPanel {
             this.showStaleLibrary();
         });
         return group;
+    }
+    /** 右クリックで URL のコピーや新しいタブを選べるようにする。普通に押した時は、今まで通り行を開く・閉じる（onClick）。 */
+    libraryLink(videoId, className) {
+        // noHoverMenu: 一覧のリンクの上に Zen ボタンなどを出さない。Tab キーでは行（summary）だけに止まる
+        const node = this.root.ownerDocument.createElement('a');
+        node.className = className + ' noHoverMenu';
+        node.dataset.libraryLink = '1';
+        node.href = 'https://www.nicovideo.jp/watch/' + encodeURIComponent(videoId);
+        node.rel = 'noopener';
+        node.tabIndex = -1;
+        return node;
     }
     libraryStats(video) {
         const node = this.root.ownerDocument.createElement('span');

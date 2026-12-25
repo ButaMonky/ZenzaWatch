@@ -768,6 +768,14 @@ export class ManualBookmarkPanel {
     const target=event.target as Element|null;
     const library=target?.closest?.('button[data-library-action]') as HTMLButtonElement|null;
     if(library&&this.root.contains(library)){event.preventDefault();event.stopPropagation();void this.libraryAction(library);return;}
+    const link=target?.closest?.('a[data-library-link]') as HTMLAnchorElement|null;
+    if(link&&this.root.contains(link)){
+      // Ctrl・Shift などを押しながらの時は、ブラウザに任せる
+      if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      const group=link.closest<HTMLDetailsElement>('details.zw-library-group')!;
+      group.open=!group.open;group.querySelector<HTMLElement>('summary')!.focus({preventScroll:true});return;
+    }
     const tab=target?.closest?.('button[data-point-tab]') as HTMLButtonElement|null;
     if(tab&&this.root.contains(tab)){event.preventDefault();event.stopPropagation();this.selectTab(tab.dataset.pointTab||'');return;}
     const point=target?.closest?.('button[data-point-action]') as HTMLButtonElement|null;
@@ -1082,7 +1090,7 @@ export class ManualBookmarkPanel {
       group.open=this.expandedVideos.has(video.videoId);
       const summary=doc.createElement('summary');
       if(appearance?.showVideoThumbnails!==false){
-        const frame=doc.createElement('div'),host=doc.createElement('div');frame.className='zw-library-thumbnail-frame';
+        const frame=this.libraryLink(video.videoId,'zw-library-thumbnail-frame'),host=doc.createElement('div');frame.setAttribute('aria-hidden','true');
         host.className='zw-library-thumbnail-host';frame.append(host);summary.append(frame);
         const length=ManualBookmarkPanel.lengthOf(video);
         const mark=(className:string,text:string,label='')=>{
@@ -1101,7 +1109,7 @@ export class ManualBookmarkPanel {
         }catch{/* invalid old URL */}}
       }
       const header=doc.createElement('span');header.className='zw-library-header';
-      const title=doc.createElement('span');title.className='zw-library-title';title.textContent=video.title;title.title=video.title;header.append(title);
+      const title=this.libraryLink(video.videoId,'zw-library-title');title.textContent=video.title;title.title=video.title;header.append(title);
       const total=bookmarks.length+Number(automatic),stats=appearance?.showStats===false?null:this.libraryStats(video);
       const meta=doc.createElement('small');meta.textContent=[video.videoId===this.last.videoId?'再生中':'',this.libraryLayout==='table'?'':total+'件',
         video.unavailable?'見られない動画':'',video.ownerName||'',
@@ -1133,6 +1141,12 @@ export class ManualBookmarkPanel {
         this.libraryVirtual?.refresh();this.refreshPreviews();this.showStaleLibrary();
       });
       return group;
+  }
+  /** 右クリックで URL のコピーや新しいタブを選べるようにする。普通に押した時は、今まで通り行を開く・閉じる（onClick）。 */
+  private libraryLink(videoId:string,className:string):HTMLAnchorElement {
+    // noHoverMenu: 一覧のリンクの上に Zen ボタンなどを出さない。Tab キーでは行（summary）だけに止まる
+    const node=this.root.ownerDocument.createElement('a');node.className=className+' noHoverMenu';node.dataset.libraryLink='1';
+    node.href='https://www.nicovideo.jp/watch/'+encodeURIComponent(videoId);node.rel='noopener';node.tabIndex=-1;return node;
   }
   private libraryStats(video:ManualBookmarkLibraryEntry):HTMLElement|null {
     const node=this.root.ownerDocument.createElement('span');node.className='zw-library-stats';

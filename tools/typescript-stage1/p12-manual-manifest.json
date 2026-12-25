@@ -37,17 +37,17 @@
       "name": "ManualBookmarkPanel",
       "source": "tools/typescript-stage1/p12-src/ManualBookmarkPanel.ts",
       "runtime": "packages/zenza/src/resume/ManualBookmarkPanel.js",
-      "sourceSha256": "caf7badd28c17efcfed651c6210feff9b7feccf1c3ec33f7991438494a015820",
-      "emittedSha256": "6f74f131ea7bc1c87f66d228d595256500803fbae1f9054ecf4ef884e9972c5c",
-      "runtimeSha256": "46deec1b0fc7184a05ce2dd4b5d4be5476ef05cde5406caf3eb08dd130374689"
+      "sourceSha256": "b0143ac3c2dbc135cd007747cfc45c53eb6393c9bc1dd042466a98e9822ff519",
+      "emittedSha256": "df0e5df73cc8160b91e13505d098e4adad0e1cfa2d72e9aedf5fb32fab28107a",
+      "runtimeSha256": "d37706257f64817d4ad3f961818a9920d4c804ea658fed0c2803fdd50ff66a6e"
     },
     {
       "name": "ManualBookmarkDock",
       "source": "tools/typescript-stage1/p12-src/ManualBookmarkDock.ts",
       "runtime": "packages/zenza/src/resume/ManualBookmarkDock.js",
-      "sourceSha256": "cbbed32b18127bc450290cf996a96b73975d62029c1c31d0e8f44d62f3322b26",
-      "emittedSha256": "895b693aba5ceff95af2362eb017afb83fddce71f602e07edda124a96ba933e6",
-      "runtimeSha256": "d37575da2872ef98857aa4f5346c709691375bd28114a0f78e6b50d3dfe7dfc0"
+      "sourceSha256": "4ce538652ee0b56ccb8ee3df490fb4fed5a4fa91285f13d73b9fc660dca7a903",
+      "emittedSha256": "c50af68860f2dd51650d68875a73917f83bc6674f0872b0b77ca0f3969ac0b57",
+      "runtimeSha256": "3fd327ce02dd7ada0a1d2e9c5b2420ab381a8872bc6cef4b12f4f1270f17a7ac"
     }
   ]
 }

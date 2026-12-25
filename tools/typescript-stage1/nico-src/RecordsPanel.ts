@@ -164,7 +164,7 @@ const RecordsPanel = (() => {
     .zenzaRecords .zwr-row{position:relative;display:flex;gap:9px;min-width:0;padding:5px 10px;border-bottom:1px solid #283246}
     .zenzaRecords .zwr-row:hover{background:#1e2736}
     .zenzaRecords .zwr-number{flex:0 0 auto;min-width:2.2em;align-self:center;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#a9b5ca}
-    .zenzaRecords .zwr-thumb{position:relative;flex:0 0 auto;width:calc(var(--zw-records-thumb,144px)*.78);aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0c1119;align-self:flex-start}
+    .zenzaRecords .zwr-thumb{position:relative;display:block;text-decoration:none;flex:0 0 auto;width:calc(var(--zw-records-thumb,144px)*.78);aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0c1119;align-self:flex-start}
     .zenzaRecords .zwr-thumb img{display:block;width:100%;height:100%;object-fit:cover}
     .zenzaRecords .zwr-thumb>span{position:absolute;padding:0 4px;font-size:10px;line-height:1.5;border-radius:3px;background:#000b;color:#fff}
     .zenzaRecords .zwr-thumb>.zwr-time{right:3px;bottom:3px}
@@ -172,8 +172,8 @@ const RecordsPanel = (() => {
     .zenzaRecords .zwr-thumb>.zwr-liked{left:3px;top:3px;font-size:12px;line-height:1.35;color:#ff6b8f}
     .zenzaRecords .zwr-thumb>.zwr-progress{left:0;bottom:0;height:3px;padding:0;border-radius:0;background:#ff5470}
     .zenzaRecords .zwr-main{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
-    .zenzaRecords .zwr-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-records-lines,1);overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-size:var(--zw-records-font,15px);font-weight:bold;line-height:1.4;color:#f3f6fc}
-    .zenzaRecords button.zwr-title:hover:not(:disabled){background:none;color:#8ecbff;text-decoration:underline}
+    .zenzaRecords .zwr-title{display:-webkit-box;text-decoration:none;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-records-lines,1);overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-size:var(--zw-records-font,15px);font-weight:bold;line-height:1.4;color:#f3f6fc}
+    .zenzaRecords .zwr-title:hover{color:#8ecbff;text-decoration:underline}
     .zenzaRecords .zwr-meta{font-size:12px;color:#a9b5ca}
     .zenzaRecords .zwr-stats{display:flex;flex-wrap:wrap;gap:0 9px;font-size:12px;font-variant-numeric:tabular-nums;color:#cdd7e8}
     .zenzaRecords .zwr-stats span{white-space:nowrap}
@@ -261,6 +261,7 @@ const RecordsPanel = (() => {
     if (text) { node.textContent = text; }
     return node;
   };
+  const watchUrl = (videoId: string) => 'https://www.nicovideo.jp/watch/' + encodeURIComponent(videoId);
   const pad = (value: number) => String(value).padStart(2, '0');
   const formatDate = (value: number): string => {
     const d = new Date(value);
@@ -474,12 +475,26 @@ const RecordsPanel = (() => {
       };
       const open = (row: RecordRow, time?: number) => {
         if (getValue('records.openMode') === 'newTab') {
-          window.open('https://www.nicovideo.jp/watch/' + encodeURIComponent(row.entry.videoId) +
-            (time ? '?from=' + Math.floor(time) : ''), '_blank', 'noopener');
+          window.open(watchUrl(row.entry.videoId) + (time ? '?from=' + Math.floor(time) : ''), '_blank', 'noopener');
           return;
         }
         openVideo(row.entry.videoId, time);
         if (flag('closeOnOpen')) { options.close(); }
+      };
+
+      /** 右クリックで URL のコピーや新しいタブを選べるよう、動画は本物のリンクにする。普通に押した時は今まで通りに開く。 */
+      const videoLink = (row: RecordRow, className: string, text = ''): HTMLAnchorElement => {
+        // noHoverMenu: 一覧のリンクの上に Zen ボタンなどを出さない
+        const node = el('a', className + ' noHoverMenu', text);
+        node.href = watchUrl(row.entry.videoId);
+        node.rel = 'noopener';
+        node.addEventListener('click', event => {
+          // Ctrl・Shift などを押しながらの時は、ブラウザに任せる
+          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) { return; }
+          event.preventDefault();
+          open(row);
+        });
+        return node;
       };
 
       const renderActions = (row: RecordRow, host: HTMLElement): void => {
@@ -592,7 +607,7 @@ const RecordsPanel = (() => {
         }
         const isLiked = kind !== 'like' && flag('showLiked') && liked.has(entry.videoId);
         if (showThumb) {
-          const thumb = button('', () => open(row), 'zwr-thumb');
+          const thumb = videoLink(row, 'zwr-thumb');
           thumb.tabIndex = -1;
           thumb.setAttribute('aria-hidden', 'true');
           if (/^https:\/\//.test(video.thumbnailUrl)) {
@@ -630,7 +645,7 @@ const RecordsPanel = (() => {
           body.title = entry.body || '';
           main.append(body);
         }
-        const title = button(video.title || entry.videoId, () => open(row), 'zwr-title');
+        const title = videoLink(row, 'zwr-title', video.title || entry.videoId);
         title.title = video.title || entry.videoId;
         if (isLiked) { title.setAttribute('aria-label', title.title + '（いいね済み）'); }
         main.append(title);

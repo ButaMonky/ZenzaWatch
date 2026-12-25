@@ -201,6 +201,8 @@ export declare class ManualBookmarkPanel {
     private renderLibraryGroups;
     private releaseVideoThumbnails;
     private renderLibraryGroup;
+    /** 右クリックで URL のコピーや新しいタブを選べるようにする。普通に押した時は、今まで通り行を開く・閉じる（onClick）。 */
+    private libraryLink;
     private libraryStats;
     /** 表の数字の列。 */
     private libraryCells;

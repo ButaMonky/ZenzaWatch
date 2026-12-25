@@ -391,7 +391,7 @@ class ManualBookmarkDock {
     .zenzaManualBookmarkDock.zw-library-wide>.zw-points-heading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
     .zenzaManualBookmarkDock.zw-library-wide>.zenzaManualBookmarkDockContent{padding:0}
     .zenzaManualBookmarkDock .zw-library-virtual-item{display:flow-root}
-    .zenzaManualBookmarkDock .zw-library-thumbnail-frame{position:relative;flex:none;width:calc(var(--zw-video-thumb-width,144px)*.78);aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#253346}
+    .zenzaManualBookmarkDock .zw-library-thumbnail-frame{position:relative;display:block;text-decoration:none;flex:none;width:calc(var(--zw-video-thumb-width,144px)*.78);aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#253346}
     .zenzaManualBookmarkDock .zw-library-thumbnail-host{width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#b9c9d9;font-size:12px;line-height:1.4}
     .zenzaManualBookmarkDock .zw-library-thumbnail-host :is(.zw-library-thumbnail-image,.zw-library-thumbnail){display:block;width:100%;height:100%;object-fit:cover}
     .zenzaManualBookmarkDock .zw-library-thumbnail-frame>span{position:absolute;z-index:1;padding:0 4px;border-radius:3px;background:#000b;color:#fff;font-size:10px;font-weight:400;line-height:1.5}
@@ -406,7 +406,7 @@ class ManualBookmarkDock {
     .zenzaManualBookmarkDock .zw-library-group>summary::-webkit-details-marker{display:none}
     .zenzaManualBookmarkDock .zw-library-group>div{padding:0 12px 8px}
     .zenzaManualBookmarkDock .zw-library-header{display:block;min-width:0;flex:1 1 0}
-    .zenzaManualBookmarkDock .zw-library-title{font-size:var(--zw-library-title-size,15px);font-weight:700;line-height:1.4;color:#f3f6fc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
+    .zenzaManualBookmarkDock .zw-library-title{text-decoration:none;font-size:var(--zw-library-title-size,15px);font-weight:700;line-height:1.4;color:#f3f6fc;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--zw-library-title-lines,1);overflow:hidden;overflow-wrap:anywhere}
     .zenzaManualBookmarkDock .zw-library-group[open] .zw-library-title{display:block;-webkit-line-clamp:unset;overflow:visible}
     .zenzaManualBookmarkDock .zw-library-header>small{font-size:12px;line-height:1.5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .zenzaManualBookmarkDock .zw-library-header time[data-viewed-at]{display:inline;font-size:inherit}
